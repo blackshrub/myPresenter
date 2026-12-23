@@ -2179,7 +2179,7 @@ myPresenter keeps the keys and the words of ProPresenter. This page lists what s
 
 ## What is different
 
-- F7 (clear announcements in ProPresenter) does nothing in myPresenter.
+- F7 clears announcements in ProPresenter. In myPresenter it shows the logo on all screens except Stage. Press F7 again to return.
 - Space also sends the next slide. A key that you hold down sends only one slide.
 - Selecting a rundown card shows its slides without changing the next cue. To cue the card, double-click it. Enter does the same.
 - Ctrl+Z undoes a clear, also after F1.
@@ -2199,7 +2199,7 @@ myPresenter keeps the keys and the words of ProPresenter. This page lists what s
 
 ## Where things are
 
-- The rundown is on the left in **Live**. In **Edit** it is on the right.
+- The rundown is on the left in **Live**. In **Edit** it is in the middle.
 - **Clear all** is below the monitors. **Clear slide** is in the three-dot menu next to it.
 - **Display** and **Message** are below the slides.
 '''),
@@ -4657,7 +4657,7 @@ myPresenter memakai tombol dan istilah ProPresenter. Halaman ini mendaftar hal y
 
 ## Yang berbeda
 
-- F7 (kosongkan pengumuman di ProPresenter) tidak berfungsi di myPresenter.
+- F7 mengosongkan pengumuman di ProPresenter. Di myPresenter, F7 menampilkan logo di semua layar kecuali Stage. Tekan F7 lagi untuk kembali.
 - Spasi juga mengirim slide berikutnya. Tombol yang Anda tahan hanya mengirim satu slide.
 - Saat Anda memilih kartu rundown, slide muncul di jendela tanpa mengubah urutan tayang. Untuk menyiapkannya, klik dua kali kartu itu. Enter juga bisa.
 - Ctrl+Z mengurungkan pengosongan, juga sesudah F1.
@@ -4677,7 +4677,7 @@ myPresenter memakai tombol dan istilah ProPresenter. Halaman ini mendaftar hal y
 
 ## Letak setiap bagian
 
-- Di **Live**, rundown ada di kiri. Di **Edit**, rundown ada di kanan.
+- Di **Live**, rundown ada di kiri. Di **Edit**, rundown ada di tengah.
 - **Kosongkan semua** ada di bawah pratinjau layar. **Kosongkan slide** ada di menu tiga titik di sebelahnya.
 - **Tampilan** dan **Pesan** ada di bawah slide.
 '''),

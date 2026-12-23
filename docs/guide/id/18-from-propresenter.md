@@ -12,7 +12,7 @@ myPresenter memakai tombol dan istilah ProPresenter. Halaman ini mendaftar hal y
 
 ## Yang berbeda
 
-- F7 (kosongkan pengumuman di ProPresenter) tidak berfungsi di myPresenter.
+- F7 mengosongkan pengumuman di ProPresenter. Di myPresenter, F7 menampilkan logo di semua layar kecuali Stage. Tekan F7 lagi untuk kembali.
 - Spasi juga mengirim slide berikutnya. Tombol yang Anda tahan hanya mengirim satu slide.
 - Saat Anda memilih kartu rundown, slide muncul di jendela tanpa mengubah urutan tayang. Untuk menyiapkannya, klik dua kali kartu itu. Enter juga bisa.
 - Ctrl+Z mengurungkan pengosongan, juga sesudah F1.
@@ -32,6 +32,6 @@ myPresenter memakai tombol dan istilah ProPresenter. Halaman ini mendaftar hal y
 
 ## Letak setiap bagian
 
-- Di **Live**, rundown ada di kiri. Di **Edit**, rundown ada di kanan.
+- Di **Live**, rundown ada di kiri. Di **Edit**, rundown ada di tengah.
 - **Kosongkan semua** ada di bawah pratinjau layar. **Kosongkan slide** ada di menu tiga titik di sebelahnya.
 - **Tampilan** dan **Pesan** ada di bawah slide.
