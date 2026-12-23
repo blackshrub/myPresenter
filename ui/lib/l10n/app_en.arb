@@ -7044,5 +7044,7 @@
   "bgHard": "Lyrics are hard to read",
   "bgClear": "Make lyrics clear",
   "bgClearTip": "Make lyrics clear. Darkens the background behind the lyrics just enough. Ctrl+Z reverses this.",
-  "bgShadeTip": "Shade behind the lyrics. A small value shows more of the picture. A large value makes the lyrics easier to read."
+  "bgShadeTip": "Shade behind the lyrics. A small value shows more of the picture. A large value makes the lyrics easier to read.",
+  "setLicense": "Licence: GPL-3.0 (free software)",
+  "setSourceCode": "Source code: https://github.com/blackshrub/myPresenter"
 }
