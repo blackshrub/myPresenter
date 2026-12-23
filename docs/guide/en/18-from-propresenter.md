@@ -12,7 +12,7 @@ myPresenter keeps the keys and the words of ProPresenter. This page lists what s
 
 ## What is different
 
-- F7 (clear announcements in ProPresenter) does nothing in myPresenter.
+- F7 clears announcements in ProPresenter. In myPresenter it shows the logo on all screens except Stage. Press F7 again to return.
 - Space also sends the next slide. A key that you hold down sends only one slide.
 - Selecting a rundown card shows its slides without changing the next cue. To cue the card, double-click it. Enter does the same.
 - Ctrl+Z undoes a clear, also after F1.
@@ -32,6 +32,6 @@ myPresenter keeps the keys and the words of ProPresenter. This page lists what s
 
 ## Where things are
 
-- The rundown is on the left in **Live**. In **Edit** it is on the right.
+- The rundown is on the left in **Live**. In **Edit** it is in the middle.
 - **Clear all** is below the monitors. **Clear slide** is in the three-dot menu next to it.
 - **Display** and **Message** are below the slides.
