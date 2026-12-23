@@ -4404,5 +4404,7 @@
   "bgHard": "Lirik sulit dibaca",
   "bgClear": "Perjelas lirik",
   "bgClearTip": "Perjelas lirik. Meredupkan latar di belakang lirik secukupnya. Ctrl+Z mengembalikannya.",
-  "bgShadeTip": "Peredup di belakang lirik. Nilai kecil menampilkan lebih banyak gambar. Nilai besar membuat lirik lebih mudah dibaca."
+  "bgShadeTip": "Peredup di belakang lirik. Nilai kecil menampilkan lebih banyak gambar. Nilai besar membuat lirik lebih mudah dibaca.",
+  "setLicense": "Lisensi: GPL-3.0 (perangkat lunak bebas)",
+  "setSourceCode": "Kode sumber: https://github.com/blackshrub/myPresenter"
 }

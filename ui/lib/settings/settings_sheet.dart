@@ -882,6 +882,10 @@ class _SettingsSheetState extends State<SettingsSheet> {
           if (!checking && info.update.checkedMs > 0)
             Text(s.setCheckedAt(_whenMs(info.update.checkedMs.toInt())), style: t.body.copyWith(color: t.c.text3)),
         ]),
+        Wrap(spacing: MpSpace.s3, runSpacing: MpSpace.s0, children: [
+          Text(s.setLicense, style: t.body.copyWith(color: t.c.text3)),
+          SelectableText(s.setSourceCode, style: t.body.copyWith(color: t.c.text3)),
+        ]),
         if (ready.isNotEmpty)
           MpButton(tooltip: s.restartToUpdateTip, label: s.restartToUpdate, wrapLabel: true,
             kind: _onAir ? ButtonKind.standard : ButtonKind.primary, onPressed: () => restartToUpdate(context, setup.show))
