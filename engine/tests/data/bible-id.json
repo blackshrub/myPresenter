@@ -1,0 +1,75 @@
+{
+ "abbreviation": "UJI",
+ "name": "Alkitab uji (kalimat karangan)",
+ "language": "id",
+ "copyright": "",
+ "books": [
+  {
+   "number": 1,
+   "name": "Kejadian",
+   "chapters": [
+    [
+     "Pada awalnya Allah membuat langit dan bumi."
+    ]
+   ]
+  },
+  {
+   "number": 43,
+   "name": "Yohanes",
+   "chapters": [
+    [
+     "Ayat contoh."
+    ],
+    [
+     "Ayat contoh."
+    ],
+    [
+     "Ayat contoh.",
+     "Ayat contoh.",
+     "Ayat contoh.",
+     "Ayat contoh.",
+     "Ayat contoh.",
+     "Ayat contoh.",
+     "Ayat contoh.",
+     "Ayat contoh.",
+     "Ayat contoh.",
+     "Ayat contoh.",
+     "Ayat contoh.",
+     "Ayat contoh.",
+     "Ayat contoh.",
+     "Ayat contoh.",
+     "Ayat contoh.",
+     "Allah mengasihi dunia ini. Karena itu Ia mengutus Anak-Nya, supaya setiap orang yang percaya memperoleh hidup."
+    ]
+   ]
+  },
+  {
+   "number": 45,
+   "name": "Roma",
+   "chapters": [
+    [
+     "Ayat contoh."
+    ],
+    [
+     "Ayat contoh."
+    ],
+    [
+     "Ayat contoh."
+    ],
+    [
+     "Ayat contoh."
+    ],
+    [
+     "Ayat contoh.",
+     "Ayat contoh.",
+     "Ayat contoh.",
+     "Ayat contoh.",
+     "Ayat contoh.",
+     "Ayat contoh.",
+     "Ayat contoh.",
+     "Allah menunjukkan kasih-Nya kepada kita: Kristus mati untuk kita ketika kita masih jauh dari-Nya."
+    ]
+   ]
+  }
+ ]
+}

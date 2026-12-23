@@ -1,0 +1,7 @@
+# The rules of gitleaks, plus three invented values in tests that look like keys.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "invented access ids in tests"
+regexes = ['MYPLAN123456', 'abcd-2345-efgh-6789-jklm', 'WXYZ-2345-6789-ABCD-EFGH']

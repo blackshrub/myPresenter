@@ -1,0 +1,34 @@
+require "json"
+
+product = "org.gkbj.presenter.remote"
+shared = "/srv/gkbj-group/FaithTracker_Church-Pastoral-Care-System/mobile"
+auth = JSON.parse(File.read(File.join(shared, "eas.json"))).fetch("submit").fetch("production")
+key_path = lambda do |relative|
+  path = File.realpath(File.join(shared, relative))
+  UI.user_error!("Unexpected key location") unless path.start_with?(File.realpath(File.join(shared, "../secrets")) + "/")
+  path
+end
+
+platform :ios do
+  desc "Upload a signed Remote IPA to TestFlight without submitting for App Review"
+  lane :beta do |options|
+    apple = auth.fetch("ios")
+    key = app_store_connect_api_key(
+      key_id: apple.fetch("ascApiKeyId"),
+      issuer_id: apple.fetch("ascApiKeyIssuerId"),
+      key_filepath: key_path.call(apple.fetch("ascApiKeyPath"))
+    )
+    upload_to_testflight(api_key: key, app_identifier: product, ipa: File.realpath(options.fetch(:ipa)),
+                         distribute_external: false, skip_waiting_for_build_processing: true)
+  end
+end
+
+platform :android do
+  desc "Upload a signed Remote bundle as a draft on the internal Play track"
+  lane :draft do |options|
+    upload_to_play_store(package_name: product, track: "internal", release_status: "draft",
+                         json_key: key_path.call(auth.fetch("android").fetch("serviceAccountKeyPath")),
+                         aab: File.realpath(options.fetch(:aab)), skip_upload_metadata: true,
+                         skip_upload_images: true, skip_upload_screenshots: true, skip_upload_changelogs: true)
+  end
+end

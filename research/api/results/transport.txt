@@ -1,0 +1,29 @@
+| transport | client | test | RTT p50 | RTT p99 | RTT p99.9 | core CPU | client CPU | one-way p50 / p99 |
+|---|---|---|---|---|---|---|---|---|
+| ws-json | rust | rtt 30000 | 60.4 us | 154.2 us | 324.2 us | - | - | - |
+| ws-msgpack | rust | rtt 30000 | 59.9 us | 165.8 us | 418.1 us | - | - | - |
+| tcp-json | rust | rtt 30000 | 60.8 us | 172.9 us | 365.2 us | - | - | - |
+| uds-json | rust | rtt 30000 | 20.6 us | 52.9 us | 127.0 us | - | - | - |
+| grpc | rust | rtt 30000 | 143.1 us | 563.5 us | 1494.7 us | - | - | - |
+| grpc-bidi | rust | rtt 30000 | 68.7 us | 225.7 us | 563.6 us | - | - | - |
+| ws-json | rust | stream 1000/s 10s | - | - | - | 13.4% | 9.7% | 172.6 / 713.8 us |
+| ws-msgpack | rust | stream 1000/s 10s | - | - | - | 12.7% | 8.8% | 162.0 / 632.3 us |
+| tcp-json | rust | stream 1000/s 10s | - | - | - | 12.8% | 11.3% | 187.3 / 550.1 us |
+| uds-json | rust | stream 1000/s 10s | - | - | - | 8.7% | 6.7% | 89.3 / 445.1 us |
+| grpc | rust | stream 1000/s 10s | - | - | - | 15.1% | 10.1% | 216.4 / 880.0 us |
+| ws-json | rust | stream 30/s 10s | - | - | - | 1.8% | 1.0% | 504.7 / 2839.6 us |
+| uds-json | rust | stream 30/s 10s | - | - | - | 1.4% | 0.7% | 358.6 / 1070.5 us |
+| grpc | rust | stream 30/s 10s | - | - | - | 2.5% | 0.9% | 661.1 / 3273.1 us |
+| ws-json | dart-client | rtt 20000 | 174.2 us | 560.9 us | 2168.6 us | - | - | - |
+| ws-json | dart-client | stream 1000/s 10s | - | - | - | 13.5% | 20.1% | - |
+| ws-json | dart-client | stream 30/s 10s | - | - | - | 1.6% | 3.5% | - |
+| tcp-json | dart-client | rtt 20000 | 104.8 us | 366.1 us | 1478.8 us | - | - | - |
+| tcp-json | dart-client | stream 1000/s 10s | - | - | - | 13.2% | 23.0% | - |
+| tcp-json | dart-client | stream 30/s 10s | - | - | - | 1.6% | 4.4% | - |
+| uds-json | dart-client | rtt 20000 | 49.5 us | 217.1 us | 856.2 us | - | - | - |
+| uds-json | dart-client | stream 1000/s 10s | - | - | - | 8.7% | 18.0% | - |
+| uds-json | dart-client | stream 30/s 10s | - | - | - | 0.9% | 2.5% | - |
+| grpc | dart-grpc-client | rtt 20000 | 358.9 us | 1232.0 us | 3379.0 us | - | - | - |
+| grpc-bidi | dart-grpc-client | rtt 20000 | 160.5 us | 512.5 us | 2192.1 us | - | - | - |
+| grpc | dart-grpc-client | stream 1000/s 10s | - | - | - | 22.5% | 31.7% | - |
+| grpc | dart-grpc-client | stream 30/s 10s | - | - | - | 2.8% | 3.3% | - |

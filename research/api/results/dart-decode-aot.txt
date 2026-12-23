@@ -1,0 +1,23 @@
+| case | format | bytes | decode + walk | decode + typed objects |
+|---|---|---|---|---|
+| library | JSON (dart:convert) | 10584073 | 308.9 ms | 304.9 ms |
+| library | MessagePack (msgpack_dart) | 8441159 | 262.9 ms | 258.6 ms |
+| library | CBOR (cbor) | 8118719 | 2466.0 ms | 2492.7 ms |
+| library | protobuf (protobuf, typed by codegen) | 4988622 | 167.0 ms | n/a |
+| library | FlexBuffers (flat_buffers, lazy) | 9630788 | 39.2 ms | n/a |
+| median song | JSON (dart:convert) | 7441 | 72.0 us | 76.0 us |
+| median song | MessagePack (msgpack_dart) | 6010 | 64.0 us | 75.0 us |
+| median song | CBOR (cbor) | 5767 | 811.0 us | 841.0 us |
+| median song | protobuf (protobuf, typed by codegen) | 3288 | 47.0 us | n/a |
+| median song | FlexBuffers (flat_buffers, lazy) | 6536 | 20.0 us | n/a |
+
+| event | format | bytes | decode ns |
+|---|---|---|---|
+| slide_changed | JSON | 207 | 1589 |
+| slide_changed | MessagePack | 181 | 1770 |
+| slide_changed | CBOR | 182 | 17920 |
+| slide_changed | protobuf | 108 | 1017 |
+| timer_tick | JSON | 205 | 2164 |
+| timer_tick | MessagePack | 172 | 1789 |
+| timer_tick | CBOR | 167 | 17931 |
+| timer_tick | protobuf | 106 | 1321 |

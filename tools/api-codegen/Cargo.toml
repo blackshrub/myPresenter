@@ -1,0 +1,15 @@
+[package]
+name = "api-codegen"
+version = "0.1.0"
+license = "GPL-3.0-only"
+edition = "2024"
+publish = false
+
+# Run only when api/proto changes: regenerates api/src/pb.rs (prost types plus pbjson serde impls)
+# and, with --dart, ui/lib/api/pb/ for the Flutter UI.
+[dependencies]
+prost = "0.14"
+prost-types = "0.14"
+prost-build = "0.14"
+protox = "0.10"
+pbjson-build = "0.9"

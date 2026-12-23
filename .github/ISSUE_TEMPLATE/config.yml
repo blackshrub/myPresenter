@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security problem
+    url: https://github.com/blackshrub/myPresenter/security/advisories/new
+    about: Report it in private.
+  - name: Guide
+    url: https://github.com/blackshrub/myPresenter/tree/main/docs/guide/en
+    about: How to prepare and run a service.

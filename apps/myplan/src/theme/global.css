@@ -1,0 +1,172 @@
+@import "tailwindcss";
+@import "uniwind";
+@source "../";
+@font-face {
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/assets/inter-latin-5.woff2") format("woff2");
+}
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  color-scheme: light;
+}
+body {
+  overflow: hidden;
+  scrollbar-color: #c7c8cb transparent;
+}
+#root {
+  display: flex;
+  flex: 1;
+}
+[role="button"],
+[role="tab"] {
+  cursor: pointer;
+}
+/* These vertical lists inherit the workspace width. Legend List retains
+   the widest measured row as an inline minimum after a window resize. */
+.legend-list-content-container > div[style*="min-width"] {
+  /* biome-ignore lint/complexity/noImportantStyles: replace the measured inline minimum without remounting focused rows. */
+  min-width: 0 !important;
+}
+/* Legend List confines paint to the original row. Keep the scroll
+   viewport as the clipping boundary as rows travel between positions. */
+[style*="contain:"]:has(> [data-testid="reorder-row"]) {
+  /* biome-ignore lint/complexity/noImportantStyles: native Web list sets containment inline. */
+  contain: style !important;
+}
+[aria-disabled="true"] {
+  cursor: default;
+}
+:focus-visible {
+  /* biome-ignore lint/complexity/noImportantStyles: override RN Web inline focus styles on every input. */
+  outline: 2px solid #097569 !important;
+  outline-offset: -2px;
+}
+/* A fixed dialling prefix belongs to the focused number. Keep controls
+   such as the calendar button independently focusable. */
+@supports selector(:has(input)) {
+  [data-field-group]:has(> input:focus-visible) {
+    outline: 2px solid #097569;
+    outline-offset: -2px;
+  }
+  [data-field-group] > input:focus-visible {
+    /* biome-ignore lint/complexity/noImportantStyles: outline the complete field instead. */
+    outline: none !important;
+  }
+}
+[data-file-drop] {
+  outline-width: 3px;
+  outline-style: solid;
+  outline-color: #097569;
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 100vw rgb(9 117 105 / 10%);
+}
+input[role="switch"]:focus-visible {
+  border-radius: 999px;
+  outline-offset: 3px;
+}
+[dir] {
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+[role="heading"],
+[role="button"] [dir],
+[role="tab"] [dir] {
+  text-wrap: balance;
+}
+input,
+textarea {
+  min-width: 0;
+}
+textarea[data-testid="raw-lyrics"] {
+  resize: none;
+}
+textarea[rows="1"],
+[data-testid^="lyric-slide-"] textarea,
+textarea[data-testid^="pair-"] {
+  field-sizing: content;
+  resize: none;
+  overflow-wrap: anywhere;
+}
+dialog {
+  overflow: hidden;
+  box-sizing: border-box;
+  padding: 0;
+  margin: auto;
+  border: none;
+  border-radius: 18px;
+  color: #191919;
+  background: white;
+}
+dialog::backdrop {
+  background: rgb(13 16 24 / 38%);
+}
+/* A nested task owns one visible sheet. Keep the previous sheet mounted
+   for its scroll position, entry values and the browser's focus return. */
+@supports selector(dialog:has(~ dialog)) {
+  dialog[open]:has(~ dialog[open]:not([data-leaving])) {
+    opacity: 0;
+  }
+  /* Keep the full editor in place under its own tools and confirmations. */
+  dialog[open][data-expanded]:has(~ dialog[open]) {
+    opacity: 1;
+  }
+  dialog[open] ~ dialog[open]::backdrop {
+    background: transparent;
+  }
+  dialog[open][data-expanded] ~ dialog[open]:not(:has(~ dialog[open]))::backdrop {
+    background: rgb(13 16 24 / 38%);
+  }
+}
+dialog.phone {
+  margin: auto 0 0;
+  width: 100%;
+  max-width: none;
+  border-radius: 20px 20px 0 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    /* biome-ignore lint/complexity/noImportantStyles: accessibility preference wins over inline timing. */
+    transition-duration: 0s !important;
+    /* biome-ignore lint/complexity/noImportantStyles: accessibility preference wins over inline timing. */
+    animation-duration: 0s !important;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] {
+    transition: opacity 125ms ease-out;
+  }
+  dialog[open]::backdrop {
+    animation: backdrop-in 170ms ease-out;
+  }
+  dialog[open][data-leaving]::backdrop {
+    animation: backdrop-out 135ms ease-in both;
+  }
+  [role="button"],
+  [role="tab"],
+  input,
+  textarea {
+    transition:
+      background-color 115ms ease-out,
+      border-color 115ms ease-out,
+      opacity 90ms ease-out;
+  }
+}
+@keyframes backdrop-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes backdrop-in {
+  from {
+    background-color: transparent;
+  }
+}

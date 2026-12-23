@@ -1,0 +1,6 @@
+# yt-dlp in every Windows and Mac release (core/src/music.rs downloads the YouTube songs of segment music).
+# YouTube changes often, so every release carries yt-dlp's newest release (owner, 18 Dec 2026):
+# tools/package/yt-dlp.sh check stops a release when this file is older; tools/package/yt-dlp.sh update renews it.
+version 2026.12.12
+yt-dlp.exe 4ecf269cf8d492df9a1e5c8b52658a2b531bb18cb7739045229707fa3d8c76b6
+yt-dlp_macos 1f5896e8d8f6a29c97ce1b9831923284cbe852d086a52b9d7286065e5bbed619

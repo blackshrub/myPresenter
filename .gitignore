@@ -1,0 +1,18 @@
+__pycache__/
+target/
+out/
+
+# The website and the update feed are built elsewhere, never committed.
+/site/
+
+# Files of the server that builds and releases this project. They are not in git: Bibles under copyright, accounts,
+# addresses and notes. Copy them into a clone with `cp -an "$MYPRESENTER_LOCAL/." .`
+/data/bibles/*.json
+!/data/bibles/KJV.json
+!/data/bibles/CUVS.json
+/apps/myplan/google-services.json
+/apps/remote/google-services.json
+/apps/*/expo-owner
+/tools/own-server.sh
+/tools/public/local-words.txt
+/notes/

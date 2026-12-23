@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>myPresenter</title>
+  <meta name="description" content="Connect to the booth to preview slides and control live outputs in myPresenter.">
+  <link rel="icon" href="/favicon.ico">
+  <style>
+    html, body { margin: 0; background: #181a1d; }
+    /* Flutter handles these pointer targets. DOM clicks here or on the
+       backdrop underneath it would disconnect the active text input.
+       Keep the semantic actions and keyboard order intact. */
+    [flt-semantics-identifier="mp-clear-search"],
+    [flt-semantics-identifier="mp-search-mode"],
+    [flt-semantics-identifier="mp-search-backdrop"] { pointer-events: none !important; }
+  </style>
+</head>
+<body>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+diff --git a/android/src/main/java/expo/modules/print/PrintPDFRenderTask.kt b/android/src/main/java/expo/modules/print/PrintPDFRenderTask.kt
+--- a/android/src/main/java/expo/modules/print/PrintPDFRenderTask.kt
++++ b/android/src/main/java/expo/modules/print/PrintPDFRenderTask.kt
+@@ -2,12 +2,15 @@
+
+ import android.annotation.SuppressLint
+ import android.content.Context
++import android.os.Handler
++import android.os.Looper
+ import android.os.ParcelFileDescriptor
+ import android.print.PageRange
+ import android.print.PrintAttributes
+ import android.print.PrintDocumentAdapter
+ import android.print.PrintDocumentAdapterLayoutCallback
+ import android.print.PrintDocumentAdapterWriteCallback
++import android.webkit.RenderProcessGoneDetail
+ import android.webkit.WebView
+ import android.webkit.WebViewClient
+ import androidx.annotation.UiThread
+@@ -29,6 +32,31 @@
+   private lateinit var document: PrintDocumentAdapter
+   private var numberOfPages = 0
+
++  // The unattached WebView and its callbacks only reference one another.
++  // Keep this task rooted on the main looper through the PDF write, even
++  // if Android collects garbage while the first page is loading.
++  private val main = Handler(Looper.getMainLooper())
++  private val renderTimeout = Runnable { finish(false) }
++  private var finished = false
++
++  @UiThread
++  private fun finish(success: Boolean) {
++    if (finished) return
++    finished = true
++    main.removeCallbacks(renderTimeout)
++    runCatching { fileDescriptor?.close() }
++    if (!success || fileDescriptor != null) {
++      // A successful system print job still owns its document adapter.
++      main.post { webView.destroy() }
++    }
++    if (success) {
++      callbacks.onRenderFinished(document, if (::outputFile.isInitialized) outputFile else null, numberOfPages)
++    } else {
++      if (::outputFile.isInitialized) outputFile.delete()
++      callbacks.onRenderError(PdfWriteException())
++    }
++  }
++
+   @UiThread
+   fun render(outputFile: File?, fileDescriptor: ParcelFileDescriptor?, callbacks: Callbacks) {
+     this.callbacks = callbacks
+@@ -45,7 +73,12 @@
+     options.textZoom?.let { textZoom ->
+       webView.settings.textZoom = textZoom
+     }
+-    webView.loadDataWithBaseURL(null, html, "text/html; charset=utf-8", "UTF-8", null)
++    main.postDelayed(renderTimeout, 30_000L)
++    try {
++      webView.loadDataWithBaseURL(null, html, "text/html; charset=utf-8", "UTF-8", null)
++    } catch (_: RuntimeException) {
++      finish(false)
++    }
+   }
+
+   private val printAttributes: PrintAttributes
+@@ -86,7 +119,13 @@
+       return false
+     }
+
++    override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
++      finish(false)
++      return true
++    }
++
+     override fun onPageFinished(view: WebView, url: String) {
++      if (finished || ::document.isInitialized) return
+       document = view.createPrintDocumentAdapter("Document")
+       // layout the document with appropriate print attributes
+       document.onLayout(null, printAttributes, null, object : PrintDocumentAdapterLayoutCallback() {}, null)
+@@ -98,19 +137,19 @@
+       if (fileDescriptor != null) {
+         document.onWrite(arrayOf(PageRange.ALL_PAGES), fileDescriptor, null, printDocumentWriteCallback)
+       } else {
+-        callbacks.onRenderFinished(document, null, numberOfPages)
++        finish(true)
+       }
+     }
+   }
+   private val printDocumentWriteCallback: PrintDocumentAdapterWriteCallback = object : PrintDocumentAdapterWriteCallback() {
+     override fun onWriteFinished(pages: Array<PageRange>) {
+       // document and output file are now ready to finish
+-      callbacks.onRenderFinished(document, outputFile, numberOfPages)
++      finish(true)
+     }
+
+-    override fun onWriteFailed(error: CharSequence?) {
+-      callbacks.onRenderError(PdfWriteException())
+-    }
++    override fun onWriteFailed(error: CharSequence?) = finish(false)
++
++    override fun onWriteCancelled() = finish(false)
+   }
+
+   abstract class Callbacks {

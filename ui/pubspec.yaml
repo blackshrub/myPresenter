@@ -1,0 +1,60 @@
+name: mypresenter_ui
+description: "Present lyrics, Scripture, slides and video on Audience, Stage and Broadcast with myPresenter."
+publish_to: 'none'
+# License: GPL-3.0-only, with the additional permission in ../LICENSE-EXCEPTION.md
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.3
+  flutter: ">=3.50.3"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  ffi: ^2.2.0
+  fixnum: ^1.1.1
+  http: ^1.7.0
+  intl: any
+  path_parsing: ^1.1.0
+  protobuf: ^6.1.0
+  qr: ^4.0.1
+  web: ^1.1.2
+  web_socket: ^1.0.1
+
+dev_dependencies:
+  crypto: ^3.0.8
+  flutter_test:
+    sdk: flutter
+  fake_async: any
+  flutter_lints: ^6.0.0
+  integration_test:
+    sdk: flutter
+  # Only for tools/api-codegen --dart (runs protoc-gen-dart from this lock file); never imported.
+  protoc_plugin: ^25.1.0
+
+flutter:
+  generate: true
+  # Same variable typeface as myPlan. Windows prefers its system Segoe UI.
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-latin.ttf
+  assets:
+    - assets/formats/
+    - assets/designs.json
+    - assets/designs/id/
+    - assets/designs/en/
+    - assets/backgrounds/
+    - assets/backgrounds/ready/
+    - assets/backgrounds/pattern/
+    - assets/backgrounds/filter/
+    - assets/backgrounds/style/
+    - assets/backgrounds/symbol/
+    - assets/fonts/OFL.txt
+    # The fonts myPresenter brings. The booth core reads the same folder (renderer/src/text.rs).
+    - assets/fonts/curated/
+    # CanvasKit and Skwasm cannot use the device's Han fonts. Load on demand.
+    - path: assets/fonts/NotoSansSC-Han.woff2
+      platforms: [web]

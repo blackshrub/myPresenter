@@ -1,0 +1,4 @@
+nodeLinker: hoisted
+patchedDependencies:
+  expo-camera@58.0.15: patches/expo-camera@58.0.15.patch
+verifyDepsBeforeRun: false

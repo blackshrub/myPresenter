@@ -1,0 +1,9 @@
+{
+  "name": "mypresenter-brand-tools",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "description": "Renders the brand SVG masters to PNG, .ico and MSIX images (export.mjs).",
+  "scripts": { "export": "node export.mjs" },
+  "dependencies": { "@resvg/resvg-js": "2.6.2" }
+}

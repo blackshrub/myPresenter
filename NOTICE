@@ -1,0 +1,63 @@
+myPresenter
+Copyright (C) 2026 GKBJ Taman Kencana and contributors
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU General
+Public License, version 3 only (SPDX: GPL-3.0-only), as published by the Free Software Foundation. It comes
+without any warranty. See LICENSE for the full text and LICENSE-EXCEPTION.md for the permissions we add under
+section 7 of that licence: the NDI library, the app stores, and the platform libraries of the phone apps.
+
+
+What the licence does not cover
+-------------------------------
+
+Names and logos. "myPresenter", "myPlan", their logos (docs/brand, marketing/assets, the app icons) and the
+name and marks of GKBJ Taman Kencana stay with GKBJ Taman Kencana. As section 7(e) of the licence allows, it
+grants no right to use them as trademarks. You may say that your work is based on myPresenter. Give a changed
+version that you distribute its own name and icon.
+
+Bible texts. data/bibles/KJV.json is the King James Version. It is in the public domain in most countries; in
+the United Kingdom the Crown holds rights in it. data/bibles/CUVS.json is the Chinese Union Version of 1919 in
+simplified characters, in the public domain. Other translations belong to their publishers and are not in this
+repository.
+
+
+Material in this repository under its own terms
+-----------------------------------------------
+
+engine/proto/pp7                   ProPresenter 7 file schema, Copyright (c) 2023 greyshirtguy, MIT
+gateway/qr.js                      jsQR 1.4.0, Cosmo Wolfe, Apache-2.0
+renderer/src/slug.wgsl, slug.rs    port of the Slug reference shaders by Eric Lengyel, MIT OR Apache-2.0
+data/spelling/hunspell/id_ID.*     Indonesian dictionary, LGPL-3.0-only (LGPL-3.0.txt beside it)
+data/spelling/hunspell/en_US.*     English dictionary from SCOWL, terms in README_en_US.txt beside it
+assets/fonts, ui/assets/fonts,     Noto Sans, Noto Sans SC, Inter and 15 more families, SIL Open Font
+marketing/assets/inter.woff2       License 1.1, with their licence files beside them
+assets/licenses                    the notices that NDI asks us to ship
+
+marketing/assets/{audience,stage,broadcast,engine}.webp were made with an image generator for the site of
+myPresenter. The people in them do not exist.
+
+Libraries the program uses
+--------------------------
+
+The lock files (Cargo.lock, pubspec.lock, pnpm-lock.yaml, gateway/requirements.txt) name each library and its
+version. All allow use in a GPL-3.0 program: MIT, Apache-2.0, BSD, ISC, Zlib, Unicode-3.0, CDLA-Permissive-2.0,
+IJG, WTFPL, Unlicense, CC0-1.0 and BlueOak-1.0.0. MPL-2.0 applies to the Rust crates imbl, imbl-sized-chunks,
+spellbook and eotrs and to the Python packages pywebpush and py-vapid; those files stay under MPL-2.0.
+
+Shipped next to the program in the installers
+---------------------------------------------
+
+FFmpeg       shared libraries built without GPL parts, LGPL-2.1-or-later. The build recipes are
+             tools/package/ffmpeg-windows.sh (with dav1d, BSD-2-Clause, and soxr, LGPL-2.1-or-later)
+             and tools/package/macos/dependencies.sh
+pdfium       BSD-3-Clause and Apache-2.0
+libjpeg-turbo  BSD-3-Clause, IJG and Zlib
+QuickJS-ng   MIT
+yt-dlp       a separate program, released into the public domain (Unlicense)
+NDI          the runtime library of Vizrt NDI AB under its own terms. NDI(R) is a registered trademark of
+             Vizrt NDI AB. More at https://ndi.video
+
+The phone apps use the notification and system libraries of Apple and Google under the terms of those companies.
+
+Other names, among them ProPresenter, FreeShow, OBS, vMix, PowerPoint, Canva and Stream Deck, are the
+trademarks of their owners, who have no part in this project.

@@ -1,0 +1,19 @@
+NDI
+
+NDI(R) is a registered trademark of Vizrt NDI AB. https://ndi.video/
+myPresenter is not a product of Vizrt NDI AB, and NDI does not sponsor or endorse it.
+
+myPresenter sends and receives video with the NDI(R) SDK. The file Processing.NDI.Lib.x64.dll in
+this folder is part of the NDI(R) SDK, Copyright (C) 2023-2026 Vizrt NDI AB. All rights reserved.
+Its own third-party notices are in NDI-Processing.NDI.Lib.Licenses.txt.
+NDI SDK licence: http://ndi.link/ndisdk_license
+
+Terms for the NDI parts of this program (NDI SDK licence, section 3d):
+- Do not modify the NDI SDK, the NDI files in this program or any NDI product.
+- Do not reverse engineer, disassemble or recompile them, or the protocols they use, over a
+  network or on this computer, and do not try to.
+- Do not get around any technical limit in them, and do not remove, hide or change any notice
+  or label in them.
+- Vizrt NDI AB and its licensors give no warranty for them, and are not liable for any damage,
+  direct, indirect, incidental or consequential, that comes from using this program.
+- Do not export them in breach of United States export law.

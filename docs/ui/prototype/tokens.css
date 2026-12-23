@@ -1,0 +1,191 @@
+/* myPresenter design tokens, three directions for comparison.
+   A = own system (recommended), B = Fluent 2 as is, C = Material 3 as is.
+   Tally colours (live, next) and the focus ring are product semantics: the same in every direction.
+   Values and their measured contrast are documented in ../design-system.md; tools/check-tokens.mjs
+   reads this file and recomputes every pair. Keep the two in step. */
+
+:root {
+  /* Product semantics, shared by every direction */
+  --live: #df3138;          /* program / on air: filled tag, 3px frame */
+  --on-live: #ffffff;
+  --next: #3fd2a4;          /* preview / standby: what Space sends next */
+  --on-next: #08130f;
+  --warn: #f2b540;          /* attention: icon or tag, never text colour */
+  --on-warn: #1a1300;
+  --err: #ff6b66;           /* fault: icon only; message text stays --text-1 */
+  --ok: #d6d6d6;            /* system health at 100 %: neutral, the gauge's check only (layout v2: green means next) */
+  --focus-outer: #78b0ff;   /* prototype focus and stage diagram detail */
+  --focus-inner: #000000;   /* dark edge around the operator's neutral keyboard focus ring */
+
+  --ts: 1;                  /* Windows text size, set by the app (Flutter textScaler) */
+  --font-mono: "Cascadia Mono", "Cascadia Code", Consolas, "DejaVu Sans Mono", monospace;
+  --font-stage: "Segoe UI Variable Display", "Segoe UI", "Open Sans", system-ui, sans-serif;
+
+  /* 4px grid */
+  --s-1: 2px; --s0: 4px; --s1: 8px; --s2: 12px; --s3: 16px; --s4: 24px; --s5: 32px; --s6: 48px;
+}
+
+/* ---------- A · Own system ---------- */
+:root[data-dir="a"] {
+  --font: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+
+  --bg-mat: #25272b;       /* neutral preview and cue well */
+  --bg-base: #181a1d;      /* window chrome and navigation rails */
+  --bg-panel: #202226;     /* main workspace */
+  --bg-raised: #2b2e32;    /* grouped details and card captions */
+  --bg-control: #34373d;
+  --bg-control-hover: #3c4148;
+  --bg-control-press: #474d56;
+  --stroke-subtle: #34383d;
+  --stroke: #42474e;
+  --stroke-strong: #9198a2; /* boundaries that identify inputs and toggles */
+  --stroke-region: #363a40; /* structural separators */
+  --select: #3c4249;        /* neutral selected surface */
+  --select-stroke: #979faa;
+
+  --text-1: #f0f0f1;        /* anything read during a service */
+  --text-2: #dcdee2;        /* secondary, still >= Lc 75 */
+  --text-3: #b1b6bf;        /* hints, keycaps, placeholders: non-essential */
+  --text-4: #8b9099;        /* disabled */
+
+  --accent: #78b0ff;        /* keyboard focus only (layout v2); selection is --select */
+  --on-accent: #000000;
+  --accent-tint: rgba(120, 176, 255, 0.14);
+
+  --meter: #b1b6bf;         /* output level, normal range: neutral, never green or red */
+  --meter-hot: #f2b540;     /* above -6 dBFS: little headroom left */
+  --meter-track: #34373b;
+
+  --r-control: 7px; --r-card: 10px; --r-overlay: 14px; --r-button: 7px; --r-seg: 7px;
+  /* Heights grow with Windows text size by the growth of one body line, so text never clips (docs/ui/adaptive.md). */
+  --grow: calc(20px * (var(--ts) - 1));
+  --h-control: calc(32px + var(--grow)); --h-control-lg: calc(40px + var(--grow)); --h-row: calc(36px + var(--grow));
+  --h-titlebar: calc(48px + var(--grow)); --h-status: calc(32px + var(--grow));
+  /* The one grid (layout v2): title bar 48, service map 40, every panel header 40, service strip 56. */
+  --h-map: calc(40px + var(--grow)); --h-header: calc(40px + var(--grow)); --h-strip: calc(56px + var(--grow));
+
+  /* Type follows Windows text size (--ts, 1 to 2.25). */
+  --fs-caption: calc(12px * var(--ts)); --lh-caption: calc(16px * var(--ts));
+  /* Four sizes (layout v2): 12, 14, 16, 20. Tile text is body size at medium weight. */
+  --fs-tile: calc(14px * var(--ts)); --lh-tile: calc(20px * var(--ts));
+  --fs-body: calc(14px * var(--ts)); --lh-body: calc(20px * var(--ts));
+  --fs-subtitle: calc(16px * var(--ts)); --lh-subtitle: calc(24px * var(--ts));
+  --fs-title: calc(20px * var(--ts)); --lh-title: calc(28px * var(--ts));
+  --fs-readout: calc(20px * var(--ts)); --lh-readout: calc(28px * var(--ts));
+  --w-regular: 400; --w-medium: 500; --w-strong: 600;
+
+  --dur-instant: 0ms;       /* tally, live frame, keyboard moves */
+  --dur-press: 100ms;       /* release and hover feedback */
+  --dur-menu: 150ms;        /* menus, popovers, tooltips */
+  --dur-dialog: 200ms;      /* dialogs, toasts */
+  --dur-move: 250ms;        /* panel resize, row reorder */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);    /* smooth exponential deceleration */
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+  --ease-move: cubic-bezier(0.55, 0.55, 0, 1);   /* Windows point to point */
+
+  --shadow-tooltip: 0 0 2px rgba(0,0,0,.44), 0 6px 12px rgba(0,0,0,.52);
+  --shadow-flyout: 0 2px 8px rgba(0,0,0,.38), 0 14px 32px rgba(0,0,0,.52);
+  --shadow-dialog: 0 6px 18px rgba(0,0,0,.42), 0 28px 64px rgba(0,0,0,.60);
+  --state-hover: transparent; --state-press: transparent;  /* A uses fill steps, not overlays */
+}
+
+/* ---------- B · Fluent 2 (Windows 11 dark, WinUI values) ---------- */
+:root[data-dir="b"] {
+  --font: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+
+  --bg-mat: #1c1c1c;
+  --bg-base: #202020;       /* SolidBackgroundFillColorBase (Mica fallback) */
+  --bg-panel: #272727;      /* LayerFillColorDefault over base */
+  --bg-raised: #2b2b2b;     /* CardBackgroundFillColorDefault */
+  --bg-control: #2d2d2d;    /* ControlFillColorDefault */
+  --bg-control-hover: #323232;
+  --bg-control-press: #272727;
+  --stroke-subtle: #2e2e2e;
+  --stroke: #383838;
+  --stroke-strong: #9a9a9a; /* ControlStrongStrokeColorDefault */
+
+  --text-1: #ffffff;
+  --text-2: #cfcfcf;        /* TextFillColorSecondary (78.6% white) */
+  --text-3: #9d9d9d;        /* TextFillColorTertiary */
+  --text-4: #717171;        /* TextFillColorDisabled */
+
+  --accent: #60cdff;        /* default Windows accent, dark theme (AccentFillColorDefault) */
+  --on-accent: #000000;
+  --accent-tint: rgba(96, 205, 255, 0.14);
+
+  --r-control: 4px; --r-card: 8px; --r-overlay: 8px; --r-button: 4px; --r-seg: 4px;
+  --h-control: 32px; --h-control-lg: 40px; --h-row: 40px; --h-titlebar: 48px; --h-status: 32px;
+
+  --fs-caption: 12px; --lh-caption: 16px;
+  --fs-tile: 14px; --lh-tile: 20px;
+  --fs-body: 14px; --lh-body: 20px;
+  --fs-subtitle: 20px; --lh-subtitle: 28px;
+  --fs-title: 20px; --lh-title: 28px;
+  --fs-readout: 28px; --lh-readout: 36px;
+  --w-regular: 400; --w-medium: 600; --w-strong: 600;
+
+  --dur-instant: 0ms; --dur-press: 83ms; --dur-menu: 167ms; --dur-dialog: 250ms; --dur-move: 333ms;
+  --ease-out: cubic-bezier(0, 0, 0, 1);
+  --ease-in: cubic-bezier(1, 0, 1, 1);
+  --ease-move: cubic-bezier(0.55, 0.55, 0, 1);
+
+  --shadow-tooltip: 0 0 2px rgba(0,0,0,.24), 0 8px 16px rgba(0,0,0,.28);
+  --shadow-flyout: 0 0 2px rgba(0,0,0,.24), 0 14px 28px rgba(0,0,0,.28);
+  --shadow-dialog: 0 0 8px rgba(0,0,0,.24), 0 32px 64px rgba(0,0,0,.28);
+  --state-hover: transparent; --state-press: transparent;
+}
+
+/* ---------- C · Material 3 (baseline dark scheme, seed #6750A4) ---------- */
+:root[data-dir="c"] {
+  --font: Roboto, "Roboto Flex", "Segoe UI", system-ui, sans-serif;
+  --font-display: Roboto, "Segoe UI", system-ui, sans-serif;
+
+  --bg-mat: #0f0d13;        /* surfaceContainerLowest */
+  --bg-base: #141218;       /* surface */
+  --bg-panel: #1d1b20;      /* surfaceContainerLow */
+  --bg-raised: #211f26;     /* surfaceContainer */
+  --bg-control: #2b2930;    /* surfaceContainerHigh */
+  --bg-control-hover: #2b2930;
+  --bg-control-press: #2b2930;
+  --stroke-subtle: #2b2930;
+  --stroke: #49454f;        /* outlineVariant */
+  --stroke-strong: #938f99; /* outline */
+
+  --text-1: #e6e0e9;        /* onSurface */
+  --text-2: #cac4d0;        /* onSurfaceVariant */
+  --text-3: #938f99;
+  --text-4: #6f6b75;
+
+  --accent: #d0bcff;        /* primary */
+  --on-accent: #381e72;     /* onPrimary */
+  --accent-tint: rgba(208, 188, 255, 0.16);
+
+  --r-control: 4px; --r-card: 12px; --r-overlay: 28px; --r-button: 20px; --r-seg: 20px;
+  --h-control: 40px; --h-control-lg: 48px; --h-row: 56px; --h-titlebar: 64px; --h-status: 32px;
+
+  --fs-caption: 12px; --lh-caption: 16px;
+  --fs-tile: 14px; --lh-tile: 20px;
+  --fs-body: 14px; --lh-body: 20px;
+  --fs-subtitle: 16px; --lh-subtitle: 24px;
+  --fs-title: 22px; --lh-title: 28px;
+  --fs-readout: 32px; --lh-readout: 40px;
+  --w-regular: 400; --w-medium: 500; --w-strong: 500;
+
+  --dur-instant: 0ms; --dur-press: 100ms; --dur-menu: 300ms; --dur-dialog: 500ms; --dur-move: 500ms;
+  --ease-out: cubic-bezier(0.05, 0.7, 0.1, 1);   /* emphasized decelerate */
+  --ease-in: cubic-bezier(0.3, 0, 0.8, 0.15);    /* emphasized accelerate */
+  --ease-move: cubic-bezier(0.2, 0, 0, 1);       /* standard */
+
+  --shadow-tooltip: 0 1px 2px rgba(0,0,0,.3), 0 2px 6px 2px rgba(0,0,0,.15);
+  --shadow-flyout: 0 1px 3px rgba(0,0,0,.3), 0 4px 8px 3px rgba(0,0,0,.15);
+  --shadow-dialog: 0 4px 4px rgba(0,0,0,.3), 0 8px 12px 6px rgba(0,0,0,.15);
+  --state-hover: rgba(230, 224, 233, 0.08);   /* M3 state layers: 8% hover */
+  --state-press: rgba(230, 224, 233, 0.10);   /* 10% pressed and focused */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-press: 0ms; --dur-menu: 0ms; --dur-dialog: 0ms; --dur-move: 0ms; }
+}
+:root[data-motion="reduce"] { --dur-press: 0ms; --dur-menu: 0ms; --dur-dialog: 0ms; --dur-move: 0ms; }

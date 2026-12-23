@@ -1,0 +1,33 @@
+{
+  "title": "myPlan: Worship & Service",
+  "id": {
+    "subtitle": "Rencanakan ibadah bersama",
+    "short": "Susun ibadah bersama tim, dari urutan lagu hingga materi khotbah.",
+    "promo": "Mau mengulang refrein sebelum doa? Atur urutan lagu, tambahkan catatan untuk operator, lalu lihat pratinjau ibadah dari awal sampai akhir.",
+    "keywords": "gereja,liturgi,rundown,pujian,penyembahan,lirik,alkitab,ayat,khotbah,pelayanan,musik,jemaat,doa",
+    "description": "Bait mana yang dinyanyikan setelah doa? Kapan video kesaksian diputar? Di myPlan, pemimpin ibadah, pemusik, pembicara, dan tim multimedia bisa melihat jawabannya di susunan ibadah yang sama.\n\nSusun ibadah minggu ini\nMulai dari templat atau salin ibadah sebelumnya. Pindahkan bagian acara, atur durasinya, dan lihat perkiraan waktu selesai saat susunan berubah.\n\nSiapkan lagu dan bacaan\nCari lagu dari judul atau sepenggal lirik. Pilih urutan bait dan refrein untuk ibadah ini. Tambahkan bacaan Alkitab dan periksa tampilannya sebelum latihan.\n\nLetakkan materi di tempatnya\nLampirkan slide, PDF, gambar, dan video langsung pada bagian yang memerlukannya. Kirim tautan kepada pembicara agar ia bisa menyerahkan materi khotbah. Sisipkan video di antara dua slide dan tulis petunjuk untuk operator.\n\nPeriksa bersama sebelum ibadah\nBuka pratinjau dari awal sampai akhir tanpa mengubah tayangan yang sedang berjalan. Lihat materi yang masih kurang dan bagikan susunan ibadah dalam bentuk PDF.\n\nTerhubung dengan myPresenter\nSetelah komputer presentasi dipasangkan, Anda bisa melanjutkan persiapan saat komputer mati. myPlan menyimpan perubahan di server selama ponsel terhubung ke internet. Saat komputer tersambung kembali, Anda bisa memeriksa materi yang sudah diterima.\n\nUntuk masuk, gunakan nomor HP Indonesia (+62) yang sudah mendapat akses dari admin tim Anda. Pendaftaran mandiri belum tersedia.",
+    "captions": [
+      "Lihat seluruh susunan ibadah",
+      "Atur urutan bait dan refrein",
+      "Siapkan bacaan Alkitab",
+      "Sisipkan video di antara slide",
+      "Periksa materi yang masih kurang",
+      "Bagikan susunan ibadah"
+    ]
+  },
+  "en-US": {
+    "subtitle": "Plan Sunday with your team",
+    "short": "Plan worship together with songs, Scripture, slides and timing in one place.",
+    "promo": "One more chorus before the prayer? Change the song order, leave a cue for the slides team and preview the whole service before rehearsal.",
+    "keywords": "church,liturgy,rundown,setlist,lyrics,bible,scripture,sermon,slides,music,ministry,rehearsal,prayer",
+    "description": "Which verse comes after the prayer? When does the testimony video start? With myPlan, worship leaders, musicians, speakers and presentation volunteers can find the answers in the same order of service.\n\nPlan this week’s service\nStart with a template or copy a previous service. Move items, set their length and see how a change affects the expected finish time.\n\nPrepare songs and readings\nFind a song by its title or a line you remember. Choose the order of verses and choruses for this service. Add a Bible passage and preview the slides before rehearsal.\n\nPut each file where it belongs\nAttach slides, PDFs, images and videos to the part of the service that uses them. Send your speaker a link to share sermon materials. Place a video between two slides and leave a cue for the presentation team.\n\nWalk through the service\nPreview the service from start to finish without changing what the congregation sees. Check for missing materials and share a PDF of the plan with your team.\n\nWork with myPresenter\nOnce you pair the presentation computer, you can keep preparing while it is switched off. With an internet connection, myPlan saves changes on the server. When the computer reconnects, you can check which files it received.\n\nTo sign in, you need an Indonesian mobile number (+62) approved by your team administrator. Self-registration is currently unavailable.",
+    "captions": [
+      "See the whole service",
+      "Set the order of verses and choruses",
+      "Prepare a Scripture reading",
+      "Place a video between slides",
+      "Find missing materials",
+      "Share the order of service"
+    ]
+  }
+}

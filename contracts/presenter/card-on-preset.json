@@ -1,0 +1,39 @@
+[
+  {
+    "name": "A background leaves everything else to the automatic song preset",
+    "preset": {"id": "songs", "name": "Lagu", "lyricDefault": true, "entrance": "ENTRANCE_WORDS", "entranceDurationMs": 900, "textBackdrop": "TEXT_BACKDROP_SOFTEN", "background": "latar:laut-tenang",
+      "directions": [{"screenId": "room", "profile": 3}],
+      "screens": [
+        {"screenId": "room", "foreground": true, "background": true, "messages": true, "design": {"backgroundPath": "church/old.mp4", "pictureFill": true, "minimumTextPercent": 40, "motion": {"entrance": "ENTRANCE_RISE", "durationMs": 400}}},
+        {"screenId": "stream", "foreground": true, "props": true, "design": {"translationAbove": true}}
+      ]},
+    "card": {"look": {"id": "card:1", "directions": [{"screenId": "room", "scene": "latar:lilin-malam"}], "screens": [{"screenId": "room", "foreground": true, "background": true}]}, "own": {"backgrounds": ["room"]}},
+    "look": {"id": "card:1", "name": "Lagu", "textBackdrop": "TEXT_BACKDROP_SOFTEN", "background": "latar:laut-tenang",
+      "directions": [{"screenId": "room", "scene": "latar:lilin-malam"}],
+      "screens": [
+        {"screenId": "room", "foreground": true, "background": true, "messages": true, "design": {"pictureFill": true, "minimumTextPercent": 40}},
+        {"screenId": "stream", "foreground": true, "props": true, "design": {"translationAbove": true}}
+      ]}
+  },
+  {
+    "name": "Another preset keeps its own mood under a background and one slide with its own movement",
+    "preset": {"id": "calm", "name": "Lagu tenang", "entrance": "ENTRANCE_FADE", "directions": [{"screenId": "room", "profile": 3, "scene": "latar:laut-tenang"}],
+      "screens": [{"screenId": "room", "foreground": true, "background": true, "design": {"backgroundColor": [0, 0, 1, 1]}}]},
+    "card": {"look": {"id": "card:2", "directions": [{"screenId": "room", "scene": "latar:lilin-malam"}],
+        "slideMotions": [{"slideId": "verse", "screenId": "room", "motion": {"entrance": "ENTRANCE_LINES"}}],
+        "screens": [{"screenId": "room", "foreground": true, "background": true}]}, "own": {"backgrounds": ["room"]}},
+    "look": {"id": "card:2", "name": "Lagu tenang", "entrance": "ENTRANCE_FADE", "directions": [{"screenId": "room", "profile": 3, "scene": "latar:lilin-malam"}],
+      "slideMotions": [{"slideId": "verse", "screenId": "room", "motion": {"entrance": "ENTRANCE_LINES"}}],
+      "screens": [{"screenId": "room", "foreground": true, "background": true}]}
+  },
+  {
+    "name": "Movement of its own does not hold the background of the preset, and an output the preset lacks is added",
+    "preset": {"id": "calm", "name": "Lagu tenang", "screens": [{"screenId": "room", "foreground": true, "background": false, "design": {"backgroundPath": "church/new.mp4"}}]},
+    "card": {"look": {"id": "card:3", "entrance": "ENTRANCE_LINES", "entranceDurationMs": 700, "screens": [
+        {"screenId": "room", "foreground": true, "background": true, "design": {"motion": {"entrance": "ENTRANCE_OFF"}}},
+        {"screenId": "hall", "foreground": true, "background": true, "design": {"backgroundColor": [1, 0, 0, 1]}}]}, "own": {"backgrounds": ["hall"]}},
+    "look": {"id": "card:3", "name": "Lagu tenang", "entrance": "ENTRANCE_LINES", "entranceDurationMs": 700, "screens": [
+        {"screenId": "room", "foreground": true, "background": false, "design": {"backgroundPath": "church/new.mp4", "motion": {"entrance": "ENTRANCE_OFF"}}},
+        {"screenId": "hall", "foreground": true, "background": true, "design": {"backgroundColor": [1, 0, 0, 1]}}]}
+  }
+]

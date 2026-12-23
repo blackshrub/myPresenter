@@ -1,0 +1,951 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#242930">
+<title>myPresenter · Remote</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%23242930'/%3E%3Cpath fill='%236fc6ac' d='M10 7L27 16H10ZM10 19H34L43 24L34 29H10ZM10 32H27L10 41Z'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{
+ color-scheme:dark;
+ font:100%/1.35 "Segoe UI Variable","Segoe UI",system-ui,sans-serif;
+ --base:#242930;--panel:#303741;--raised:#39424d;--line:#464f5b;
+ --text:#e1e5e9;--muted:#b7c1cd;--live:#de717b;--tally:#a83947;--alert:#ff9ca4;--ink:#102921;--next:#6fc6ac;--time:#e8c884;
+ background:var(--base);color:var(--text);font-variant-numeric:tabular-nums;
+ --settle:cubic-bezier(.22,.8,.24,1);
+}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0;margin:0;touch-action:pinch-zoom;-webkit-user-select:none;user-select:none}
+svg{display:block;width:100%;flex:none}
+button{display:flex;align-items:center;justify-content:center;gap:.6rem;color:var(--text);background:var(--raised);
+ border:1px solid var(--line);border-radius:.85rem;font:inherit;font-weight:600;letter-spacing:-.015em;
+ padding:.6rem .85rem;min-height:44px;min-width:44px;touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button svg{width:1.25em}
+button:active:enabled{filter:brightness(.86)}
+button:focus-visible{outline:2px solid white;outline-offset:2px;box-shadow:0 0 0 3px black}
+button:disabled{cursor:default}
+main{
+ --pad:clamp(14px,4vw,28px);--gap:clamp(12px,2.5vh,26px);
+ width:100%;height:100vh;height:100dvh;overflow:clip;
+ padding:max(12px,env(safe-area-inset-top)) max(var(--pad),env(safe-area-inset-right)) max(var(--pad),env(safe-area-inset-bottom)) max(var(--pad),env(safe-area-inset-left));
+ container-type:inline-size;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:var(--gap)
+}
+header,.row{display:flex;gap:12px;align-items:center;justify-content:space-between;min-width:0}
+#brand{width:clamp(108px,31vw,148px);flex-shrink:1}
+#status{display:flex;gap:.42rem;align-items:center;font-size:.86rem;font-weight:500;color:var(--muted)}
+#status:before,.tally:before{content:"";height:.48rem;aspect-ratio:1;border-radius:50%;flex:none;background:#9198a2}
+.ready #status:before{background:var(--next)}
+.stopped main>header{grid-row:1/-1;display:grid;grid-template-rows:auto 1fr;justify-items:center;justify-content:center}
+.stopped #status{max-width:22em;font-size:1.15rem;text-align:center;text-wrap:balance;color:var(--text)}
+.stopped #status:before,.stopped main>section,.stopped main>nav{display:none}
+header #tools{display:flex;gap:8px}
+#tools button,#close{font-size:.94rem;border-radius:.72rem;min-height:44px}
+#tools button{background:var(--panel);border-color:var(--line)}
+#tools button[aria-pressed=true]{background:#30415b;color:#c5dcff;border-color:#78b0ff}
+#tools #focus{padding:.5rem}
+#focus svg{width:1.35rem}
+#focus[aria-pressed=false] .reduce,#focus[aria-pressed=true] .expand{display:none}
+section{display:grid;align-self:center;min-width:0;min-height:0;gap:var(--gap)}
+#brand,#status{min-width:0}
+body:not(.preview) section{width:min(100%,45rem);justify-self:center}
+#live,#upcoming{min-width:0}
+#label{color:var(--muted);font-weight:600}
+#standby{display:none;font-size:1.08rem;max-width:26em;color:#d0d3da}
+.waiting #standby{display:block}
+.waiting #track,#track:empty{display:none}
+#remoteHome{display:inline-flex;gap:6px;align-items:center;min-height:44px;min-width:44px;
+ color:var(--text);font-weight:600;text-decoration:none}
+#remoteHome svg{width:22px}
+#remoteHome:focus-visible{outline:2px solid var(--next);outline-offset:2px;border-radius:6px}
+.direct:not(.ready) main>nav,.direct:not(.ready) #live,.direct:not(.ready) #status:before{display:none}
+.direct:not(.ready) section{max-width:27rem;max-height:100%;overflow:auto;touch-action:pan-y pinch-zoom}
+.direct:not(.ready) #status{font-size:.875rem}
+.direct.waiting #status:before{display:block;background:var(--next)}
+.direct #standby{line-height:1.5;color:var(--muted)}
+.direct #standby strong{display:block;color:var(--text);font-size:1.85rem;letter-spacing:-.03em;margin:.4rem 0}
+.direct #standby small{font-weight:700;font-size:.82rem;letter-spacing:.04em;color:var(--next)}
+.ready:not(.preview) #label{display:none}
+.ready:not(.preview) #standby{display:block;color:var(--muted);font-size:1rem}
+@media(max-width:23rem){.preview #remoteHome span{display:none}}
+.count{display:flex;align-items:baseline;white-space:nowrap;gap:.14em;line-height:1.08;font-size:clamp(3.3rem,min(25vw,14vh),7.5rem);font-weight:600;letter-spacing:-.045em}
+#total{font-size:.42em;letter-spacing:-.025em;font-weight:500;color:var(--muted)}
+#timer{color:var(--time);font-weight:600;letter-spacing:-.035em;font-size:clamp(1.5rem,6vw,2.1rem);line-height:1.15;white-space:nowrap}
+#timer.over{color:var(--alert)}
+#clock{display:flex;flex-direction:column;align-items:end;gap:2px;margin-left:auto}
+#clockLabel{font-size:.8125rem;font-weight:500;color:var(--muted)}
+#track{margin-top:14px}
+.live-track{height:6px;overflow:hidden;border-radius:3px;background:#40464d}
+.live-fill{height:100%;overflow:hidden;border-radius:inherit;background:var(--next)}
+.live-fill::before{content:"";display:block;height:100%;width:200%;transform:translateX(-50%);
+ background:linear-gradient(90deg,#59beba,#73d3b2 13%,#b9f8da 23%,#73d3b2 33%,#59beba 50%,#73d3b2 63%,#b9f8da 73%,#73d3b2 83%,#59beba)}
+@keyframes live-flow{to{transform:translateX(0)}}
+@keyframes live-glow{
+ 0%,100%{box-shadow:0 0 0 2px rgb(var(--halo)/.12)}
+ 50%{box-shadow:0 0 0 var(--spread) rgb(var(--halo)/.32)}
+}
+@media(prefers-reduced-motion:no-preference) and (forced-colors:none){
+ .live-fill{transition:width .3s var(--settle)}
+ .live-fill::before{animation:live-flow 3.4s linear infinite}
+ #gsegments li[aria-current]::before,.ready .tally::before{--halo:222 113 123;--spread:6px;animation:live-glow 2.5s ease-in-out infinite}
+ .ready .tally::before{--halo:255 241 237;--spread:3px}
+}
+#live .row{margin-bottom:.6rem}
+#number{min-width:0}
+#step{font-size:.94rem;color:#d9dce1;font-weight:550}
+#step:empty{display:none}
+@media(orientation:portrait){
+ .preview #number.long .count{font-size:clamp(28px,9vw,4rem)}
+}
+.tally{display:inline-flex;align-items:center;justify-content:center;gap:.45em;border-radius:.38em;padding:.36em .65em;
+ color:white;background:var(--tally);font-weight:750;font-size:.92rem;line-height:1.15;letter-spacing:.065em;text-transform:uppercase}
+.tally:before{background:currentColor;height:.5em}
+.preview section{height:100%;align-content:center;grid-template-rows:minmax(0,auto) auto;gap:var(--gap)}
+.preview.focused section{grid-template-rows:minmax(0,auto)}
+.preview #live{min-height:0;max-height:100%;display:grid;grid-template-rows:auto minmax(0,auto) auto;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:12px;row-gap:12px}
+.preview #live .row{display:contents}
+.preview #label{display:none}
+.preview .tally{grid-column:1;grid-row:1}
+.preview #number{grid-area:1/2}
+.preview .count{font-size:clamp(2.3rem,min(11vw,6.8vh),4.4rem)}
+.preview #total{font-size:.55em}
+.preview #clock{grid-area:1/3}
+.preview .canvas,.preview #track{grid-column:1/-1}
+.canvas{display:none}
+.preview .canvas{display:grid;place-items:center;aspect-ratio:16/9;width:100%;min-height:0;max-height:100%;align-self:stretch;container-type:size}
+#still{width:min(100%,177.77cqh)}
+.preview #track{margin-top:2px}
+.frame{position:relative;display:grid;place-items:center;aspect-ratio:16/9;overflow:hidden;border-radius:9px;
+ background:var(--base);min-width:0;width:100%;color:var(--muted);text-align:center;font-size:.94rem}
+.frame img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;min-width:0;min-height:0}
+.frame>*{grid-area:1/1}
+.frame span{padding:.5rem}
+#still{box-shadow:0 0 0 3px var(--live);border-radius:10px}
+#upcoming{display:grid;grid-template-columns:1fr 49%;gap:12px;align-items:center;
+ padding:12px 12px 12px 18px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
+#future{display:flex;align-items:center;gap:.44em;font-size:1rem;font-weight:550;color:var(--next)}
+#future svg{width:1.14em}
+#cue{display:block;font-size:clamp(1.25rem,5.8vw,2rem);font-weight:600;letter-spacing:-.025em;margin-top:.2em}
+#nextStep{display:block;font-size:.94rem;color:var(--muted)}
+#thumbnail{min-width:0;min-height:0;padding:0;border:0;background:transparent;border-radius:.5rem}
+#thumbnail .frame{border-radius:.5rem}
+#finish{justify-self:center;color:var(--muted);width:2.4rem}
+#upcoming.finished #future{color:var(--muted)}
+#upcoming.finished #future svg{display:none}
+#upcoming.finished #cue{font-size:1.2rem}
+#upcoming.finished{grid-template-columns:1fr auto;min-height:80px}
+nav{position:relative;display:grid;grid-template-columns:minmax(64px,1fr) 2.4fr;gap:12px;height:clamp(76px,14vh,130px)}
+nav button{font-size:1.12rem;padding-block:0}
+nav button svg{width:1.38em}
+#prev{grid-area:1/1;flex-direction:row-reverse}
+#prev svg{width:1.55em}
+#next{font-size:clamp(1.42rem,6vw,2rem);background:var(--next);color:var(--ink);border:1px solid transparent}
+nav button:disabled:not(.sent),#next:disabled:not(.sent){color:#9198a2;background:var(--panel);border-color:var(--line)}
+
+#notice{position:absolute;left:0;right:0;bottom:calc(100% + 4px);font-size:.875rem;font-weight:550;color:var(--muted);text-align:center}
+#notice:empty{display:none}
+.interrupted .tally{background:#e8c884;color:#242930}
+.interrupted .tally::before,.interrupted #status::before{display:none}
+.interrupted #still{box-shadow:0 0 0 3px #464f5b}
+.interrupted .live-fill::before{animation:none}
+.interrupted #notice{color:#e8c884;background:var(--bg);border-radius:6px}
+#close{background:transparent;border:0;color:#a9cfff}
+dialog{
+ --x:max(10px,env(safe-area-inset-left),env(safe-area-inset-right));
+ --y:max(8px,env(safe-area-inset-top),env(safe-area-inset-bottom));
+ background:var(--base);color:inherit;border:1px solid var(--line);border-radius:1rem;
+ width:min(70rem,100% - 2 * var(--x));max-width:none;height:calc(100vh - 2 * var(--y));
+ height:calc(100dvh - 2 * var(--y));max-height:none;padding:0;overflow:hidden;overscroll-behavior:none;touch-action:pinch-zoom
+}
+dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+dialog::backdrop{background:#050609c9}
+@media (hover:hover) and (pointer:fine){
+ button:enabled:hover:not(:active),.home:hover,#remoteHome:hover{filter:brightness(1.1)}
+}
+@media(prefers-reduced-motion:no-preference){
+ button,.home,#remoteHome,summary{transition:transform 140ms var(--settle),filter 110ms ease-out}
+ :is(button:enabled,.home,#remoteHome,summary):active{transform:scale(.97);transition-duration:70ms}
+ dialog{transition:opacity .15s,transform .15s ease-out,display .15s allow-discrete,overlay .15s allow-discrete}
+ dialog:not([open]){opacity:0;transform:translateY(10px) scale(.985);pointer-events:none}
+ dialog[open]{transition-duration:.22s;transition-timing-function:var(--settle)}
+ @starting-style {dialog[open]{opacity:0;transform:translateY(18px) scale(.975)}}
+ dialog[open]::backdrop{animation:dim-background .18s ease-out}
+ @keyframes dim-background{from{opacity:0}}
+ @keyframes arrive{from{opacity:.18;transform:translateX(var(--from,20px))}}
+ #overview.zooming{animation:inspect-slide .21s var(--settle)}
+ @keyframes inspect-slide{from{opacity:.4;transform:scale(.965)}}
+}
+dialog header,dialog footer{display:flex;align-items:center;background:var(--panel);padding:.25rem .85rem;gap:.6rem}
+#galleryHint{font-size:.85rem;color:var(--muted);margin-top:.18rem}
+dialog footer{justify-content:center;color:var(--muted)}
+dialog footer button{padding:.25rem .8rem}
+dialog footer button:disabled{opacity:.4}
+#range{min-width:min(8rem,40vw);text-align:center}
+h1{margin:0;font-size:1.05rem;letter-spacing:-.02em}
+#overview{display:grid;min-height:0;min-width:0;gap:12px;margin:12px;grid-template-columns:repeat(var(--cols,1),minmax(0,1fr));grid-template-rows:repeat(var(--rows,1),minmax(0,1fr))}
+#overview button{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:5px;min-width:0;min-height:0;padding:0;
+ background:transparent;border:0;border-radius:.48rem;font-size:.92rem;color:#c5cad2;align-content:center;grid-template-columns:minmax(0,1fr)}
+#overview .frame{border-radius:.45rem;font-size:.8rem;min-height:0;height:100%;max-height:100%;aspect-ratio:auto}
+#overview .caption{display:flex;align-items:center;gap:.23rem;justify-content:space-between;flex-wrap:wrap}
+#overview .caption span{font-size:.8rem;line-height:1.25}
+#overview [aria-current] .caption span{background:var(--tally);color:white;letter-spacing:.04em;padding:.14rem .35rem;text-transform:uppercase;border-radius:.27rem}
+#overview [aria-current] .frame{box-shadow:0 0 0 2px var(--live)}
+#overview [data-upcoming] .caption span{color:var(--next)}
+#overview [aria-expanded=true] .caption{justify-content:center;gap:1rem}
+.preview #status{margin-right:auto}
+.focused #upcoming{display:none}
+.focused.preview .count{font-size:clamp(2.6rem,min(14vw,8vh),5.5rem)}
+#prev span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(min-width:38rem) and (orientation:portrait){
+ #prev span{position:static;width:auto;height:auto;clip-path:none}
+ .preview #upcoming{padding:1rem 1rem 1rem 1.5rem}
+ .preview #future,.preview .tally,.preview #step,.preview #nextStep{font-size:1.25rem}
+ .preview #clockLabel{font-size:1rem}
+}
+@media(max-width:38rem),(orientation:landscape){
+ .preview #status{font-size:0;gap:0}
+}
+@media(max-width:23rem),(max-height:670px){
+ main{--gap:12px;--pad:14px}
+ .preview section{gap:16px}
+ .preview #live{column-gap:8px;row-gap:9px}
+ .preview .tally{font-size:clamp(13px,3.8vw,17px);padding:.36em .5em}
+ .preview .count,.focused.preview .count{font-size:clamp(28px,9vw,42px)}
+ #clockLabel{font-size:clamp(13px,3.4vw,16px)}
+ #timer{font-size:clamp(20px,5.6vw,26px)}
+ #tools button,#close{padding:.46rem}
+ #browse span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #step,#nextStep,.preview #future{font-size:clamp(14px,4vw,18px)}
+ #cue,#upcoming.finished #cue{font-size:clamp(18px,5vw,23px)}
+ #future svg{display:none}
+ #upcoming{padding:9px 9px 9px 12px;gap:6px}
+ #next{font-size:clamp(22px,6vw,28px)}
+ nav{height:clamp(64px,12vh,80px)}
+}
+@media(orientation:landscape) and (min-width:480px){
+ main{--pad:14px;--gap:10px;padding-block:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-bottom))}
+ .preview main{
+  --pad:clamp(14px,2.2vw,32px);--gap:clamp(12px,2.4vw,34px);
+  grid-template-columns:minmax(0,1fr) clamp(184px,31vw,460px);
+  grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"live head" "live upcoming" "live nav";
+  align-content:center;row-gap:10px;
+  padding-block:max(var(--pad),env(safe-area-inset-top)) max(var(--pad),env(safe-area-inset-bottom))
+ }
+ .preview section{display:contents}
+ .preview main>header{grid-area:head;gap:8px}
+ .preview #brand{width:min(42%,144px)}
+ .preview #browse span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .preview #live{grid-area:live;height:100%;align-content:center;width:100%;justify-self:center}
+ .preview .count,.focused.preview .count{font-size:clamp(30px,6.4vh,72px)}
+ .preview #upcoming{grid-area:upcoming;align-self:center;min-height:0;max-height:100%;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,auto);padding:12px;gap:12px}
+ .preview #thumbnail{aspect-ratio:16/9;container-type:size;width:100%;max-height:100%;align-self:stretch}
+ .preview #ahead{width:min(100%,177.77cqh)}
+ .preview #upcoming>div{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px}
+ .preview #nextStep:not(:empty){flex-basis:100%}
+ .preview #cue{font-size:clamp(18px,2.3vw,32px);margin:0}
+ .preview nav{grid-area:nav;height:clamp(68px,17vh,144px);gap:8px}
+ .preview #next{font-size:clamp(18px,2.2vw,28px);padding-inline:6px;gap:.3em}
+ .preview #prev{padding-inline:0}
+ .preview #finish{align-self:center}
+ .preview.focused main{grid-template-columns:minmax(0,1fr) clamp(184px,23vw,350px)}
+}
+@media(orientation:landscape) and (max-height:510px) and (min-width:480px){
+ .preview main{--pad:12px;--gap:18px;row-gap:8px}
+ .preview #upcoming{gap:5px;padding:6px 8px;border-radius:10px}
+ .preview #nextStep:not(:empty){flex-basis:auto}
+ .preview #future,.preview #nextStep{font-size:14px}
+ .preview #cue{font-size:16px}
+ .preview #timer{font-size:22px}
+ .preview #step{font-size:14px}
+ .preview #clockLabel{font-size:14px}
+ .preview .count,.focused.preview .count{font-size:30px}
+ .preview #tools svg{width:20px}
+ .preview #tools button{padding:4px}
+ .preview #tools{gap:4px}
+ .preview .tally{font-size:14px}
+}
+@media(max-height:370px){
+ #live .row{margin:0}
+ #track{margin-top:5px}
+ #standby{font-size:1rem}
+ .preview #live{row-gap:7px}
+ .preview nav{height:60px}
+}
+@media(orientation:landscape) and (min-width:760px) and (min-height:620px) and (max-aspect-ratio:8/5){
+ .preview main{grid-template-areas:"head head" "live upcoming" "nav nav";row-gap:20px}
+ .preview main>header{gap:14px}
+ .preview #status{font-size:.9rem;gap:.5em}
+ .preview #browse span,#prev span{position:static;width:auto;height:auto;clip-path:none}
+ .preview.focused #live{grid-column:1/-1}
+ .preview nav{gap:16px;height:clamp(90px,13vh,132px)}
+ .preview #future,.preview .tally,.preview #step,.preview #nextStep{font-size:1.15rem}
+ .preview #clockLabel{font-size:1rem}
+}
+@media(orientation:portrait),(min-height:511px){
+@container (max-width:21.25em){
+ #browse span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #tools button{padding:6px}
+ #tools svg{width:1.2rem}
+ #future svg{display:none}
+ #future,#nextStep{font-size:clamp(14px,4.5vw,18px)}
+ .preview #number{grid-area:2/1/3/3}
+ .preview #clock{grid-area:1/3/3/4}
+ .preview .tally{font-size:clamp(13px,4vw,18px)}
+ .preview .count,.focused.preview .count{font-size:clamp(30px,10vw,42px)}
+ .preview #step{font-size:clamp(14px,4vw,18px)}
+ #clockLabel{font-size:clamp(14px,4vw,18px)}
+ #timer{font-size:clamp(20px,6.5vw,26px)}
+}
+}
+@media(max-height:560px) and (orientation:portrait){
+ .preview main{--gap:8px}
+ .preview nav{height:60px}
+}
+@media(orientation:portrait) and (max-height:610px),(max-width:479px) and (orientation:landscape){
+ .preview main{--gap:9px;--pad:10px;padding-top:max(6px,env(safe-area-inset-top))}
+ .preview #live{row-gap:6px}
+ .preview #number{grid-area:1/2}
+ .preview #clock{grid-area:1/3}
+ .preview .count,.preview #number.long .count,.preview.focused .count{font-size:clamp(22px,7vw,30px)}
+ .preview #timer{font-size:clamp(17px,5.2vw,22px)}
+ .preview .tally{font-size:12px}
+ .preview #upcoming{padding:6px 8px;grid-template-columns:1fr min(45%,22dvh)}
+ .preview nav{height:54px}
+}
+@media(max-height:400px) and (max-width:479px){
+ .preview #upcoming{grid-template-columns:auto 74px}
+ .preview #upcoming>div{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+ .preview #cue{margin:0;font-size:15px}
+ .preview #track{display:none}
+}
+@media(max-height:310px){
+ .preview main{--pad:7px;row-gap:5px}
+ .preview #live{row-gap:5px}
+ .preview #upcoming{gap:4px;padding:4px 6px}
+ .preview #upcoming>div{flex-wrap:nowrap;align-items:center;gap:4px}
+ .preview #upcoming #future,.preview #upcoming #nextStep,.preview #upcoming #cue{font-size:12px}
+ .preview nav,nav{height:48px}
+}
+@media(forced-colors:active){
+ #still,#overview [aria-current] .frame,#tools [aria-pressed=true]{outline:3px solid Highlight}
+ .tally{border:2px solid currentColor}
+ .live-track{outline:1px solid CanvasText}
+ .live-fill::before{background:Highlight;forced-color-adjust:none}
+}
+</style>
+<main>
+  <header>
+    <div id="brand" role="img" aria-label="myPresenter"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-70 -987 7329.5 1277"><g transform="translate(0 -917) scale(31.5) translate(-10 -6)"><path d="M12.958 7.613L25.579 14.498A0.8 0.8 0 0 1 25.196 16L10.8 16A0.8 0.8 0 0 1 10 15.2L10 9.369A2 2 0 0 1 12.958 7.613ZM10.8 19L33.629 19A0.8 0.8 0 0 1 34.012 19.098L39.781 22.244A2 2 0 0 1 39.781 25.756L34.012 28.902A0.8 0.8 0 0 1 33.629 29L10.8 29A0.8 0.8 0 0 1 10 28.2L10 19.8A0.8 0.8 0 0 1 10.8 19ZM10.8 32L25.196 32A0.8 0.8 0 0 1 25.579 33.502L12.958 40.387A2 2 0 0 1 10 38.631L10 32.8A0.8 0.8 0 0 1 10.8 32Z" fill="#f2f2f2" fill-rule="evenodd"/></g><g transform="translate(1642.1 0)"><path d="M44.228759765625 0.0V-496.0H168.2283935546875V-434.02850341796875Q192.2283935546875 -468.6285400390625 231.07125854492188 -488.31427001953125Q269.91412353515625 -508.0 319.685546875 -508.0Q376.37127685546875 -508.0 417.5570068359375 -485.4285583496094Q458.74273681640625 -462.85711669921875 482.28558349609375 -418.7999267578125Q509.599853515625 -460.39996337890625 554.8284301757812 -484.1999816894531Q600.0570068359375 -508.0 654.3712768554688 -508.0Q750.3997802734375 -508.0 802.4712219238281 -450.2143249511719Q854.5426635742188 -392.42864990234375 854.5426635742188 -280.6572265625V0.0H731.314453125V-268.80010986328125Q731.314453125 -334.6002197265625 706.0286865234375 -368.8145446777344Q680.742919921875 -403.02886962890625 628.4571533203125 -403.02886962890625Q576.4856567382812 -403.02886962890625 544.1284484863281 -364.4430847167969Q511.771240234375 -325.8572998046875 511.771240234375 -256.22857666015625V0.0H388.54302978515625V-268.80010986328125Q388.54302978515625 -334.6002197265625 362.48583984375 -368.8145446777344Q336.42864990234375 -403.02886962890625 284.14288330078125 -403.02886962890625Q232.94281005859375 -403.02886962890625 200.58560180664062 -364.4430847167969Q168.2283935546875 -325.8572998046875 168.2283935546875 -256.22857666015625V0.0ZM883.2143201183641 220.0V121.4288330078125H988.9285535168016Q1003.6999768566453 121.4288330078125 1013.4714001964891 117.58596801757812Q1023.2428235363328 113.74310302734375 1032.3571118664108 101.6002197265625Q1041.471400196489 89.45733642578125 1052.385706837114 63.400146484375L1096.871546680864 -34.48583984375L1090.1858167003952 21.3997802734375L873.7286633800828 -496.0H1008.3568372082078L1149.4999036144577 -144.285400390625L1297.0144299816452 -496.0H1429.1854504894577L1164.1282605480515 104.94281005859375Q1147.4425305675827 142.31427001953125 1135.2139539074265 165.27142333984375Q1122.9853772472702 188.22857666015625 1110.8282422375046 199.84286499023438Q1098.671107227739 211.4571533203125 1082.3568372082077 215.72857666015625Q1066.0425671886765 220.0 1041.1854504894577 220.0ZM1458.023836304201 0.0V-700.0H1714.5093099370135Q1798.5950032963885 -700.0 1853.4092733159198 -671.9571533203125Q1908.223543335451 -643.914306640625 1935.1521016850604 -595.4429016113281Q1962.0806600346698 -546.9714965820312 1962.0806600346698 -485.88580322265625Q1962.0806600346698 -429.1143798828125 1935.9235250249042 -380.5286865234375Q1909.7663900151385 -331.9429931640625 1855.0664083256854 -302.3572998046875Q1800.3664266362323 -272.7716064453125 1714.5093099370135 -272.7716064453125H1582.0234700932635V0.0ZM1582.0234700932635 -373.65704345703125H1707.5664998784198Q1775.7380697026385 -373.65704345703125 1805.909547974123 -403.94281005859375Q1836.0810262456073 -434.22857666015625 1836.0810262456073 -485.88580322265625Q1836.0810262456073 -539.228759765625 1805.909547974123 -568.9002380371094Q1775.7380697026385 -598.5717163085938 1707.5664998784198 -598.5717163085938H1582.0234700932635ZM1999.3889253674854 0.0V-496.0H2123.3885591565477V-420.085693359375Q2142.4742525159227 -457.5428466796875 2172.2456758557664 -479.0428466796875Q2202.01709919561 -500.5428466796875 2241.1599824963914 -500.5428466796875H2306.50293903936V-389.57171630859375H2228.760019117485Q2193.360055738579 -389.57171630859375 2169.9029024182664 -370.9145812988281Q2146.445749097954 -352.2574462890625 2134.917154127251 -314.07171630859375Q2123.3885591565477 -275.885986328125 2123.3885591565477 -218.45733642578125V0.0ZM2562.1655038944837 12.0Q2486.7655405155774 12.0 2428.9084238163587 -20.5Q2371.05130711714 -53.0 2338.5084604374524 -110.72857666015625Q2305.965613757765 -168.4571533203125 2305.965613757765 -244.3714599609375Q2305.965613757765 -321.82861328125 2338.0084604374524 -381.3714599609375Q2370.05130711714 -440.914306640625 2428.137000476515 -474.4571533203125Q2486.22269383589 -508.0 2562.622657214796 -508.0Q2636.1655038944837 -508.0 2691.794043933546 -475.8857116699219Q2747.4225839726087 -443.77142333984375 2778.2797006718274 -389.0714416503906Q2809.136817371046 -334.3714599609375 2809.136817371046 -265.88580322265625Q2809.136817371046 -255.88580322265625 2809.136817371046 -243.72866821289062Q2809.136817371046 -231.571533203125 2807.3653940312024 -218.34295654296875H2395.4510873905774V-296.85711669921875H2684.0514902226087Q2681.0514902226087 -347.48583984375 2647.008551990187 -377.3002014160156Q2612.965613757765 -407.11456298828125 2562.708350574171 -407.11456298828125Q2526.1940073124524 -407.11456298828125 2495.293952380812 -390.9716796875Q2464.393897449171 -374.82879638671875 2446.1795724979993 -342.50018310546875Q2427.9652475468274 -310.17156982421875 2427.9652475468274 -260.88580322265625V-232.34295654296875Q2427.9652475468274 -187.7142333984375 2445.636725818312 -155.5570068359375Q2463.308204089796 -123.3997802734375 2493.551124011671 -106.5283203125Q2523.794043933546 -89.6568603515625 2561.39408055464 -89.6568603515625Q2601.194190417921 -89.6568603515625 2628.3942636601087 -107.55691528320312Q2655.594336902296 -125.45697021484375 2669.280066882765 -155.257080078125H2795.136817371046Q2781.5939706913587 -107.94281005859375 2749.122565662062 -70.01425170898438Q2716.651160632765 -32.085693359375 2669.179755603468 -10.0428466796875Q2621.708350574171 12.0 2562.1655038944837 12.0ZM3044.873048669286 12.0Q2947.8445452513174 12.0 2884.7588518919424 -33.514251708984375Q2821.6731585325674 -79.02850341796875 2812.9874285520987 -157.085693359375H2939.987062341161Q2947.2156390013174 -123.51416015625 2976.8442705931143 -103.61410522460938Q3006.472902184911 -83.71405029296875 3049.1873186888174 -83.71405029296875Q3093.615968591161 -83.71405029296875 3117.2874468626455 -100.61410522460938Q3140.95892513413 -117.51416015625 3140.95892513413 -142.6285400390625Q3140.95892513413 -162.3714599609375 3124.5017718138174 -173.7857666015625Q3108.044618493505 -185.2000732421875 3066.530275231786 -190.571533203125Q3050.9302386106924 -193.25726318359375 3027.3445452513174 -197.14297485351562Q3003.7588518919424 -201.0286865234375 2987.387391931005 -204.25726318359375Q2947.9017351927237 -211.80010986328125 2913.744600182958 -229.50009155273438Q2879.5874651731924 -247.2000732421875 2859.016023522802 -277.242919921875Q2838.444581872411 -307.2857666015625 2838.444581872411 -351.742919921875Q2838.444581872411 -417.82861328125 2888.101716882177 -462.914306640625Q2937.7588518919424 -508.0 3030.873048669286 -508.0Q3123.8443621458487 -508.0 3179.4300555052237 -466.82861328125Q3235.0157488645987 -425.6572265625 3242.244325524755 -348.51434326171875H3121.873231774755Q3118.6446551145987 -380.54302978515625 3092.5874651731924 -396.0287780761719Q3066.530275231786 -411.5145263671875 3031.1873186888174 -411.5145263671875Q2991.5872820677237 -411.5145263671875 2969.958650475927 -396.5716247558594Q2948.33001888413 -381.62872314453125 2948.33001888413 -358.97149658203125Q2948.33001888413 -320.428466796875 3016.2730120481924 -308.0570068359375Q3026.1873186888174 -306.82843017578125 3041.7730120481924 -304.32843017578125Q3057.3587054075674 -301.82843017578125 3073.715822106786 -299.32843017578125Q3090.072938806005 -296.82843017578125 3100.5300921263174 -294.82843017578125Q3128.472902184911 -291.0570068359375 3156.1728838743643 -282.1284484863281Q3183.8728655638174 -273.19989013671875 3206.6014422239737 -257.65704345703125Q3229.33001888413 -242.11419677734375 3242.7871722044424 -216.68563842773438Q3256.244325524755 -191.257080078125 3256.244325524755 -153.257080078125Q3256.244325524755 -104.39996337890625 3231.5871905149893 -67.085693359375Q3206.9300555052237 -29.77142333984375 3159.801515466161 -8.885711669921875Q3112.6729754270987 12.0 3044.873048669286 12.0ZM3532.333182609343 12.0Q3456.933219230437 12.0 3399.076102531218 -20.5Q3341.2189858319994 -53.0 3308.676139152312 -110.72857666015625Q3276.1332924726244 -168.4571533203125 3276.1332924726244 -244.3714599609375Q3276.1332924726244 -321.82861328125 3308.176139152312 -381.3714599609375Q3340.2189858319994 -440.914306640625 3398.3046791913744 -474.4571533203125Q3456.3903725507494 -508.0 3532.7903359296556 -508.0Q3606.333182609343 -508.0 3661.9617226484056 -475.8857116699219Q3717.590262687468 -443.77142333984375 3748.447379386687 -389.0714416503906Q3779.3044960859056 -334.3714599609375 3779.3044960859056 -265.88580322265625Q3779.3044960859056 -255.88580322265625 3779.3044960859056 -243.72866821289062Q3779.3044960859056 -231.571533203125 3777.533072746062 -218.34295654296875H3365.618766105437V-296.85711669921875H3654.219168937468Q3651.219168937468 -347.48583984375 3617.1762307050462 -377.3002014160156Q3583.1332924726244 -407.11456298828125 3532.8760292890306 -407.11456298828125Q3496.361686027312 -407.11456298828125 3465.4616310956712 -390.9716796875Q3434.5615761640306 -374.82879638671875 3416.3472512128587 -342.50018310546875Q3398.132926261687 -310.17156982421875 3398.132926261687 -260.88580322265625V-232.34295654296875Q3398.132926261687 -187.7142333984375 3415.8044045331712 -155.5570068359375Q3433.4758828046556 -123.3997802734375 3463.7188027265306 -106.5283203125Q3493.9617226484056 -89.6568603515625 3531.5617592694994 -89.6568603515625Q3571.3618691327806 -89.6568603515625 3598.561942374968 -107.55691528320312Q3625.7620156171556 -125.45697021484375 3639.4477455976244 -155.257080078125H3765.3044960859056Q3751.761649406218 -107.94281005859375 3719.2902443769212 -70.01425170898438Q3686.8188393476244 -32.085693359375 3639.3474343183275 -10.0428466796875Q3591.8760292890306 12.0 3532.333182609343 12.0ZM3830.440748660658 0.0V-496.0H3954.4403824497203V-420.02850341796875Q3978.6689591098766 -460.6285400390625 4020.9689774204235 -484.31427001953125Q4063.2689957309703 -508.0 4119.040419070814 -508.0Q4211.211805789564 -508.0 4261.897535770033 -450.2143249511719Q4312.583265750502 -392.42864990234375 4312.583265750502 -280.6572265625V0.0H4188.583631961439V-268.80010986328125Q4188.583631961439 -334.6002197265625 4161.797865359877 -368.8145446777344Q4135.012098758314 -403.02886962890625 4079.269178836439 -403.02886962890625Q4025.1547989536266 -403.02886962890625 3989.7975907016735 -364.4430847167969Q3954.4403824497203 -325.8572998046875 3954.4403824497203 -256.22857666015625V0.0ZM4569.530345128561 0.0Q4520.730418370748 0.0 4487.287608312155 -11.5428466796875Q4453.844798253561 -23.085693359375 4436.873393224264 -55.757080078125Q4419.901988194967 -88.428466796875 4419.901988194967 -149.771240234375V-392.02886962890625H4334.673411534811V-496.0H4419.901988194967V-627.1998901367188H4543.90162198403V-496.0H4671.844615148092V-392.02886962890625H4543.90162198403V-165.85693359375Q4543.90162198403 -139.88543701171875 4549.015910314108 -126.97113037109375Q4554.130198644186 -114.05682373046875 4568.315928624655 -109.785400390625Q4582.501658605123 -105.51397705078125 4608.016001866842 -105.51397705078125H4667.473155187155V0.0ZM4942.14855610332 12.0Q4866.748592724413 12.0 4808.891476025195 -20.5Q4751.034359325976 -53.0 4718.491512646288 -110.72857666015625Q4685.948665966601 -168.4571533203125 4685.948665966601 -244.3714599609375Q4685.948665966601 -321.82861328125 4717.991512646288 -381.3714599609375Q4750.034359325976 -440.914306640625 4808.120052685351 -474.4571533203125Q4866.205746044726 -508.0 4942.605709423632 -508.0Q5016.14855610332 -508.0 5071.777096142382 -475.8857116699219Q5127.405636181445 -443.77142333984375 5158.262752880663 -389.0714416503906Q5189.119869579882 -334.3714599609375 5189.119869579882 -265.88580322265625Q5189.119869579882 -255.88580322265625 5189.119869579882 -243.72866821289062Q5189.119869579882 -231.571533203125 5187.348446240038 -218.34295654296875H4775.434139599413V-296.85711669921875H5064.034542431445Q5061.034542431445 -347.48583984375 5026.991604199023 -377.3002014160156Q4992.948665966601 -407.11456298828125 4942.691402783007 -407.11456298828125Q4906.177059521288 -407.11456298828125 4875.277004589648 -390.9716796875Q4844.376949658007 -374.82879638671875 4826.162624706835 -342.50018310546875Q4807.948299755663 -310.17156982421875 4807.948299755663 -260.88580322265625V-232.34295654296875Q4807.948299755663 -187.7142333984375 4825.619778027148 -155.5570068359375Q4843.291256298632 -123.3997802734375 4873.534176220507 -106.5283203125Q4903.777096142382 -89.6568603515625 4941.377132763476 -89.6568603515625Q4981.177242626757 -89.6568603515625 5008.377315868945 -107.55691528320312Q5035.577389111132 -125.45697021484375 5049.263119091601 -155.257080078125H5175.119869579882Q5161.577022900195 -107.94281005859375 5129.105617870898 -70.01425170898438Q5096.634212841601 -32.085693359375 5049.162807812304 -10.0428466796875Q5001.691402783007 12.0 4942.14855610332 12.0ZM5240.256122154634 0.0V-496.0H5364.255755943696V-420.085693359375Q5383.341449303071 -457.5428466796875 5413.112872642915 -479.0428466796875Q5442.884295982759 -500.5428466796875 5482.02717928354 -500.5428466796875H5547.370135826509V-389.57171630859375H5469.627215904634Q5434.227252525728 -389.57171630859375 5410.770099205415 -370.9145812988281Q5387.312945885103 -352.2574462890625 5375.7843509143995 -314.07171630859375Q5364.255755943696 -275.885986328125 5364.255755943696 -218.45733642578125V0.0Z" fill="#f2f2f2"/></g></svg></div>
+    <a id="remoteHome" hidden href="/remote/?list"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5L8 12L15 19"/></svg><span></span></a>
+    <span id="status" role="status"></span>
+    <div id="tools" hidden>
+      <button id="browse" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="2" width="6" height="6" rx="1"/><rect x="12" y="2" width="6" height="6" rx="1"/><rect x="2" y="12" width="6" height="6" rx="1"/><rect x="12" y="12" width="6" height="6" rx="1"/></svg><span></span></button>
+      <button id="focus" aria-pressed="false">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path class="expand" d="M9 4H4v5M15 4h5v5M4 15v5h5m6 0h5v-5"/>
+          <path class="reduce" d="M4 9h5V4M15 4v5h5M4 15h5v5M15 20v-5h5"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+  <section>
+    <div id="live">
+      <div class="row">
+        <span id="label">Slide</span>
+        <span id="tally" class="tally" hidden></span>
+        <div id="clock" hidden><span id="clockLabel"></span><span id="timer" role="timer"></span></div>
+      </div>
+      <div id="number" aria-live="polite" aria-atomic="true">
+        <div class="count"><span id="page">—</span><span id="total"></span></div>
+        <div id="step"></div>
+      </div>
+      <div class="canvas"><div class="frame" id="still" hidden></div></div>
+      <div class="live-track" id="track" aria-hidden="true"></div>
+    </div>
+    <div id="upcoming" hidden>
+      <div>
+        <div id="future">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v4a4 4 0 0 0 4 4h10m-4-4 4 4-4 4"/></svg>
+          <span id="futureLabel"></span>
+        </div>
+        <strong id="cue"></strong>
+        <span id="nextStep"></span>
+      </div>
+      <button id="thumbnail" aria-haspopup="dialog"><span class="frame" id="ahead"></span></button>
+      <svg id="finish" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>
+    </div>
+    <div id="standby"></div>
+  </section>
+  <nav>
+    <span id="notice" role="status"></span>
+    <button id="prev" disabled><span></span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12H4m7-7-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button id="next" disabled><span></span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </nav>
+</main>
+<dialog id="gallery" aria-labelledby="title">
+  <header>
+    <div><h1 id="title"></h1><div id="galleryHint"></div></div>
+    <button id="close" autofocus><span></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M5 15L15 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  </header>
+  <div id="overview"></div>
+  <footer>
+    <button id="backPage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+    <span id="range" role="status"></span>
+    <button id="morePage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+  </footer>
+</dialog>
+<script>
+const id = code => document.getElementById(code);
+const languageKey = 'myPresenter.remote.language';
+const en = (() => {
+  try { return localStorage.getItem(languageKey)!=='id'; }
+  catch { return true; }
+})();
+document.documentElement.lang = en ? 'en' : 'id';
+const next = id('next'), prev = id('prev'), statusLine = id('status');
+const track = id('track');
+next.firstElementChild.textContent = en ? 'Next' : 'Lanjut';
+prev.title = prev.firstElementChild.textContent = en ? 'Previous' : 'Sebelumnya';
+const gallery = id('gallery'), browse = id('browse'), overview = id('overview');
+const allSlides = en ? 'All slides' : 'Semua slide';
+browse.title = allSlides;
+id('galleryHint').textContent = en ? 'Select to enlarge without changing the live slide.' : 'Pilih untuk memperbesar tanpa mengubah tayangan.';
+const following = en ? 'Next' : 'Berikutnya';
+const live = en ? 'Live' : 'Tayang';
+id('tally').textContent = live;
+const focusButton = id('focus'), thumbnail = id('thumbnail');
+focusButton.title = en ? 'Focus on the live slide' : 'Fokus pada slide yang tayang';
+focusButton.setAttribute('aria-label',focusButton.title);
+focusButton.onclick = () => {
+  const focused = document.body.classList.toggle('focused');
+  focusButton.setAttribute('aria-pressed',String(focused));
+  focusButton.title = focused ? (en ? 'Show next slide' : 'Tampilkan slide berikutnya') :
+    focusButton.getAttribute('aria-label');
+};
+id('close').firstElementChild.textContent = en ? 'Close' : 'Tutup';
+id('title').textContent = browse.lastElementChild.textContent = allSlides;
+let album = '', labels = [], prefetch, opener;
+// Count only the steps the speaker can reach. Skipped slides keep empty slots.
+function describe(raw) {
+  const pages = raw.split(' ').map(label=>label.split('.')[0]);
+  const counts = new Map();
+  const items = pages.map(page=>{
+    if (!page) return null;
+    const order = (counts.get(page) || 0)+1;
+    counts.set(page,order);
+    return {page,order};
+  });
+  for (const item of items) {
+    if (!item) continue;
+    const count = counts.get(item.page);
+    const step = count > 1 ? item.order+'/'+count : '';
+    item.step = step ? (en ? 'Step ' : 'Langkah ')+step : '';
+    item.name = 'Slide '+item.page+(step ? ', '+item.step : '');
+    item.short = item.page+(step ? ' · '+step : '');
+  }
+  return items;
+}
+function caption(frame, text) {
+  const hint = document.createElement('span');
+  hint.textContent = text;
+  frame.replaceChildren(hint);
+}
+function picture(frame, index) {
+  const url = '/remote/slides/'+album+'/'+index;
+  if (frame.dataset.src === url) return;
+  frame.dataset.src = url;
+  const name = (frame.id === 'still' ? live+' · ' : frame.id === 'ahead' ? following+' · ' : '') + labels[index].name;
+  frame.setAttribute('role','img');
+  frame.setAttribute('aria-label',name);
+  // Keep both previews mounted while the browser decodes the replacement.
+  // A later step, a different album or a disconnect invalidates this load.
+  const valid = () => frame.isConnected && frame.dataset.src === url;
+  const img = new Image();
+  img.alt = '';
+  img.decoding = 'async';
+  if (!frame.id) img.loading = 'lazy';
+  let tries = 0;
+  img.onload = async () => {
+    if (!frame.id) return;
+    try { await img.decode(); } catch { /* onload already succeeded */ }
+    if (!valid()) return;
+    const old = frame.querySelector('img:last-child');
+    if (!old || matchMedia('(prefers-reduced-motion: reduce)').matches || !img.animate) {
+      frame.replaceChildren(img);
+      return;
+    }
+    frame.replaceChildren(old,img);
+    const fade = img.animate([{opacity:0},{opacity:1}], {duration:110,easing:'ease-out'});
+    fade.onfinish = () => old.remove();
+  };
+  if (frame.id) setTimeout(()=>{
+    if (valid() && img.parentElement !== frame)
+      caption(frame, en ? 'Loading preview…' : 'Memuat pratinjau…');
+  },350);
+  img.onerror = () => {
+    if (!valid()) return;
+    if (++tries < 3) {
+      setTimeout(()=>{ if (valid()) img.src = url; }, 900*tries);
+    } else {
+      frame.setAttribute('aria-label',name+' · '+(en ? 'Unavailable' : 'Tidak tersedia'));
+      caption(frame, en ? 'Preview unavailable' : 'Pratinjau tidak tersedia');
+      delete frame.dataset.src;
+    }
+  };
+  if (!frame.id) frame.replaceChildren(img);
+  img.src = url;
+}
+function markSlides() {
+  for (const tile of overview.children) {
+    const index = Number(tile.dataset.index);
+    const badge = index === current.step ? live : index === current.after ? following : '';
+    if (index === current.step) tile.setAttribute('aria-current','step');
+    else tile.removeAttribute('aria-current');
+    tile.lastElementChild.lastElementChild.textContent = badge;
+    tile.toggleAttribute('data-upcoming',index === current.after);
+    tile.setAttribute('aria-label',labels[index].name+(badge ? ', '+badge : ''));
+  }
+}
+function resetPictures() {
+  if (gallery.open) gallery.close();
+  overview.replaceChildren();
+  album = '';
+  labels = [];
+  prefetch = null;
+  for (const frame of [id('still'), id('ahead')]) {
+    frame.replaceChildren();
+    delete frame.dataset.src;
+  }
+  id('step').textContent = '';
+  id('tools').hidden = id('tally').hidden = id('still').hidden = id('upcoming').hidden = true;
+  document.body.classList.remove('preview');
+}
+let videoCue;
+function videoTitle(){
+  const s=videoCue?.duration;
+  return s ? 'Video · '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0') : 'Video';
+}
+function handoff() {
+  return current.handoff ?? (current.page < current.pages);
+}
+function endLabel() {
+  if (handoff()) return en ? 'Wait for operator' : 'Tunggu operator';
+  return en ? 'Last slide' : 'Slide terakhir';
+}
+function showPictures() {
+  if (current.album !== album) resetPictures();
+  if (!current.album || !/^[a-f0-9]{32}$/.test(current.album)) return;
+  if (!album) labels = describe(current.labels);
+  if (!labels[current.step]) return resetPictures();
+  album = current.album;
+  document.body.classList.add('preview');
+  id('tools').hidden = id('tally').hidden = id('still').hidden = id('upcoming').hidden = false;
+  id('step').textContent = labels[current.step].step;
+  picture(id('still'),current.step);
+  const after = current.next && labels[current.after];
+  id('upcoming').classList.toggle('finished',!after);
+  id('futureLabel').textContent = after ? following : videoCue ? (en ? 'Wait for operator' : 'Tunggu operator') :
+    handoff() ? (en ? 'Pause' : 'Jeda') : (en ? 'End' : 'Selesai');
+  id('cue').textContent = after ? 'Slide '+after.page : videoCue ? videoTitle() : endLabel();
+  id('nextStep').textContent = after?.step || '';
+  thumbnail.hidden = focusButton.hidden = !after;
+  if (!after && document.body.classList.contains('focused')) focusButton.click();
+  id('finish').toggleAttribute('hidden',!!after);
+  if (after) {
+    thumbnail.setAttribute('aria-label',(en ? 'Enlarge preview, ' : 'Perbesar pratinjau, ')+after.name);
+    picture(id('ahead'),current.after);
+  } else {
+    id('ahead').replaceChildren();
+    delete id('ahead').dataset.src;
+  }
+  if (gallery.open) markSlides();
+  // The upcoming frame already warms the cache for the next press.
+  // Fetch one extra step at low priority, never on the command socket.
+  const upcoming = after ? labels.findIndex((label,i)=>label && i > current.after) : -1;
+  if (upcoming >= 0) {
+    prefetch = new Image();
+    prefetch.fetchPriority = 'low';
+    prefetch.src = '/remote/slides/'+album+'/'+upcoming;
+  }
+}
+browse.onclick = () => openGallery(browse);
+thumbnail.onclick = () => openGallery(thumbnail);
+// Page the previews locally. Opening, enlarging and paging never cue a slide.
+const backPage = id('backPage'), morePage = id('morePage');
+backPage.setAttribute('aria-label',en ? 'Previous previews' : 'Pratinjau sebelumnya');
+morePage.setAttribute('aria-label',en ? 'Next previews' : 'Pratinjau berikutnya');
+let visibleSlides = [], anchor = 0, enlarged = false, capacity = 1;
+function renderGallery() {
+  if (!gallery.open || !visibleSlides.length) return;
+  id('galleryHint').hidden = enlarged;
+  const focused = document.activeElement.closest('#overview button')?.dataset.index;
+  const unit = parseFloat(getComputedStyle(overview).fontSize);
+  const columns = enlarged ? 1 : Math.max(1,Math.floor((overview.clientWidth+12)/(8.5*unit+12)));
+  const rows = enlarged ? 1 : Math.max(1,Math.floor((overview.clientHeight+12)/
+    ((overview.clientWidth+12)/columns*.5625+2.6*unit)));
+  capacity = columns*rows;
+  const first = anchor - anchor%capacity;
+  const end = Math.min(first+capacity,visibleSlides.length);
+  overview.style.setProperty('--cols',columns);
+  overview.style.setProperty('--rows',rows);
+  const tiles = document.createDocumentFragment();
+  for (let i=first; i<end; i++) {
+    const index = visibleSlides[i], label = labels[index];
+    const tile = document.createElement('button');
+    tile.dataset.index = index;
+    tile.setAttribute('aria-expanded',String(enlarged));
+    const frame = document.createElement('span');
+    frame.className = 'frame';
+    picture(frame,index);
+    const number = document.createElement('span');
+    number.className = 'caption';
+    number.append(label.short,document.createElement('span'));
+    tile.append(frame,number);
+    tile.onclick = ()=>{
+      anchor = i;
+      enlarged = !enlarged;
+      renderGallery();
+      overview.classList.toggle('zooming',enlarged);
+      overview.querySelector('[data-index="'+index+'"]').focus({preventScroll:true});
+    };
+    tiles.append(tile);
+  }
+  overview.replaceChildren(tiles);
+  markSlides();
+  backPage.disabled = first === 0;
+  morePage.disabled = end === visibleSlides.length;
+  morePage.parentElement.hidden = backPage.disabled && morePage.disabled;
+  id('range').textContent = (end === first+1 ? end : (first+1)+'–'+end)+' / '+visibleSlides.length;
+  if (focused) (overview.querySelector('[data-index="'+focused+'"]') || overview.firstElementChild).focus({preventScroll:true});
+}
+function turnPage(step) {
+  anchor = Math.max(0,Math.min(visibleSlides.length-1,anchor-anchor%capacity+step*capacity));
+  renderGallery();
+}
+backPage.onclick = ()=>turnPage(-1);
+morePage.onclick = ()=>turnPage(1);
+gallery.onkeydown = e=>{
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+    e.preventDefault();
+    turnPage(e.key === 'ArrowRight' ? 1 : -1);
+  }
+};
+new ResizeObserver(renderGallery).observe(overview);
+function openGallery(from) {
+  if (!album || gallery.open) return;
+  opener = from;
+  enlarged = from === thumbnail;
+  visibleSlides = labels.flatMap((label,i)=>label ? [i] : []);
+  anchor = Math.max(0,visibleSlides.indexOf(enlarged ? current.after : current.step));
+  gallery.showModal();
+  renderGallery();
+}
+id('close').onclick = ()=>gallery.close();
+gallery.onclick = event=>{
+  if (event.target === gallery) gallery.close();
+};
+gallery.onclose = ()=>{
+  overview.classList.remove('zooming');
+  overview.replaceChildren();
+  if (album) (opener.hidden ? browse : opener).focus({preventScroll:true});
+};
+function position(page, total) {
+  id('number').classList.toggle('long',total >= 100);
+  id('page').textContent = page || '—';
+  id('total').textContent = total ? ' / '+total : '';
+  if (total) fillTrack(track,page,total);
+  else track.replaceChildren();
+}
+function fillTrack(track,value,total) {
+  const fill = track.firstElementChild || track.appendChild(document.createElement('div'));
+  fill.className = 'live-fill';
+  fill.style.width = (100*value/total)+'%';
+}
+statusLine.textContent = en ? 'Connecting…' : 'Menyambung…';
+const web = /^\/[A-Za-z][0-9]{3}\/?$/.test(location.pathname);
+const speaker = web && document.querySelector('main[data-speaker]');
+const key = (!speaker && location.hash.slice(1)) || location.pathname.slice(1,5).toLowerCase();
+if(location.hash)history.replaceState(null,'',location.pathname);
+const home = document.querySelector('main[data-events]');
+const portal = speaker ? speakerPortal(key,en) : null;
+if (web) {
+  if(!speaker)document.body.classList.add('direct');
+  id('brand').hidden = true;
+  const link = id('remoteHome');
+  link.hidden = false;
+  link.title = link.lastElementChild.textContent = en ? 'Back' : 'Kembali';
+  link.setAttribute('aria-label', link.title);
+}
+const device = Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+const endpoint = (location.protocol === 'https:' ? 'wss://' : 'ws://')+location.host+(web?'/remote/step?pulse=1&watch=1':'/step');
+let ws, pending, current, retry, lostAt, joined = false, ended = false, lastPress = -Infinity;
+let noticeDelay, returnFocus;
+function clearPending(){
+  clearTimeout(pending);
+  pending = undefined;
+  clearTimeout(noticeDelay);
+  id('notice').textContent = '';
+  next.classList.remove('sent');
+  prev.classList.remove('sent');
+}
+function interruptConnection(){
+  if (current) {
+    // Keep the decoded frames and the speaker's focus. No tap can cross sockets.
+    next.disabled = prev.disabled = true;
+    clearPending();
+    document.body.classList.add('interrupted');
+    id('tally').textContent = en ? 'Offline' : 'Putus';
+    id('clock').hidden = true;
+    videoCue=null;
+    id('notice').textContent = en ? 'Connection lost. Reconnecting…' : 'Koneksi terputus. Menyambung ulang…';
+  } else {
+    disable();
+    portal?.disconnected();
+  }
+  statusLine.textContent = en ? 'Reconnecting…' : 'Menyambung ulang…';
+}
+function disable(){
+  document.body.classList.remove('interrupted');
+  id('tally').textContent = live;
+  resetPictures();
+  next.disabled = prev.disabled = true;
+  document.body.classList.remove('ready','waiting','stopped');
+  current = returnFocus = null;
+  position(0,0);
+  id('clock').hidden = true;
+  id('label').textContent = 'Slide';
+  clearPending();
+}
+function stop(){
+  ended = true;
+  disable();
+  portal?.closed();
+  clearTimeout(retry);
+  document.body.classList.add('stopped');
+  statusLine.textContent = en ? 'Remote off. Scan a new code.' : 'Remote berhenti. Pindai kode baru.';
+}
+function vibrate(ms) {
+  if (!document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    try { navigator.vibrate?.(ms); } catch {}
+  }
+}
+function connect(){
+ if (ended || ws) return;
+ clearTimeout(retry);
+ const socket = ws = new WebSocket(endpoint);
+ let monitored = false, watching = false, watchAll = false;
+ let silence = web ? setTimeout(lostSignal,12000) : undefined;
+ function lostSignal(){
+   if (ended || ws !== socket) return;
+   socket.onmessage = socket.onclose = null;
+   socket.close();
+   disconnected(1012);
+ }
+ socket.onopen = () => {
+   if (ws !== socket || ended) return;
+   try { socket.send(web ? key+' '+device : key); } catch { lostSignal(); }
+ };
+ socket.onclose = event => disconnected(event.code);
+ function disconnected(code) {
+   clearTimeout(silence);
+   if (ended || ws !== socket) return;
+   ws = undefined;
+   lostAt ??= performance.now();
+   if (!web || code === 1008 || (!joined && code === 1000)) return stop();
+   interruptConnection();
+   if (!document.hidden && navigator.onLine !== false) retry = setTimeout(connect, Math.min(5000, 380 + (performance.now() - lostAt) * .25));
+ }
+ socket.onmessage = ({data}) => {
+  if (ended || ws !== socket) return;
+  let update;
+  try { update=JSON.parse(data); } catch { lostSignal(); return; }
+  if (!update || typeof update!=='object') return;
+  if (update.pulse) {
+    monitored = true;
+    if (update.watch) watchAll = true;
+    if (!watching && !watchAll) return; // The handshake alone is not a confirmed position.
+  }
+  if (update.standby) watching = !!update.progress && !update.stale;
+  else if (update.seq) watching = true;
+  else if (update.videoCue?.playing) watching = false;
+  clearTimeout(silence);
+  if (watchAll || (monitored && watching)) silence = setTimeout(lostSignal,8000);
+  if (update.pulse) return;
+  joined = true;
+  lostAt = null;
+  if (update.standby) {
+    disable();
+    videoCue=null;
+    if(portal)return portal.standby(update.locked,update.video,update);
+    document.body.classList.add('waiting');
+    const code = document.createElement('small'), title = document.createElement('strong');
+    code.textContent = (en ? 'PRESENTATION REMOTE' : 'REMOTE PRESENTASI') + ' · ' + key.toUpperCase();
+    title.textContent = en ? 'Standby' : 'Siaga';
+    id('standby').replaceChildren(code,title,en ?
+      'Previews and controls appear when the operator starts this presentation.' :
+      'Pratinjau dan kontrol akan muncul saat operator menayangkan presentasi ini.');
+    statusLine.textContent = en ? 'Waiting for slides' : 'Menunggu tayangan';
+    return;
+  }
+  if ('videoCue' in update) {
+    videoCue=update.videoCue;
+    if(videoCue?.playing){disable();portal?.standby(true,videoCue);return}
+    if(current && !current.next) {
+      id('futureLabel').textContent=videoCue?(en?'Wait for operator':'Tunggu operator'):(en?'Pause':'Jeda');
+      id('cue').textContent=videoCue?videoTitle():endLabel();
+      statusLine.textContent=(videoCue&&!current.album?videoTitle()+' · ':'')+endLabel();
+    }
+    return;
+  }
+  if ('timer' in update) {
+    const el = id('timer');
+    id('clock').hidden = !update.timer || document.body.classList.contains('interrupted');
+    if (!update.timer) return;
+    const [seconds,running] = update.timer;
+    const left = Math.abs(seconds);
+    const digits = n => String(n).padStart(2,'0');
+    const hours = left >= 3600 ? Math.floor(left/3600)+':' : '';
+    el.classList.toggle('over',seconds < 0);
+    id('clockLabel').textContent = seconds < 0 ? (en ? 'Over time' : 'Lewat waktu') :
+      running ? (en ? 'Time left' : 'Sisa waktu') : (en ? 'Paused' : 'Dijeda');
+    el.textContent = (seconds < 0 ? '−' : '')+hours+digits(Math.floor(left/60)%60)+':'+digits(left%60);
+    return;
+  }
+  if (!Number.isSafeInteger(update.seq) || update.seq < 1 || !Number.isSafeInteger(update.page) ||
+      !Number.isSafeInteger(update.pages) || update.page < 1 || update.page > update.pages) return;
+  if (current && !document.body.classList.contains('interrupted') && update.seq <= current.seq) return;
+  document.body.classList.remove('interrupted');
+  id('tally').textContent = live;
+  document.body.classList.remove('waiting');
+  portal?.live();
+  if (pending && current && update.seq > current.seq) vibrate(12);
+  current = update;
+  id('label').textContent = 'Slide';
+  clearPending();
+  document.body.classList.add('ready');
+  position(current.page,current.pages);
+  showPictures();
+  if (!album) {
+    id('tally').hidden = false;
+    id('standby').textContent = en ? 'The booth is not sending slide previews.' : 'Booth tidak mengirim pratinjau slide.';
+  }
+  statusLine.textContent = current.next ? (en ? 'Connected' : 'Tersambung') : endLabel();
+  next.disabled = !current.next;
+  prev.disabled = !current.prev;
+  if (returnFocus && document.activeElement === document.body) {
+    const target = returnFocus.disabled ? (returnFocus === next ? prev : next) : returnFocus;
+    if (!target.disabled) target.focus({preventScroll:true});
+  }
+  returnFocus = null;
+ };
+}
+if(home) speakerPortal('',en);
+else if(portal) portal.start(connect);
+else connect();
+// Discard the old socket before opening another. Never replay a step whose
+// acknowledgement was lost, even if the new socket starts at a lower sequence.
+function reconnect(){
+  if (home || ended) return;
+  const old = ws;
+  ws = undefined;
+  clearTimeout(retry);
+  old?.close();
+  if (!web) return stop();
+  interruptConnection();
+  if (!document.hidden && navigator.onLine !== false) connect();
+}
+if (web && !home) {
+  const changed = () => { if (joined || lostAt != null) reconnect(); };
+  window.addEventListener('offline',changed);
+  window.addEventListener('online',changed);
+  document.addEventListener('visibilitychange',() => {
+    if (document.hidden && current) reconnect();
+    else if (!document.hidden && !ws) changed();
+  });
+}
+function step(event){
+  if (pending || document.hidden || !current || event.currentTarget.disabled || ws?.readyState !== 1 || performance.now()-lastPress < 210) return;
+  lastPress = performance.now();
+  if (event.currentTarget.matches(':focus-visible')) returnFocus = event.currentTarget;
+  for (const button of [next,prev]) {
+    if (!button.disabled) button.classList.add('sent');
+    button.disabled = true;
+  }
+  noticeDelay = setTimeout(()=>{ id('notice').textContent = en ? 'Waiting for booth…' : 'Menunggu booth…'; },900);
+  const socket = ws;
+  try { socket.send(event.currentTarget.id+' '+current.seq); }
+  catch { return reconnect(); }
+  pending = setTimeout(() => { if (ws === socket) reconnect(); },2400);
+}
+// Space activates on release. The booth may already have changed slides.
+// Holding Enter must not take another step after the first one is confirmed.
+for (const button of [next,prev]) {
+  let spaceSlide;
+  button.onkeydown = e => {
+    if (e.key !== ' ' && e.key !== 'Enter') return;
+    if (e.repeat) e.preventDefault();
+    else if (e.key === ' ') spaceSlide = current;
+  };
+  button.onkeyup = e => {
+    if (e.key !== ' ') return;
+    if (spaceSlide !== current) e.preventDefault();
+    spaceSlide = null;
+  };
+  button.onclick = step;
+}
+if (window.PointerEvent) {
+  let press;
+  for (const button of [next,prev]) {
+    button.onpointerdown = e => {
+      press = e.isPrimary && !button.disabled ? {button, id:e.pointerId, slide:current, x:e.clientX, y:e.clientY} : null;
+    };
+    button.onpointermove = e => {
+      if (e.pointerType === 'touch' && press?.id === e.pointerId && Math.hypot(e.clientX-press.x,e.clientY-press.y)>14) press = null;
+    };
+    button.onpointercancel = () => { press = null; };
+    button.onpointerup = e => {
+      if (e.pointerType !== 'touch') return;
+      const start = press;
+      press = null;
+      if (start?.id === e.pointerId && start.button === button && start.slide === current &&
+          button.contains(document.elementFromPoint(e.clientX, e.clientY))) step(e);
+    };
+    button.onclick = e => {
+      // Keyboard and assistive activation have no pointer press. Touch
+      // already sent on release. Mouse and pen must stay on the same slide.
+      if (!e.detail) return step(e);
+      if (e.pointerType === 'touch') return;
+      const start = press;
+      press = null;
+      if (start?.button === button && start.slide === current) step(e);
+    };
+  }
+}
+window.addEventListener('pagehide',()=>{
+  ended = true;
+  disable();
+  clearTimeout(retry);
+  if (web && ws?.readyState === 1) ws.send('leave');
+  ws?.close();
+  ws = undefined;
+});
+// Only a Web address can reconnect. A LAN QR expires with its socket.
+window.addEventListener('pageshow', event=>{
+  if (!event.persisted || home) return;
+  if (!web) return stop();
+  ended = false;
+  statusLine.textContent = en ? 'Reconnecting…' : 'Menyambung ulang…';
+  if(portal)location.reload();else connect();
+  stayAwake();
+});
+// Keep the screen awake when the browser supports it. The remote works without it.
+async function stayAwake(){
+  if (!home && !ended && document.visibilityState === 'visible') {
+    try { await navigator.wakeLock?.request('screen'); } catch {}
+  }
+}
+document.addEventListener('visibilitychange',stayAwake);
+stayAwake();
+</script>
+</html>

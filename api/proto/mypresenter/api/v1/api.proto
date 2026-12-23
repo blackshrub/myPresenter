@@ -1,0 +1,3059 @@
+// myPresenter API: what the core and its clients (Flutter operator UI, browsers, external tools)
+// say to each other over one WebSocket. Binary protobuf frames, or the canonical proto3 JSON form of
+// the same messages in text frames.
+//
+// Versioning (the rules external tools can rely on):
+// - Hello carries the client's protocol major and minor. The server accepts a client whose major
+//   equals its own; the minor may differ in either direction.
+// - Within a major, changes are additive only: new fields, messages, oneof cases and enum values.
+//   Field numbers and names are never reused or renamed. Removing or changing meaning needs a new
+//   major (and a new package, mypresenter.api.v2).
+// - Clients ignore fields, oneof cases and enum values they do not know.
+// - JSON form: proto3 canonical JSON: lowerCamelCase field names, enum values as their names,
+//   64-bit integers as strings, absent fields mean default values.
+syntax = "proto3";
+package mypresenter.api.v1;
+
+// ---------------------------------------------------------------- envelopes
+
+message ClientMessage {
+  oneof msg {
+    Hello hello = 1;     // must be the first frame; its frame type (binary or text) picks the format
+    Request request = 2;
+    Authenticate authenticate = 3;  // the answer to an AuthChallenge
+  }
+}
+
+message ServerMessage {
+  oneof msg {
+    Welcome welcome = 1;
+    Response response = 2;
+    Event event = 3;
+    Telemetry telemetry = 4;
+    Snapshot snapshot = 5;
+    AuthChallenge auth_challenge = 6;
+    HelpAnswer help = 7;  // the in-app assistant's answer, streamed to the client that asked
+    WebPreviewFrame web_preview_frame = 8;  // bounded preview pixels from the booth bridge
+    DeckProgress deck_progress = 9; // only to the requester (1.54+). The response confirms completion.
+  }
+}
+
+message DeckProgress {
+  uint64 request_id = 1;
+  enum Phase {
+    CHECKING = 0;
+    DOWNLOADING = 1;
+    RENDERING = 2;
+    SAVING = 3;
+    CANVA_QUEUED = 4;
+    CANVA_LINK = 5;
+    CANVA_OPENING = 6;
+    CANVA_SLIDES = 7;
+    CANVA_MEDIA = 8;
+    CANVA_FINISHING = 9;
+    DRIVE_CHECK = 10;
+    DRIVE_RECEIVE = 11; // completed and total are bytes
+  }
+  Phase phase = 2;
+  string family = 3;
+  uint32 completed = 4;  // rendered slide images
+  uint32 total = 5;
+  uint32 canva_steps = 6; // saved click states, including the initial state on each page (1.56+)
+}
+
+// Sent after Hello instead of Welcome when the core asks for its token (clients on other computers;
+// clients on the core's own PC are not asked). The client answers with Authenticate, where
+//   response = base64(sha256(base64(sha256(token + salt)) + challenge))
+// (standard base64 with padding, sha256 over UTF-8), as obs-websocket 5 does: the token never crosses
+// the network. A wrong answer gets ERROR_CODE_UNAUTHORIZED and the connection closes.
+message AuthChallenge {
+  string salt = 1;
+  string challenge = 2;
+}
+
+message Authenticate {
+  string response = 1;
+}
+
+message Hello {
+  uint32 protocol_major = 1;
+  uint32 protocol_minor = 2;
+  string client = 3;            // free text for logs, e.g. "operator-ui", "stage-browser"
+  string resume_session = 4;    // session from an earlier Welcome; empty for a fresh start
+  uint64 resume_after_seq = 5;  // the last event seq this client applied
+  bool telemetry = 6;           // false: responses and events only
+}
+
+message Welcome {
+  uint32 protocol_major = 1;
+  uint32 protocol_minor = 2;
+  string session = 3;  // changes whenever the core restarts
+  uint64 seq = 4;      // latest event seq when this connection started
+  bool resumed = 5;    // true: the missed events follow; false: a Snapshot follows
+  bool read_only = 6;  // set on monitoring connections by the booth bridge
+  bool web_previews = 7;  // the bridge can return bounded JPEG frames for SetPreviews
+}
+
+message Request {
+  uint64 id = 1;  // chosen by the client, echoed in the Response
+  oneof body {
+    ListPresentations list_presentations = 10;
+    GetPresentation get_presentation = 11;
+    GetPlaylists get_playlists = 12;
+    EditPresentation edit_presentation = 20;
+    EditPlaylist edit_playlist = 21;
+    LiveCommand live = 30;
+    GetSetup get_setup = 40;        // this computer's settings, audio devices, displays, NDI
+    SetSettings set_settings = 41;  // only from the core's own computer
+    NewToken new_token = 42;        // only from the core's own computer; programs elsewhere using the old one are disconnected
+    PlayTestTone play_test_tone = 43;  // 1 kHz at -18 dBFS for 2 s through the audio device only; answers Done
+    ListBibles list_bibles = 44;
+    LookupScripture lookup_scripture = 45;  // "Yoh 3:16-18", "1 Kor 13", "Mzm 23; 24:1"
+    SearchScripture search_scripture = 46;  // verses with every word, accents ignored
+    MakeScripture make_scripture = 47;      // a scripture presentation saved in a library; answers with it (PresentationDoc)
+    SetPreviews set_previews = 48;          // only from the core's own computer; answers PreviewsInfo
+    GetSuggestions get_suggestions = 49;    // spelling suggestions for one presentation; answers Suggestions
+    ProposeSong propose_song = 50;          // pasted lyrics as a song, not saved; answers SongProposal
+    SearchLibrary search_library = 51;      // titles and every lyric line; answers LibraryHits
+    CheckPlaylist check_playlist = 52;      // every slide of a playlist through the renderer, offscreen; answers PlaylistCheck
+    RenameLook rename_look = 53;            // the look and every slide that switches to it, in one step; answers Done
+    AskHelp ask_help = 54;                  // a question to the in-app assistant; answers Done, then HelpAnswer messages to this client
+    Diagnose diagnose = 55;                 // the emergency checks for one symptom, on the core's live state; answers Diagnosis
+    ImportDeck import_deck = 56;            // a PDF or PPTX on the core's computer into a library; answers DeckImported
+    IdentifyDisplays identify_displays = 57;      // only from the core's own computer; refused while anything is on air; answers Done
+    ImportProPresenter import_propresenter = 58;  // only from the core's own computer; answers ImportReport
+    GetLooks get_looks = 59;                      // answers LookList
+    ApplyUpdate apply_update = 60;          // only from the core's own computer; answers Done, then the program restarts
+    AllowNdi allow_ndi = 61;                // only from the core's own computer; answers Done while Windows asks for an administrator
+    CheckForUpdates check_for_updates = 64; // only from the core's own computer; answers Done, then GetSetup's update shows the check
+    EditLook edit_look = 62;                      // a look's layers per screen and its options, on air at once; answers Done
+    string test_signal = 97; // local booth only, named NDI screen, off air in OBS Preview
+    GetHealth get_health = 70;              // system health: myPresenter, vMix and OBS agree; answers HealthReport
+    ApplyFixes apply_fixes = 71;            // only from the core's own computer: fixes the operator approved; answers HealthReport
+    UndoFix undo_fix = 72;                  // only from the core's own computer; answers HealthReport
+    RenameStageLayout rename_stage_layout = 63;   // the stage layout and everything that names it, in one step; answers Done
+    RestoreBackup restore_backup = 65;            // only from the core's own computer; the library in a backup, live; answers ImportReport
+    EditStageLayout edit_stage_layout = 66;       // a stage layout's size, background and elements, on the stage screens at once; answers Done
+    GetUsage get_usage = 67;                      // where each look and stage layout applies, and the fonts the library names; answers Usage
+    FitText fit_text = 68;                        // a look's slides measured in a text box with the real fonts; answers TextFit
+    EditTemplate edit_template = 73;              // creates, replaces or deletes a template; answers Done (id, revision)
+    EditRundown edit_rundown = 74;                // creates (from a template), replaces or deletes a rundown; answers Done (id, revision)
+    GetDisplayPresets get_display_presets = 75;   // answers DisplayPresetList
+    EditDisplayPreset edit_display_preset = 76;   // Apply (or Undo) of the preset editor's draft: look rows and stage layout in one step; answers Done
+    RenameDisplayPreset rename_display_preset = 77;  // the look and the stage layout of that name, and everything naming them; answers Done
+    ImportMedia import_media = 78;                // a picture or video on the core's computer copied into the imports' media folder; answers Done (id: the copy's path)
+    ListMedia list_media = 79;                    // media from this library, including imports; only on the core computer
+    FitSavedLyrics fit_saved_lyrics = 80;         // preview additional slide breaks or apply them to a saved song
+    MediaPosterRequest media_poster = 81;         // a still from a local video for the library
+    CheckPlaylist check_rundown_files = 82;       // file presence only, no renderer; answers PlaylistCheck
+    Empty get_plan_sync = 98; // 1.68, read-only file activity for operators
+    Empty get_booth_access = 83;                  // local operator only
+    SetBoothAccess set_booth_access = 84;          // local operator only
+    CheckLyrics check_lyrics = 85;                 // review an existing song without editing it
+    DuplicateDisplayPreset duplicate_display_preset = 86;
+    PlanAttachmentCard list_plan_attachments = 87;   // omit item_id for all saved cards in this document (1.29+)
+    ImportPlanAttachment import_plan_attachment = 88; // local operator only; does not edit the card
+    SetMediaCollection set_media_collection = 89;    // label existing shelf assets; local operator only
+    PublishPlanAttachment publish_plan_attachment = 93; // legacy clients only, now rejected. Files come from myPlan.
+    DeckPhone deck_phone = 95; // since 1.52. One phone for this client and live deck visit. Done.id holds the pairing link.
+    GetDeckPage get_deck_page = 96; // 1.56. Off-air PowerPoint layers for the selected page only.
+    RenderOutput render_output = 94; // render an editor draft off air, with the booth's fonts and output geometry
+    Empty disconnect_laptop = 99; // 1.75. Ends the speaker's laptop connection; its page can connect again.
+    InspectMusicLink inspect_music_link = 100; // 1.76. Answered with MusicLink
+    FontSamples font_samples = 101; // 1.77. Answered with FontSamplePictures
+    EditBackground edit_background = 102; // 1.84. Saves or deletes a background the church made, on the screens that show it at once; answers Done (id)
+    RenderBackground render_background = 103; // 1.84. Answered with BackgroundPicture
+  }
+}
+
+message Response {
+  uint64 id = 1;
+  oneof result {
+    Done done = 2;
+    PresentationList presentations = 3;
+    PresentationDoc presentation = 4;
+    PlaylistList playlists = 5;
+    SetupInfo setup = 6;  // answers GetSetup, SetSettings and NewToken
+    BibleList bibles = 7;
+    Scripture scripture = 8;
+    ScriptureHits scripture_hits = 9;
+    PreviewsInfo previews = 10;
+    Suggestions suggestions = 11;
+    SongProposal song_proposal = 12;
+    LibraryHits library_hits = 13;
+    PlaylistCheck playlist_check = 14;
+    Error error = 15;
+    Diagnosis diagnosis = 16;
+    DeckImported deck_imported = 17;
+    LookList looks = 18;
+    ImportReport import_report = 19;
+    HealthReport health = 20;  // answers GetHealth, ApplyFixes and UndoFix
+    Usage usage = 21;
+    TextFit text_fit = 22;
+    DisplayPresetList display_presets = 23;
+    MediaShelf media_shelf = 24;
+    MediaPoster media_poster = 25;
+    BoothAccess booth_access = 26;
+    LyricReview lyric_review = 27;
+    PlanAttachmentList plan_attachments = 28;
+    OutputPicture output_picture = 29;
+    DeckPagePreview deck_page = 30;
+    CanvaMediaPreview canva_media = 31;
+    PlanSync plan_sync = 32;
+    MusicLink music_link = 40; // 1.76
+    FontSamplePictures font_samples = 41; // 1.77
+    BackgroundPicture background_picture = 42; // 1.84
+  }
+}
+
+message SetBoothAccess {
+  optional bool enabled = 1;
+  optional string name = 2;
+  optional string passcode = 3; // legacy writes are rejected
+  optional bool browser_control = 4; // authorize one explicitly requested browser operator session
+  optional string disconnect_device = 5; // local only, send alone
+}
+message BoothAccess {
+  bool enabled = 1;
+  string access_id = 2;
+  string name = 3;
+  string passcode = 4;
+  bool connected = 5;
+  repeated BoothAccessEntry entries = 6;
+  bool browser_control = 7;
+  bool browser_operating = 8;
+  repeated BoothDevice devices = 9;
+}
+message BoothDevice {
+  string id = 1; // revocation handle scoped to this booth, never a credential
+  string source = 2;
+  string name = 3;
+  string device = 4;
+  uint64 time = 5; // granted at, in Unix seconds
+}
+message BoothAccessEntry {
+  uint64 time = 1; // seconds since Unix epoch
+  string source = 2; // myplan or mypresenter_web
+  string device = 3;
+  string ip = 4;
+  string location = 5; // approximate location when supplied by the gateway
+}
+
+message ListMedia {}
+message MediaPosterRequest {
+  string path = 1;
+  bool motion = 2;
+  uint32 start_ms = 3; // sample the same range as the card, without starting playback
+  optional uint32 end_ms = 4;
+  bool preserve_alpha = 5; // return a PNG for a segment logo
+}
+message MediaPoster {
+  bytes jpeg = 1;
+  optional double duration = 2; // seconds, when the container reports it
+  repeated bytes motion_frames = 3; // silent preview: 12 frames/s for ranges up to 1 s, otherwise a 6 frames/s gallery sample
+  uint32 width = 4;
+  uint32 height = 5;
+  string codec = 6;
+  bool has_audio_track = 7;
+  uint64 file_bytes = 8;
+  bytes png = 9; // instead of jpeg for a logo preview
+}
+message MediaShelf {
+  repeated MediaAsset assets = 1;
+  repeated MediaAsset music = 2; // soundtrack imports and tracks already in the audio library
+}
+message SetMediaCollection {
+  repeated string paths = 1;
+  string collection = 2; // empty removes the assets from the collection
+}
+message MediaAsset {
+  string path = 1;
+  string name = 2;
+  bool video = 3;
+  bool missing = 4;
+  bool background = 5;
+  string collection = 6;
+  // Since 1.37. A visual asset can be in both lists. Older cores only set background.
+  bool foreground = 7;
+}
+
+// Queue metadata is not a receipt. Only ListPlanAttachments contains usable files.
+message PlanSync {
+  repeated PlanTransfer files = 1;
+  bool connected = 2;
+  bool paused = 3;
+}
+message PlanTransfer {
+  string document_id = 1;
+  string item_id = 2;
+  string name = 3;
+  string id = 4;
+  string version = 5;
+  uint32 bytes = 6;
+  uint32 transferred = 7;
+  bool outgoing = 8; // managed original from this booth
+  bool selected = 9; // myPlan has reserved the placeholder
+  bool received = 10; // file verified, still waiting for placement
+  bool retrying = 11;
+  bool active = 12;
+  uint32 count = 13; // files remaining for this card or direction
+}
+
+message PlanAttachmentCard {
+  string document_id = 1;
+  string item_id = 2;
+}
+message PlanAttachment {
+  string id = 1;
+  string version = 2;
+  string name = 3;
+  string mime = 4;
+  uint64 bytes = 5;
+  string item_id = 6; // owner of the file in a document-wide list
+  string presentation_id = 7; // edited in place by this booth
+}
+message PlanAttachmentList { repeated PlanAttachment files = 1; }
+message ImportPlanAttachment {
+  PlanAttachmentCard card = 1;
+  string attachment_id = 2;
+  string version = 3;
+  // 1.59: a single deck from verified images on this card, in playing order.
+  // Only id and version are accepted, never file paths or client metadata.
+  repeated PlanAttachment image_slides = 4;
+  string image_title = 5;
+}
+message PublishPlanAttachment {
+  PlanAttachmentCard card = 1;
+  string path = 2;
+}
+
+// ---------------------------------------------------------------- this computer (first run, Settings)
+
+// ---------------------------------------------------------------- previews
+
+// Live pictures of outputs for the operator's monitors, written by the core into shared memory on its
+// own computer (no pixel crosses the socket). Each SetPreviews replaces the client's earlier one; the
+// pictures stop when it sends an empty one or disconnects. A preview whose screen, kind and size are
+// unchanged keeps its name, so a client can resend freely (to move the Next monitor, for instance).
+//
+// Layout of each shared block, little-endian:
+//   0  u32 magic 0x5650504D ("MPPV")   4  u32 version (1)
+//   8  u32 width                       12 u32 height
+//   16 u32 stride (bytes per row)      20 u32 format (1: RGBA8, sRGB-encoded, opaque)
+//   24 u32 slots (3)                   28 u32 header bytes (64): slot i starts at header + i * stride * height
+//   32 u64 sequence: frames written so far, 0 before the first; frame n is in slot (n - 1) % slots
+// The core writes a frame into the next slot, then stores the sequence (release). A reader loads the
+// sequence (acquire), copies slot (s - 1) % slots, then loads it again: when it moved on by slots - 1
+// or more, the core may have written into that slot meanwhile and the copy is dropped. The core never
+// waits for a reader: a slow reader just misses frames.
+message SetPreviews {
+  repeated PreviewRequest previews = 1; // a Web client: three at most, since 1.78 four
+}
+message PreviewRequest {
+  string screen_id = 1;
+  repeated LiveCommand next = 2;  // set: the screen as these commands would leave it (the Next monitor), drawn offscreen
+  uint32 width = 3;               // the box the picture fits in; the screen's aspect is kept
+  uint32 height = 4;
+  float max_fps = 5;              // 0: every output frame
+}
+message PreviewsInfo {
+  repeated PreviewInfo previews = 1;  // in the order asked; an empty name: that screen is not drawn on this computer
+}
+message PreviewInfo {
+  string name = 1;  // Windows: a named file mapping (OpenFileMappingW); Linux: a file path (/proc/<pid>/fd/<n>)
+  uint32 width = 2;
+  uint32 height = 3;
+  uint32 stride = 4;
+  uint32 format = 5;
+  uint32 slots = 6;
+  uint32 header_bytes = 7;
+}
+
+// Only on a negotiated Web preview connection. Name is the stream id from PreviewInfo.
+message WebPreviewFrame {
+  string name = 1;
+  bytes jpeg = 2;
+}
+
+// ---------------------------------------------------------------- Bibles
+
+message ListBibles {}
+message BibleInfo {
+  string abbreviation = 1;  // "TB", "TB2", "BIMK", "NIV", ...
+  string name = 2;
+  string language = 3;      // "id", "en", "zh"
+  string copyright = 4;
+  uint32 books = 5;         // 66, or 27 for a New Testament
+}
+message BibleList {
+  repeated BibleInfo bibles = 1;  // empty while the Bibles still load at start
+}
+message LookupScripture {
+  string bible = 1;      // abbreviation
+  string reference = 2;
+}
+message Verse {
+  string book = 1;
+  uint32 chapter = 2;
+  uint32 verse = 3;
+  string text = 4;
+}
+message Scripture {
+  string label = 1;      // "Yohanes 3:16-18" (several passages joined with "; ")
+  string bible = 2;
+  repeated Verse verses = 3;
+}
+message SearchScripture {
+  string bible = 1;
+  string query = 2;
+  uint32 limit = 3;      // 0: 50
+}
+message ScriptureHit {
+  string label = 1;      // "Yohanes 3:16"
+  string reference = 2;  // with Indonesian book names, to pass to LookupScripture or MakeScripture
+  string text = 3;
+}
+message ScriptureHits {
+  repeated ScriptureHit hits = 1;
+}
+message MakeScripture {
+  string bible = 1;
+  string reference = 2;
+  string library = 3;            // empty: "Ayat"
+  bool verse_numbers = 4;
+  uint32 max_chars = 5;          // a longer verse is split over slides; 0: 260
+  bool translation_in_reference = 6;
+  bool fit_outputs = 7;       // measure the passage in the booth's active output styles
+  bool preview = 8;           // return slides without storing the passage
+  uint32 slide_parts = 9;     // one verse on 1 to 12 slides, zero follows fit_outputs
+}
+
+// Pasted lyrics made into a song the way the library's songs look, without saving it. Sections come from
+// labels (Verse, Bait, Chorus, Reff, Ref, Bridge ... with a number, a colon or brackets), else from
+// blank-line blocks, and a block that comes back is one group played again (named Chorus when it has no
+// label). Every section is cut into slides of lines_per_slide lines. The text passes the spelling net.
+message ProposeSong {
+  string text = 1;
+  string name = 2;              // empty: the first lyric line
+  string library = 3;           // empty: "Song"; the text box style comes from this library's songs
+  uint32 lines_per_slide = 4;   // 0: 2, the church's house style
+  bool auto_reflow = 5;         // use the actual booth text boxes; lines_per_slide is for manual mode
+  bool report_section_issues = 6;  // return a source line in SongProposal for an unresolved repeat
+  bool reuse_with_item_order = 7; // allow a saved song and an override for this rundown item
+  bool check_references = 8;     // run the same review as CheckLyrics before this draft can be saved
+  bool review_only = 9;         // keep the entered wording
+}
+message SongProposal {
+  Presentation presentation = 1;        // absent until section issues are resolved; can refer to a saved song
+  repeated Correction corrections = 2;  // what the spelling net changed in the pasted text
+  repeated LyricFitIssue fit_issues = 3;
+  SongSectionIssue section_issue = 4;
+  uint64 base_revision = 5;  // for a preview of changes to a saved song
+  repeated LyricSplit splits = 6;
+  repeated string item_group_order = 7;
+  LyricReview review = 8;
+  bool authored_breaks = 9;
+}
+message CheckLyrics {
+  string presentation_id = 1;
+  bool skip_wording = 2;
+  bool skip_sections = 3;
+  Presentation draft = 4; // check the input as authored. Do not store it.
+}
+enum LyricReferenceStatus {
+  LYRIC_REFERENCE_STATUS_UNSPECIFIED = 0;
+  LYRIC_REFERENCE_STATUS_MATCHED = 1;
+  LYRIC_REFERENCE_STATUS_NO_MATCH = 2;
+  LYRIC_REFERENCE_STATUS_UNAVAILABLE = 3;
+}
+message LyricReview {
+  repeated Correction suggestions = 1;
+  LyricReferenceStatus status = 2;
+  uint64 base_revision = 3;
+  repeated LyricSectionRename section_renames = 4;
+}
+message LyricSectionRename { string group_id = 1; string before = 2; string after = 3; }
+message LyricFitIssue {
+  string group_id = 1;
+  string screen = 2;
+}
+message FitSavedLyrics {
+  string presentation_id = 1;
+  uint64 base_revision = 2;  // zero previews; to apply, send the revision from the preview
+  repeated LyricSplit splits = 3;  // the break positions accepted in that preview
+  Presentation draft = 4; // preview only, with the same fit as a stored song
+}
+message LyricSplit {
+  string slide_id = 1;
+  repeated uint32 offsets = 2;  // byte positions of the whitespace at which to split
+}
+message SongSectionIssue {
+  uint32 line = 1;  // one-based line in the pasted text
+  string heading = 2;
+  bool ambiguous = 3;  // multiple sections match; otherwise no sections match
+  bool too_many_repeats = 4;
+  uint32 times = 5;
+  repeated SongSectionChoice choices = 6;
+}
+message SongSectionChoice { string reference = 1; string first_line = 2; }
+
+// ---------------------------------------------------------------- library search
+
+// Case, accents, apostrophes and hyphens are ignored, so "sgala" finds "s'gala" and "setia mu" finds
+// "setia-Mu". A query matches a title or the text of one slide (its lines joined by spaces).
+message SearchLibrary {
+  string query = 1;    // empty: every presentation of the library, by name
+  string library = 2;  // "Song", "Ayat" ...; empty: every library
+  uint32 limit = 3;    // 0: 200
+}
+message LibraryHit {
+  string id = 1;
+  string name = 2;
+  string library = 3;
+  uint32 slides = 4;
+  string line = 5;   // the lyric line the match starts in; the first line when the title matched
+  bool title = 6;    // the title matched
+  uint32 rank = 7;   // 0 the title is the query, 1 starts with it, 2 holds it, 3 a slide does, 4 every word somewhere in the title or one slide
+}
+message LibraryHits {
+  repeated LibraryHit hits = 1;  // by rank, then by name
+  uint32 total = 2;              // matches before the limit
+}
+
+// ---------------------------------------------------------------- in-app help
+
+// The assistant answers from the user guide (docs/guide) and a small live context the core adds (what is
+// on air, the playlist, problems it sees). It never runs anything: changes come back as a HelpProposal,
+// checked against the library, which the operator approves with a click; the UI then sends each action's
+// ordinary request. A new proposal has a new id, so one approval covers exactly the actions it showed.
+message AskHelp {
+  uint64 ask_id = 1;              // chosen by the client, echoed in every HelpAnswer
+  string question = 2;
+  repeated HelpTurn history = 3;  // earlier turns of this conversation, oldest first
+  string language = 4;            // the UI language, "en" or "id"; the answer follows the question's language
+  string workspace = 5;           // "show", "plan" or "edit"
+  string status_line = 6;         // the status line's last message, as shown
+  string symptom = 7;             // asked from Emergency after no local check explained this symptom
+}
+message HelpTurn {
+  bool assistant = 1;
+  string text = 2;
+}
+message HelpAnswer {
+  uint64 ask_id = 1;
+  string text = 2;             // more answer text, to append
+  bool restart = 3;            // drop the text so far: it is written again to follow the writing rules
+  bool done = 4;               // the last message for this ask
+  HelpProposal proposal = 5;   // with done: changes the operator may approve
+  HelpProblem problem = 6;     // with done: why there is no answer
+  HelpUsage usage = 7;         // with done
+}
+enum HelpProblem {
+  HELP_PROBLEM_NONE = 0;
+  HELP_PROBLEM_NO_KEY = 1;        // no Anthropic key on this computer
+  HELP_PROBLEM_OFFLINE = 2;       // the model could not be reached
+  HELP_PROBLEM_RATE_LIMITED = 3;  // more than 20 questions in a minute from this computer
+  HELP_PROBLEM_BUSY = 4;          // the model service is overloaded (429, 529)
+  HELP_PROBLEM_KEY_REJECTED = 5;  // 401 or 403
+  HELP_PROBLEM_FAILED = 6;        // any other failure
+}
+message HelpUsage {
+  uint32 first_text_ms = 1;  // from the question to the first answer text
+  uint32 total_ms = 2;
+  uint32 input_tokens = 3;
+  uint32 cache_read_tokens = 4;
+  uint32 cache_write_tokens = 5;
+  uint32 output_tokens = 6;
+  double cost_usd = 7;
+  uint32 rounds = 8;         // model calls, read-only tool rounds and a rewrite included
+  bool rewritten = 9;        // the first text broke a hard writing rule and was written again
+}
+message HelpProposal {
+  string id = 1;
+  repeated HelpAction actions = 2;
+}
+enum HelpActionKind {
+  HELP_ACTION_KIND_UNSPECIFIED = 0;
+  HELP_ACTION_KIND_SET_LOOK = 1;
+  HELP_ACTION_KIND_SET_STAGE_LAYOUT = 2;
+  HELP_ACTION_KIND_ADD_SCRIPTURE = 3;
+  HELP_ACTION_KIND_ADD_ITEM = 4;
+  HELP_ACTION_KIND_MOVE_ITEM = 5;
+  HELP_ACTION_KIND_REMOVE_ITEM = 6;
+  HELP_ACTION_KIND_ACCEPT_SPELLING = 7;
+  HELP_ACTION_KIND_REJECT_SPELLING = 8;
+  HELP_ACTION_KIND_SET_TEXT = 9;
+  HELP_ACTION_KIND_SET_SETTING = 10;
+  HELP_ACTION_KIND_START_TIMER = 11;
+  HELP_ACTION_KIND_RESET_TIMER = 12;
+  HELP_ACTION_KIND_STAGE_MESSAGE = 13;
+  HELP_ACTION_KIND_SHOW_SLIDE = 14;   // emergency fixes only: the slide that was cleared, again
+  HELP_ACTION_KIND_UNDO = 15;         // emergency fixes only: Ctrl+Z
+  HELP_ACTION_KIND_PREVIOUS = 16;     // emergency fixes only: the slide before
+  HELP_ACTION_KIND_AUTO_LOOK = 17;    // emergency fixes only: the look follows the slides again (Auto)
+  HELP_ACTION_KIND_AUTO_STAGE_LAYOUT = 18;  // emergency fixes only: a stage screen follows the slides again
+  HELP_ACTION_KIND_SET_DISPLAY_PRESET = 19;   // replaces SET_LOOK: the preset on every screen
+  HELP_ACTION_KIND_AUTO_DISPLAY_PRESET = 20;  // emergency fixes only; replaces AUTO_LOOK
+}
+message HelpAction {
+  HelpActionKind kind = 1;
+  string name = 2;      // what the action names: look, layout, timer, presentation, setting
+  string target = 3;    // the stage screen, the rundown, the passage, or the words before a change
+  string text = 4;      // new text, message or setting value
+  uint32 position = 5;  // slide number or rundown position, 1-based; 0: none
+  bool live = 6;        // changes what is on the screens now
+  bool destructive = 7; // removes something: needs a second confirmation
+  bool restart = 8;     // a setting that applies at the next start
+  // What the UI sends when the operator approves: exactly one of these.
+  LiveCommand live_command = 10;
+  EditPlaylist edit_playlist = 11;
+  EditPresentation edit_presentation = 12;
+  Settings settings = 13;
+  string scripture = 14;  // a passage reference: the UI's Bible path (inserted after the live item, cued)
+  EditRundown edit_rundown = 15;  // ADD_ITEM, MOVE_ITEM, REMOVE_ITEM (replaces edit_playlist)
+}
+
+// Emergency: deterministic checks on the core's live state, in milliseconds, before any model.
+message Diagnose {
+  HelpSymptom symptom = 1;
+}
+enum HelpSymptom {
+  HELP_SYMPTOM_UNSPECIFIED = 0;
+  HELP_SYMPTOM_BLACK = 1;        // the screen is empty or black
+  HELP_SYMPTOM_LYRICS = 2;       // lyrics do not show on the LED or on YouTube
+  HELP_SYMPTOM_SOUND = 3;        // no sound
+  HELP_SYMPTOM_WRONG_SLIDE = 4;  // the wrong slide is on air
+  HELP_SYMPTOM_STAGE = 5;        // the stage screen shows nothing
+  HELP_SYMPTOM_FROZEN = 6;       // the app does not respond
+}
+message Diagnosis {
+  repeated HelpCause causes = 1;  // most likely first; empty: no local check explains the symptom
+}
+enum HelpCauseKind {
+  HELP_CAUSE_KIND_UNSPECIFIED = 0;
+  HELP_CAUSE_KIND_SLIDE_CLEARED = 1;    // name: presentation; number: slide (1-based)
+  HELP_CAUSE_KIND_NOTHING_ON_AIR = 2;
+  HELP_CAUSE_KIND_LOOK_HIDES = 3;       // name: look; detail: the screens it hides slides on
+  HELP_CAUSE_KIND_NO_RECEIVER = 4;      // name: screen
+  HELP_CAUSE_KIND_NOT_ON_PROGRAM = 5;   // name: screen (vMix reports tally and it is not on program)
+  HELP_CAUSE_KIND_NO_DEVICE = 6;        // no audio device is set up
+  HELP_CAUSE_KIND_DEVICE_MISSING = 7;   // name: device
+  HELP_CAUSE_KIND_GAIN_LOW = 8;         // number: gain in dB
+  HELP_CAUSE_KIND_AUDIO_CLEARED = 9;    // the last clear stopped the sound
+  HELP_CAUSE_KIND_NOTHING_SOUNDING = 10;
+  HELP_CAUSE_KIND_ON_AIR = 11;          // name: presentation; number: slide; detail: its first line
+  HELP_CAUSE_KIND_STAGE_EMPTY = 12;     // name: layout; detail: stage screen
+  HELP_CAUSE_KIND_NO_STAGE = 13;        // this computer has no stage screen
+  HELP_CAUSE_KIND_LAYOUT_CLEARED = 14;  // detail: stage screen; the screen shows no layout
+}
+message HelpCause {
+  HelpCauseKind kind = 1;
+  string name = 2;
+  string detail = 3;
+  int32 number = 4;
+  HelpProposal fix = 5;  // absent when a person must fix it
+}
+
+// ---------------------------------------------------------------- pre-service check
+
+// Plays the playlist through a copy of the show, slide by slide in each item's arrangement (looks,
+// backgrounds and props as they would be on air), and measures each slide with the renderer on a
+// thread of its own: the live outputs are not touched. Disabled slides are skipped, as Next skips them.
+message CheckPlaylist {
+  string playlist_id = 1;  // a rundown id (or a playlist id); findings' `item` is its index in playing order across segments
+  bool background = 2;     // wait for idle outputs and yield to live playback
+}
+message PlaylistCheck {
+  string playlist_id = 1;
+  uint64 revision = 2;      // the playlist revision checked
+  repeated CheckFinding findings = 3;  // in playlist order
+  uint32 slides = 4;        // slides measured
+  uint32 milliseconds = 5;
+}
+message CheckFinding {
+  CheckKind kind = 1;
+  uint32 item = 2;            // playlist item index
+  string presentation_id = 3;
+  string slide_id = 4;        // empty: the whole item
+  uint32 slide = 5;           // index in the item's playing order
+  string screen = 6;          // the screen it concerns ("Broadcast")
+  string text = 7;            // the line that wraps, the missing file, the font, the prop
+  float value = 8;            // measured: lines shown, pixels outside, percent hidden, APCA Lc
+  float limit = 9;            // what the check allows
+  double at = 10;             // seconds into the background video where contrast is lowest
+  string segment_id = 12; // the affected segment when the file belongs to its media
+  repeated uint32 slides = 11;  // a deck's missing font: the slide numbers in the deck that use it
+}
+enum CheckKind {
+  CHECK_KIND_UNSPECIFIED = 0;
+  CHECK_KIND_LOWER_THIRD_WRAP = 1;   // an authored line breaks into more lines on a themed screen (the Broadcast lower third)
+  CHECK_KIND_OUTSIDE_SAFE_AREA = 2;  // text outside this screen's margins (default 5 %)
+  CHECK_KIND_UNDER_LED_MASK = 3;     // text under a prop on air that masks the LED wall
+  CHECK_KIND_LOW_CONTRAST = 4;       // the text's edge against what is under it, APCA Lc of the worst tenth
+  CHECK_KIND_MEDIA_MISSING = 5;      // a picture or video the slides use is not on this computer
+  CHECK_KIND_FONT_MISSING = 6;       // a font the slides use is not on this computer; their lines are not measured
+  CHECK_KIND_DECK_MAY_DIFFER = 7;    // an imported deck drawn by our renderer, not the speaker's program; text names the file
+  CHECK_KIND_STAGE_SCREEN_MISSING = 8;  // a stage layout on air shows an output this computer does not have (text: the layout); screen: what it shows instead, empty: nothing
+  CHECK_KIND_MEDIA_DECODE = 9;      // the file exists but cannot produce a picture
+  CHECK_KIND_MEDIA_RANGE = 10;      // the selected range falls outside the video
+  CHECK_KIND_COUNTDOWN_START = 11;  // this segment needs the service start time
+  CHECK_KIND_TEXT_FLOOR = 12; // even the specified minimum text size overflows
+  CHECK_KIND_LYRICS_UNCHECKED = 13; // 1.72. the song was added without the online lyric check (text: its name)
+  CHECK_KIND_MUSIC_DOWNLOADING = 14; // 1.76. a segment's YouTube songs are still downloading (value: songs here, limit: songs of links)
+  CHECK_KIND_MUSIC_FAILED = 15;      // 1.76. a YouTube song did not download; the booth tries again (text: its title, else its link)
+}
+
+// A speaker's deck into a library. The path is on the core's computer: Plan runs there.
+message ImportDeck {
+  string path = 1;     // .pdf or .pptx
+  string library = 2;  // the library it goes into
+  // 1.49. Re-render a booth-owned source as a new, independent deck.
+  // Path must be empty. Text edits require an exact paragraph match.
+  string source_id = 3;
+  repeated FontChange fonts = 4;
+  repeated ParagraphChange paragraphs = 5;
+  string canva_url = 6; // public viewer only, never a path or a source for repairs
+  bool refresh_canva = 7; // 1.53. Use only source_id. The booth holds the public link.
+  repeated DeckMove moves = 8; // 1.56. Applied in PowerPoint slide coordinates.
+  uint64 source_revision = 9;
+  // Starting revision of an in-place editing session. source_revision
+  // always identifies the latest confirmed write. Zero retains legacy import.
+  uint64 edit_base = 10;
+  repeated DeckInsert inserts = 11;
+  repeated DeckRemoval removals = 12;
+  PlanAttachmentCard edit_card = 13;
+  repeated DeckPageEdit page_edits = 15; // 1.61. In-place PPTX corrections.
+  repeated DeckStyle styles = 16;
+  string edit_session = 17; // 1.63. Welcome.session at editor open. Required for in-place writes.
+  string drive_url = 14; // 1.60. A public file link. Only the gateway holds the Drive key.
+}
+
+// Empty strings retain the original effect. Overrides preserve click order.
+message DeckPageEdit {
+  uint32 page = 1;
+  optional bool alpha = 2;
+  string transition = 3;
+  string effect = 4;
+}
+message DeckStyle {
+  uint32 page = 1;
+  uint32 element = 2;
+  optional bool bold = 3;
+  optional bool italic = 4;
+  optional uint32 rgb = 5;
+  optional float size = 6;
+}
+
+message DeckInsert {
+  uint32 page = 1;
+  string text = 2;
+  repeated float rect = 3;
+  float size = 4; // pixels, at full slide resolution
+  bool light = 5;
+  optional uint32 rectangle_rgb = 6;
+}
+message DeckRemoval {
+  uint32 page = 1;
+  uint32 element = 2;
+}
+
+message DeckMove {
+  uint32 page = 1; // one-based in the current presentation order
+  uint32 element = 2; // stable index in the cached source page
+  repeated float rect = 3; // x, y, width, height in page pixels
+}
+message GetDeckPage {
+  ImportDeck changes = 1; // booth-owned source ID, revision and pending text/font changes
+  uint32 page = 2;
+}
+message DeckPagePreview {
+  repeated float size = 1;
+  repeated float background = 2;
+  repeated DeckLayer layers = 3; // in drawing order
+  bool alpha = 4;
+  uint32 animations = 5;
+  uint32 videos = 6;
+  uint32 audio = 7;
+  repeated string issues = 8;
+  string transition = 9;
+}
+message DeckLayer {
+  uint32 element = 1;
+  string label = 2;
+  repeated float rect = 3;
+  bytes png = 4; // transparent, contains no media path or original file
+  enum Kind {
+    TEXT = 0;
+    PICTURE = 1;
+    SHAPE = 2;
+    BACKGROUND = 3;
+  }
+  Kind kind = 5;
+  bool removable = 6;
+  bool bold = 7;
+  bool italic = 8;
+  uint32 rgb = 9;
+  float font_size = 10;
+  repeated uint32 paragraphs = 11;
+}
+message FontChange {
+  string family = 1;
+  string replacement = 2;
+}
+message ParagraphChange {
+  uint32 page = 1;       // from 1
+  uint32 paragraph = 2;  // from 0
+  string original = 3;
+  string replacement = 4;
+}
+
+// A picture or video added to a rundown or as a background (Edit): the file is copied next to the
+// imported decks, so the library never points into Downloads or a USB stick.
+message ImportMedia {
+  string path = 1;
+  bool background = 2;
+  bool music = 3; // a soundtrack, never a picture on the media shelf
+  // 1.60. A public Drive link is mutually exclusive with a local path or music.
+  string drive_url = 4;
+  string drive_kind = 5; // media, image, video. Reject a mismatched source before download.
+  // A public Canva link returns a preview. Only an explicit selection creates media.
+  string canva_url = 6;
+  string canva_package = 7;
+  uint32 canva_page = 8;
+  bool canva_video = 9;
+  // 1.75. A picture or video myPresenter on the Web sent to the gateway (POST /access/media) for the
+  // library, not for a card. The booth fetches it once. Only background may be set with it.
+  string upload = 10;
+}
+
+message CanvaMediaPreview {
+  string id = 1;
+  string name = 2;
+  repeated CanvaMediaPage pages = 3;
+}
+
+message CanvaMediaPage {
+  bytes thumbnail = 1;
+  bool motion = 2;
+  bool audio = 3;
+  uint32 millis = 4;
+}
+
+message DeckImported {
+  string presentation_id = 1;
+  uint64 revision = 2;
+  uint32 slides = 3;
+  DeckImport deck = 4;
+  repeated string embedded_fonts = 5;  // fonts the file carries, used inside myPresenter only
+  uint32 canva_pages = 6;  // multiple clicks can belong to a single page
+  uint32 canva_clips = 7;
+  bool plan_pending = 8;
+  bool plan_conflict = 9;
+  uint32 pptx_pages = 10; // physical pages, slides counts all addressable steps
+  uint32 pptx_transitions = 11; // authored transitions between physical pages
+}
+
+message GetSetup {}
+message SetSettings {
+  Settings settings = 1;  // the whole set; api.token is ignored (use NewToken)
+}
+message NewToken {}
+message PlayTestTone {}
+
+message SetupInfo {
+  Settings settings = 1;                     // api.token is filled only for clients on the core's own computer
+  repeated AudioDeviceInfo audio_devices = 2;
+  repeated DisplayInfo displays = 3;
+  bool ndi_available = 4;                    // the NDI runtime is installed and loaded
+  repeated string restart_needed = 5;        // always empty: every setting applies while running (kept for older clients)
+  bool help_key = 6;                         // the Anthropic key for Help ("myPresenter/anthropic") is on this computer; the key itself is never sent
+  repeated KindChoice auto_learned = 7;      // what the library's slides choose per kind, before this computer's choices
+  string propresenter = 8;                   // a ProPresenter folder found on this computer (Documents\ProPresenter); empty: none
+  uint32 propresenter_presentations = 9;     // presentations in its libraries
+  repeated OutputScreen screens_in_use = 10; // the outputs now: settings.screens, else the library's
+  string listening = 11;                     // where the API listens now, e.g. 127.0.0.1:4710
+  repeated BackupFile backups = 12;          // the library's backups in the backup folder, newest first
+  UpdateState update = 20;
+  bool ndi_firewall = 21;                    // Windows Firewall lets NDI receivers on the network in (AllowNdi adds the rule)
+  bool test_library_available = 22;          // a local tester may import the church's test library from the internal feed
+}
+
+message BackupFile {
+  string path = 1;
+  uint64 bytes = 2;
+  int64 time_ms = 3;  // when it was made (Unix ms)
+}
+
+// Replaces the library with the one in a backup while running. The library before it is backed up
+// first; what is on air stays until it leaves. Refused when the core runs from a library file.
+message RestoreBackup {
+  string path = 1;  // one of SetupInfo.backups
+  // Instead of a backup: the copy of the church library for testers, downloaded from the update feed
+  // (test-library/) and checked first. Refused in a copy built without the feed.
+  bool test_library = 2;
+}
+
+// Restarts into the downloaded update on any day. The booth checks the
+// operator's decision again when it accepts the restart (protocol 1.65).
+message ApplyUpdate {
+  string version = 1; // UpdateState.ready at the click. Older clients can omit it while idle.
+  optional uint64 confirmed_position = 2; // CuePreview.position confirmed with Restart now. Absent means idle only.
+}
+
+// Adds the Windows Firewall rule that lets NDI receivers on other computers in (private and domain
+// networks). Windows asks for an administrator once (UAC); GetSetup's ndi_firewall shows the result.
+message AllowNdi {}
+
+// Looks for a newer version now (the operator's "Check for updates"), on any day.
+message CheckForUpdates {}
+
+// This copy's updates. Checked and downloaded in the background on any day; applied only by
+// ApplyUpdate.
+message UpdateState {
+  string version = 1;    // this copy's version; empty when Setup.exe did not install it (a development build)
+  string ready = 2;      // a newer version, downloaded and waiting for ApplyUpdate; empty: none
+  int64 checked_ms = 3;  // the last check (Unix ms); 0: none yet
+  string error = 4;      // why the last check or download did not work; empty: it worked
+  bool checking = 5;     // a check or download runs now
+}
+
+// settings.json, per computer
+message Settings {
+  ApiSettings api = 1;
+  AudioSettings audio = 2;
+  BackupSettings backup = 3;
+  repeated OutputScreen screens = 4;  // empty: the library's screens (imported from ProPresenter)
+  AutoSettings auto = 5;              // absent: unchanged
+  OperatorSettings operator = 6;      // absent: unchanged
+  bool first_run = 7;                 // the first-run setup has not finished on this computer; send false to finish it
+  string frame_rate = 8;              // every output's frame rate and the master clock's: "29.97", "30", "59.94" or "60"; empty: unchanged
+  UpdateSettings update = 20;         // absent: unchanged
+  bool start_at_sign_in = 21;         // start myPresenter when this Windows user signs in (installed copies only)
+  StudioSettings studio = 30;         // what the system health checks besides myPresenter; applies at once; absent: unchanged
+  // 1.74. The library picture (its path) that standby shows on screens other than Stage; empty: black. Absent: unchanged.
+  optional string standby_picture = 31;
+}
+message UpdateSettings {
+  string source = 1;   // empty: the church's update feed built into this copy; or a folder (USB stick, \\server\share) or another https feed
+  reserved 2;          // was a GitHub token: updates no longer come from GitHub
+  reserved "token";
+  string channel = 3;  // empty: the channel this copy was installed from; "beta": test versions; "stable"
+}
+// The automatic look and stage layouts (they follow what a slide shows). Applies at once.
+message AutoSettings {
+  bool on = 1;
+  repeated KindChoice choices = 2;  // this computer's choices; a kind without one follows the library (SetupInfo.auto_learned)
+}
+message KindChoice {
+  ContentKind kind = 1;
+  string screen_id = 2;  // empty: the look; a stage screen's id: that screen's stage layout
+  string name = 3;       // the look or stage layout
+}
+// The operator's own choices on this computer (the core keeps them; the UI applies them).
+message OperatorSettings {
+  string language = 1;    // "en" or "id"
+  bool click_cues = 2;    // a click on a slide cues it and Space sends it (off: a click goes live)
+  bool jump_letters = 3;  // C, V, B, P, E, T jump to a group in Show
+  // 1.64: installed operator window only. Older clients preserve these choices.
+  optional bool ctrl_tab = 4;        // additional Live/Edit key, on by default. F12 is always available.
+  optional uint32 text_percent = 5;  // minimum operator text size, 100 (system), 115 or 130
+  optional bool high_contrast = 6;   // also enable when the system does not require it
+  optional bool reduce_motion = 7;
+}
+
+// vMix and OBS for the system health. Empty: not checked. The OBS password is not here: it is in
+// Windows Credential Manager ("myPresenter/obs"), or OBS_WEBSOCKET_PASSWORD elsewhere.
+message StudioSettings {
+  string obs_host = 1;   // the computer that runs OBS: "192.0.2.20", a name, or empty
+  uint32 obs_port = 2;   // obs-websocket's port; 0: 4455, OBS's default
+  string vmix_url = 3;   // vMix's web API, "http://127.0.0.1:8088/api" when vMix runs on this computer
+}
+
+// One output of this computer. Looks refer to it by id.
+message OutputScreen {
+  string id = 1;
+  string name = 2;
+  bool stage = 3;             // a stage screen (shows stage layouts)
+  string output = 4;          // "ndi:<source name>", "display:<display id>" or "none"
+  uint32 width = 5;
+  uint32 height = 6;
+  double fps = 7;
+  bool premultiplied_alpha = 8;
+  bool alpha = 9;             // send the alpha channel (NDI)
+  string stage_layout = 10;   // a stage screen's layout at start; empty: none
+}
+message ApiSettings {
+  string listen = 1;  // 127.0.0.1:4710 (this computer only) or 0.0.0.0:4710 (the network)
+  string token = 2;
+}
+message AudioSettings {
+  string output = 1;              // "default", a device id or part of its name, or "" for none
+  repeated uint32 channels = 2;   // device channels for left and right, 1-based
+  double delay_ms = 3;
+  float gain_db = 4;
+  bool ndi = 5;                   // also send the sound with every NDI screen
+}
+message BackupSettings {
+  string dir = 1;   // empty: D:\mypresenter\backups when there is a D: drive, else beside the store
+  uint32 keep = 2;
+}
+message AudioDeviceInfo {
+  string id = 1;
+  string name = 2;
+  uint32 channels = 3;
+  uint32 rate = 4;
+  bool is_default = 5;
+}
+message DisplayInfo {
+  string id = 1;      // stable per physical monitor (screens refer to it)
+  string name = 2;
+  string device = 3;  // e.g. \\.\DISPLAY2 (changes with the arrangement)
+  int32 x = 4;        // physical pixels on the virtual desktop
+  int32 y = 5;
+  uint32 width = 6;
+  uint32 height = 7;
+  bool primary = 8;
+}
+
+message Done {
+  uint64 revision = 1;  // the edited object's new revision; 0 for live commands
+  string id = 2;        // the object an edit created (EditTemplate, EditRundown sent with an empty id)
+  optional uint64 live_frame = 3; // 1.55. First telemetry frame that can reflect this live command.
+}
+
+message Error {
+  ErrorCode code = 1;
+  string message = 2;
+  uint64 current_revision = 3;  // for STALE_REVISION: the revision to rebase the edit on
+  repeated MeaningChange meaning_changes = 4;  // for CONFIRM_MEANING_CHANGE
+}
+
+// A pronoun suffix (ku, mu, Mu, nya, Nya) or a capital for God that an edit changes in a verified song.
+message MeaningChange {
+  string slide_id = 1;
+  uint32 element = 2;
+  string before = 3;  // "anug'rah-Mu"
+  string after = 4;   // "anug'rahku"
+}
+
+enum ErrorCode {
+  ERROR_CODE_UNSPECIFIED = 0;
+  ERROR_CODE_BAD_REQUEST = 1;
+  ERROR_CODE_UNSUPPORTED_PROTOCOL = 2;
+  ERROR_CODE_NOT_FOUND = 3;
+  ERROR_CODE_STALE_REVISION = 4;
+  ERROR_CODE_CORE_UNAVAILABLE = 5;
+  ERROR_CODE_REJECTED = 6;  // the core refused the command (no such slide, look, timer ...)
+  ERROR_CODE_UNAUTHORIZED = 7;  // wrong or missing token (see AuthChallenge)
+  ERROR_CODE_CONFIRM_MEANING_CHANGE = 8;  // the edit changes a pronoun in a verified song: send it again with confirm_meaning_change
+  ERROR_CODE_CHECK_DEFERRED = 9; // a visual check overlaps live playback, an edit, or another check
+  ERROR_CODE_SAVE_FAILED = 10; // the booth could not commit an edit. Keep the draft and allow retry.
+}
+
+// ---------------------------------------------------------------- events and snapshot
+
+// Reliable and ordered. seq increases by one per event; the server keeps the last ~1000 for clients
+// that reconnect. Library edits arrive as the ops the core applied: text ops carry the text after
+// spelling corrections, and undo or accept ops arrive as the slide texts they produced.
+message Event {
+  uint64 seq = 1;
+  oneof kind {
+    PresentationChanged presentation_changed = 2;
+    PresentationRemoved presentation_removed = 3;
+    PlaylistChanged playlist_changed = 4;
+    LookRenamed look_renamed = 5;
+    StageLayoutRenamed stage_layout_renamed = 6;
+    LiveEvent live = 10;
+    HealthReport health = 11;  // the system health changed (findings, score or a fix's state)
+    TemplateChanged template_changed = 12;
+    RundownChanged rundown_changed = 13;  // also for each rundown made from a template that changed
+    Empty display_configuration_changed = 14; // a look, automatic rule or stage layout changed
+    Empty media_shelf_changed = 15; // import or collection edit committed. Re-read ListMedia with this client's permissions.
+  }
+}
+
+// Shows each display's number (its place in SetupInfo.displays, from 1) on it for 3 seconds, in a
+// small borderless window. Refused while anything is on air: the number would cover an output.
+message IdentifyDisplays {}
+
+// Imports a ProPresenter folder into this computer's library store, as the core's --import does, and
+// loads it while running: the library before it is backed up first, and what is on air stays until it
+// leaves. Refused when the core runs from a library file.
+message ImportProPresenter {
+  string folder = 1;  // empty: SetupInfo.propresenter
+}
+message ImportReport {
+  uint32 presentations = 1;
+  uint32 skipped = 2;  // files that could not be read
+}
+
+message GetLooks {}
+message LookList {
+  repeated LookInfo looks = 1;
+  repeated BackgroundChoice backgrounds = 2;  // since 1.84 only the backgrounds the church made; the ready ones are in ui/assets/backgrounds/catalog.json
+  repeated StageLayoutInfo stage_layouts = 3; // as the stage screens draw them now
+  // Only resolved display choices. Web clients do not receive device settings.
+  AutoSettings effective_auto = 4; // absent on cores before 1.36
+  repeated StageLayoutAction stage_start = 5; // initial stage layout for each screen
+}
+message BackgroundChoice {
+  string path = 1;  // "latar:<id>"
+  string name = 2;
+  string recipe = 3; // 1.84. Its layers and filters as JSON (crate latar, Recipe). Since 1.85 it can hold "art": a work of the church year. Since 1.86 layers and filters can go over that work
+}
+// 1.84. A background made of layers and filters. An empty id makes a new one; a deleted one comes back with its id.
+// 1.85. Or one with "art". A core before 1.85 drops that part, so do not offer it there. A core before 1.86 refuses
+// layers and filters beside it.
+message EditBackground {
+  string id = 1;
+  string name = 2;
+  string recipe = 3; // JSON
+  bool delete = 4;
+}
+// 1.84. One frame of a background, drawn off air. The clock of a session runs on between its requests, so frames
+// asked for one after another make a moving preview, also while the recipe changes.
+message RenderBackground {
+  string session = 1; // one open maker; empty: a still
+  string recipe = 2;  // JSON; empty: the saved or ready background at path
+  string path = 3;    // with a recipe too: the saved background that is being changed
+  uint32 width = 4;   // 160 to 1920, 16:9
+  string words = 5;   // sample lyric over it; empty: none
+  uint32 part = 6;    // 0 verse, 1 chorus, 2 bridge
+  bool paused = 7;
+  RenderOutput card = 8; // the card it is chosen for: its lyric as the screen writes it, in place of words
+}
+message BackgroundPicture {
+  bytes jpeg = 1;
+  bool pending = 2; // the recipe asked for is still being made ready: this frame shows the one before, or is empty
+  bool on_air = 3;  // the background at path is on a screen now
+  bool hard_to_read = 4; // 1.85. White words have less than 7:1 contrast on this background
+}
+// A look as Screens edits it. Its name changes only through RenameLook.
+message LookInfo {
+  string id = 1;
+  string name = 2;
+  repeated ScreenLookInfo screens = 3;
+  TextBackdrop text_backdrop = 4;
+  Entrance entrance = 5;
+  string background = 6;  // put on air when this look comes on and no background is on air; empty: none
+  bool archived = 7;      // read only: kept for slides that name it, out of the pickers
+  uint32 entrance_duration_ms = 8; // 1.48, 100..10000. 0 uses the effect's default duration.
+  RevealDirection reveal_direction = 9;
+  AfterMotion after_motion = 10;
+  MotionAmount motion_amount = 11;
+  bool lyric_default = 12; // On the automatic lyric preset only. Other songs with NONE inherit it.
+  optional bool poster_dissolve = 13; // 1.60. Only between two standalone poster cards.
+  repeated SongDirection directions = 15;
+  optional uint32 around_opacity = 16; // 1.83, percent. CAROUSEL: the lyrics above and below. Unset: the default.
+  repeated SlideMotion slide_motions = 14; // 1.80. Only on the song card, never on the shared preset.
+}
+// 1.81. Only store operator corrections. Empty screen = shared (never Stage).
+// No slide selects the entire song. Occurrence zero selects every repeat.
+message SongDirection {
+  string screen_id = 1;
+  string slide_id = 2;
+  uint32 occurrence = 3;
+  uint32 profile = 4; // 0 inherit, 1..10 worship profiles, 11 disable automatic direction
+  string scene = 5; // "latar:<id>", "off" or inherit. Names of versions before 1.84 are taken and come back as "latar:<id>"
+  string phrase = 6;
+  optional uint32 accent = 7; // 0 off, 1 glow, 2 focus, 3 expand, 4 sweep, 5 hold, 6 breath
+  optional uint32 continuity = 8; // 0 off, 1 words, 2 lines, 3 dissolve, 4 depth, 5 linger, 6 flow
+  TextMotion motion = 9; // only for a specific occurrence
+}
+message SlideMotion {
+  string slide_id = 1;  // every occurrence of this source slide on this card
+  string screen_id = 2; // empty: outputs without a separate animation, excluding Stage
+  TextMotion motion = 3;
+}
+message ScreenLookInfo {
+  string screen_id = 1;
+  bool foreground = 2;     // slides
+  bool background = 3;
+  bool props = 4;
+  bool messages = 5;
+  bool announcements = 6;
+  bool live_video = 7;
+  bool themed = 8;         // a theme slide restyles this screen's slides (a lower third); EditLook: false with no template removes it
+  Slide template = 9;      // the theme slide: its text boxes take the slides' text in its style and place
+  Band band = 10;          // behind the theme's main text box
+  ScreenDesign design = 11;
+}
+
+// A single output can have its own backdrop and placement for picture slides.
+// The rectangle is relative to the screen. Extending it past the edges crops
+// the image. Empty fields follow the slide and the current background.
+message ScreenDesign {
+  repeated float picture_rect = 1;
+  repeated float background_color = 2;
+  string background_path = 3;
+  optional TextBackdrop text_backdrop = 4;
+  LayerSettings layers = 5;
+  // Static artwork on top of a picture or clip, separate from the text template.
+  Slide picture_overlay = 6;
+  LayerSettings picture_layers = 7; // index 0 is the original picture, then the artwork
+  bool hide_segment_logo = 8;
+  bool hide_segment_countdown = 9;
+  optional bool picture_fill = 10; // fit each new picture (false) or crop to fill (true) instead of a fixed rect
+  // The template text box styles single-language lyrics. Only translated
+  // songs use these two styles, in the same box and on this screen.
+  LyricStyle lyric_main = 11;
+  LyricStyle lyric_translation = 12;
+  repeated float safe_margins = 13; // left, top, right, bottom fractions, or empty for 5 %
+  uint32 minimum_text_percent = 14; // lower limit on shrink-to-fit, 0 retains unrestricted fitting
+  TextMotion motion = 15; // 1.49. Absent follows the shared animation on this preset.
+  bool translation_above = 16; // 1.77: a translated lyric shows its translations above the main line
+}
+message TextMotion {
+  Entrance entrance = 1;
+  uint32 duration_ms = 2;
+  RevealDirection direction = 3;
+  AfterMotion after = 4;
+  MotionAmount amount = 5;
+  bool adaptive = 6;
+  optional uint32 around_opacity = 7; // 1.83, percent. CAROUSEL: the lyrics above and below. Unset: the default.
+}
+
+// Indices in the stored drawing order, including hidden elements.
+message LayerSettings {
+  repeated uint32 hidden = 1;
+  repeated uint32 locked = 2;
+}
+
+// What sits behind a restyled screen's text (docs/ui/editors.md, decisions E1 and E3).
+message Band {
+  BandKind kind = 1;
+  repeated float color = 2;    // RGBA, the alpha is the opacity; SOFT unset: black at 55 %; GLASS: the tint
+  float radius = 3;            // 1.76, SOLID, GLASS, RIBBON: corner radius in slide pixels
+  repeated float padding = 4;  // 1.76, SOLID, GLASS, RIBBON: at the sides and at top and bottom; unset: by text size
+}
+enum BandKind {
+  BAND_KIND_NONE = 0;   // the text's outline only
+  BAND_KIND_SOFT = 1;   // a dark band fading in above the lines, to the bottom of the picture
+  BAND_KIND_SOLID = 2;  // a box around the lines
+  BAND_KIND_GLASS = 3;  // 1.77: a box around the lines that blurs the picture behind it, then tints it
+  BAND_KIND_RIBBON = 4; // 1.77: a box around each line
+}
+
+// A stage layout as Screens edits it (core::show::stage_layout draws it). Its name changes only
+// through RenameStageLayout.
+message StageLayoutInfo {
+  string id = 1;
+  string name = 2;
+  repeated float size = 3;          // layout pixels; elements scale from this size to the stage screen
+  repeated float background = 4;    // RGBA; empty: none
+  repeated StageElementInfo elements = 5;  // drawing order, back to front
+  LayerSettings layers = 6;
+  repeated StageVariant screens = 7;
+  optional bool speaker_monitor = 8; // 1.56. Fit deck cues automatically, keep the authored layout for other content.
+}
+// A second confidence monitor can have its own content and arrangement.
+// A monitor with no entry uses the base layout, including after migration.
+message StageVariant {
+  string screen_id = 1;
+  repeated float background = 2;
+  repeated StageElementInfo elements = 3;
+  LayerSettings layers = 4;
+  bool speaker_monitor = 5;
+}
+message StageElementInfo {
+  repeated float rect = 1;
+  Element element = 2;  // static text or a shape; for linked text, the font, size and colour it uses
+  StageLink link = 3;
+}
+message StageLink {
+  oneof kind {
+    Empty none = 1;                // static: a label or a shape
+    SlideTextLink slide_text = 2;
+    bool slide_image = 3;          // true: the next slide
+    string timer = 4;              // timer name
+    Empty clock = 5;
+    Empty message = 6;             // the stage message
+    string output_screen = 7;      // screen id: a live picture of that output
+    string other = 8;              // a ProPresenter link this app does not show (read only)
+    bool section = 9;              // false: current song part, true: upcoming part
+    Empty title = 10;
+    Empty countdown = 11;          // segment countdown
+    Empty video_remaining = 12;
+    Empty next_title = 13; // title of the next playable card
+  }
+}
+message SlideTextLink {
+  bool next = 1;
+  bool notes = 2;
+}
+message EditStageLayout {
+  StageLayoutInfo layout = 1;  // by id
+}
+
+// A display preset ("Preset tampilan") covers every screen: its look rows for Layar jemaat, Broadcast
+// and the other outputs, and the stage layout of the same name for Layar stage. Stored as a look and a
+// stage layout underneath; the automatic choice by content kind picks both (Lirik, Ayat, Pengumuman,
+// Khotbah). A stage-only override stays possible with set_stage_layout.
+message GetDisplayPresets {
+  string history_for = 1; // only the previous versions of this look id, newest first
+}
+message DisplayPresetList {
+  repeated DisplayPreset presets = 1;
+  repeated BackgroundChoice backgrounds = 2;    // as in LookList
+  repeated StageLayoutInfo stage_only = 3;      // stage layouts no preset names (Multiview), for the stage-only override
+  repeated PresetVersion versions = 4;
+}
+message PresetVersion {
+  uint64 replaced_ms = 1;
+  DisplayPreset preset = 2;
+  // Booth time zone at replaced_ms. Includes the date's daylight saving rule.
+  optional sint32 booth_offset_minutes = 3;
+}
+message DisplayPreset {
+  string name = 1;
+  LookInfo look = 2;              // Layar jemaat, Broadcast and other outputs; look.name == name
+  StageLayoutInfo stage = 3;      // Layar stage; absent: no stage layout has this name, the stage screens keep theirs
+  CardOwn own = 4;                // 1.84, on a card only. Absent: the card has a whole layout of its own.
+}
+// The card follows display_preset_id, or the automatic preset, also after the preset changes. `look` holds only
+// what the card chose itself: its movement, and the background of `backgrounds` (screen ids).
+message CardOwn {
+  repeated string backgrounds = 1;
+}
+
+// A still, never a live command. The core only reads the slide's visual elements.
+// Private preview of the complete play order, evaluated once per draft.
+message SongPlanRequest {
+  repeated SongPage pages = 1;
+  uint32 profile = 2;
+  optional uint32 page = 3; // Zero-based. Render this cue as a still when present.
+  uint32 occurrence = 4;
+  repeated SongDirection defaults = 5; // Inherited from the song preset behind a card.
+}
+message SongPage {
+  string section = 1;
+  string text = 2;
+}
+message SongCue {
+  uint32 profile = 1;
+  float energy = 2;
+  TextMotion motion = 3;
+  TextMotion broadcast = 4;
+  string phrase = 5;
+  uint32 accent = 6;
+  uint32 continuity = 7;
+  string scene = 8;
+}
+message RenderOutput {
+  SongPlanRequest plan = 18; // 1.81. Without page, returns cues instead of a still.
+  string screen_id = 1;
+  Slide slide = 2;
+  Slide next = 3;
+  DisplayPreset preset = 4;
+  string background_path = 5;
+  SegmentMedia segment = 6;
+  uint32 width = 7; // maximum returned width in pixels
+  MediaPlayback playback = 8; // a standalone media card's frame and trim
+  MediaPlayback next_playback = 9;
+  string title = 10;
+  string section = 11;
+  string next_section = 12;
+  bool countdown_finished = 13; // show the end state without changing the live timer
+  DisplayPreset next_preset = 14; // present only at a card boundary, empty for an unstyled next card
+  BackgroundSample background_sample = 15; // inspect a contrast finding on the same video, never a replacement
+  string next_title = 16; // next playable card, even when next is another slide of this card
+  SpeakerPosition speaker_position = 17; // 1.56. An isolated preview only has the current and next cues.
+  Slide previous = 19; // 1.83. The lyric above the current one in a carousel
+}
+message SpeakerPosition {
+  uint32 page = 1;
+  uint32 pages = 2;
+  uint32 step = 3;
+  uint32 steps = 4;
+  bool indonesian = 5;
+}
+message BackgroundSample {
+  string path = 1; // match against the resolved background, never a media source
+  uint32 at_ms = 2;
+}
+message OutputPicture {
+  repeated SongCue cues = 9;
+  bytes png = 1;
+  uint32 width = 2; // output pixels before downsampling
+  uint32 height = 3;
+  bool text_too_large = 4; // text clips or must shrink by more than 15%
+  repeated string missing_fonts = 5;
+  bool media_missing = 6;
+  optional uint32 background_at_ms = 7; // present only for a matching, successfully rendered sample
+  uint32 outside_safe_px = 8; // actual ink of text on the audience slide
+}
+// The Apply of the display preset editor (owner, 2026-12-11): changes are kept as a draft in the app
+// and reach the screens only with Apply, even for the preset on air, because one preset changes all
+// three screens. Apply sends the draft; Undo after an Apply sends the preset as it was before it.
+// Look and stage layout change in one step. Every other edit in this API applies at once.
+message EditDisplayPreset {
+  DisplayPreset preset = 1;       // look by id, stage by id (absent: the stage layout is not changed)
+  DisplayPreset expected = 2;     // snapshot when the editor opened, for concurrent editors
+}
+message RenameDisplayPreset {
+  string from = 1;
+  string to = 2;
+}
+message DuplicateDisplayPreset { string source_id = 1; string name = 2; }
+
+// Where each look applies, counted from the library with the automatic rule (core::show::kind), for
+// the editors' "Used by" lines; and the fonts the looks, stage layouts and slides name.
+message GetUsage {}
+message Usage {
+  repeated LookUsage looks = 1;
+  repeated KindCount kinds = 2;   // slides of each kind in the library
+  repeated FontInfo fonts = 3;
+  repeated MaskInfo masks = 4;    // props whose picture darkens the frame's edges (the LED masks)
+}
+message MaskInfo {
+  string name = 1;                // the prop's name
+  string path = 2;                // its picture
+  repeated float half = 3;        // x0, y0, x1, y1 in slide pixels: outside it the picture is half dark or more
+}
+message LookUsage {
+  string name = 1;
+  uint32 own = 2;             // slides that choose it themselves
+  uint32 auto = 3;            // slides that get it for their kind
+  uint32 presentations = 4;
+  ContentKind auto_kind = 5;  // the kind it is automatic for; unspecified: none
+  uint32 styles = 6;          // font and size pairs of its slides' main text box
+  uint32 places = 7;          // places of that box
+  SampleText longest = 8;     // its song slide with the longest line
+  SampleText most_lines = 9;  // its song slide with the most lines
+  string typical = 10;        // a presentation that uses it, to step through in a preview
+}
+message SampleText {
+  string presentation = 1;  // its name
+  string text = 2;
+  uint32 count = 3;         // characters in the longest line, or lines
+}
+message KindCount {
+  ContentKind kind = 1;
+  uint32 slides = 2;
+}
+message FontInfo {
+  string name = 1;       // as the library names it ("GillSansMT-Bold", "Segoe UI Variable Display")
+  bool installed = 2;    // this computer has it (or it is embedded); else the text shows in another font
+  bool used = 3;         // 1.77: a slide, a look or a stage layout names it
+  FontGroup group = 4;   // 1.77: one of myPresenter's own fonts, on every booth, and what it suits
+}
+
+// What one of myPresenter's own fonts suits (1.77). UNSPECIFIED: a font of this computer only.
+enum FontGroup {
+  FONT_GROUP_UNSPECIFIED = 0;
+  FONT_GROUP_LYRICS = 1;
+  FONT_GROUP_TITLES = 2;
+  FONT_GROUP_VERSES = 3;  // Bible verses and quotes
+}
+
+// One line of text in each font, drawn by the booth with its own fonts (a browser does not have them). 1.77
+message FontSamples {
+  repeated string fonts = 1;  // FontInfo.name, at most 32
+  string text = 2;            // its first line, at most 48 characters; empty: each font's name
+  bool bold = 3;
+  bool italic = 4;
+  uint32 height = 5;          // pixels, 8 to 160
+  uint32 max_width = 6;       // pixels, 16 to 2048: a longer line is cut
+}
+message FontSamplePictures {
+  repeated FontSamplePicture samples = 1;
+}
+message FontSamplePicture {
+  string font = 1;
+  bytes png = 2;  // white on transparent, FontSamples.height high
+}
+
+// How the slides of a look fit `box`: lines broken as rendering breaks them, with the real fonts.
+message FitText {
+  string look = 1;
+  TextBox box = 2;  // slide pixels
+  Slide verse = 3;  // ask for balanced pages on all visible screens in this draft
+  DisplayPreset preset = 4;
+}
+message TextFit {
+  uint32 slides = 1;  // the look's slides with text
+  uint32 cut = 2;     // need more lines than the box holds: their text runs past it
+  uint32 wrap = 3;    // fit, with a line that wraps to the next line
+  uint32 lines = 4;   // lines that fit in the box
+  uint32 verse_parts = 5; // 1 when already readable, 0 when no division can fit
+  repeated string constrained_screens = 6;
+}
+enum TextBackdrop {
+  TEXT_BACKDROP_SLIDE = 0;   // the boxes the slides draw behind their text
+  TEXT_BACKDROP_SOFTEN = 1;  // no boxes: the background is softened behind the lines
+}
+enum Entrance {
+  ENTRANCE_NONE = 0;  // the slide's own transition
+  ENTRANCE_FADE = 1;
+  ENTRANCE_RISE = 2;
+  // 1.48. Stagger the audience text, keeping the total entrance time bounded.
+  ENTRANCE_LINES = 3;
+  ENTRANCE_WORDS = 4;
+  ENTRANCE_CHARACTERS = 5;
+  ENTRANCE_OFF = 6; // Explicitly keep the slide transition when a song default exists.
+  // 1.80. Same duration, direction and optional follow-up motion as lines/words/characters.
+  ENTRANCE_FOCUS_CHARACTERS = 7;
+  ENTRANCE_FOCUS_WORDS = 8;
+  ENTRANCE_POP_WORDS = 9;
+  ENTRANCE_WAVE_CHARACTERS = 10;
+  ENTRANCE_SLIDE_LINES = 11;
+  ENTRANCE_ZOOM_LINES = 12;
+  ENTRANCE_LIGHT_SWEEP = 13;
+  ENTRANCE_UNVEIL_LINES = 14;
+  ENTRANCE_CURTAIN_LINES = 15;
+  ENTRANCE_GATHER_LINES = 16;
+  ENTRANCE_CASCADE_LETTERS = 17;
+  ENTRANCE_SWING_WORDS = 18;
+  ENTRANCE_BOUNCE_WORDS = 19;
+  ENTRANCE_FOLD_WORDS = 20;
+  ENTRANCE_SCATTER_LETTERS = 21;
+  ENTRANCE_ELASTIC_LINES = 22;
+  // 1.83. The lyric before and after stay on screen, small and dim. A cue rolls the column.
+  // Uses the duration only. A broadcast output rolls the lyric without its neighbours.
+  ENTRANCE_CAROUSEL = 23;
+}
+enum RevealDirection {
+  REVEAL_DIRECTION_START = 0;
+  REVEAL_DIRECTION_CENTER = 1;
+  REVEAL_DIRECTION_END = 2;
+}
+enum AfterMotion {
+  AFTER_MOTION_NONE = 0;
+  AFTER_MOTION_GROW = 1;
+  AFTER_MOTION_SHRINK = 2;
+  AFTER_MOTION_UP = 3;
+  AFTER_MOTION_DOWN = 4;
+}
+enum MotionAmount {
+  MOTION_AMOUNT_SUBTLE = 0;
+  MOTION_AMOUNT_STANDARD = 1;
+  MOTION_AMOUNT_DRAMATIC = 2;
+}
+message EditLook {
+  LookInfo look = 1;  // by id; screens not listed keep what they show
+}
+
+// Renames a look everywhere at once: the look, every slide action that switches to it and this
+// computer's automatic choices. Undo is the same request with from and to swapped.
+message RenameLook {
+  string from = 1;
+  string to = 2;
+}
+
+// A look was renamed. Clients rename it in their cached presentations, which now have these revisions.
+message LookRenamed {
+  string from = 1;
+  string to = 2;
+  repeated PresentationRevision presentations = 3;
+}
+
+// Renames a stage layout everywhere at once: the layout, slide actions that switch to it, the
+// layout a stage screen starts on and this computer's automatic choices. Undo is the same request
+// with from and to swapped.
+message RenameStageLayout {
+  string from = 1;
+  string to = 2;
+}
+
+// A stage layout was renamed. Clients rename it in their cached presentations, which now have these
+// revisions.
+message StageLayoutRenamed {
+  string from = 1;
+  string to = 2;
+  repeated PresentationRevision presentations = 3;
+}
+
+message PresentationRevision {
+  string id = 1;
+  uint64 revision = 2;
+}
+
+message PresentationChanged {
+  string id = 1;
+  uint64 revision = 2;
+  repeated PresentationOp ops = 3;  // apply to revision - 1 to get this revision
+  PresentationSummary summary = 4;
+  repeated Correction corrections = 5;  // spelling corrections this edit made (automatic or accepted); undo with UndoCorrections
+}
+
+message PresentationRemoved {
+  string id = 1;
+  uint64 revision = 2;
+}
+
+message PlaylistChanged {
+  string id = 1;
+  uint64 revision = 2;
+  repeated PlaylistOp ops = 3;
+}
+
+// Things that happened live (core::cue::Event), for logs and tools. The live state is in Telemetry.
+message LiveEvent {
+  oneof kind {
+    GoSlide slide_changed = 1;
+    string playlist_selected = 2;          // playlist id
+    uint32 playlist_item_changed = 3;      // item index
+    BackgroundChanged background_changed = 4;
+    Layer cleared = 5;
+    string look_changed = 6;
+    SetStageLayout stage_layout_changed = 7;
+    string timer_changed = 8;              // timer name
+    StageMessage stage_message_changed = 9;
+    Prop prop_changed = 10;
+    AudioChanged audio_changed = 11;
+    string rundown_selected = 12;          // rundown id
+    string item_changed = 13;              // the selected rundown's item now at the live position (id)
+    uint32 started_over = 14;              // StartOver: the run that begins (2: "Service 2 today")
+  }
+}
+
+message BackgroundChanged {
+  optional string path = 1;  // absent: no background
+}
+
+// Sent instead of missed events when they are no longer in the server's buffer, and on a fresh start.
+message Snapshot {
+  uint64 seq = 1;  // events after this seq follow
+  repeated PresentationSummary presentations = 2;
+  repeated PlaylistNode playlists = 3;
+  repeated ScreenInfo screens = 4;
+  repeated string looks = 5;
+  repeated string timers = 6;
+  repeated string stage_layouts = 7;
+  repeated PlaylistNode audio_playlists = 8;  // read-only; PlayAudio names a track by playlist id and index
+  repeated Template templates = 9;
+  repeated Rundown rundowns = 10;             // archived ones included
+}
+
+message ScreenInfo {
+  string id = 1;
+  string name = 2;
+  bool stage = 3;
+  bool alpha = 6;
+  uint32 width = 4;  // active canvas, including screens inherited from the library
+  uint32 height = 5;
+}
+
+// ---------------------------------------------------------------- telemetry
+
+// The live state (core::cue::Telemetry), at most once per output frame and only when it changed. A
+// slow client gets only the newest one; nothing in it needs the frames in between.
+message Telemetry {
+  uint64 frame = 1;               // master clock frame number
+  double time = 2;                // master clock seconds; timers count from this
+  int64 wall_clock_ms = 3;        // the PC's wall clock (Unix ms) at that frame, for stage clocks
+  string presentation_id = 4;
+  optional uint32 slide = 5;      // the slide on air (playing order); absent while the slide layer is clear
+  uint32 slides = 6;
+  float transition_progress = 7;  // 0 to 1 while a transition runs, 1 when settled
+  optional string look = 8;
+  repeated TimerState timers = 9;
+  optional string stage_message = 10;
+  repeated string props = 11;     // props on air
+  optional string background = 12;
+  repeated StageLayoutState stage_layouts = 13;
+  optional string playlist = 14;  // selected playlist id
+  optional uint32 playlist_item = 15;
+  optional string audio = 16;     // the audio track on air (file path)
+  repeated OutputState outputs = 17;  // NDI screens: receivers and tally, refreshed twice a second
+  AudioState audio_state = 18;
+  optional string arrangement = 19;  // the playlist item's arrangement the live presentation plays in; absent: its selected one
+  optional double advance_at = 20;   // clock seconds when the slide on air goes on by itself (its completion); absent: it does not, or its video's end is not known yet
+  bool advance_after_video = 21;     // it goes on when its video ends
+  bool look_auto = 22;               // the look follows what the slides show (kind), not a slide action or the operator
+  ContentKind kind = 23;             // what the slides on air show: the automatic look and stage layouts follow it
+  bool look_picked = 24;             // the look on air is a temporary Live choice (see set_display_preset)
+  TextBackdrop text_backdrop = 25;   // the look on air's
+  Entrance entrance = 26;            // the look on air's
+  optional string rundown = 27;      // the selected rundown (id); `look` is the display preset on air
+  RundownProgress progress = 28;     // the selected rundown's live position, done marks and run
+  string update_ready = 30;  // a downloaded version ApplyUpdate would start; empty: none
+  optional double video_start = 31;  // clock seconds when this play or the current pass of a standalone loop started
+  optional double video_end = 32;    // and when it ends; both absent until its length is known
+  repeated string group_order = 33; // the active rundown item's inline order, including repeats
+  repeated string hidden_outputs = 34; // operator turned the picture off on these outputs
+  SlideRange slide_range = 35; // optional card-local range currently on air
+  MediaItem playing_media = 36; // frozen when sent, independent of later edits to the card
+  bool media_failed = 37; // the active standalone picture or video could not be read
+  SegmentState segment = 38;
+  // F2 can leave the stage layout on air. F1 also clears that layout.
+  bool stage_after_clear = 39;
+  // Since 1.32. One ad hoc countdown on Stage outputs. Absent when ended.
+  StageTimerState stage_timer = 40;
+  // Since 1.35. Only the current manual, imported deck on air.
+  DeckNavigation deck_navigation = 41;
+  // An operator must explicitly select a target to leave this deck's
+  // rundown segment, or to leave its card when played outside a rundown.
+  // Since 1.79 not for announcements: deck_navigation alone does not mean a stop.
+  bool deck_boundary = 42;
+  // Local to the booth PC, even for a browser in another time zone.
+  optional uint32 booth_second = 43;
+  LiveGraphic graphic = 44;
+  // 1.50. Same PowerPoint pages, with saved corrections. The visible
+  // presentation stays unchanged until the next take of this card.
+  string deck_copy_id = 45;
+  // 1.51. Position to take for a saved page, card layout or background change.
+  // slide and slide_range still describe the frame on air until the next take.
+  optional uint32 revised_slide = 46;
+  // The document used for the actual frame. A monitor's text fallback
+  // must never read a newer lyric from the editor as if it were on air.
+  optional uint64 on_air_revision = 47;
+  CanvaSync canva_sync = 48; // 1.53. Current or most recently completed check.
+  // Predicted by the booth using the same traversal as a manual Next.
+  CuePreview cue_preview = 49;
+  // 1.70. Present on installed booths. The version is ready only after verification.
+  optional bool update_checking = 50;
+  optional uint32 update_download_percent = 51; // 0..100 while transferring the signed archive
+  bool standby = 52; // 1.74. Screens other than Stage show the standby picture, or nothing on a keyed output.
+  bool standby_logo = 53; // 1.74. Standby shows Settings.standby_picture; false: black.
+  LaptopStatus laptop = 54; // 1.75. The speaker's laptop input.
+  bool background_hidden = 56; // 1.82. Clear(LAYER_BACKGROUND) took the background off the card on air: show_background puts it back
+  uint32 music_downloads = 55; // 1.76. YouTube songs of upcoming rundowns waiting for or in their download
+}
+
+// 1.75. The speaker's laptop shares its screen from the gateway's /laptop page straight to this booth over the LAN
+// (WebRTC). Its picture reaches the outputs only while a laptop card is live.
+message LaptopStatus {
+  string code = 1;       // four digits for the page; empty until the gateway gives one (Web access off or offline)
+  string url = 2;        // the page with the code, for example https://presenter.gkbj.org/laptop?code=4821
+  LaptopState state = 3;
+  uint32 width = 4;      // the decoded picture, while connected
+  uint32 height = 5;
+  float fps = 6;         // pictures decoded in the last second
+  bool sound = 7;        // sound arrived in the last second
+}
+
+enum LaptopState {
+  LAPTOP_STATE_WAITING = 0;    // no laptop
+  LAPTOP_STATE_CONNECTING = 1; // answered, waiting for the first picture
+  LAPTOP_STATE_CONNECTED = 2;
+}
+
+message CuePreview {
+  uint64 position = 1; // changes on every take, including a return to the same slide
+  string item_id = 2;
+  string presentation_id = 3;
+  optional uint32 slide = 4; // absent at a stop or manual boundary
+  bool restore = 5;
+  bool video = 6;
+  optional uint32 seconds = 7;
+  bool muted = 8;
+  uint64 revision = 9; // selected rundown
+  uint64 presentation_revision = 10;
+  bool returning = 11;
+  string return_item_id = 12;
+  optional uint32 return_slide = 13;
+  bool restarts_music = 14; // 1.79. Clear all stopped the segment's music, and this step starts it again
+}
+
+message CanvaSync {
+  string presentation_id = 1;
+  bool busy = 2;
+  uint64 checked_at = 3; // Unix seconds
+  bool updated = 4;
+  string error = 5; // a short reason, never the public link
+  optional uint32 transfer_percent = 6; // 1.56. Bytes of a prepared myPlan deck received by the booth.
+}
+
+// Enabled neighbors in this card's playing order, never another card or a queued cue.
+// The token identifies one uninterrupted visit to one version of this card.
+message DeckNavigation {
+  string token = 1;
+  optional uint32 previous = 2;
+  optional uint32 next = 3;
+  // Page numbers in the public viewer. Several manual steps may reveal one page.
+  uint32 page = 4;
+  uint32 pages = 5;
+  bool phone_connected = 6; // only for the operator who paired this phone
+  bool phone_waiting = 7;
+}
+message DeckPhone {
+  string token = 1;
+  bool stop = 2;
+  string presentation_id = 4; // request the persistent Canva URL without taking a slide live
+  bool local_only = 3; // 1.53. Request a LAN QR even if the Web gateway is available.
+}
+
+// What a slide shows, for the automatic look and stage layouts (app terms, not look names).
+enum ContentKind {
+  CONTENT_KIND_UNSPECIFIED = 0;
+  CONTENT_KIND_FULL_PICTURE = 1;  // pictures or video, no text
+  CONTENT_KIND_LYRICS = 2;        // text outside scripture
+  CONTENT_KIND_SCRIPTURE = 3;     // the Ayat library, MakeScripture
+  CONTENT_KIND_PRESENTATION = 4;  // a deck with text (imported PPTX/PDF)
+}
+
+// What sounds now and how loud it is at the audio output (for the operator's audio area and meter).
+message AudioState {
+  double track_elapsed = 1;          // seconds of the audio track played (Telemetry.audio names it)
+  double track_duration = 2;         // its length; 0 when the file does not say
+  repeated string video_sounds = 3;  // videos whose sound is on air (paths)
+  float peak_left = 4;               // this frame's peak at the output, dBFS (-120: silence)
+  float peak_right = 5;
+  bool clip = 6;                     // a sample reached full scale this frame
+  string device = 7;                 // the configured output device ("default" or a name); empty: none
+  bool device_ok = 8;                // the device plays; false: configured but missing, retried every second
+  string device_status = 9;          // the device's description, or why it is missing
+  bool unheard = 10;                 // 1.78. something sounds, but no device is chosen and no screen carries the sound
+}
+
+message OutputState {
+  string screen_id = 1;
+  uint32 receivers = 2;  // NDI receivers connected now (vMix, a monitor); 0: nobody gets this output
+  bool program = 3;      // a receiver shows it on its program bus (vMix PGM)
+  bool preview = 4;      // a receiver shows it on its preview bus
+  uint64 dropped = 5;    // frames the core's sender let a newer one replace because it fell behind
+  uint64 recent_audio_gap = 6; // samples per channel omitted in the latest sender overrun; zero after a minute
+  // Since 1.38. Missed frames per thousand over 20 s with a receiver.
+  // Includes missed render deadlines and replacements. Zero up to 1%.
+  uint32 video_overrun_permille = 7;
+  optional uint32 last_video_ms = 8; // age of the last completed NDI send, even for a static frame
+  optional uint32 pending_video_ms = 9; // age of a frame still waiting for the sender
+}
+
+message TimerState {
+  string name = 1;
+  double remaining = 2;  // seconds left; negative when over
+  bool running = 3;
+}
+
+message StageLayoutState {
+  string screen_id = 1;
+  string layout = 2;
+  bool auto = 3;    // follows what the slides show, not a slide action or the operator
+  bool picked = 4;  // this screen uses a temporary Live choice (see set_display_preset)
+}
+
+// ---------------------------------------------------------------- live control
+
+// core::cue::Command, case for case.
+message LiveCommand {
+  oneof cmd {
+    GoSlide go_slide = 1;
+    Empty next = 2;              // past the last slide: the next playlist item
+    Empty previous = 3;
+    string select_playlist = 4;  // playlist id
+    uint32 go_item = 5;          // item index in the selected playlist
+    Empty next_item = 6;
+    Empty previous_item = 7;
+    Layer clear = 8;
+    string set_look = 9;         // look name
+    SetStageLayout set_stage_layout = 10;
+    TimerCommand timer = 11;
+    StageMessage stage_message = 12;
+    Prop prop = 13;
+    AudioItem play_audio = 14;   // replaces the track playing; Clear(LAYER_AUDIO) stops it
+    Empty undo = 15;             // puts back what the last clear, look change or timer reset/set/restart changed
+    Empty auto_look = 16;        // the look follows the slides again: a slide's own look, else the one for what it shows
+    string auto_stage_layout = 17;  // stage screen id: its layout follows the slides again (the stage-only override ends)
+    string select_rundown = 18;     // rundown id: the live position is its stored one, nothing goes on air
+    string go_item_id = 19;         // an item of the selected rundown by id: a presentation's first slide, or media on the background
+    Empty start_over = 20;          // "Start again from the top": position before the first item, done marks cleared, timers reset, stage message cleared, run + 1; nothing on air changes (the UI asks first when something is on air)
+    // Use this preset until the next item or auto_display_preset. Since 1.51,
+    // a newer card design takes precedence on the next take for its outputs.
+    string set_display_preset = 21;
+    Empty auto_display_preset = 22; // the look and every stage screen follow the slides again
+    SetOutputVisible set_output_visible = 23;
+    SegmentControl segment_control = 24;
+    StageTimerCommand stage_timer = 25; // Stage only. No library timer required.
+    DeckStep deck_step = 26; // since 1.35, compared with the live deck at execution
+    // 1.74. On: screens other than Stage dip to black and show Settings.standby_picture (a keyed
+    // output shows nothing). Stage keeps running. Off, or a slide or media taken live, ends it.
+    bool standby = 28;
+    // 1.82. Puts back only the background that Clear(LAYER_BACKGROUND) took off the card on air. Undo hides it again.
+    Empty show_background = 29;
+  }
+  // Since 1.50. Verify at execution, including in Next previews. A delayed
+  // control must not take an identically named card of another service.
+  RundownTarget expected = 27;
+}
+
+message RundownTarget {
+  string rundown_id = 1;
+  uint64 revision = 2;
+  uint32 run = 3;
+  string presentation_id = 4;
+  uint64 presentation_revision = 5;
+  bool temporary_reading = 7;
+  optional uint64 from_position = 6; // when this action depends on the current step
+}
+
+message DeckStep {
+  string token = 1;       // Telemetry.deck_navigation.token
+  uint32 from_slide = 2;  // Telemetry.slide, zero-based playing order
+  bool previous = 3;
+}
+
+message SetOutputVisible { string screen_id = 1; bool visible = 2; }
+
+message AudioItem {
+  string playlist_id = 1;  // an audio playlist (Snapshot.audio_playlists)
+  uint32 index = 2;
+}
+
+message AudioChanged {
+  optional string path = 1;
+}
+
+message Empty {}
+
+message GoSlide {
+  string presentation_id = 1;
+  uint32 index = 2;           // playing order (the item's arrangement, else the presentation's selected one)
+  optional uint32 item = 3;   // the selected playlist's item the slide is in: its arrangement sets the order
+  string item_id = 4;         // the selected rundown's item the slide is in (wins over `item`); empty: the presentation alone ("Not in rundown"), the position stays
+}
+
+enum Layer {
+  LAYER_UNSPECIFIED = 0;
+  LAYER_ALL = 1;
+  LAYER_SLIDE = 2;
+  LAYER_BACKGROUND = 3;
+  LAYER_PROPS = 4;
+  LAYER_MESSAGES = 5;
+  LAYER_AUDIO = 6;
+}
+
+message SetStageLayout {
+  string screen_id = 1;
+  string name = 2;
+}
+
+message StageTimerState {
+  double remaining = 1; // seconds left, negative when over
+  bool running = 2;
+  uint64 run_id = 3;
+}
+
+message StageTimerCommand {
+  oneof action {
+    uint32 start_seconds = 1; // 1 through 86400. Only while no stage timer is active.
+    Empty pause = 2;
+    Empty resume = 3;
+    Empty end = 4; // Remove the timer from Stage.
+  }
+  uint64 run_id = 5; // Zero for Start. Otherwise, the current StageTimerState.run_id.
+}
+
+message TimerCommand {
+  string name = 1;
+  TimerOp op = 2;
+  double seconds = 3;  // seconds left, for TIMER_OP_SET
+}
+
+enum TimerOp {
+  TIMER_OP_UNSPECIFIED = 0;
+  TIMER_OP_START = 1;
+  TIMER_OP_STOP = 2;
+  TIMER_OP_RESTART = 3;  // from its full length, running
+  TIMER_OP_RESET = 4;    // to its full length, stopped
+  TIMER_OP_SET = 5;      // to `seconds`, keeping whether it runs
+}
+
+message StageMessage {
+  optional string text = 1;  // absent clears the message
+}
+
+message Prop {
+  string name = 1;
+  bool on = 2;
+  LiveGraphic graphic = 3; // one transient graphic. Since 1.50, on=false hides only the confirmed take_id.
+}
+message LiveGraphic {
+  string screen_id = 1;
+  string headline = 2;
+  string detail = 3;
+  bool sermon = 4;
+  uint32 seconds = 5; // zero holds until explicitly cleared
+  string take_id = 6; // since 1.50, assigned by the booth on each take, including repeats
+  bool top = 7;       // since 1.50. Keep the lower part of the output free for captions or lyrics.
+}
+
+// ---------------------------------------------------------------- library: browse, fetch, edit
+
+message ListPresentations {}
+
+message PresentationList {
+  repeated PresentationSummary items = 1;
+  uint64 seq = 2;  // the event seq this list is current at
+}
+
+message PresentationSummary {
+  string id = 1;
+  string name = 2;
+  string library = 3;
+  uint64 revision = 4;
+  uint32 slides = 5;
+  bool lyrics_unchecked = 6;  // 1.72
+}
+
+message GetPresentation {
+  string id = 1;
+}
+
+message PresentationDoc {
+  Presentation presentation = 1;
+  uint64 revision = 2;
+}
+
+message GetPlaylists {}
+
+message PlaylistList {
+  repeated PlaylistNode items = 1;
+  uint64 seq = 2;
+}
+
+// Edits carry the revision they were made against; the core rejects them with STALE_REVISION when the
+// object changed since. base_revision 0 with a `replace` op creates a new presentation.
+message EditPresentation {
+  string id = 1;
+  uint64 base_revision = 2;
+  repeated PresentationOp ops = 3;
+  bool confirm_meaning_change = 4;  // the operator saw the CONFIRM_MEANING_CHANGE warning and keeps the edit
+  bool protect_live_lyrics = 5;  // Reject if the final edit would replace the lyric currently on screen.
+  // 1.51. Approved correction. Keep the old frame until the next take of
+  // this song. Also set protect_live_lyrics so an older booth rejects it.
+  bool save_lyrics_for_next_take = 6;
+  // 1.71. Explicit myPlan deletions in source order. The booth validates the
+  // saved revision, slide dependencies and remaining lyrics before editing.
+  repeated string deleted_slide_ids = 7;
+}
+
+message PresentationOp {
+  oneof op {
+    string set_name = 1;
+    SlideText set_slide_text = 2;
+    SlideNotes set_slide_notes = 3;
+    SlideLabel set_slide_label = 4;
+    SlideEnabled set_slide_enabled = 5;
+    string select_arrangement = 6;  // arrangement id; empty plays every group once
+    bool set_verified = 7;           // checked against a hymnal or lead sheet: pronoun changes need confirming
+    UndoCorrections undo_corrections = 8;
+    Correction apply_suggestion = 9;  // one item of Suggestions, as received
+    LyricReference set_reference = 10;  // from the lyric-reference stage; an empty source removes it
+    Correction reject_suggestion = 11;  // a held item decided against: the text stays, the item leaves the suggestions
+    SlideElements set_slide_elements = 12;  // a slide's elements as the canvas leaves them (place, style, text, pictures, order); text passes the spelling net
+    LyricSectionRename rename_lyric_section = 13;
+    Presentation replace = 15;       // whole document: imports and structural edits
+    Empty delete = 16;
+    Empty lyrics_checked = 17;       // 1.72. the online lyric check answered
+  }
+}
+
+// Spelling (engine::spelling). Text entering the core passes through the house rules before it is
+// stored: rules that measured nearly never wrong change it at once and are listed in
+// PresentationChanged.corrections; the rest are suggestions (GetSuggestions). Scripture is compared with
+// the Bible, never corrected word by word.
+message Correction {
+  uint64 id = 1;      // 0 in a suggestion
+  string slide_id = 2;
+  uint32 element = 3;
+  string rule = 4;    // "god.hyphen", "di.split", "scripture.tb" ...
+  uint32 at = 5;      // byte offset in the text box: of after (a correction) or before (a suggestion)
+  string before = 6;
+  string after = 7;
+  bool auto = 8;      // made by a rule by itself
+  string decided_by = 9;  // who accepted a held item: "operator", or the adjudicator's source and reason
+  bool private = 10;  // announcements, prayer lists, names or phone numbers (a mark only since 2026-12-11)
+}
+
+// Puts back the text these corrections replaced; the same rule then leaves that text alone in that box.
+message UndoCorrections {
+  repeated uint64 ids = 1;
+}
+
+// What an outside source for a song (a hymnal, the publisher's lyrics) writes (the lyric-reference stage). It comes before the house
+// rules: words in keep stay as typed, prefer maps a typed word to the reference's form.
+message LyricReference {
+  string source = 1;              // a URL, or a hymnal and its number
+  repeated string keep = 2;       // "sorga"
+  repeated WordForm prefer = 3;   // kau -> Kau
+}
+message WordForm {
+  string from = 1;
+  string to = 2;
+}
+
+message GetSuggestions {
+  string presentation_id = 1;
+}
+message Suggestions {
+  string presentation_id = 1;
+  uint64 revision = 2;
+  repeated Correction items = 3;
+}
+
+message SlideText {
+  string slide_id = 1;
+  uint32 element = 2;  // index into the slide's elements; must be a text box
+  string text = 3;
+}
+
+message SlideElements {
+  string slide_id = 1;
+  repeated Element elements = 2;  // drawing order, back to front
+}
+
+message SlideNotes {
+  string slide_id = 1;
+  string notes = 2;
+}
+
+message SlideLabel {
+  string slide_id = 1;
+  string label = 2;
+}
+
+message SlideEnabled {
+  string slide_id = 1;
+  bool enabled = 2;
+}
+
+message EditPlaylist {
+  string id = 1;
+  uint64 base_revision = 2;
+  repeated PlaylistOp ops = 3;
+}
+
+message PlaylistOp {
+  oneof op {
+    string rename = 1;
+    ItemInsert insert = 2;
+    uint32 remove = 3;  // item index
+    ItemMove move = 4;
+    ItemInsert set = 5;  // replaces the item at index: rename a section, edit a stage note, choose an arrangement
+  }
+}
+
+message ItemInsert {
+  uint32 index = 1;
+  PlaylistItem item = 2;
+}
+
+message ItemMove {
+  uint32 from = 1;
+  uint32 to = 2;
+}
+
+// ---------------------------------------------------------------- library documents (mirror engine::model)
+
+message PlaylistNode {
+  string id = 1;
+  string name = 2;
+  uint64 revision = 3;
+  repeated PlaylistNode children = 4;
+  repeated PlaylistItem items = 5;
+}
+
+message PlaylistItem {
+  oneof kind {
+    PresentationItem presentation = 1;
+    MediaItem media = 2;
+    string header = 3;
+    string placeholder = 4;
+    string cue = 5;
+    string stage_note = 6;  // a reminder for the stage team; reaches the stage only when the operator sends it
+    string laptop = 8;      // 1.75. The speaker's laptop: its name (see Item.laptop)
+  }
+  string operator_note = 7; // when presented as an item in a rundown or template
+}
+
+message PresentationItem {
+  string name = 1;
+  optional string presentation_id = 2;
+  string path = 3;
+  optional string arrangement = 4;
+  repeated string group_order = 5; // if set, stable group ids in this item's order (including repeats)
+  optional string background_path = 6; // this item's background, applied when the item starts
+  optional string display_preset_id = 7; // stable look id for every slide in this rundown item
+  DisplayPreset display_override = 8;   // card-only layout, never added to the preset catalog
+  CardTiming timing = 10;
+  SlideRange slide_range = 9; // play this part of a shared presentation in this card
+}
+
+message SlideRange {
+  optional string first_slide_id = 1; // inclusive; absent uses the presentation's first slide
+  optional string last_slide_id = 2; // inclusive; absent uses the presentation's last slide
+  repeated VerseBreaks verses = 3; // card-local pagination, independent of its display preset
+  repeated string slide_order = 4; // 1.58: optional source ID order, applied before the inclusive range
+}
+
+// The verse and reference come from the source. Only line division is local to the card.
+message VerseBreaks {
+  string first_slide_id = 1;
+  uint32 source_slides = 2;
+  repeated uint32 after_characters = 3; // Unicode scalar offsets in the rejoined verse
+}
+
+message MediaItem {
+  string name = 1;
+  string path = 2;
+  bool standalone = 3; // on a slide of its own
+  MediaPlayback playback = 4; // only this standalone cue. Absent: fit and use segment timing
+  optional string display_preset_id = 5;
+  DisplayPreset display_override = 6;
+}
+
+message MediaPlayback {
+  bool fill = 1; // crop to fill each output, otherwise fit the whole picture
+  uint32 start_ms = 2;
+  optional uint32 end_ms = 3; // exclusive, absent means through the end
+  MediaEnd on_end = 4;
+  optional uint32 volume_percent = 5; // 0..150, absent means 100
+  optional bool pause_music = 8; // absent follows video audio, true pauses, false keeps the music
+  optional uint32 image_seconds = 7; // only when this image advances after a set time
+  optional uint32 audio_fade_ms = 6; // 0..5000, both edges. Default 150
+}
+
+enum MediaEnd {
+  MEDIA_END_HOLD = 0;
+  MEDIA_END_LOOP = 1;
+  MEDIA_END_NEXT = 2; // advance after the set interval or video end
+  MEDIA_END_INHERIT = 3; // use the segment timing
+}
+
+message Presentation {
+  string id = 1;
+  string name = 2;
+  string library = 3;
+  repeated Group groups = 4;
+  repeated Arrangement arrangements = 5;
+  optional string selected_arrangement = 6;
+  optional uint32 ccli_song_number = 7;
+  optional string bible_reference = 8;
+  Transition transition = 9;
+  bool verified = 10;
+  DeckImport deck = 11;  // set for an imported PDF or PowerPoint deck
+  // Since 1.41. Liturgi only. Each group is one complete audience page. Its slides
+  // are the consecutive, non-overlapping portions sent to this output, one per cue.
+  // Empty keeps ordinary slide playback on every output.
+  string liturgy_screen_id = 12;
+  // 1.72. Added while the online lyric check could not answer. The booth sets it on a
+  // new song only and keeps it through every replace. PresentationOp.lyrics_checked clears it.
+  bool lyrics_unchecked = 13;
+}
+
+message SegmentMedia {
+  optional bool advance = 1; // only true enables timed slides and pictures in this segment
+  bool repeat = 2; // return to the first playable card in this segment
+  uint32 seconds = 3; // per picture or slide. Zero uses 10 seconds
+  repeated string music_tracks = 4; // ordered playlist, persistent across card changes
+  optional uint32 music_volume_percent = 5; // 0..100. Default 100
+  SegmentCountdown countdown = 6;
+  SegmentLogo logo = 7;
+  bool play_music_once = 8; // otherwise repeat the track or playlist
+  string background_path = 9; // a silent backdrop under cards without a background of their own
+  optional uint32 stage_timer_seconds = 10; // 1.56. Stage only. Starts when the segment goes live. 1..86400
+
+  bool music_shuffle = 11; // 1.76. A new random order each round
+  optional uint32 music_crossfade_ms = 12; // 1.76. 0..20000; unset is 3000, 0 cuts
+  map<string, string> music_titles = 13; // 1.76. YouTube tracks: the title when added, keyed by track
+}
+
+// 1.76. A YouTube video, YouTube Music song or playlist link, listed by the booth for a segment's music.
+message InspectMusicLink {
+  string url = 1;
+}
+
+message MusicLink {
+  repeated MusicLinkTrack tracks = 1; // a playlist has up to 256, a song one
+}
+
+message MusicLinkTrack {
+  string url = 1; // the track to store in music_tracks
+  string title = 2;
+  optional uint32 seconds = 3; // unknown for a live stream
+}
+
+message OverlayFrame {
+  uint32 x = 1; // top-left, in ten-thousandths of the output
+  uint32 y = 2;
+  uint32 width = 3;
+  uint32 height = 4;
+}
+
+// When any outputs are selected each has its own position. Otherwise the
+// common frame is used on every audience screen with a foreground.
+message OverlayPlacement {
+  string screen_id = 1;
+  OverlayFrame frame = 2;
+}
+message SegmentCountdown {
+  uint32 seconds = 1;
+  repeated OverlayPlacement positions = 2;
+  OverlayFrame frame = 3;
+  string label = 4;
+  string font = 5;
+  bool bold = 6;
+  uint32 color_rgb = 7;
+  bool backing = 8;
+  optional uint32 target_minute = 9; // minute of the current day on the booth clock instead of a duration
+  string finish_text = 10; // empty hides at zero. Never changes cards or starts the service
+  bool follow_service_start = 11; // the rundown owns target_minute. Unscheduled services keep this timer off
+}
+
+message SegmentLogo {
+  string path = 1;
+  repeated OverlayPlacement positions = 2;
+  OverlayFrame frame = 3;
+  uint32 opacity_percent = 4;
+}
+
+message CardTiming {
+  MediaEnd on_end = 1; // hold each slide, advance to the next card, or repeat these slides
+  uint32 seconds = 2;
+}
+
+message SegmentState {
+  string rundown_id = 1;
+  string segment_id = 2;
+  string next_item_id = 3; // if the next action goes to another card
+  bool advancing = 4;
+  bool paused = 5;
+  TimerState countdown = 6;
+  bool music_active = 7;
+  bool logo_visible = 8;
+  bool logo_failed = 9;
+  SegmentMedia media = 10; // live snapshot, changes at a card boundary or on APPLY_MEDIA
+  optional uint32 seconds_left = 11; // current timed slide
+  bool repeating_card = 12;
+  bool music_paused = 13; // for a video with sound
+  bool music_failed = 14;
+  bool music_ready = 15;
+  uint32 track_index = 16;
+  bool countdown_visible = 17; // includes an optional final caption
+  bool background_visible = 18;
+  double started = 19; // reject commands left over from an earlier visit
+  string item_id = 20;
+  double item_started = 21; // master time at the first slide of this visit
+  optional uint32 estimated_seconds = 22; // planned length override for this visit only
+  bool countdown_hidden = 23; // intentionally hidden, can reveal the current time or finish caption
+  bool run_ended = 24; // Start again can leave an old slide visible.
+  optional double run_started = 25; // First cue, in the same booth clock as Telemetry.time.
+}
+
+message SegmentControl {
+  string rundown_id = 1;
+  string segment_id = 2;
+  enum Action {
+    UNSPECIFIED = 0;
+    PAUSE_ADVANCE = 1;
+    RESUME_ADVANCE = 2;
+    PAUSE_TIMER = 3;
+    RESUME_TIMER = 4;
+    RESTART_TIMER = 5;
+    HIDE_TIMER = 6; // as of 1.47, preserves the running or paused clock
+    HIDE_LOGO = 7;
+    SHOW_LOGO = 8;
+    STOP_MUSIC = 9;
+    PLAY_MUSIC = 10;
+    NEXT_TRACK = 11;
+    PREVIOUS_TRACK = 12;
+    HIDE_BACKGROUND = 13;
+    SHOW_BACKGROUND = 14;
+    // Apply saved overlays, music and backdrop without replaying the card.
+    // Both started and rundown_revision must still match. Timing stays latched.
+    APPLY_MEDIA = 15;
+    CHANGE_ESTIMATE = 16;
+    SKIP_ITEMS = 17;
+    RESTORE_ITEMS = 18;
+    SHOW_TIMER = 19; // reveal the same clock without restarting it
+    END_LIVE = 20; // 1.69. Stop outputs and release the rundown. Preserve progress.
+  }
+  Action action = 3;
+  optional double started = 4;
+  optional uint64 rundown_revision = 5;
+  RunChange run_change = 6;
+}
+
+// Require the exact card, visit, service and revision the operator saw.
+// Changing the estimate must also match its previous value (including absence).
+message RunChange {
+  uint32 run = 1;
+  string item_id = 2;
+  optional double item_started = 3;
+  optional uint32 expected_seconds = 4;
+  optional uint32 estimated_seconds = 5; // absent to return to the saved plan
+  repeated string item_ids = 6;         // skip/restore, by stable card ID
+  optional uint64 from_position = 7; // END_LIVE requires the exact position at confirmation.
+}
+
+// How an imported deck became a presentation: its slides are pictures with their text kept in
+// Slide.source_text.
+message DeckImport {
+  string file = 1;                          // the file it came from, name only
+  DeckPictures pictures = 2;
+  repeated MissingFont missing_fonts = 3;   // fonts neither on the computer nor in the file at import
+  bool editable_source = 4;  // cached PPTX on this booth
+  repeated uint32 review_pages = 5; // pages with unsupported objects or builds
+  repeated uint32 overflow_pages = 6; // rendered text needs checking
+  // 1.50. A copy made from the cached PPTX retains the original deck id.
+  // An ordinary import, even of a file with the same name, has no parent.
+  string original_id = 7;
+}
+
+enum DeckPictures {
+  DECK_PICTURES_UNSPECIFIED = 0;
+  DECK_PICTURES_PDF = 1;         // the PDF's own pages: exact
+  DECK_PICTURES_POWERPOINT = 2;  // PowerPoint on the core's computer
+  DECK_PICTURES_CANVA = 4; // local pictures and optional silent transitions from a public presentation
+  DECK_PICTURES_RENDERER = 3;    // our renderer from the PPTX: may differ from the speaker's slides
+}
+
+message MissingFont {
+  string family = 1;
+  repeated uint32 slides = 2;  // slide numbers in the deck, from 1
+  repeated string substitutes = 3; // families ranked on this booth
+}
+
+message Group {
+  string id = 1;
+  string name = 2;
+  repeated float color = 3;  // RGBA, empty when the group has none
+  repeated Slide slides = 4;
+}
+
+message Arrangement {
+  string id = 1;
+  string name = 2;
+  repeated string groups = 3;
+}
+
+message Slide {
+  string id = 1;
+  string label = 2;
+  bool enabled = 3;
+  repeated float size = 4;
+  repeated float background = 5;  // RGBA, empty for none
+  repeated Element elements = 6;
+  repeated Action actions = 7;
+  string notes = 8;
+  Transition transition = 9;
+  Completion completion = 10;  // absent: the slide stays until the operator moves on
+  // Text of a slide shown as a picture (an imported PowerPoint slide or PDF page), for search, the
+  // stage and the spelling check; never drawn. Unset for slides whose text is in their text boxes.
+  SourceText source_text = 11;
+  // Optional aligned languages. The canonical source remains in its text box.
+  LyricLanguages lyric_languages = 12;
+  // Protocol 1.56. Preserve this sequence when reordering a PowerPoint deck.
+  // Only the booth renders intermediate images. One slide is still one click.
+  repeated PptxPhase pptx_phases = 13;
+  bool pptx_alpha = 14;
+  repeated string pptx_audio = 15;
+  repeated float pptx_track = 16; // normalised x,y,width,height keyframes for a moving layer
+}
+
+message PptxPhase {
+  uint32 delay_ms = 1;
+  Transition transition = 2;
+  repeated float bounds = 3; // optional changed region in slide fractions, x, y, width, height
+}
+
+message LyricLanguages {
+  string source = 1;
+  string primary = 2;
+  repeated LyricTranslation translations = 3;
+  // Extra cues link to the authored page so a later change can regroup them.
+  string continuation_of = 4;
+  uint32 pairs_per_slide = 5;
+}
+
+message LyricTranslation {
+  string language = 1;
+  string text = 2;
+}
+
+message LyricStyle {
+  string font = 1;
+  float size = 2;
+  repeated float color = 3;
+  bool bold = 4;
+  bool italic = 5;
+  bool all_caps = 6;
+}
+
+message SourceText {
+  repeated string paragraphs = 1;  // in reading order
+  repeated uint32 clicks = 2;      // per paragraph, the build click that shows it (0: with the slide); empty without builds
+}
+
+// ProPresenter's cue completion: the slide goes on by itself after `seconds`; a video in it that
+// plays once holds it until the video ends.
+message Completion {
+  CompletionTarget target = 1;
+  double seconds = 2;
+}
+
+enum CompletionTarget {
+  COMPLETION_TARGET_UNSPECIFIED = 0;
+  COMPLETION_TARGET_NEXT = 1;   // the next slide; past the last one, the next playlist item
+  COMPLETION_TARGET_FIRST = 2;  // the first slide: a loop
+}
+
+message Element {
+  oneof kind {
+    TextBox text = 1;
+    Image image = 2;
+    Shape shape = 3;
+    Video video = 4;
+  }
+}
+
+message Image {
+  string name = 1;
+  repeated float rect = 2;
+  string path = 3;
+  float opacity = 4;
+  string group = 5;  // 1.77: the ready-made element it is a part of (TextBox.group)
+}
+
+message Shape {
+  string name = 1;
+  repeated float rect = 2;
+  repeated float color = 3;  // the fill, or a gradient's start
+  ShapeStyle style = 4;      // 1.76; unset: a filled rectangle
+}
+
+// How a shape is drawn beyond its fill colour (1.76). Lengths are slide pixels.
+message ShapeStyle {
+  ShapeForm form = 1;
+  uint32 points = 2;       // POLYGON sides or STAR points, 3 to 12; 0: 6 and 5
+  float inner = 3;         // STAR inner radius as a fraction of the outer; 0: 0.45
+  float radius = 4;        // corner radius of RECTANGLE and BUBBLE
+  Stroke outline = 5;      // a LINE's own stroke
+  Dash dash = 6;
+  Gradient gradient = 7;   // from the shape's colour to this one
+  bool no_fill = 8;
+  float rotation = 9;      // degrees clockwise about the centre
+  bool flip_x = 10;
+  bool flip_y = 11;
+  optional float opacity = 12;  // of the whole shape; unset: opaque
+  Shadow shadow = 13;
+  float blur = 14;         // softens the whole shape
+  string group = 15;       // 1.77: the ready-made element it is a part of (TextBox.group)
+  Hug hug = 16;            // 1.77: sized around its group's text when drawn; unset keeps rect
+}
+// A shape that follows its group's text (1.77): the text's box plus padding, or one side of it.
+message Hug {
+  optional TextField target = 1;  // only the group's boxes that show this field; unset: all
+  repeated float padding = 2;     // left, top, right, bottom in slide pixels; negative: into the text
+  HugSide side = 3;
+}
+enum HugSide {
+  HUG_SIDE_FILL = 0;
+  HUG_SIDE_LEFT = 1;    // keeps the shape's own width
+  HUG_SIDE_RIGHT = 2;
+  HUG_SIDE_TOP = 3;     // keeps the shape's own height
+  HUG_SIDE_BOTTOM = 4;
+  HUG_SIDE_TOP_LEFT = 5;   // keeps the shape's own width and height
+  HUG_SIDE_TOP_RIGHT = 6;
+  HUG_SIDE_HEIGHT = 7;     // keeps the shape's own x and width
+}
+enum ShapeForm {
+  SHAPE_FORM_RECTANGLE = 0;
+  SHAPE_FORM_ELLIPSE = 1;
+  SHAPE_FORM_TRIANGLE = 2;
+  SHAPE_FORM_RIGHT_TRIANGLE = 3;
+  SHAPE_FORM_DIAMOND = 4;
+  SHAPE_FORM_POLYGON = 5;
+  SHAPE_FORM_STAR = 6;
+  SHAPE_FORM_ARROW = 7;
+  SHAPE_FORM_DOUBLE_ARROW = 8;
+  SHAPE_FORM_CHEVRON = 9;
+  SHAPE_FORM_CROSS = 10;
+  SHAPE_FORM_HEART = 11;
+  SHAPE_FORM_BUBBLE = 12;
+  SHAPE_FORM_LINE = 13;     // across the middle of the box, left to right
+}
+enum Dash {
+  DASH_SOLID = 0;
+  DASH_DASHED = 1;
+  DASH_DOTTED = 2;
+}
+message Gradient {
+  repeated float color = 1;  // RGBA at the end
+  float angle = 2;           // degrees clockwise from left to right; 90: top to bottom
+  bool radial = 3;           // from the centre outwards
+}
+
+message Video {
+  string name = 1;
+  repeated float rect = 2;
+  string path = 3;
+  float opacity = 4;
+  bool looping = 5;
+}
+
+enum Align {
+  ALIGN_CENTER = 0;
+  ALIGN_LEFT = 1;
+  ALIGN_RIGHT = 2;
+  ALIGN_JUSTIFIED = 3;
+}
+
+enum VAlign {
+  V_ALIGN_MIDDLE = 0;
+  V_ALIGN_TOP = 1;
+  V_ALIGN_BOTTOM = 2;
+}
+
+enum TextScale {
+  TEXT_SCALE_SHRINK_TO_FIT = 0;
+  TEXT_SCALE_FIXED = 1;
+  TEXT_SCALE_GROW_AND_SHRINK = 2;
+}
+
+message TextBox {
+  string name = 1;
+  repeated float rect = 2;
+  string text = 3;
+  string font = 4;
+  float size = 5;
+  bool bold = 6;
+  bool italic = 7;
+  repeated float color = 8;
+  bool all_caps = 9;
+  Align align = 10;
+  VAlign valign = 11;
+  TextScale scale = 12;
+  Stroke stroke = 13;
+  Shadow shadow = 14;
+  string group = 15;      // 1.77: the ready-made element it is a part of; its parts move together
+  TextField field = 16;   // 1.77: a fixed box shows this value of the live card; empty hides the group
+}
+enum TextField {
+  TEXT_FIELD_TYPED = 0;
+  TEXT_FIELD_SPEAKER = 1;
+  TEXT_FIELD_TOPIC = 2;
+  TEXT_FIELD_SEGMENT = 3;
+  TEXT_FIELD_INITIALS = 4;
+  TEXT_FIELD_TITLE = 5;      // the live card's title
+  TEXT_FIELD_SERVICE = 6;    // the rundown's name
+  TEXT_FIELD_CLOCK = 7;      // the booth's time of day
+  TEXT_FIELD_COUNTDOWN = 8;  // the time left on the live segment's countdown
+  TEXT_FIELD_LINES = 9;      // its own lines, one at a time
+}
+
+message Stroke {
+  float width = 1;
+  repeated float color = 2;
+}
+
+message Shadow {
+  repeated float color = 1;
+  repeated float offset = 2;
+  float blur = 3;
+}
+
+message Action {
+  oneof kind {
+    MediaAction media = 1;
+    string audience_look = 2;
+    StageLayoutAction stage_layout = 3;
+    string timer = 4;
+    string clear = 5;
+    string prop = 6;
+    string message = 7;
+    string other = 8;
+    string clear_group = 9;    // a named clear group ("Clear All" clears background, props and audio)
+    bool stage_only = 10;      // slide destination: true shows this slide on stage screens only
+  }
+}
+
+message MediaAction {
+  string path = 1;
+  bool foreground = 2;
+  bool looping = 3;
+}
+
+message StageLayoutAction {
+  string screen_id = 1;
+  string name = 2;
+}
+
+message Transition {
+  string name = 1;
+  float duration = 2;
+  optional string direction = 3;
+}
+
+// ---------------------------------------------------------------- templates and rundowns (docs/philosophy.md)
+
+// Library > Template > Rundown > Segment > Item > Slide. Content is stored once in the library;
+// templates and rundowns point to it. An edit replaces the whole template or rundown, carries the
+// revision it was made against (STALE_REVISION otherwise) and applies at once: an item added is in
+// the rundown, ready, and never airs by itself. Undo is the same edit with the object as it was.
+// Ids left empty in an edit are assigned by the core; the event carries the object as stored.
+
+message EditTemplate {
+  string id = 1;              // empty with base_revision 0 and replace: a new template (duplicate = a copy with empty ids)
+  uint64 base_revision = 2;
+  oneof change {
+    Template replace = 3;     // name, segments and their items
+    Empty delete = 4;         // rundowns made from it keep its items as their own
+  }
+}
+
+message EditRundown {
+  string id = 1;              // empty with base_revision 0: a new rundown
+  uint64 base_revision = 2;
+  oneof change {
+    Rundown replace = 3;      // name, date, archived, segments and the rundown-level items; template-level
+                              // items must come back as they are, in one block per segment (REJECTED
+                              // otherwise: they change only in the template); progress is ignored
+    Empty delete = 4;
+    NewRundown create = 5;    // base_revision 0
+  }
+  // Explicit operator action only. Apply just this countdown in the same
+  // render tick as the save. Reject the whole edit if the live run changed.
+  LiveCountdownTarget apply_countdown = 6;
+}
+
+message LiveCountdownTarget {
+  string segment_id = 1;
+  optional double started = 2; // SegmentState.started, required even when zero
+}
+
+// A rundown made from a template: its segments (name, receives) with the template-level items in
+// them, nothing of its own yet, position before the first item, run 1.
+message NewRundown {
+  string template_id = 1;
+  string date = 2;            // "2026-12-14"
+  string name = 3;            // empty: the template's name
+  optional uint32 start_minute = 4; // local time in minutes after midnight
+  optional uint32 target_end_minute = 5;
+}
+
+// What a segment takes in when content is added without a segment chosen (smart placement).
+enum Receives {
+  RECEIVES_NOTHING = 0;
+  RECEIVES_DECKS = 1;          // PDF and PPTX decks (Firman)
+  RECEIVES_ANNOUNCEMENTS = 2;  // pictures and videos (Pengumuman)
+}
+
+enum ItemLevel {
+  ITEM_LEVEL_RUNDOWN = 0;      // the rundown's own: any segment, before or after the template's items
+  ITEM_LEVEL_TEMPLATE = 1;     // from the template: locked in a rundown, changed only in the template
+}
+
+message Template {
+  string id = 1;
+  string name = 2;             // "Ibadah Minggu"
+  uint64 revision = 3;         // read only
+  repeated Segment segments = 4;
+}
+
+message Rundown {
+  string id = 1;
+  string name = 2;             // "Ibadah Minggu"
+  string date = 3;             // "2026-12-14"; empty: none (an imported ProPresenter playlist)
+  string template_id = 4;      // empty: none
+  uint64 revision = 5;         // read only
+  repeated Segment segments = 6;
+  bool archived = 7;           // past rundowns and the imported ProPresenter playlists
+  RundownProgress progress = 8;  // read only: the live show and start_over change it, edits do not
+  optional uint32 start_minute = 9; // local time in minutes after midnight
+  optional uint32 target_end_minute = 10;
+  // myPlan: the PIC who asks the operator to delete this rundown. Empty: nobody. The operator
+  // deletes the rundown or clears this (protocol 1.73).
+  string delete_requested_by = 11;
+}
+
+message Segment {
+  string id = 1;
+  string name = 2;
+  Receives receives = 3;
+  repeated Item items = 4;     // in playing order; in a rundown both levels, the template's in one block
+  SegmentMedia media = 6;
+  bool from_template = 5;      // read only: a rundown segment that shows its template's segment of this id
+}
+
+message Item {
+  string id = 1;
+  ItemLevel level = 2;         // read only
+  oneof kind {
+    PresentationItem presentation = 3;  // its arrangement is this item's ("Not in rundown" has none)
+    MediaItem media = 4;
+    string placeholder = 5;
+    string cue = 6;
+    string stage_note = 7;     // a reminder for the stage team; reaches the stage only when the operator sends it
+    string laptop = 19;        // 1.75. Its name. Live, it shows the speaker's laptop (LaptopStatus) on the outputs.
+  }
+  string operator_note = 8;    // shown in the operator UI; travels with this rundown item
+  optional uint32 duration_seconds = 9; // planned length; zero is distinct from absent
+  PlanPlacement placement = 10;       // suggested placement, applied explicitly by the operator
+  PlanClarification clarification = 11;
+  string library_category = 12;   // planning category using the booth library key (Song, Liturgi, Ayat, PPT, Media, Teks rundown)
+  string planning_title = 13;      // optional title for this use in the rundown
+  string liturgy_text = 14;        // 1.42. PIC manuscript only. Never a cue or a slide break.
+  string sung_language = 15;       // PIC instruction for this item. Does not edit the shared song.
+  string sequence_id = 16;         // 1.58: adjacent parts and video inserts edited as one presentation in this rundown
+  string speaker = 17;             // 1.75. Who gives the sermon, seminar or session. The Live tools name banner starts from it.
+  string topic = 18;               // 1.75. Its title or topic: the second line of that banner. Never shown without the operator.
+}
+
+enum PlanPosition {
+  PLAN_POSITION_UNSPECIFIED = 0;
+  PLAN_POSITION_BEFORE = 1;
+  PLAN_POSITION_AFTER = 2;
+}
+
+message PlanPlacement {
+  string anchor_item_id = 1;
+  PlanPosition position = 2;
+  optional uint32 slide_index = 3; // optional zero-based index within the anchor
+}
+
+message PlanClarification {
+  string question = 1;
+  string answer = 2; // empty until answered
+}
+
+message RundownProgress {
+  string item_id = 1;          // the item at the live position; empty: before the first item
+  repeated string done = 2;    // items that went live in this run
+  uint32 run = 3;              // the service in progress, from 1 ("Service 2 today")
+  repeated string skipped = 4; // excluded from automatic and sequential steps in this run
+  ResumePoint resume = 5;
+}
+message ResumePoint {
+  string segment_id = 1;
+  string presentation_id = 2;
+  uint64 revision = 3;
+  string slide_id = 4;
+  uint32 index = 5; // exact offset in the playing order, including repeats
+  uint32 occurrence = 6; // from 1
+  int64 confirmed_ms = 7;
+  string preset = 8;
+  repeated string hidden = 9;
+}
+
+message TemplateChanged {
+  string id = 1;
+  uint64 revision = 2;
+  Template template = 3;       // absent: deleted
+}
+
+message RundownChanged {
+  string id = 1;
+  uint64 revision = 2;
+  Rundown rundown = 3;         // absent: deleted
+}
+
+// ---------------------------------------------------------------- system health
+
+// myPresenter checks every few seconds, on a low-priority thread of its own, that it, vMix and OBS
+// agree: frame rate, size, NDI sources, encoder, bitrate, keyframes, sound, colour, receivers, alpha
+// and the network link. It reads only. A fix runs only when the operator approves it (ApplyFixes);
+// its finding is checked again at once. Never read: OBS's stream key (GetStreamServiceSettings).
+// Never done: starting or stopping OBS's stream or recording.
+message GetHealth {
+  bool program_return = 2; // one private, passive OBS image, only in the reply
+  bool recheck = 1;  // check everything again before answering (a few seconds at most)
+}
+
+message ApplyFixes {
+  repeated string ids = 1;  // HealthFinding.id values, each approved by the operator
+  bool all_safe = 2;        // and every open finding whose automatic fix is safe
+}
+
+message UndoFix {
+  string id = 1;  // a finding whose fix kept the earlier value (HealthFinding.undo)
+}
+
+message HealthReport {
+  uint32 score = 1;                     // 100 minus the weights of the open findings, 0 at least
+  HealthLevel level = 2;
+  repeated HealthFinding findings = 3;  // open ones, most severe first; then fixed ones of this run
+  int64 checked_ms = 4;                 // the last check, Unix ms; 0: none yet
+  repeated StudioSource sources = 5;
+  repeated NotChecked not_checked = 6;  // what the check cannot read, with the manual steps to look
+  BackupProgress backup = 8; // 1.57. No paths, identity or transfer credentials.
+  BoothHealth booth = 7; // 1.43. Absent on earlier booths. Measurements, never a physical display test.
+}
+
+// Only the committed snapshot is recoverable. Byte counts refer to the current transfer.
+message BackupProgress {
+  string state = 1;
+  string rundown = 2;
+  uint64 done = 3;
+  uint64 total = 4;
+  uint64 speed = 5;
+  uint64 saved = 6; // Unix seconds of last confirmed complete cloud backup
+  uint64 expires = 7; // Full move expiry, zero until committed
+  string mode = 8;
+  uint64 data_saved = 9; // Latest confirmed library and settings
+}
+
+// Local render loop, actual audio sink and video paths. No file paths or device IDs.
+message BoothHealth {
+  string adapter = 1;
+  bool software_renderer = 2;
+  bool vulkan_video = 3;
+  uint32 frame_budget_us = 4;
+  uint32 work_p99_us = 5; // frame work through submission, excludes sleeping
+  uint32 frames = 6;
+  uint32 missed = 7; // unused frame slots in the same rolling window
+  uint32 texture_cache_mib = 8; // images and composed layers only
+  AudioSink audio = 9;
+  uint32 software_videos = 10;
+  uint32 accelerated_videos = 11; // GPU video, NVDEC or BC3
+  uint32 failed_videos = 12; // current sources only, never a preload
+  bool stale = 13; // the renderer stopped publishing
+  repeated DisplayLink displays = 14; // 1.55. Physical outputs sampled by the renderer. Empty when not checked.
+  uint32 peak_work_us = 15; // 1.56. Longest frame in the same window as work_p99_us.
+  uint32 peak_readback_us = 16; // GPU conversion, wait and copy for NDI or previews on that frame.
+}
+
+// Size of the monitor currently attached to the output window. This does not
+// confirm the image at a downstream projector, processor or LED panel.
+message DisplayLink {
+  string screen_id = 1; // logical screen, never the Windows device path
+  uint32 width = 2; // 0 when the monitor is absent
+  uint32 height = 3;
+  bool window_failed = 4; // no usable window or swapchain
+}
+
+enum AudioSink {
+  AUDIO_SINK_UNSPECIFIED = 0;
+  AUDIO_SINK_DISABLED = 1;
+  AUDIO_SINK_STARTING = 2;
+  AUDIO_SINK_PLAYING = 3;
+  AUDIO_SINK_UNAVAILABLE = 4;
+  AUDIO_SINK_UNHEARD = 5; // 1.78. DISABLED, and something sounded that no screen carried either
+}
+
+enum HealthLevel {
+  HEALTH_LEVEL_UNSPECIFIED = 0;  // not checked yet
+  HEALTH_LEVEL_OK = 1;           // no open issues; saved OBS streaming suggestions can remain
+  HEALTH_LEVEL_WARNING = 2;      // warnings only
+  HEALTH_LEVEL_CRITICAL = 3;     // at least one critical finding
+}
+
+enum StudioApp {
+  STUDIO_APP_UNSPECIFIED = 0;
+  STUDIO_APP_MYPRESENTER = 1;
+  STUDIO_APP_VMIX = 2;
+  STUDIO_APP_OBS = 3;
+  STUDIO_APP_NETWORK = 4;  // this computer's network link
+}
+
+message StudioSource {
+  StudioApp app = 1;
+  bool set_up = 2;      // an address is set (Settings.studio); myPresenter and the network always are
+  bool reachable = 3;
+  string version = 4;   // "OBS 33.0.3, obs-websocket 5.7.6", "vMix 28.0.0.42"
+  string problem = 5;   // why it could not be read (English, from the system)
+  // 1.56. Configured frame rate. A missing rate is unknown, never a match.
+  uint32 fps_numerator = 6;
+  uint32 fps_denominator = 7;
+  bool saved_rate = 8; // selected OBS profile or local vMix settings, not an active measurement
+  // OBS renderer samples from GetStats, independent of encoding or streaming.
+  uint32 render_seconds = 9; // zero until the counters cover a continuous sample
+  uint32 render_frames = 10;
+  uint32 render_missed = 11;
+  // 1.60. Only present for live API responses. No value means unknown.
+  optional bool streaming = 12;
+  optional bool recording = 13;
+  bool reconnecting = 14;
+  bool recording_paused = 15;
+  string program = 16; // current OBS program scene or active vMix input
+  optional bool presenter_active = 17; // matched NDI source, including nested vMix inputs
+  uint32 stream_seconds = 18; // measured window
+  uint32 stream_skipped = 19;
+  uint32 stream_kbps = 20; // measured throughput, not configured bitrate
+  uint32 congestion_percent = 21;
+  repeated SignalPath paths = 22;
+  bytes return_jpeg = 24;
+  uint64 observed_at_ms = 23; // last completed read, independent of the report time
+}
+
+message SignalPath {
+  string screen_id = 1;
+  string input = 2;
+  optional bool in_program = 3; // source in the current composition, not pixel proof
+  bool hidden = 4;
+  optional bool muted = 5;
+  optional bool audio_detected = 6;
+  optional bool alpha_mismatch = 7;
+  uint32 receivers = 8;
+  bool tally = 9;
+  bool preview = 10;
+  bool sender_observed = 11;
+  bool occluded = 12; // zero opacity, scale or fully cropped
+  string source = 13;
+  bool wrong_host = 14;
+  bool audio_gap = 15;
+  uint32 video_overrun_permille = 16;
+  optional uint32 last_video_ms = 17;
+  optional uint32 pending_video_ms = 18;
+  bool can_test = 19;
+  uint64 pattern_at_ms = 20; // previous paired pattern confirmed for this route and mixer session
+}
+
+message NotChecked {
+  HealthCheck kind = 1;
+  StudioApp app = 2;
+  string expected = 3;  // the value to look for by hand
+}
+
+enum HealthCheck {
+  HEALTH_CHECK_UNSPECIFIED = 0;
+  HEALTH_CHECK_FRAME_RATE = 1;      // actual/expected: frames per second ("30", "29.97")
+  HEALTH_CHECK_RESOLUTION = 2;      // "1280x720", "1920x1080"
+  HEALTH_CHECK_NDI_BANDWIDTH = 3;   // subject: OBS source; "lowest", "highest"
+  HEALTH_CHECK_NDI_SOURCE = 4;      // subject: OBS sources or vMix inputs that receive another program; actual: its NDI name, expected: ours
+  HEALTH_CHECK_NDI_LATENCY = 5;     // "normal", "low", "lowest"
+  HEALTH_CHECK_NDI_SYNC = 6;        // "network", "source_timing"
+  HEALTH_CHECK_ENCODER = 7;         // actual: OBS encoder id; expected: the NVIDIA driver version OBS needs
+  HEALTH_CHECK_BITRATE = 8;         // kbit/s
+  HEALTH_CHECK_KEYFRAME = 9;        // seconds
+  HEALTH_CHECK_SAMPLE_RATE = 10;    // Hz
+  HEALTH_CHECK_COLOUR = 11;         // "NV12 709 Partial" (format, space, range); for an NDI source "709 Partial"
+  HEALTH_CHECK_SKIPPED_FRAMES = 12; // percent of frames OBS skipped in the last minute of the stream
+  HEALTH_CHECK_CONGESTION = 13;     // percent
+  HEALTH_CHECK_NO_RECEIVER = 14;    // subject: our screen; expected: the OBS sources or vMix inputs that name it
+  HEALTH_CHECK_ALPHA = 15;          // subject: our screen; expected: the looks that key it
+  HEALTH_CHECK_LINK_SPEED = 16;     // subject: adapter; Mbit/s
+  HEALTH_CHECK_UNREACHABLE = 17;    // app: OBS or vMix; actual: the problem
+  HEALTH_CHECK_OUTPUT_AUDIO_GAP = 18; // subject: affected outputs; actual: largest recent interruption in ms
+  HEALTH_CHECK_OUTPUT_VIDEO_OVERRUN = 19; // subject: affected outputs; actual: highest percent of missed frames
+  HEALTH_CHECK_RENDERER = 20; // rendering in software
+  HEALTH_CHECK_FRAME_BUDGET = 21; // actual/expected: p99 work and budget in ms
+  HEALTH_CHECK_AUDIO_SINK = 22; // the selected local device is not playing
+  HEALTH_CHECK_DECODER = 23; // current video could not open or stopped decoding
+  HEALTH_CHECK_RENDER_STALLED = 24; // no fresh sample
+  HEALTH_CHECK_DISPLAY_UNAVAILABLE = 25; // 1.55. subject: screen name, actual: "missing" or "window"
+  HEALTH_CHECK_OBS_RENDER_LAG = 26; // 1.56. Percent of frames OBS could not render in time
+}
+
+enum FixKind {
+  FIX_KIND_UNSPECIFIED = 0;
+  FIX_KIND_AUTOMATIC = 1;  // ApplyFixes does it
+  FIX_KIND_MANUAL = 2;     // a person must; the UI shows the steps
+}
+
+enum FixState {
+  FIX_STATE_OPEN = 0;
+  FIX_STATE_WAITING = 1;   // approved: waits until OBS streams and records nothing, or the vMix input is off air
+  FIX_STATE_FIXED = 2;     // checked again after the fix: all is well ("Beres")
+  FIX_STATE_FAILED = 3;    // the fix ran, the check still finds the problem; note says why
+  FIX_STATE_RESTART = 4;   // saved; it applies when OBS starts again (its sample rate); our own fixes apply at once
+}
+
+message HealthFinding {
+  string id = 1;            // stable while the problem lasts: "frame_rate.obs", "ndi_bandwidth.obs.Lirik"
+  HealthCheck kind = 2;
+  StudioApp app = 3;        // the app to change
+  bool critical = 4;        // else a warning
+  uint32 weight = 5;        // what it takes from the score
+  string subject = 6;       // what it is about: OBS source, vMix input, screen or adapter names
+  string actual = 7;        // the value found (units per HealthCheck)
+  string expected = 8;      // the value it should have
+  FixKind fix = 9;
+  bool safe = 10;           // in "apply all safe": changes nothing on air or on the stream
+  FixState state = 11;
+  string note = 12;         // from OBS, vMix or the core, when a fix waits or failed (English)
+  bool undo = 13;           // the fix kept the earlier value: UndoFix puts it back
+  int64 applied_ms = 14;    // when the fix ran, Unix ms; 0: not applied
+}

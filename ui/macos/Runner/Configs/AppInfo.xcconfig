@@ -1,0 +1,6 @@
+PRODUCT_NAME = myPresenter
+PRODUCT_BUNDLE_IDENTIFIER = org.gkbj.mypresenter
+PRODUCT_COPYRIGHT = Copyright © 2026 GKBJ Taman Kencana and contributors. GPL-3.0-only.
+SWIFT_OBJC_BRIDGING_HEADER = Runner/Preview.h
+ENABLE_HARDENED_RUNTIME = YES
+ARCHS = arm64 x86_64

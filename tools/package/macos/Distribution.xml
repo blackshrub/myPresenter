@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<installer-gui-script minSpecVersion="1">
+  <title>myPresenter</title>
+  <domains enable_anywhere="false" enable_currentUserHome="true" enable_localSystem="false"/>
+  <options customize="never" require-scripts="false" hostArchitectures="arm64,x86_64"/>
+  <volume-check><allowed-os-versions><os-version min="13.0"/></allowed-os-versions></volume-check>
+  <background file="cue.png" alignment="bottomleft" scaling="none"/>
+  <welcome file="welcome.html"/>
+  <conclusion file="complete.html"/>
+  <choices-outline><line choice="application"/></choices-outline>
+  <choice id="application" visible="false"><pkg-ref id="org.gkbj.mypresenter"/></choice>
+  <pkg-ref id="org.gkbj.mypresenter" onConclusion="none">#app.pkg</pkg-ref>
+</installer-gui-script>

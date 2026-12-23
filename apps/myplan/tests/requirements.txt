@@ -1,0 +1,5 @@
+PyYAML==6.0.5
+openapi-spec-validator==0.9.0
+jsonschema==4.26.0
+Pillow==13.0.0
+pypdfium2==5.15.2

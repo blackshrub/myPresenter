@@ -1,0 +1,18 @@
+name: Idea
+description: Something that would make a service easier to prepare or run
+labels: [idea]
+body:
+  - type: textarea
+    id: moment
+    attributes:
+      label: When do you need it?
+      description: Describe the moment in the service or the preparation, and how you do it now.
+    validations: { required: true }
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help?
+  - type: input
+    id: other
+    attributes:
+      label: Does another program do this well?

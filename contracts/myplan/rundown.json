@@ -1,0 +1,50 @@
+{
+  "id": "parity", "name": "Ibadah bersama", "revision": "1", "progress": {"run": 1},
+  "date": "2027-01-01", "startMinute": 1438, "targetEndMinute": 0,
+  "deleteRequestedBy": "Dewi",
+  "segments": [
+    {
+      "id": "intro", "name": "Pembukaan", "receives": "RECEIVES_ANNOUNCEMENTS",
+      "media": {
+        "advance": false, "repeat": true, "seconds": 8, "stageTimerSeconds": 75,
+        "musicTracks": ["music.mp3", "https://www.youtube.com/watch?v=aaaaaaaaaaa"], "musicVolumePercent": 0, "playMusicOnce": true,
+        "musicShuffle": true, "musicCrossfadeMs": 0, "musicTitles": {"https://www.youtube.com/watch?v=aaaaaaaaaaa": "Lagu pembuka"},
+        "backgroundPath": "background.png",
+        "countdown": {
+          "seconds": 60, "targetMinute": 1438, "followServiceStart": true,
+          "label": "Mulai", "finishText": "Selamat datang", "font": "Inter",
+          "bold": true, "backing": true, "colorRgb": 255,
+          "frame": {"width": 5000, "height": 2000},
+          "positions": [{"screenId": "qa", "frame": {"x": 50, "y": 60, "width": 6000, "height": 1000}}]
+        },
+        "logo": {"path": "logo.png", "opacityPercent": 80, "frame": {"width": 1500, "height": 1000}}
+      },
+      "items": [
+        {"id": "welcome", "placeholder": "Buka", "planningTitle": "Salam", "durationSeconds": 0,
+         "libraryCategory": "Teks rundown", "operatorNote": "  Baris 1\nBaris 2  ",
+         "clarification": {"question": "Siapa?", "answer": "PIC"},
+         "placement": {"anchorItemId": "sing", "position": "PLAN_POSITION_BEFORE", "slideIndex": 0}},
+        {"id": "sing", "durationSeconds": 125, "libraryCategory": "Song", "sungLanguage": "zh",
+         "presentation": {"presentationId": "song", "name": "Nyanyian harapan",
+            "arrangement": "service", "groupOrder": ["c", "v", "c"],
+            "timing": {"onEnd": "MEDIA_END_NEXT", "seconds": 5},
+            "backgroundPath": "sky.png", "displayPresetId": "morning"}},
+        {"id": "prayer", "placeholder": "Doa", "durationSeconds": 32,
+         "libraryCategory": "Liturgi", "liturgyText": "Pemimpin\nJemaat"},
+        {"id": "movie", "durationSeconds": 30, "libraryCategory": "Media",
+         "media": {"name": "Video", "path": "opening.mp4", "standalone": true,
+           "playback": {"fill": true, "startMs": 500, "endMs": 30500, "volumePercent": 0,
+                        "pauseMusic": false, "audioFadeMs": 0, "onEnd": "MEDIA_END_NEXT"}}}
+      ]
+    },
+    {"id": "team", "name": "Tim", "items": [{"id": "stage", "stageNote": "Bersiap", "durationSeconds": 15}]},
+    {"id": "word", "name": "Firman", "receives": "RECEIVES_DECKS", "items": [
+      {"id": "note", "stageNote": "Mic"},
+      {"id": "cue", "cue": "Selesai", "durationSeconds": 0},
+      {"id": "reading", "placeholder": "Baca", "libraryCategory": "Ayat", "durationSeconds": 60},
+      {"id": "deck", "placeholder": "Pesan", "libraryCategory": "PPT", "durationSeconds": 120,
+       "speaker": "Pdt. Yohanes", "topic": "Hidup dalam kasih"},
+      {"id": "guest", "laptop": "Laptop pembicara", "durationSeconds": 0, "speaker": "Ibu Maria"}
+    ]}
+  ]
+}

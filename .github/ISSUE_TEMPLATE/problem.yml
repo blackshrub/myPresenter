@@ -1,0 +1,31 @@
+name: Something went wrong
+description: A screen, control or file did not do what you expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Say what you did, what you saw, and what you expected. A picture or video helps.
+    validations: { required: true }
+  - type: dropdown
+    id: live
+    attributes:
+      label: Did it happen during a service?
+      options: ['No', 'Yes, but the screens stayed right', 'Yes, and people could see it']
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: At the bottom of Settings.
+      placeholder: 0.4.26
+    validations: { required: true }
+  - type: input
+    id: system
+    attributes:
+      label: Computer
+      placeholder: Windows 11, NVIDIA RTX 3060, two displays and NDI to OBS
+  - type: markdown
+    attributes:
+      value: Please remove names, phone numbers and access codes from pictures and logs.

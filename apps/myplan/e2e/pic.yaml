@@ -1,0 +1,154 @@
+appId: org.gkbj.myplan.test
+name: PIC signs in, opens a service and saves a card
+---
+# The device harness starts from a fresh install. Clearing app storage here
+# would also discard the compatible OTA selected by the release check.
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: phone
+    timeout: 60000
+- assertVisible: "${LABEL}"
+- waitForAnimationToEnd
+- takeScreenshot: phone
+- tapOn:
+    id: phone
+    point: "50%,50%"
+    retryTapIfNoChange: false
+- waitForAnimationToEnd
+- inputText: "1"
+# A cold iOS number pad can appear after the first character is inserted.
+# Wait for the keyboard and the form above it to settle before tapping.
+- waitForAnimationToEnd
+- assertNotVisible: "Go"
+- takeScreenshot: typing
+- tapOn:
+    id: submit-login
+- assertVisible: "${INVALID}"
+- takeScreenshot: validation
+- tapOn:
+    id: phone
+- eraseText: 1
+- inputText: "${NATIONAL}"
+- assertVisible: "WhatsApp"
+- tapOn: "SMS"
+- takeScreenshot: choose-sms
+- tapOn:
+    id: submit-login
+- extendedWaitUntil:
+    visible:
+      id: otp
+    timeout: 30000
+- assertVisible: ".*via SMS.*"
+- takeScreenshot: sms-code
+- tapOn:
+    id: otp
+    retryTapIfNoChange: false
+- waitForAnimationToEnd
+- inputText: "${OTP}"
+- waitForAnimationToEnd
+- assertNotVisible: "Go"
+- takeScreenshot: code-ready
+- tapOn:
+    id: submit-login
+- extendedWaitUntil:
+    visible: ".*${NAME}.*"
+    timeout: 60000
+- takeScreenshot: dashboard
+- tapOn: ".*${NAME}.*"
+- extendedWaitUntil:
+    visible: "Details for ${CARD}"
+    timeout: 45000
+- takeScreenshot: timeline
+- tapOn: "Details for ${CARD}"
+- extendedWaitUntil:
+    visible:
+      id: card-title
+    timeout: 20000
+- tapOn:
+    id: card-title
+    point: "92%,50%"
+- inputText: "${TITLE_SUFFIX}"
+- extendedWaitUntil:
+    visible: "(Rundown saved|Saved|Saved automatically)"
+    timeout: 35000
+- assertVisible: ".*${NEW_TITLE}.*"
+- takeScreenshot: card-saved
+- tapOn: "Close"
+- extendedWaitUntil:
+    visible: "Details for ${NEW_TITLE}"
+    timeout: 10000
+- tapOn:
+    id: readiness
+- assertVisible: "Readiness"
+- takeScreenshot: readiness
+- tapOn: "Close"
+- tapOn: "More actions"
+- tapOn: "Preview service"
+- assertVisible: "Play overview"
+- tapOn: "Next card"
+- assertVisible: "Previous card"
+- takeScreenshot: service-preview
+- tapOn: "Previous card"
+- tapOn: "Close"
+- tapOn: "More actions"
+- tapOn: "Print and export"
+- assertVisible: "Print"
+- tapOn: "Summary"
+- assertVisible: "Export"
+- takeScreenshot: print-preview
+- tapOn: "Export"
+- assertVisible: "Export CSV"
+- takeScreenshot: export-options
+- tapOn: "Export PDF"
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - extendedWaitUntil:
+          visible: ".*(Copy|Save to Files|AirDrop).*"
+          timeout: 20000
+      - waitForAnimationToEnd
+      - takeScreenshot: pdf-share
+      - swipe:
+          start: "50%,47%"
+          end: "50%,94%"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - extendedWaitUntil:
+          visible: ".*${NAME}[.]pdf.*"
+          timeout: 20000
+      - waitForAnimationToEnd
+      - takeScreenshot: pdf-share
+      - back
+- extendedWaitUntil:
+    visible: "Print and export"
+    timeout: 20000
+- tapOn: "Close"
+- extendedWaitUntil:
+    visible: "Details for ${NEW_TITLE}"
+    timeout: 10000
+- swipe:
+    start: "40%,74%"
+    end: "40%,34%"
+- assertVisible: "Add segment"
+- takeScreenshot: timeline-bottom
+- tapOn: "Add segment"
+- assertVisible: "Segment name"
+- tapOn: "Close"
+- tapOn: "Templates"
+- assertVisible: "Add template"
+- takeScreenshot: templates
+- tapOn: "Account"
+- tapOn: "Bahasa Indonesia"
+- assertVisible: "Akun"
+- assertVisible: "Templat"
+- assertVisible: ".*Booth terhubung.*"
+- takeScreenshot: bahasa
+- tapOn: "English"
+- tapOn: "Rundowns"
+- extendedWaitUntil:
+    visible: "Details for ${NEW_TITLE}"
+    timeout: 15000

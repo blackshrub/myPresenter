@@ -1,0 +1,19 @@
+library.json: 10703639 bytes
+
+plain structs: load 114.6 ms , heap 22.6 MB
+serde_json::Value tree: load 200.2 ms , heap 77.2 MB
+field event: 250 bytes JSON (with undo value), decode+apply 1.78 us each; event-sourcing replay of 100000 = 178.1 ms
+JSON Patch: 112 bytes, diff 60.4 us, decode+apply 1.8 us  ([{"op":"replace","path":"/groups/1/slides/0/elements/0/text")
+whole-presentation replace: 7442 bytes, decode+replace 52.1 us
+
+Loro: build from JSON 1211.4 ms (heap 221.5 MB), snapshots 11.9 MB total in 1054.9 ms
+Loro: load all snapshots 52.1 ms (heap 39.2 MB), read every doc into typed structs 756.8 ms (heap after 69.5 MB)
+Loro: edit -> update 109 bytes in 23.2 us, replica applies it in 13.6 us
+
+Automerge: build from JSON 20594.8 ms (heap 54.3 MB), snapshots 3.6 MB total in 443.0 ms
+Automerge: load all snapshots 1499.8 ms (heap 46.6 MB), read every doc into typed structs 4972.2 ms (heap after 46.6 MB)
+Automerge: edit -> update 153 bytes in 138.7 us, replica applies it in 138.5 us
+
+Yrs: build from JSON 355.6 ms (heap 185.7 MB), snapshots 15.2 MB total in 88.0 ms
+Yrs: load all snapshots 302.6 ms (heap 212.5 MB), read every doc into typed structs 404.0 ms (heap after 212.5 MB)
+Yrs: edit -> update 59 bytes in 2.9 us, replica applies it in 2.3 us

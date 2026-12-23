@@ -1,0 +1,6 @@
+2026-12-11T03:02:41Z run 1: PowerPoint reference, own renderer, Windows PDF engine
+2026-12-11T03:09:27Z run 1 again: PowerPoint step checks licence and first use before starting
+2026-12-11T03:22:19Z run 2: PDF engines (Windows.Data.Pdf, hayro, pdfium) on a test PDF and, numbers only, on the church's PDFs
+2026-12-11T04:16:15Z run 3: PowerPoint 2016 unactivated, through COM on a hidden desktop with a watcher; PDF engines; own renderer
+2026-12-11T04:20:24Z run 4: run 2 and 3 again, the PowerPoint step no longer calls quser (missing on Windows Home)
+2026-12-11T05:20:44Z run 5: bench on the light runner (PowerPoint on a hidden desktop, PDF engines), render on the GPU runner

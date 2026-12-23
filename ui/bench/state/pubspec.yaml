@@ -1,0 +1,15 @@
+name: state_bench
+description: "Rebuild cost of state-management options at 30 telemetry updates per second (research only)."
+publish_to: 'none'
+environment:
+  sdk: ^3.14.0
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_riverpod: 3.5.0
+  flutter_bloc: 9.1.3
+  signals_flutter: 7.1.0
+  state_beacon: 4.0.0
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
