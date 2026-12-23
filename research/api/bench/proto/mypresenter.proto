@@ -1,0 +1,85 @@
+// Protobuf mirror of engine::model::Presentation plus live-show messages, for the API research only.
+syntax = "proto3";
+package mypresenter;
+
+message Presentations { repeated Presentation items = 1; }
+
+message Presentation {
+  string id = 1;
+  string name = 2;
+  string library = 3;
+  repeated Group groups = 4;
+  repeated Arrangement arrangements = 5;
+  optional string selected_arrangement = 6;
+  optional uint32 ccli_song_number = 7;
+  optional string bible_reference = 8;
+  optional Transition transition = 9;
+}
+message Group { string id = 1; string name = 2; repeated float color = 3; repeated Slide slides = 4; }
+message Arrangement { string id = 1; string name = 2; repeated string groups = 3; }
+message Slide {
+  string id = 1;
+  string label = 2;
+  bool enabled = 3;
+  repeated float size = 4;
+  repeated float background = 5;
+  repeated Element elements = 6;
+  repeated Action actions = 7;
+  string notes = 8;
+  optional Transition transition = 9;
+}
+message Element { oneof kind { TextBox text = 1; Image image = 2; Shape shape = 3; } }
+message Image { string name = 1; repeated float rect = 2; string path = 3; float opacity = 4; }
+message Shape { string name = 1; repeated float rect = 2; repeated float color = 3; }
+enum Align { ALIGN_CENTER = 0; ALIGN_LEFT = 1; ALIGN_RIGHT = 2; ALIGN_JUSTIFIED = 3; }
+enum VAlign { V_ALIGN_MIDDLE = 0; V_ALIGN_TOP = 1; V_ALIGN_BOTTOM = 2; }
+enum TextScale { TEXT_SCALE_SHRINK_TO_FIT = 0; TEXT_SCALE_FIXED = 1; TEXT_SCALE_GROW_AND_SHRINK = 2; }
+message TextBox {
+  string name = 1;
+  repeated float rect = 2;
+  string text = 3;
+  string font = 4;
+  float size = 5;
+  bool bold = 6;
+  bool italic = 7;
+  repeated float color = 8;
+  bool all_caps = 9;
+  Align align = 10;
+  VAlign valign = 11;
+  TextScale scale = 12;
+  optional Stroke stroke = 13;
+  optional Shadow shadow = 14;
+}
+message Stroke { float width = 1; repeated float color = 2; }
+message Shadow { repeated float color = 1; repeated float offset = 2; float blur = 3; }
+message Action {
+  oneof kind {
+    MediaAction media = 1;
+    string audience_look = 2;
+    StageLayoutAction stage_layout = 3;
+    string timer = 4;
+    string clear = 5;
+    string prop = 6;
+    string message = 7;
+    string other = 8;
+  }
+}
+message MediaAction { string path = 1; bool foreground = 2; bool looping = 3; }
+message StageLayoutAction { string screen_id = 1; string name = 2; }
+message Transition { string name = 1; float duration = 2; }
+
+// Live show: events from the core, commands from clients.
+message SlideChanged { string presentation_id = 1; uint32 index = 2; string slide_id = 3; double at = 4; string transition = 5; float duration = 6; }
+message TimerState { string id = 1; double remaining = 2; bool running = 3; }
+message TimerTick { repeated TimerState timers = 1; }
+message Event { uint64 seq = 1; oneof kind { SlideChanged slide_changed = 2; TimerTick timer_tick = 3; } }
+message GoToSlide { string presentation_id = 1; uint32 index = 2; }
+message Command { uint64 id = 1; GoToSlide go = 2; }
+message Ack { uint64 id = 1; uint64 seq = 2; }
+message Subscribe { uint32 rate = 1; uint32 seconds = 2; }
+
+service Show {
+  rpc Go(Command) returns (Ack);
+  rpc Ping(stream Command) returns (stream Ack);
+  rpc Events(Subscribe) returns (stream Event);
+}

@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# A sample service in your browser, from this source: tools/demo/run [en|id]
+# The first run builds the engine and the operator app, which takes a while. Each run starts from an empty library
+# in target/demo, so your own myPresenter library is never opened. Ctrl+C stops it.
+# Needs what CONTRIBUTING.md lists: Rust, Flutter, FFmpeg 8, Python 3.11 or later.
+# Env: PORT (17950), CORE_API (127.0.0.1:4790), CORE_ARGS (--ndi sends the screens to NDI), REBUILD=1 (build again).
+set -euo pipefail
+lang=${1:-en}; [[ $lang == en || $lang == id ]] || { sed -n 2,6p "$0"; exit 2; }
+repo=$(cd "$(dirname "$0")/../.." && pwd); cd "$repo"
+port=${PORT:-17950}; run=$repo/target/demo/$lang venv=$repo/target/demo/venv web=$repo/ui/build/web
+export CORE=$repo/target/release/mypresenter BIBLES=$repo/data/bibles CORE_API=${CORE_API:-127.0.0.1:4790}
+[[ $(uname) == Linux ]] && export CORE_AUDIO=null  # the engine plays sound on Windows and macOS
+[[ -f tools/own-server.sh ]] && . tools/own-server.sh
+if [[ -n ${FFMPEG_DIR:-} ]]; then
+  export PKG_CONFIG_PATH=$FFMPEG_DIR/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH} LD_LIBRARY_PATH=$FFMPEG_DIR/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
+fi
+need() { command -v "$1" >/dev/null || { echo "$1 is missing. CONTRIBUTING.md says what to install." >&2; exit 1; }; }
+
+if [[ ! -x $CORE || -n ${REBUILD:-} ]]; then
+  need cargo; echo 'Building the engine (Rust)...'
+  cargo build --locked --release --manifest-path core/Cargo.toml --target-dir target --bin mypresenter
+fi
+if [[ ! -f $web/index.html || -n ${REBUILD:-} ]]; then
+  need flutter; echo 'Building the operator app (Flutter)...'
+  (cd ui && flutter pub get --enforce-lockfile && flutter build web --release --no-pub --wasm --no-web-resources-cdn --base-href /)
+fi
+if [[ ! -x $venv/bin/python ]]; then
+  need python3; python3 -m venv "$venv"
+  "$venv/bin/pip" install -q "$(grep '^aiohttp==' gateway/requirements.txt)"
+fi
+
+rm -rf "$run"; mkdir -p "$run"
+"$venv/bin/python" tools/qa/gateway.py "$run" "$web" "$port" >"$run/gateway.log" 2>&1 & gateway=$!
+trap 'kill $gateway 2>/dev/null || true; wait $gateway 2>/dev/null || true' EXIT
+for _ in $(seq 120); do
+  grep -q 'booth control connected' "$run/gateway.log" && break
+  kill -0 $gateway 2>/dev/null || break
+  sleep 0.5
+done
+grep -q 'booth control connected' "$run/gateway.log" || { echo "The engine did not start:" >&2; tail -5 "$run/gateway.log" "$run/core.log" >&2; exit 1; }
+"$venv/bin/python" tools/demo/fill.py "$lang" "ws://$CORE_API"
+echo
+echo "Open http://127.0.0.1:$port in Chrome or Edge. Space shows the next slide on every screen, F12 switches between Live and Edit."
+echo "Ctrl+C stops the demo."
+wait $gateway

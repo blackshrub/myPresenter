@@ -1,0 +1,12 @@
+/android/
+/ios/
+/node_modules/
+/.expo/
+/dist/
+.env*.local
+
+/google-services.json
+/fastlane/report.xml
+/fastlane/README.md
+/vendor/bundle/
+/.bundle/

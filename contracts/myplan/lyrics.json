@@ -1,0 +1,26 @@
+{
+  "id": "song", "library": "SING", "name": "Nyanyian harapan",
+  "selectedArrangement": "service",
+  "arrangements": [{"id": "service", "name": "Ibadah pagi", "groups": ["v", "c", "v"]}],
+  "groups": [
+    {"id": "v", "name": "Verse", "color": [0, 1, 0, 1], "slides": [
+      {"id": "v1", "enabled": true, "size": [1920, 1080], "notes": "Private booth note",
+       "elements": [
+         {"text": {"name": "@fixed-text", "text": "Caption"}},
+         {"text": {"text": "Pagi baru", "font": "Inter", "size": 72, "bold": true, "rect": [0, 0, 1920, 1080]}},
+         {"text": {}}
+       ],
+       "lyricLanguages": {"source": "id", "primary": "zh", "pairsPerSlide": 1,
+         "translations": [{"language": "en", "text": "New morning"}, {"language": "zh", "text": "新的早晨"}]}},
+      {"id": "v2", "enabled": true, "elements": [{"text": {"text": "Terang datang"}}],
+       "lyricLanguages": {"source": "id", "primary": "zh", "pairsPerSlide": 1, "continuationOf": "v1",
+         "translations": [{"language": "en", "text": "Light comes"}, {"language": "zh", "text": "光来了"}]}}
+    ]},
+    {"id": "c", "name": "Chorus", "slides": [
+      {"id": "c1", "enabled": true, "elements": [{"text": {"text": "Bersama"}}],
+       "lyricLanguages": {"source": "id", "primary": "zh", "pairsPerSlide": 1,
+         "translations": [{"language": "en", "text": "(Together)"}, {"language": "zh", "text": "一起"}]}},
+      {"id": "blank", "enabled": true}
+    ]}
+  ]
+}

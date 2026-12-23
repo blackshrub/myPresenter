@@ -1,0 +1,42 @@
+{
+  "files": {
+    "includes": [
+      "**",
+      "!!src/services/api/contract.ts",
+      "!!src/services/api/routes.ts",
+      "!!dist",
+      "!!*.d.ts",
+      "!!android",
+      "!!ios",
+      "!!.expo",
+      "!!output",
+      "!!test-results",
+      "!!playwright-report",
+      "!!coverage",
+      "!!artifacts",
+      "!!pnpm-lock.yaml",
+      "!!build"
+    ]
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "lineWidth": 110
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended"
+    }
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "double"
+    }
+  },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
+  }
+}

@@ -1,0 +1,5 @@
+name: dart_transport
+description: Dart AOT client for the Rust transport bench (WebSocket, TCP, AF_UNIX, named pipe). dart:io only.
+publish_to: none
+environment:
+  sdk: '>=3.0.0 <4.0.0'

@@ -1,0 +1,350 @@
+# myPresenter 0.4.8 / 1305b675. Fixed inventory. Add new cases in operator_contract_test.dart.
+# route = source anchor only. gap = missing or partial. via = alternative or internal.
+# data = existing payload fields. enum = existing choices. Neither implies an editable control.
+gap Action.media replace background only
+gap Action.audienceLook remove override only
+gap Action.stageLayout slide-specific stage layout
+gap Action.timer per-slide timer restart
+gap Action.clear per-slide clear
+gap Action.prop per-slide prop
+via Action.message import round-trip only, no execution in Show.take
+via Action.other opaque imported data
+gap Action.clearGroup clear all group
+gap Action.stageOnly stage-only slide
+data ApiSettings listen token
+data ApplyFixes ids allSafe
+data ApplyUpdate version confirmedPosition
+data Arrangement id name groups
+data AskHelp askId question history language workspace statusLine symptom
+data AudioItem playlistId index
+data AudioSettings output channels delayMs gainDb ndi
+data AutoSettings on choices
+data BackgroundSample path atMs
+data BackupSettings dir keep
+enum Band.kind BAND_KIND_NONE BAND_KIND_SOFT BAND_KIND_SOLID
+data Band kind color
+enum CardTiming.onEnd MEDIA_END_HOLD MEDIA_END_LOOP MEDIA_END_NEXT MEDIA_END_INHERIT
+data CardTiming onEnd seconds
+data CheckLyrics presentationId skipWording skipSections draft
+data CheckPlaylist playlistId background
+enum Completion.target COMPLETION_TARGET_UNSPECIFIED COMPLETION_TARGET_NEXT COMPLETION_TARGET_FIRST
+data Completion target seconds
+data Correction id slideId element rule at before after auto decidedBy private
+enum DeckImport.pictures DECK_PICTURES_UNSPECIFIED DECK_PICTURES_PDF DECK_PICTURES_POWERPOINT DECK_PICTURES_CANVA DECK_PICTURES_RENDERER
+data DeckImport file pictures missingFonts editableSource reviewPages overflowPages originalId
+data DeckInsert page text rect size light rectangleRgb
+data DeckMove page element rect
+data DeckPageEdit page alpha transition effect
+data DeckPhone token stop presentationId localOnly
+data DeckRemoval page element
+data DeckStep token fromSlide previous
+data DeckStyle page element bold italic rgb size
+enum Diagnose.symptom HELP_SYMPTOM_UNSPECIFIED HELP_SYMPTOM_BLACK HELP_SYMPTOM_LYRICS HELP_SYMPTOM_SOUND HELP_SYMPTOM_WRONG_SLIDE HELP_SYMPTOM_STAGE HELP_SYMPTOM_FROZEN
+data Diagnose symptom
+data DisplayPreset name look stage
+data DuplicateDisplayPreset sourceId name
+data EditDisplayPreset preset expected
+data EditLook look
+data EditPlaylist id baseRevision ops
+data EditPresentation id baseRevision ops confirmMeaningChange protectLiveLyrics saveLyricsForNextTake deletedSlideIds
+route EditRundown.replace state/show.dart .replace =
+gap EditRundown.delete unused delete parameter
+route EditRundown.create state/show.dart .create_5 =
+data EditRundown id baseRevision applyCountdown
+data EditStageLayout layout
+route EditTemplate.replace state/show.dart .replace =
+gap EditTemplate.delete unused delete parameter
+data EditTemplate id baseRevision
+route Element.text edit/edit_screen.dart Element(text: TextBox(
+route Element.image edit/deck_order.dart Element(image:
+route Element.shape editors/output_editor.dart Element(shape: Shape(
+route Element.video editors/look_editor.dart Element(video: Video(
+data FitSavedLyrics presentationId baseRevision splits draft
+data FitText look box verse preset
+data FontChange family replacement
+data GetDeckPage changes page
+data GetDisplayPresets historyFor
+data GetHealth programReturn recheck
+data GetPresentation id
+data GetSuggestions presentationId
+data GoSlide presentationId index item itemId
+data Group id name color slides
+data HelpTurn assistant text
+data Image name rect path opacity
+data ImportDeck path library sourceId fonts paragraphs canvaUrl refreshCanva moves sourceRevision editBase inserts removals editCard pageEdits styles editSession driveUrl
+data ImportMedia path background music driveUrl driveKind canvaUrl canvaPackage canvaPage canvaVideo
+gap ImportPlanAttachment.imageSlides image sequence from myPlan attachments
+gap ImportPlanAttachment.imageTitle title of the imported image sequence
+data ImportPlanAttachment card attachmentId version
+data ImportProPresenter folder
+enum Item.level ITEM_LEVEL_RUNDOWN ITEM_LEVEL_TEMPLATE
+route Item.presentation edit/setlist.dart presentation: PresentationItem(
+route Item.media edit/deck_video.dart media: MediaItem(
+route Item.placeholder edit/deck_transfer.dart placeholder:
+gap Item.cue conversion only
+gap Item.stageNote conversion only
+gap Item.clarification no question or answer editor
+gap Item.liturgyText PIC manuscript, conversion only
+gap Item.sungLanguage PIC instruction, currently displayed
+gap Item.placement applies a PIC instruction or adjusts an existing anchor
+data Item id level operatorNote durationSeconds libraryCategory planningTitle sequenceId
+data ItemInsert index item
+data ItemMove from to
+enum KindChoice.kind CONTENT_KIND_UNSPECIFIED CONTENT_KIND_FULL_PICTURE CONTENT_KIND_LYRICS CONTENT_KIND_SCRIPTURE CONTENT_KIND_PRESENTATION
+data KindChoice kind screenId name
+data LayerSettings hidden locked
+route LiveCommand.goSlide edit/edit_screen.dart goSlide: GoSlide(
+route LiveCommand.next state/show.dart LiveCommand(next: Empty(
+route LiveCommand.previous state/show.dart LiveCommand(previous: Empty(
+route LiveCommand.selectPlaylist state/show.dart LiveCommand(selectPlaylist:
+route LiveCommand.goItem state/show.dart LiveCommand(goItem:
+via LiveCommand.nextItem cueStep + take, not a direct skip
+via LiveCommand.previousItem cueStep + take, not a direct skip
+route LiveCommand.clear state/show.dart LiveCommand(clear_8:
+enum LiveCommand.clear LAYER_UNSPECIFIED LAYER_ALL LAYER_SLIDE LAYER_BACKGROUND LAYER_PROPS LAYER_MESSAGES LAYER_AUDIO
+via LiveCommand.setLook setDisplayPreset
+route LiveCommand.setStageLayout state/show.dart LiveCommand(setStageLayout: SetStageLayout(
+route LiveCommand.timer state/show.dart LiveCommand(timer: TimerCommand(
+route LiveCommand.stageMessage state/show.dart LiveCommand(stageMessage:
+route LiveCommand.prop state/show.dart LiveCommand(prop: Prop(
+route LiveCommand.playAudio state/show.dart LiveCommand(playAudio: AudioItem(
+route LiveCommand.undo state/show.dart LiveCommand(undo: Empty(
+via LiveCommand.autoLook autoDisplayPreset
+route LiveCommand.autoStageLayout state/show.dart LiveCommand(autoStageLayout:
+route LiveCommand.selectRundown state/show.dart LiveCommand(selectRundown:
+route LiveCommand.goItemId state/show.dart LiveCommand(goItemId:
+route LiveCommand.startOver state/show.dart LiveCommand(startOver: Empty(
+route LiveCommand.setDisplayPreset state/show.dart LiveCommand(setDisplayPreset:
+route LiveCommand.autoDisplayPreset state/show.dart LiveCommand(autoDisplayPreset: Empty(
+route LiveCommand.setOutputVisible state/show.dart LiveCommand(setOutputVisible: SetOutputVisible(
+route LiveCommand.segmentControl state/service_timing.dart LiveCommand(segmentControl: SegmentControl(
+route LiveCommand.stageTimer state/show.dart LiveCommand(stageTimer:
+route LiveCommand.deckStep state/show.dart deckStep: DeckStep(
+data LiveCommand expected
+data LiveCountdownTarget segmentId started
+data LiveGraphic screenId headline detail sermon seconds takeId top
+enum LookInfo.textBackdrop TEXT_BACKDROP_SLIDE TEXT_BACKDROP_SOFTEN
+enum LookInfo.entrance ENTRANCE_NONE ENTRANCE_FADE ENTRANCE_RISE ENTRANCE_LINES ENTRANCE_WORDS ENTRANCE_CHARACTERS ENTRANCE_OFF
+enum LookInfo.revealDirection REVEAL_DIRECTION_START REVEAL_DIRECTION_CENTER REVEAL_DIRECTION_END
+enum LookInfo.afterMotion AFTER_MOTION_NONE AFTER_MOTION_GROW AFTER_MOTION_SHRINK AFTER_MOTION_UP AFTER_MOTION_DOWN
+enum LookInfo.motionAmount MOTION_AMOUNT_SUBTLE MOTION_AMOUNT_STANDARD MOTION_AMOUNT_DRAMATIC
+data LookInfo id name screens textBackdrop entrance background archived entranceDurationMs revealDirection afterMotion motionAmount lyricDefault posterDissolve
+data LookupScripture bible reference
+data LyricLanguages source primary translations continuationOf pairsPerSlide
+data LyricReference source keep prefer
+data LyricSectionRename groupId before after
+data LyricSplit slideId offsets
+data LyricStyle font size color bold italic allCaps
+data LyricTranslation language text
+gap MakeScripture.verseNumbers include numbers
+gap MakeScripture.maxChars fit and slideParts are available instead
+gap MakeScripture.translationInReference translation in footer
+data MakeScripture bible reference library fitOutputs preview slideParts
+data MediaAction path foreground looping
+data MediaItem name path standalone playback displayPresetId displayOverride
+enum MediaPlayback.onEnd MEDIA_END_HOLD MEDIA_END_LOOP MEDIA_END_NEXT MEDIA_END_INHERIT
+data MediaPlayback fill startMs endMs onEnd volumePercent pauseMusic imageSeconds audioFadeMs
+data MediaPosterRequest path motion startMs endMs preserveAlpha
+data MissingFont family slides substitutes
+data NewRundown templateId date name startMinute targetEndMinute
+data OperatorSettings language clickCues jumpLetters ctrlTab textPercent highContrast reduceMotion
+data OutputScreen id name stage output width height fps premultipliedAlpha alpha stageLayout
+data OverlayFrame x y width height
+data OverlayPlacement screenId frame
+data ParagraphChange page paragraph original replacement
+data PlanAttachment id version name mime bytes itemId presentationId
+data PlanAttachmentCard documentId itemId
+data PlanClarification question answer
+enum PlanPlacement.position PLAN_POSITION_UNSPECIFIED PLAN_POSITION_BEFORE PLAN_POSITION_AFTER
+data PlanPlacement anchorItemId position slideIndex
+route PlaylistItem.presentation edit/storyboard.dart PlaylistItem(presentation: PresentationItem(
+route PlaylistItem.media edit/storyboard.dart PlaylistItem(media:
+via PlaylistItem.header legacy headers, Edit uses segments
+route PlaylistItem.placeholder state/show.dart PlaylistItem(placeholder:
+via PlaylistItem.cue legacy cue, preserves Item.cue
+via PlaylistItem.stageNote legacy note, preserves Item.stageNote
+data PlaylistItem operatorNote
+gap PlaylistOp.rename legacy playlist
+route PlaylistOp.insert state/show.dart PlaylistOp(insert: ItemInsert(
+route PlaylistOp.remove plan/plan.dart PlaylistOp(remove:
+route PlaylistOp.move plan/plan.dart move: ItemMove(
+route PlaylistOp.set edit/song_order.dart PlaylistOp(set: ItemInsert(
+data PptxPhase delayMs transition bounds
+gap Presentation.ccliSongNumber song metadata
+gap Presentation.transition preserved from source
+data Presentation id name library groups arrangements selectedArrangement bibleReference verified deck liturgyScreenId
+data PresentationItem name presentationId path arrangement groupOrder backgroundPath displayPresetId displayOverride timing slideRange
+route PresentationOp.setName state/live_edit.dart PresentationOp(setName:
+route PresentationOp.setSlideText edit/live_lyrics.dart PresentationOp(setSlideText: SlideText(
+gap PresentationOp.setSlideNotes per-slide notes
+gap PresentationOp.setSlideLabel per-slide label
+gap PresentationOp.setSlideEnabled only PlanScreen, not mounted
+route PresentationOp.selectArrangement edit/edit_controller.dart PresentationOp(selectArrangement:
+gap PresentationOp.setVerified verified flag
+route PresentationOp.undoCorrections edit/edit_controller.dart PresentationOp(undoCorrections: UndoCorrections(
+route PresentationOp.applySuggestion edit/edit_controller.dart PresentationOp(applySuggestion:
+gap PresentationOp.setReference reference verdict
+route PresentationOp.rejectSuggestion edit/edit_controller.dart PresentationOp(rejectSuggestion:
+route PresentationOp.setSlideElements state/live_edit.dart PresentationOp(setSlideElements: SlideElements(
+route PresentationOp.renameLyricSection edit/edit_controller.dart PresentationOp(renameLyricSection:
+route PresentationOp.replace edit/lyric_languages.dart PresentationOp(replace:
+gap PresentationOp.delete remove source from library
+data PreviewRequest screenId next width height maxFps
+gap Prop.name named library prop, graphic controls exist
+data Prop on graphic
+data ProposeSong text name library linesPerSlide autoReflow reportSectionIssues reuseWithItemOrder checkReferences reviewOnly
+data PublishPlanAttachment card path
+data RenameDisplayPreset from to
+data RenameLook from to
+data RenameStageLayout from to
+data RenderOutput screenId slide next preset backgroundPath segment width playback nextPlayback title section nextSection countdownFinished nextPreset backgroundSample nextTitle speakerPosition
+via Request.listPresentations Snapshot.presentations + searchLibrary
+route Request.getPresentation edit/setlist.dart Request(getPresentation: GetPresentation(
+via Request.getPlaylists Snapshot.playlists
+route Request.editPresentation edit/lyric_languages.dart Request(editPresentation:
+route Request.editPlaylist state/show.dart Request(editPlaylist: EditPlaylist(
+route Request.live api/client.dart Request(live:
+route Request.getSetup settings/setup.dart Request(getSetup: GetSetup(
+route Request.setSettings settings/setup.dart Request(setSettings: SetSettings(
+route Request.newToken settings/setup.dart Request(newToken: NewToken(
+route Request.playTestTone settings/setup.dart Request(playTestTone: PlayTestTone(
+route Request.listBibles state/show.dart Request(listBibles: ListBibles(
+route Request.lookupScripture state/show.dart lookupScripture: LookupScripture(
+route Request.searchScripture state/show.dart searchScripture: SearchScripture(
+route Request.makeScripture state/show.dart Request(makeScripture: MakeScripture(
+route Request.setPreviews show/previews.dart Request(setPreviews: SetPreviews(
+route Request.getSuggestions edit/edit_controller.dart Request(getSuggestions: GetSuggestions(
+route Request.proposeSong edit/paste.dart proposeSong: ProposeSong(
+route Request.searchLibrary edit/setlist.dart Request(searchLibrary: SearchLibrary(
+route Request.checkPlaylist plan/plan.dart Request(checkPlaylist:
+route Request.renameLook screens/screens_screen.dart Request(renameLook: RenameLook(
+route Request.askHelp help/help_controller.dart askHelp: AskHelp(
+route Request.diagnose help/help_controller.dart Request(diagnose: Diagnose(
+route Request.importDeck edit/deck_review.dart Request(importDeck:
+route Request.identifyDisplays settings/setup.dart Request(identifyDisplays: IdentifyDisplays(
+route Request.importPropresenter settings/setup.dart Request(importPropresenter: ImportProPresenter(
+route Request.getLooks settings/setup.dart Request(getLooks: GetLooks(
+route Request.applyUpdate state/show.dart Request(applyUpdate:
+gap Request.allowNdi Windows firewall
+route Request.checkForUpdates settings/setup.dart Request(checkForUpdates: CheckForUpdates(
+route Request.editLook screens/screens_screen.dart Request(editLook: EditLook(
+route Request.testSignal health/health.dart Request(testSignal:
+route Request.getHealth health/health.dart Request(getHealth: GetHealth(
+route Request.applyFixes health/health.dart Request(applyFixes: ApplyFixes(
+route Request.undoFix health/health.dart Request(undoFix: UndoFix(
+route Request.renameStageLayout screens/screens_screen.dart Request(renameStageLayout: RenameStageLayout(
+route Request.restoreBackup settings/setup.dart Request(restoreBackup: RestoreBackup(
+route Request.editStageLayout screens/screens_screen.dart Request(editStageLayout: EditStageLayout(
+route Request.getUsage settings/setup.dart Request(getUsage: GetUsage(
+route Request.fitText editors/output_editor.dart Request(fitText: FitText(
+route Request.editTemplate state/show.dart Request(editTemplate:
+route Request.editRundown state/show.dart Request(editRundown:
+route Request.getDisplayPresets editors/output_editor.dart Request(getDisplayPresets: GetDisplayPresets(
+route Request.editDisplayPreset screens/screens_screen.dart Request(editDisplayPreset:
+route Request.renameDisplayPreset screens/screens_screen.dart Request(renameDisplayPreset: RenameDisplayPreset(
+route Request.importMedia edit/segment_media.dart Request(importMedia: ImportMedia(
+route Request.listMedia api/client.dart Request(listMedia: ListMedia(
+route Request.fitSavedLyrics edit/edit_screen.dart Request(fitSavedLyrics: FitSavedLyrics(
+route Request.mediaPoster edit/segment_media.dart Request(mediaPoster: MediaPosterRequest(
+route Request.checkRundownFiles plan/plan.dart Request(checkRundownFiles:
+route Request.getPlanSync plan/materials.dart Request(getPlanSync: Empty(
+route Request.getBoothAccess settings/booth_access.dart Request(getBoothAccess: Empty(
+route Request.setBoothAccess settings/booth_access.dart Request(setBoothAccess:
+route Request.checkLyrics edit/edit_screen.dart Request(checkLyrics: CheckLyrics(
+route Request.duplicateDisplayPreset screens/screens_screen.dart Request(duplicateDisplayPreset: DuplicateDisplayPreset(
+route Request.listPlanAttachments edit/deck_transfer.dart Request(listPlanAttachments:
+route Request.importPlanAttachment edit/deck_transfer.dart Request(importPlanAttachment: ImportPlanAttachment(
+route Request.setMediaCollection edit/storyboard.dart Request(setMediaCollection: SetMediaCollection(
+via Request.publishPlanAttachment server rejects this legacy route, attach in myPlan
+route Request.deckPhone show/deck_remote.dart Request(deckPhone: DeckPhone(
+route Request.getDeckPage edit/deck_review.dart Request(getDeckPage: GetDeckPage(
+route Request.renderOutput editors/output_picture.dart Request(renderOutput:
+data Request id
+data RestoreBackup path testLibrary
+data ResumePoint segmentId presentationId revision slideId index occurrence confirmedMs preset hidden
+data RunChange run itemId itemStarted expectedSeconds estimatedSeconds itemIds fromPosition
+gap Rundown.archived archive and restore
+data Rundown id name date templateId revision segments progress startMinute targetEndMinute
+data RundownProgress itemId done run skipped resume
+data RundownTarget rundownId revision run presentationId presentationRevision temporaryReading fromPosition
+enum ScreenDesign.textBackdrop TEXT_BACKDROP_SLIDE TEXT_BACKDROP_SOFTEN
+data ScreenDesign pictureRect backgroundColor backgroundPath textBackdrop layers pictureOverlay pictureLayers hideSegmentLogo hideSegmentCountdown pictureFill lyricMain lyricTranslation safeMargins minimumTextPercent motion
+data ScreenLookInfo screenId foreground background props messages announcements liveVideo themed template band design
+data SearchLibrary query library limit
+data SearchScripture bible query limit
+enum Segment.receives RECEIVES_NOTHING RECEIVES_DECKS RECEIVES_ANNOUNCEMENTS
+data Segment id name receives items media fromTemplate
+enum SegmentControl.action UNSPECIFIED PAUSE_ADVANCE RESUME_ADVANCE PAUSE_TIMER RESUME_TIMER RESTART_TIMER HIDE_TIMER HIDE_LOGO SHOW_LOGO STOP_MUSIC PLAY_MUSIC NEXT_TRACK PREVIOUS_TRACK HIDE_BACKGROUND SHOW_BACKGROUND APPLY_MEDIA CHANGE_ESTIMATE SKIP_ITEMS RESTORE_ITEMS SHOW_TIMER END_LIVE
+data SegmentControl rundownId segmentId action started rundownRevision runChange
+data SegmentCountdown seconds positions frame label font bold colorRgb backing targetMinute finishText followServiceStart
+data SegmentLogo path positions frame opacityPercent
+data SegmentMedia advance repeat seconds musicTracks musicVolumePercent countdown logo playMusicOnce backgroundPath stageTimerSeconds
+data SetBoothAccess enabled name passcode browserControl disconnectDevice
+data SetMediaCollection paths collection
+data SetOutputVisible screenId visible
+data SetPreviews previews
+data SetSettings settings
+data SetStageLayout screenId name
+data Settings api audio backup screens auto operator firstRun frameRate update startAtSignIn studio
+data Shadow color offset blur
+data Shape name rect color
+gap Slide.transition preserved from source
+gap Slide.completion per-slide next or loop
+data Slide id label enabled size background elements actions notes sourceText lyricLanguages pptxPhases pptxAlpha pptxAudio pptxTrack
+data SlideElements slideId elements
+data SlideEnabled slideId enabled
+data SlideLabel slideId label
+data SlideNotes slideId notes
+data SlideRange firstSlideId lastSlideId verses slideOrder
+data SlideText slideId element text
+data SlideTextLink next notes
+data SourceText paragraphs clicks
+data SpeakerPosition page pages step steps indonesian
+data StageElementInfo rect element link
+data StageLayoutAction screenId name
+data StageLayoutInfo id name size background elements layers screens speakerMonitor
+route StageLink.none editors/stage_editor.dart StageLink(none: Empty(
+route StageLink.slideText editors/output_layouts.dart StageLink(slideText: SlideTextLink(
+route StageLink.slideImage editors/output_layouts.dart StageLink(slideImage:
+route StageLink.timer editors/stage_editor.dart StageLink(timer:
+route StageLink.clock editors/output_layouts.dart StageLink(clock: Empty(
+route StageLink.message editors/output_layouts.dart StageLink(message: Empty(
+route StageLink.outputScreen editors/output_layouts.dart StageLink(outputScreen:
+via StageLink.other read-only external links
+route StageLink.section editors/output_layouts.dart StageLink(section:
+route StageLink.title editors/output_layouts.dart title = box(
+route StageLink.countdown editors/output_layouts.dart StageLink(countdown: Empty(
+route StageLink.videoRemaining editors/output_layouts.dart StageLink(videoRemaining: Empty(
+route StageLink.nextTitle editors/output_layouts.dart StageLink(nextTitle: Empty(
+data StageMessage text
+route StageTimerCommand.startSeconds show/stage_timer.dart StageTimerCommand(startSeconds:
+route StageTimerCommand.pause show/stage_timer.dart pause: Empty(
+route StageTimerCommand.resume show/stage_timer.dart resume: Empty(
+route StageTimerCommand.end show/stage_timer.dart end: Empty(
+data StageTimerCommand runId
+data StageVariant screenId background elements layers speakerMonitor
+data Stroke width color
+data StudioSettings obsHost obsPort vmixUrl
+data Template id name revision segments
+enum TextBox.align ALIGN_CENTER ALIGN_LEFT ALIGN_RIGHT ALIGN_JUSTIFIED
+enum TextBox.valign V_ALIGN_MIDDLE V_ALIGN_TOP V_ALIGN_BOTTOM
+enum TextBox.scale TEXT_SCALE_SHRINK_TO_FIT TEXT_SCALE_FIXED TEXT_SCALE_GROW_AND_SHRINK
+data TextBox name rect text font size bold italic color allCaps align valign scale stroke shadow
+enum TextMotion.entrance ENTRANCE_NONE ENTRANCE_FADE ENTRANCE_RISE ENTRANCE_LINES ENTRANCE_WORDS ENTRANCE_CHARACTERS ENTRANCE_OFF
+enum TextMotion.direction REVEAL_DIRECTION_START REVEAL_DIRECTION_CENTER REVEAL_DIRECTION_END
+enum TextMotion.after AFTER_MOTION_NONE AFTER_MOTION_GROW AFTER_MOTION_SHRINK AFTER_MOTION_UP AFTER_MOTION_DOWN
+enum TextMotion.amount MOTION_AMOUNT_SUBTLE MOTION_AMOUNT_STANDARD MOTION_AMOUNT_DRAMATIC
+data TextMotion entrance durationMs direction after amount adaptive
+gap TimerCommand.op.TIMER_OP_RESTART manual restart, reset and start exist
+enum TimerCommand.op TIMER_OP_UNSPECIFIED TIMER_OP_START TIMER_OP_STOP TIMER_OP_RESET TIMER_OP_SET
+data TimerCommand name op seconds
+data Transition name duration direction
+data UndoCorrections ids
+data UndoFix id
+gap UpdateSettings.source only release channel editable
+data UpdateSettings channel
+data VerseBreaks firstSlideId sourceSlides afterCharacters
+data Video name rect path opacity looping
+data WordForm from to
+rust api/src/lib.rs Live EditPresentation EditPlanSong EditPlaylist EditTemplate EditRundown RenameLook RenameStageLayout GetSetup SetSettings NewToken PlayTestTone SetPreviews CheckPlaylist CheckRundownFiles ImportDeck ImportMedia ListPlanAttachments ImportPlanAttachment ListMedia SetMediaCollection MediaPoster RenderOutput GetDeckPage IdentifyDisplays ImportProPresenter RestoreBackup GetLooks PresetHistory EditDisplayPreset EditLook EditStageLayout GetUsage FitText ReflowSong FitScripture DuplicateDisplayPreset ReviewLyrics Prepared FitSavedLyrics ApplyLyricFit AskHelp Diagnose GetHealth TestSignal ApplyFixes UndoFix ApplyUpdate CheckForUpdates AllowNdi
+rust core/src/cue.rs Graphic HideGraphic AtRundown SegmentControl DeckStep GoSlide Next Previous SelectPlaylist GoItem GoItemId GoSlideIn StartOver SetDisplayPreset AutoDisplayPreset SetOutputVisible NextItem PreviousItem Clear SetLook AutoLook SetStageLayout AutoStageLayout Timer StageMessage StageTimer Prop Undo PlayAudio

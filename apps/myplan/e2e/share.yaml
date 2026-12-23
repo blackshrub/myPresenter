@@ -1,0 +1,110 @@
+appId: org.gkbj.myplan.test
+name: PIC attaches a shared PDF and checks confirmed receipt
+---
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - extendedWaitUntil:
+          visible: ".*${FILE}.*"
+          timeout: 30000
+      - longPressOn: ".*${FILE}.*"
+      - tapOn: "Share"
+      - extendedWaitUntil:
+          visible: "myPlan"
+          timeout: 30000
+      - tapOn: "myPlan"
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - launchApp: org.gkbj.myplan.test.sender
+      - tapOn: "Share PDF"
+      - runFlow:
+          when:
+            notVisible: "myPlan"
+          commands:
+            - swipe:
+                start: "90%,60%"
+                end: "10%,60%"
+      - tapOn: "myPlan"
+- extendedWaitUntil:
+    visible: "Attach shared files"
+    timeout: 45000
+- assertVisible: ".*${FILE}.*"
+- takeScreenshot: incoming
+- tapOn:
+    text: ".*${NAME}.*"
+    below: "Choose a rundown"
+- scrollUntilVisible:
+    element: "Attach to ${NEW_TITLE}"
+    direction: DOWN
+    timeout: 25000
+- tapOn: "Attach to ${NEW_TITLE}"
+- extendedWaitUntil:
+    notVisible: "Attach shared files"
+    timeout: 30000
+- runFlow:
+    when:
+      visible: ".*${NAME}.*"
+    commands:
+      - runFlow:
+          when:
+            notVisible: "Details for ${NEW_TITLE}"
+          commands:
+            - tapOn: ".*${NAME}.*"
+- tapOn: "Details for ${NEW_TITLE}"
+- tapOn: "Files( · [0-9]+)?"
+- extendedWaitUntil:
+    visible: "${RECEIPT}"
+    timeout: 90000
+- waitForAnimationToEnd
+- takeScreenshot: booth-receipt
+- assertVisible:
+    id: import-source
+- assertVisible: "${SOURCES}"
+- takeScreenshot: drive-available
+- tapOn:
+    id: import-source
+- tapOn:
+    id: import-url
+- inputText: "${CANVA_EDIT}"
+- tapOn: "Verify and prepare slides"
+- assertVisible: ".*Collaboration links.*"
+- takeScreenshot: canva-invalid
+- tapOn:
+    id: clear-link
+- assertNotVisible: ".*Collaboration links.*"
+- tapOn:
+    id: import-url
+- inputText: "${DRIVE_LINK}"
+- extendedWaitUntil:
+    visible:
+      id: use-source
+    timeout: 30000
+- assertVisible: ".*${DRIVE_FILE}.*"
+- waitForAnimationToEnd
+- takeScreenshot: drive-checked
+- tapOn:
+    id: use-source
+- extendedWaitUntil:
+    visible:
+      id: "received-.*"
+      index: 1
+    timeout: 90000
+- assertVisible: ".*${DRIVE_FILE}.*"
+- waitForAnimationToEnd
+- takeScreenshot: drive-received
+- tapOn: "Close"
+- tapOn:
+    id: "files-${ITEM}"
+- assertVisible: "Files · 2"
+- assertVisible: ".*${DRIVE_FILE}.*"
+- takeScreenshot: files-return
+- extendedWaitUntil:
+    visible: "In use on this card"
+    timeout: 25000
+- assertVisible: "Files · 2"
+- assertNotVisible: "Select a file for this card"
+- waitForAnimationToEnd
+- takeScreenshot: presentation-selected

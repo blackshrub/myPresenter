@@ -1,0 +1,13 @@
+name: api_bench_dart
+description: Dart side of the myPresenter API research (decode and loopback benches). Not production code.
+publish_to: none
+environment:
+  sdk: ^3.10.0
+dependencies:
+  msgpack_dart: ^1.0.1
+  cbor: ^6.5.5
+  protobuf: ^6.1.0
+  fixnum: ^1.1.1
+  flat_buffers: ^25.9.23
+  grpc: ^5.2.1
+  yjs_dart: ^1.1.15

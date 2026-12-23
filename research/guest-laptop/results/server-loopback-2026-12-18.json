@@ -1,0 +1,3688 @@
+[
+ {
+  "codec": "h264",
+  "fps": 60,
+  "kbps": 12000,
+  "scene": "slides",
+  "hint": "motion",
+  "summary": {
+   "frames": 794,
+   "seconds": 20,
+   "fps": 39.7,
+   "skipped": 329,
+   "latency": {
+    "min": 33,
+    "median": 60,
+    "p95": 78,
+    "max": 118
+   },
+   "arrival_to_decoded": {
+    "min": 3.9,
+    "median": 10.6,
+    "p95": 17.4,
+    "max": 30.8
+   },
+   "decode": {
+    "min": 1.9,
+    "median": 7.9,
+    "p95": 14,
+    "max": 22.3
+   },
+   "sizes": "{(1280, 720): 127, (1920, 1080): 757}"
+  },
+  "sender": {
+   "fps_sent": 37.4,
+   "encode_ms": 23.9,
+   "kbps": 9864.7,
+   "limit": "none,cpu",
+   "size": "1280x720"
+  },
+  "seconds_log": [
+   {
+    "t": 2,
+    "in": 17,
+    "shown": 16,
+    "skipped": 5,
+    "keys": 1,
+    "kbps": 1957,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 50,
+     "median": 65,
+     "p95": 112,
+     "max": 120
+    },
+    "arrival_to_decoded": {
+     "min": 6.1,
+     "median": 11.2,
+     "p95": 33.5,
+     "max": 54.4
+    },
+    "decode": {
+     "min": 4.8,
+     "median": 9.5,
+     "p95": 14.2,
+     "max": 16.3
+    },
+    "broken": 0
+   },
+   {
+    "t": 3,
+    "in": 36,
+    "shown": 36,
+    "skipped": 19,
+    "keys": 0,
+    "kbps": 5420,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 46,
+     "median": 61,
+     "p95": 75,
+     "max": 81
+    },
+    "arrival_to_decoded": {
+     "min": 5.6,
+     "median": 10.4,
+     "p95": 16,
+     "max": 16.9
+    },
+    "decode": {
+     "min": 5,
+     "median": 8.6,
+     "p95": 12.9,
+     "max": 14.6
+    },
+    "broken": 0
+   },
+   {
+    "t": 4,
+    "in": 38,
+    "shown": 38,
+    "skipped": 17,
+    "keys": 0,
+    "kbps": 6411,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 43,
+     "median": 58,
+     "p95": 75,
+     "max": 80
+    },
+    "arrival_to_decoded": {
+     "min": 5.9,
+     "median": 10.1,
+     "p95": 16.7,
+     "max": 18
+    },
+    "decode": {
+     "min": 4.8,
+     "median": 8.2,
+     "p95": 15.5,
+     "max": 16.2
+    },
+    "broken": 0
+   },
+   {
+    "t": 5,
+    "in": 40,
+    "shown": 40,
+    "skipped": 17,
+    "keys": 0,
+    "kbps": 7360,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 42,
+     "median": 54,
+     "p95": 65,
+     "max": 75
+    },
+    "arrival_to_decoded": {
+     "min": 5.4,
+     "median": 9.5,
+     "p95": 17,
+     "max": 23.5
+    },
+    "decode": {
+     "min": 4,
+     "median": 7.9,
+     "p95": 13.3,
+     "max": 20.8
+    },
+    "broken": 0
+   },
+   {
+    "t": 6,
+    "in": 41,
+    "shown": 42,
+    "skipped": 15,
+    "keys": 0,
+    "kbps": 7545,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 45,
+     "median": 59,
+     "p95": 80,
+     "max": 95
+    },
+    "arrival_to_decoded": {
+     "min": 6,
+     "median": 9.6,
+     "p95": 17.7,
+     "max": 20.1
+    },
+    "decode": {
+     "min": 4.2,
+     "median": 7.8,
+     "p95": 12.7,
+     "max": 15.1
+    },
+    "broken": 0
+   },
+   {
+    "t": 7,
+    "in": 32,
+    "shown": 32,
+    "skipped": 19,
+    "keys": 0,
+    "kbps": 6478,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 51,
+     "median": 64,
+     "p95": 78,
+     "max": 97
+    },
+    "arrival_to_decoded": {
+     "min": 8.1,
+     "median": 11,
+     "p95": 16.3,
+     "max": 16.8
+    },
+    "decode": {
+     "min": 5.7,
+     "median": 9.6,
+     "p95": 13.2,
+     "max": 14.8
+    },
+    "broken": 0
+   },
+   {
+    "t": 8,
+    "in": 36,
+    "shown": 35,
+    "skipped": 16,
+    "keys": 0,
+    "kbps": 8112,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 52,
+     "median": 64,
+     "p95": 75,
+     "max": 80
+    },
+    "arrival_to_decoded": {
+     "min": 7.3,
+     "median": 10.7,
+     "p95": 17.8,
+     "max": 19.3
+    },
+    "decode": {
+     "min": 6.2,
+     "median": 8.6,
+     "p95": 13.8,
+     "max": 17.6
+    },
+    "broken": 0
+   },
+   {
+    "t": 9,
+    "in": 40,
+    "shown": 40,
+    "skipped": 18,
+    "keys": 0,
+    "kbps": 9907,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 48,
+     "median": 62,
+     "p95": 72,
+     "max": 82
+    },
+    "arrival_to_decoded": {
+     "min": 7.7,
+     "median": 10.7,
+     "p95": 16.5,
+     "max": 21.3
+    },
+    "decode": {
+     "min": 5.2,
+     "median": 8.8,
+     "p95": 14.1,
+     "max": 18.4
+    },
+    "broken": 0
+   },
+   {
+    "t": 10,
+    "in": 36,
+    "shown": 36,
+    "skipped": 17,
+    "keys": 0,
+    "kbps": 9088,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 50,
+     "median": 58,
+     "p95": 84,
+     "max": 90
+    },
+    "arrival_to_decoded": {
+     "min": 6.4,
+     "median": 10.9,
+     "p95": 19.4,
+     "max": 30.8
+    },
+    "decode": {
+     "min": 5.2,
+     "median": 8.3,
+     "p95": 15,
+     "max": 19.8
+    },
+    "broken": 0
+   },
+   {
+    "t": 11,
+    "in": 40,
+    "shown": 40,
+    "skipped": 16,
+    "keys": 0,
+    "kbps": 10607,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 49,
+     "median": 64,
+     "p95": 77,
+     "max": 82
+    },
+    "arrival_to_decoded": {
+     "min": 7.6,
+     "median": 10.6,
+     "p95": 17.5,
+     "max": 20.2
+    },
+    "decode": {
+     "min": 4.4,
+     "median": 7.3,
+     "p95": 14.8,
+     "max": 16.2
+    },
+    "broken": 0
+   },
+   {
+    "t": 12,
+    "in": 41,
+    "shown": 42,
+    "skipped": 16,
+    "keys": 0,
+    "kbps": 11076,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 49,
+     "median": 60,
+     "p95": 76,
+     "max": 88
+    },
+    "arrival_to_decoded": {
+     "min": 5.4,
+     "median": 11.4,
+     "p95": 17.8,
+     "max": 19.1
+    },
+    "decode": {
+     "min": 4.7,
+     "median": 8.2,
+     "p95": 12.4,
+     "max": 14.8
+    },
+    "broken": 0
+   },
+   {
+    "t": 13,
+    "in": 36,
+    "shown": 36,
+    "skipped": 22,
+    "keys": 0,
+    "kbps": 9517,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 43,
+     "median": 67,
+     "p95": 86,
+     "max": 91
+    },
+    "arrival_to_decoded": {
+     "min": 4.1,
+     "median": 12.4,
+     "p95": 16.5,
+     "max": 21.5
+    },
+    "decode": {
+     "min": 3,
+     "median": 9.5,
+     "p95": 13.8,
+     "max": 17.8
+    },
+    "broken": 0
+   },
+   {
+    "t": 14,
+    "in": 41,
+    "shown": 40,
+    "skipped": 19,
+    "keys": 0,
+    "kbps": 10355,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 46,
+     "median": 62,
+     "p95": 73,
+     "max": 86
+    },
+    "arrival_to_decoded": {
+     "min": 5,
+     "median": 11.6,
+     "p95": 15.4,
+     "max": 17.1
+    },
+    "decode": {
+     "min": 3.9,
+     "median": 9.1,
+     "p95": 12.2,
+     "max": 15.6
+    },
+    "broken": 0
+   },
+   {
+    "t": 15,
+    "in": 36,
+    "shown": 36,
+    "skipped": 21,
+    "keys": 0,
+    "kbps": 9248,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 52,
+     "median": 63,
+     "p95": 72,
+     "max": 80
+    },
+    "arrival_to_decoded": {
+     "min": 8,
+     "median": 11,
+     "p95": 16.7,
+     "max": 25.7
+    },
+    "decode": {
+     "min": 5.4,
+     "median": 8.9,
+     "p95": 13,
+     "max": 22.3
+    },
+    "broken": 0
+   },
+   {
+    "t": 16,
+    "in": 35,
+    "shown": 36,
+    "skipped": 14,
+    "keys": 0,
+    "kbps": 9052,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 52,
+     "median": 66,
+     "p95": 93,
+     "max": 118
+    },
+    "arrival_to_decoded": {
+     "min": 7.6,
+     "median": 12.9,
+     "p95": 17.5,
+     "max": 21.1
+    },
+    "decode": {
+     "min": 6,
+     "median": 9.7,
+     "p95": 15.2,
+     "max": 18.2
+    },
+    "broken": 0
+   },
+   {
+    "t": 17,
+    "in": 35,
+    "shown": 35,
+    "skipped": 20,
+    "keys": 0,
+    "kbps": 9760,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 55,
+     "median": 72,
+     "p95": 85,
+     "max": 94
+    },
+    "arrival_to_decoded": {
+     "min": 8.3,
+     "median": 12.9,
+     "p95": 19.9,
+     "max": 25
+    },
+    "decode": {
+     "min": 5.8,
+     "median": 9.8,
+     "p95": 16.4,
+     "max": 19.7
+    },
+    "broken": 0
+   },
+   {
+    "t": 18,
+    "in": 39,
+    "shown": 38,
+    "skipped": 15,
+    "keys": 0,
+    "kbps": 11166,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 50,
+     "median": 60,
+     "p95": 69,
+     "max": 71
+    },
+    "arrival_to_decoded": {
+     "min": 7.1,
+     "median": 11.8,
+     "p95": 16.2,
+     "max": 17.4
+    },
+    "decode": {
+     "min": 4.4,
+     "median": 8.3,
+     "p95": 13,
+     "max": 13.8
+    },
+    "broken": 0
+   },
+   {
+    "t": 19,
+    "in": 41,
+    "shown": 41,
+    "skipped": 9,
+    "keys": 0,
+    "kbps": 11984,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 48,
+     "median": 57,
+     "p95": 64,
+     "max": 66
+    },
+    "arrival_to_decoded": {
+     "min": 5.1,
+     "median": 9.8,
+     "p95": 14.8,
+     "max": 16.5
+    },
+    "decode": {
+     "min": 4,
+     "median": 6.4,
+     "p95": 11.9,
+     "max": 14.5
+    },
+    "broken": 0
+   },
+   {
+    "t": 20,
+    "in": 42,
+    "shown": 42,
+    "skipped": 14,
+    "keys": 0,
+    "kbps": 11979,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 48,
+     "median": 61,
+     "p95": 71,
+     "max": 76
+    },
+    "arrival_to_decoded": {
+     "min": 6,
+     "median": 10.1,
+     "p95": 16.5,
+     "max": 16.9
+    },
+    "decode": {
+     "min": 4.4,
+     "median": 7.2,
+     "p95": 13,
+     "max": 14.4
+    },
+    "broken": 0
+   },
+   {
+    "t": 21,
+    "in": 39,
+    "shown": 40,
+    "skipped": 14,
+    "keys": 0,
+    "kbps": 10895,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 54,
+     "median": 61,
+     "p95": 74,
+     "max": 81
+    },
+    "arrival_to_decoded": {
+     "min": 6.5,
+     "median": 11.5,
+     "p95": 18,
+     "max": 18.3
+    },
+    "decode": {
+     "min": 4.2,
+     "median": 8.6,
+     "p95": 14,
+     "max": 14.8
+    },
+    "broken": 0
+   },
+   {
+    "t": 22,
+    "in": 34,
+    "shown": 33,
+    "skipped": 13,
+    "keys": 1,
+    "kbps": 7792,
+    "w": 1280,
+    "h": 720,
+    "latency": {
+     "min": 38,
+     "median": 58,
+     "p95": 73,
+     "max": 85
+    },
+    "arrival_to_decoded": {
+     "min": 4,
+     "median": 8.7,
+     "p95": 13.3,
+     "max": 13.6
+    },
+    "decode": {
+     "min": 1.9,
+     "median": 6.9,
+     "p95": 11.2,
+     "max": 12.2
+    },
+    "broken": 0
+   },
+   {
+    "t": 23,
+    "in": 37,
+    "shown": 37,
+    "skipped": 12,
+    "keys": 0,
+    "kbps": 10377,
+    "w": 1280,
+    "h": 720,
+    "latency": {
+     "min": 33,
+     "median": 44,
+     "p95": 57,
+     "max": 61
+    },
+    "arrival_to_decoded": {
+     "min": 3.9,
+     "median": 9.3,
+     "p95": 13.1,
+     "max": 18.2
+    },
+    "decode": {
+     "min": 2.8,
+     "median": 6,
+     "p95": 9.2,
+     "max": 15.4
+    },
+    "broken": 0
+   },
+   {
+    "t": 24,
+    "in": 39,
+    "shown": 39,
+    "skipped": 10,
+    "keys": 0,
+    "kbps": 12417,
+    "w": 1280,
+    "h": 720,
+    "latency": {
+     "min": 39,
+     "median": 45,
+     "p95": 64,
+     "max": 69
+    },
+    "arrival_to_decoded": {
+     "min": 5.9,
+     "median": 9.6,
+     "p95": 16.2,
+     "max": 17.1
+    },
+    "decode": {
+     "min": 3.1,
+     "median": 6,
+     "p95": 10.7,
+     "max": 13.2
+    },
+    "broken": 0
+   },
+   {
+    "t": 25,
+    "in": 34,
+    "shown": 34,
+    "skipped": 12,
+    "keys": 0,
+    "kbps": 10724,
+    "w": 1280,
+    "h": 720,
+    "latency": {
+     "min": 37,
+     "median": 50,
+     "p95": 63,
+     "max": 65
+    },
+    "arrival_to_decoded": {
+     "min": 4.3,
+     "median": 9.5,
+     "p95": 15.8,
+     "max": 23.8
+    },
+    "decode": {
+     "min": 2.6,
+     "median": 5.8,
+     "p95": 11.2,
+     "max": 18
+    },
+    "broken": 0
+   }
+  ]
+ },
+ {
+  "codec": "h264",
+  "fps": 60,
+  "kbps": 12000,
+  "scene": "video",
+  "hint": "motion",
+  "summary": {
+   "frames": 867,
+   "seconds": 20,
+   "fps": 43.4,
+   "skipped": 171,
+   "latency": {
+    "min": 23,
+    "median": 32,
+    "p95": 44,
+    "max": 63
+   },
+   "arrival_to_decoded": {
+    "min": 3.6,
+    "median": 8.9,
+    "p95": 14.1,
+    "max": 22.3
+   },
+   "decode": {
+    "min": 2.6,
+    "median": 6.1,
+    "p95": 10.3,
+    "max": 16.1
+   },
+   "sizes": "{(1280, 720): 893, (1920, 1080): 31}"
+  },
+  "sender": {
+   "fps_sent": 41.1,
+   "encode_ms": 15.2,
+   "kbps": 11240.2,
+   "limit": "bandwidth",
+   "size": "1280x720"
+  },
+  "seconds_log": [
+   {
+    "t": 2,
+    "in": 8,
+    "shown": 7,
+    "skipped": 10,
+    "keys": 1,
+    "kbps": 4152,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 209,
+     "median": 225,
+     "p95": 246,
+     "max": 246
+    },
+    "arrival_to_decoded": {
+     "min": 45.9,
+     "median": 89.5,
+     "p95": 149.7,
+     "max": 149.7
+    },
+    "decode": {
+     "min": 5.7,
+     "median": 10.1,
+     "p95": 22.8,
+     "max": 22.8
+    },
+    "broken": 0
+   },
+   {
+    "t": 3,
+    "in": 20,
+    "shown": 20,
+    "skipped": 34,
+    "keys": 0,
+    "kbps": 7730,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 97,
+     "median": 174,
+     "p95": 221,
+     "max": 265
+    },
+    "arrival_to_decoded": {
+     "min": 43.5,
+     "median": 54.4,
+     "p95": 93.1,
+     "max": 98.1
+    },
+    "decode": {
+     "min": 6.6,
+     "median": 12,
+     "p95": 16.2,
+     "max": 16.7
+    },
+    "broken": 0
+   },
+   {
+    "t": 4,
+    "in": 30,
+    "shown": 30,
+    "skipped": 24,
+    "keys": 1,
+    "kbps": 5840,
+    "w": 1280,
+    "h": 720,
+    "latency": {
+     "min": 25,
+     "median": 33,
+     "p95": 112,
+     "max": 113
+    },
+    "arrival_to_decoded": {
+     "min": 3.6,
+     "median": 9.3,
+     "p95": 57.3,
+     "max": 64.5
+    },
+    "decode": {
+     "min": 1.9,
+     "median": 6.3,
+     "p95": 14.7,
+     "max": 16.5
+    },
+    "broken": 0
+   },
+   {
+    "t": 5,
+    "in": 35,
+    "shown": 36,
+    "skipped": 12,
+    "keys": 0,
+    "kbps": 5867,
+    "w": 1280,
+    "h": 720,
+    "latency": {
+     "min": 25,
+     "median": 30,
+     "p95": 44,
+     "max": 48
+    },
+    "arrival_to_decoded": {
+     "min": 5,
+     "median": 8.1,
+     "p95": 11.2,
+     "max": 22.3
+    },
+    "decode": {
+     "min": 3.1,
+     "median": 5.9,
+     "p95": 8.6,
+     "max": 13.4
+    },
+    "broken": 0
+   },
+   {
+    "t": 6,
+    "in": 40,
+    "shown": 40,
+    "skipped": 12,
+    "keys": 0,
+    "kbps": 7658,
+    "w": 1280,
+    "h": 720,
+    "latency": {
+     "min": 23,
+     "median": 32,
+     "p95": 43,
+     "max": 58
+    },
+    "arrival_to_decoded": {
+     "min": 4,
+     "median": 8.3,
+     "p95": 12.3,
+     "max": 20.9
+    },
+    "decode": {
+     "min": 2.6,
+     "median": 6.2,
+     "p95": 8.7,
+     "max": 14.4
+    },
+    "broken": 0
+   },
+   {
+    "t": 7,
+    "in": 42,
+    "shown": 42,
+    "skipped": 9,
+    "keys": 0,
+    "kbps": 8770,
+    "w": 1280,
+    "h": 720,
+    "latency": {
+     "min": 25,
+     "median": 31,
+     "p95": 41,
+     "max": 42
+    },
+    "arrival_to_decoded": {
+     "min": 4.5,
+     "median": 9,
+     "p95": 13.9,
+     "max": 17.8
+    },
+    "decode": {
+     "min": 3.8,
+     "median": 6.5,
+     "p95": 9.9,
+     "max": 11.7
+    },
+    "broken": 0
+   },
+   {
+    "t": 8,
+    "in": 40,
+    "shown": 39,
+    "skipped": 11,
+    "keys": 0,
+    "kbps": 9339,
+    "w": 1280,
+    "h": 720,
+    "latency": {
+     "min": 26,
+     "median": 31,
+     "p95": 38,
+     "max": 40
+    },
+    "arrival_to_decoded": {
+     "min": 4.4,
+     "median": 7.8,
+     "p95": 12.8,
+     "max": 13.4
+    },
+    "decode": {
+     "min": 3.1,
+     "median": 5.1,
+     "p95": 9.7,
+     "max": 10
+    },
+    "broken": 0
+   },
+   {
+    "t": 9,
+    "in": 46,
+    "shown": 46,
+    "skipped": 6,
+    "keys": 0,
+    "kbps": 10801,
+    "w": 1280,
+    "h": 720,
+    "latency": {
+     "min": 25,
+     "median": 32,
+     "p95": 40,
+     "max": 41
+    },
+    "arrival_to_decoded": {
+     "min": 3.6,
+     "median": 8.6,
+     "p95": 12.2,
+     "max": 13.6
+    },
+    "decode": {
+     "min": 2.7,
+     "median": 6.4,
+     "p95": 9.6,
+     "max": 10.8
+    },
+    "broken": 0
+   },
+   {
+    "t": 10,
+    "in": 50,
+    "shown": 50,
+    "skipped": 1,
+    "keys": 0,
+    "kbps": 11909,
+    "w": 1280,
+    "h": 720,
+    "latency": {
+     "min": 23,
+     "median": 29,
+     "p95": 42,
+     "max": 63
+    },
+    "arrival_to_decoded": {
+     "min": 5,
+     "median": 7.9,
+     "p95": 13.3,
+     "max": 15.6
+    },
+    "decode": {
+     "min": 2.6,
+     "median": 5.5,
+     "p95": 9.9,
+     "max": 11.4
+    },
+    "broken": 0
+   },
+   {
+    "t": 11,
+    "in": 44,
+    "shown": 44,
+    "skipped": 8,
+    "keys": 0,
+    "kbps": 10802,
+    "w": 1280,
+    "h": 720,
+    "latency": {
+     "min": 25,
+     "median": 32,
+     "p95": 42,
+     "max": 45
+    },
+    "arrival_to_decoded": {
+     "min": 4.2,
+     "median": 7.3,
+     "p95": 11.9,
+     "max": 14.8
+    },
+    "decode": {
+     "min": 3,
+     "median": 5.1,
+     "p95": 8.8,
+     "max": 8.9
+    },
+    "broken": 0
+   },
+   {
+    "t": 12,
+    "in": 39,
+    "shown": 39,
+    "skipped": 13,
+    "keys": 0,
+    "kbps": 10415,
+    "w": 1280,
+    "h": 720,
+    "latency": {
+     "min": 25,
+     "median": 36,
+     "p95": 50,
+     "max": 51
+    },
+    "arrival_to_decoded": {
+     "min": 4,
+     "median": 8.8,
+     "p95": 14.8,
+     "max": 18.8
+    },
+    "decode": {
+     "min": 2.9,
+     "median": 5.5,
+     "p95": 10.8,
+     "max": 15.3
+    },
+    "broken": 0
+   },
+   {
+    "t": 13,
+    "in": 46,
+    "shown": 46,
+    "skipped": 4,
+    "keys": 0,
+    "kbps": 12885,
+    "w": 1280,
+    "h": 720,
+    "latency": {
+     "min": 24,
+     "median": 31,
+     "p95": 41,
+     "max": 43
+    },
+    "arrival_to_decoded": {
+     "min": 4.7,
+     "median": 8.1,
+     "p95": 11.3,
+     "max": 15
+    },
+    "decode": {
+     "min": 3.2,
+     "median": 5.6,
+     "p95": 7.5,
+     "max": 10.8
+    },
+    "broken": 0
+   },
+   {
+    "t": 14,
+    "in": 41,
+    "shown": 41,
+    "skipped": 9,
+    "keys": 0,
+    "kbps": 11627,
+    "w": 1280,
+    "h": 720,
+    "latency": {
+     "min": 23,
+     "median": 31,
+     "p95": 42,
+     "max": 56
+    },
+    "arrival_to_decoded": {
+     "min": 4.4,
+     "median": 8.4,
+     "p95": 14.3,
+     "max": 16.2
+    },
+    "decode": {
+     "min": 2.9,
+     "median": 5.9,
+     "p95": 10.2,
+     "max": 13.1
+    },
+    "broken": 0
+   },
+   {
+    "t": 15,
+    "in": 40,
+    "shown": 40,
+    "skipped": 6,
+    "keys": 0,
+    "kbps": 11416,
+    "w": 1280,
+    "h": 720,
+    "latency": {
+     "min": 24,
+     "median": 33,
+     "p95": 50,
+     "max": 54
+    },
+    "arrival_to_decoded": {
+     "min": 4.9,
+     "median": 9.6,
+     "p95": 12.4,
+     "max": 21.2
+    },
+    "decode": {
+     "min": 3.2,
+     "median": 6.1,
+     "p95": 9.2,
+     "max": 16
+    },
+    "broken": 0
+   },
+   {
+    "t": 16,
+    "in": 43,
+    "shown": 43,
+    "skipped": 5,
+    "keys": 0,
+    "kbps": 12495,
+    "w": 1280,
+    "h": 720,
+    "latency": {
+     "min": 26,
+     "median": 33,
+     "p95": 43,
+     "max": 45
+    },
+    "arrival_to_decoded": {
+     "min": 4.3,
+     "median": 10,
+     "p95": 14.8,
+     "max": 17
+    },
+    "decode": {
+     "min": 3.2,
+     "median": 7,
+     "p95": 10.5,
+     "max": 11.1
+    },
+    "broken": 0
+   },
+   {
+    "t": 17,
+    "in": 37,
+    "shown": 37,
+    "skipped": 7,
+    "keys": 0,
+    "kbps": 10904,
+    "w": 1280,
+    "h": 720,
+    "latency": {
+     "min": 27,
+     "median": 36,
+     "p95": 42,
+     "max": 49
+    },
+    "arrival_to_decoded": {
+     "min": 5.3,
+     "median": 10,
+     "p95": 14.3,
+     "max": 15.6
+    },
+    "decode": {
+     "min": 2.8,
+     "median": 6.9,
+     "p95": 10.3,
+     "max": 12.1
+    },
+    "broken": 0
+   },
+   {
+    "t": 18,
+    "in": 38,
+    "shown": 38,
+    "skipped": 8,
+    "keys": 0,
+    "kbps": 11334,
+    "w": 1280,
+    "h": 720,
+    "latency": {
+     "min": 26,
+     "median": 35,
+     "p95": 43,
+     "max": 47
+    },
+    "arrival_to_decoded": {
+     "min": 4.5,
+     "median": 9.7,
+     "p95": 13.3,
+     "max": 14.5
+    },
+    "decode": {
+     "min": 2.9,
+     "median": 6.9,
+     "p95": 10.2,
+     "max": 11.8
+    },
+    "broken": 0
+   },
+   {
+    "t": 19,
+    "in": 44,
+    "shown": 44,
+    "skipped": 6,
+    "keys": 0,
+    "kbps": 13592,
+    "w": 1280,
+    "h": 720,
+    "latency": {
+     "min": 24,
+     "median": 33,
+     "p95": 43,
+     "max": 45
+    },
+    "arrival_to_decoded": {
+     "min": 5.4,
+     "median": 9,
+     "p95": 13.4,
+     "max": 19.9
+    },
+    "decode": {
+     "min": 3,
+     "median": 6.1,
+     "p95": 10,
+     "max": 11.3
+    },
+    "broken": 0
+   },
+   {
+    "t": 20,
+    "in": 42,
+    "shown": 42,
+    "skipped": 10,
+    "keys": 0,
+    "kbps": 12085,
+    "w": 1280,
+    "h": 720,
+    "latency": {
+     "min": 27,
+     "median": 32,
+     "p95": 48,
+     "max": 57
+    },
+    "arrival_to_decoded": {
+     "min": 4.7,
+     "median": 9.9,
+     "p95": 13.8,
+     "max": 18.8
+    },
+    "decode": {
+     "min": 3.5,
+     "median": 6.9,
+     "p95": 10.1,
+     "max": 16.1
+    },
+    "broken": 0
+   },
+   {
+    "t": 21,
+    "in": 38,
+    "shown": 38,
+    "skipped": 10,
+    "keys": 0,
+    "kbps": 11025,
+    "w": 1280,
+    "h": 720,
+    "latency": {
+     "min": 26,
+     "median": 34,
+     "p95": 45,
+     "max": 52
+    },
+    "arrival_to_decoded": {
+     "min": 5.2,
+     "median": 9.1,
+     "p95": 15.9,
+     "max": 17.2
+    },
+    "decode": {
+     "min": 3.3,
+     "median": 6,
+     "p95": 11.1,
+     "max": 14.3
+    },
+    "broken": 0
+   },
+   {
+    "t": 22,
+    "in": 38,
+    "shown": 38,
+    "skipped": 9,
+    "keys": 0,
+    "kbps": 11256,
+    "w": 1280,
+    "h": 720,
+    "latency": {
+     "min": 27,
+     "median": 35,
+     "p95": 44,
+     "max": 57
+    },
+    "arrival_to_decoded": {
+     "min": 5.7,
+     "median": 9.9,
+     "p95": 14.4,
+     "max": 15
+    },
+    "decode": {
+     "min": 3.3,
+     "median": 7,
+     "p95": 10.7,
+     "max": 11.3
+    },
+    "broken": 0
+   },
+   {
+    "t": 23,
+    "in": 34,
+    "shown": 34,
+    "skipped": 11,
+    "keys": 0,
+    "kbps": 10789,
+    "w": 1280,
+    "h": 720,
+    "latency": {
+     "min": 27,
+     "median": 35,
+     "p95": 52,
+     "max": 52
+    },
+    "arrival_to_decoded": {
+     "min": 5.2,
+     "median": 9.8,
+     "p95": 15.1,
+     "max": 18.1
+    },
+    "decode": {
+     "min": 4,
+     "median": 6.2,
+     "p95": 10.9,
+     "max": 12
+    },
+    "broken": 0
+   },
+   {
+    "t": 24,
+    "in": 45,
+    "shown": 45,
+    "skipped": 8,
+    "keys": 0,
+    "kbps": 14348,
+    "w": 1280,
+    "h": 720,
+    "latency": {
+     "min": 26,
+     "median": 32,
+     "p95": 42,
+     "max": 43
+    },
+    "arrival_to_decoded": {
+     "min": 5.6,
+     "median": 10.8,
+     "p95": 15,
+     "max": 16.4
+    },
+    "decode": {
+     "min": 3.6,
+     "median": 6.7,
+     "p95": 11.6,
+     "max": 12.2
+    },
+    "broken": 0
+   },
+   {
+    "t": 25,
+    "in": 44,
+    "shown": 45,
+    "skipped": 6,
+    "keys": 0,
+    "kbps": 12928,
+    "w": 1280,
+    "h": 720,
+    "latency": {
+     "min": 25,
+     "median": 32,
+     "p95": 40,
+     "max": 48
+    },
+    "arrival_to_decoded": {
+     "min": 4.8,
+     "median": 9.7,
+     "p95": 13.2,
+     "max": 13.5
+    },
+    "decode": {
+     "min": 2.7,
+     "median": 6.7,
+     "p95": 9.8,
+     "max": 10.3
+    },
+    "broken": 0
+   }
+  ]
+ },
+ {
+  "codec": "vp8",
+  "fps": 60,
+  "kbps": 12000,
+  "scene": "slides",
+  "hint": "motion",
+  "summary": {
+   "frames": 931,
+   "seconds": 20,
+   "fps": 46.5,
+   "skipped": 281,
+   "latency": {
+    "min": 34,
+    "median": 46,
+    "p95": 61,
+    "max": 167
+   },
+   "arrival_to_decoded": {
+    "min": 5.3,
+    "median": 10.7,
+    "p95": 18.8,
+    "max": 52.5
+   },
+   "decode": {
+    "min": 4.5,
+    "median": 8.6,
+    "p95": 15.4,
+    "max": 36.8
+   },
+   "sizes": "{(1920, 1080): 1037}"
+  },
+  "sender": {
+   "fps_sent": 44.3,
+   "encode_ms": 17.7,
+   "kbps": 10742.1,
+   "limit": "none",
+   "size": "1920x1080"
+  },
+  "seconds_log": [
+   {
+    "t": 2,
+    "in": 20,
+    "shown": 19,
+    "skipped": 4,
+    "keys": 1,
+    "kbps": 1738,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 32,
+     "median": 44,
+     "p95": 107,
+     "max": 124
+    },
+    "arrival_to_decoded": {
+     "min": 4.4,
+     "median": 9,
+     "p95": 33.1,
+     "max": 55.9
+    },
+    "decode": {
+     "min": 3,
+     "median": 6.2,
+     "p95": 11.7,
+     "max": 17.8
+    },
+    "broken": 0
+   },
+   {
+    "t": 3,
+    "in": 42,
+    "shown": 42,
+    "skipped": 13,
+    "keys": 0,
+    "kbps": 6141,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 35,
+     "median": 44,
+     "p95": 93,
+     "max": 103
+    },
+    "arrival_to_decoded": {
+     "min": 5.8,
+     "median": 9.7,
+     "p95": 50.8,
+     "max": 61.2
+    },
+    "decode": {
+     "min": 5.3,
+     "median": 7.4,
+     "p95": 12.7,
+     "max": 13.1
+    },
+    "broken": 0
+   },
+   {
+    "t": 4,
+    "in": 44,
+    "shown": 45,
+    "skipped": 14,
+    "keys": 0,
+    "kbps": 6935,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 35,
+     "median": 46,
+     "p95": 90,
+     "max": 97
+    },
+    "arrival_to_decoded": {
+     "min": 5.6,
+     "median": 10.2,
+     "p95": 49,
+     "max": 58.2
+    },
+    "decode": {
+     "min": 4.7,
+     "median": 7.7,
+     "p95": 13.3,
+     "max": 16.1
+    },
+    "broken": 0
+   },
+   {
+    "t": 5,
+    "in": 38,
+    "shown": 37,
+    "skipped": 14,
+    "keys": 0,
+    "kbps": 5845,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 37,
+     "median": 47,
+     "p95": 60,
+     "max": 62
+    },
+    "arrival_to_decoded": {
+     "min": 5.3,
+     "median": 9.8,
+     "p95": 15.5,
+     "max": 19.8
+    },
+    "decode": {
+     "min": 4.5,
+     "median": 8.5,
+     "p95": 13,
+     "max": 19
+    },
+    "broken": 0
+   },
+   {
+    "t": 6,
+    "in": 47,
+    "shown": 47,
+    "skipped": 10,
+    "keys": 0,
+    "kbps": 7483,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 37,
+     "median": 44,
+     "p95": 60,
+     "max": 69
+    },
+    "arrival_to_decoded": {
+     "min": 5.9,
+     "median": 8.8,
+     "p95": 14.3,
+     "max": 15.6
+    },
+    "decode": {
+     "min": 5.4,
+     "median": 7.5,
+     "p95": 11.9,
+     "max": 14.4
+    },
+    "broken": 0
+   },
+   {
+    "t": 7,
+    "in": 51,
+    "shown": 51,
+    "skipped": 8,
+    "keys": 0,
+    "kbps": 8833,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 36,
+     "median": 42,
+     "p95": 51,
+     "max": 57
+    },
+    "arrival_to_decoded": {
+     "min": 6,
+     "median": 9.3,
+     "p95": 14.9,
+     "max": 18.9
+    },
+    "decode": {
+     "min": 5.2,
+     "median": 7.5,
+     "p95": 10.4,
+     "max": 12.2
+    },
+    "broken": 0
+   },
+   {
+    "t": 8,
+    "in": 49,
+    "shown": 50,
+    "skipped": 9,
+    "keys": 0,
+    "kbps": 8683,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 35,
+     "median": 44,
+     "p95": 57,
+     "max": 67
+    },
+    "arrival_to_decoded": {
+     "min": 6.3,
+     "median": 9.4,
+     "p95": 14.6,
+     "max": 16.7
+    },
+    "decode": {
+     "min": 5.3,
+     "median": 7.7,
+     "p95": 13.2,
+     "max": 15.8
+    },
+    "broken": 0
+   },
+   {
+    "t": 9,
+    "in": 43,
+    "shown": 43,
+    "skipped": 14,
+    "keys": 0,
+    "kbps": 7561,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 34,
+     "median": 41,
+     "p95": 62,
+     "max": 116
+    },
+    "arrival_to_decoded": {
+     "min": 5.8,
+     "median": 9.2,
+     "p95": 24.8,
+     "max": 31.7
+    },
+    "decode": {
+     "min": 4.8,
+     "median": 7.6,
+     "p95": 20,
+     "max": 31.3
+    },
+    "broken": 0
+   },
+   {
+    "t": 10,
+    "in": 43,
+    "shown": 42,
+    "skipped": 20,
+    "keys": 0,
+    "kbps": 8108,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 36,
+     "median": 44,
+     "p95": 64,
+     "max": 167
+    },
+    "arrival_to_decoded": {
+     "min": 5.7,
+     "median": 9.8,
+     "p95": 22.5,
+     "max": 39.9
+    },
+    "decode": {
+     "min": 5.3,
+     "median": 7.8,
+     "p95": 19.8,
+     "max": 36.8
+    },
+    "broken": 0
+   },
+   {
+    "t": 11,
+    "in": 45,
+    "shown": 46,
+    "skipped": 16,
+    "keys": 0,
+    "kbps": 8595,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 36,
+     "median": 43,
+     "p95": 52,
+     "max": 54
+    },
+    "arrival_to_decoded": {
+     "min": 6.8,
+     "median": 9.9,
+     "p95": 16.4,
+     "max": 17.3
+    },
+    "decode": {
+     "min": 5.8,
+     "median": 8.1,
+     "p95": 13.8,
+     "max": 16.1
+    },
+    "broken": 0
+   },
+   {
+    "t": 12,
+    "in": 42,
+    "shown": 42,
+    "skipped": 17,
+    "keys": 0,
+    "kbps": 8717,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 36,
+     "median": 46,
+     "p95": 56,
+     "max": 60
+    },
+    "arrival_to_decoded": {
+     "min": 6,
+     "median": 10.4,
+     "p95": 18.8,
+     "max": 20.6
+    },
+    "decode": {
+     "min": 5.5,
+     "median": 8.6,
+     "p95": 15.6,
+     "max": 17.2
+    },
+    "broken": 0
+   },
+   {
+    "t": 13,
+    "in": 48,
+    "shown": 48,
+    "skipped": 11,
+    "keys": 0,
+    "kbps": 12702,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 37,
+     "median": 48,
+     "p95": 84,
+     "max": 85
+    },
+    "arrival_to_decoded": {
+     "min": 7.4,
+     "median": 11.7,
+     "p95": 47.2,
+     "max": 52.5
+    },
+    "decode": {
+     "min": 6.4,
+     "median": 9.3,
+     "p95": 16.8,
+     "max": 21.7
+    },
+    "broken": 0
+   },
+   {
+    "t": 14,
+    "in": 42,
+    "shown": 41,
+    "skipped": 16,
+    "keys": 0,
+    "kbps": 11458,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 41,
+     "median": 51,
+     "p95": 61,
+     "max": 63
+    },
+    "arrival_to_decoded": {
+     "min": 8.2,
+     "median": 11.9,
+     "p95": 18.6,
+     "max": 19.5
+    },
+    "decode": {
+     "min": 6.5,
+     "median": 9.4,
+     "p95": 15.4,
+     "max": 18.5
+    },
+    "broken": 0
+   },
+   {
+    "t": 15,
+    "in": 43,
+    "shown": 44,
+    "skipped": 16,
+    "keys": 0,
+    "kbps": 12508,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 41,
+     "median": 51,
+     "p95": 58,
+     "max": 63
+    },
+    "arrival_to_decoded": {
+     "min": 8.2,
+     "median": 12.1,
+     "p95": 21.1,
+     "max": 21.9
+    },
+    "decode": {
+     "min": 6.7,
+     "median": 9.4,
+     "p95": 17.1,
+     "max": 18.5
+    },
+    "broken": 0
+   },
+   {
+    "t": 16,
+    "in": 42,
+    "shown": 41,
+    "skipped": 13,
+    "keys": 0,
+    "kbps": 12282,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 38,
+     "median": 48,
+     "p95": 65,
+     "max": 70
+    },
+    "arrival_to_decoded": {
+     "min": 7.8,
+     "median": 11.3,
+     "p95": 15.3,
+     "max": 16.7
+    },
+    "decode": {
+     "min": 6.5,
+     "median": 9.5,
+     "p95": 13.6,
+     "max": 14.1
+    },
+    "broken": 0
+   },
+   {
+    "t": 17,
+    "in": 36,
+    "shown": 37,
+    "skipped": 18,
+    "keys": 0,
+    "kbps": 10248,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 40,
+     "median": 52,
+     "p95": 62,
+     "max": 87
+    },
+    "arrival_to_decoded": {
+     "min": 7.9,
+     "median": 12.6,
+     "p95": 19.3,
+     "max": 20.9
+    },
+    "decode": {
+     "min": 6.4,
+     "median": 9.4,
+     "p95": 15.9,
+     "max": 17.8
+    },
+    "broken": 0
+   },
+   {
+    "t": 18,
+    "in": 43,
+    "shown": 42,
+    "skipped": 13,
+    "keys": 0,
+    "kbps": 11795,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 39,
+     "median": 48,
+     "p95": 59,
+     "max": 64
+    },
+    "arrival_to_decoded": {
+     "min": 8,
+     "median": 11.2,
+     "p95": 16.4,
+     "max": 20.1
+    },
+    "decode": {
+     "min": 6.4,
+     "median": 9,
+     "p95": 14,
+     "max": 16.8
+    },
+    "broken": 0
+   },
+   {
+    "t": 19,
+    "in": 46,
+    "shown": 46,
+    "skipped": 9,
+    "keys": 0,
+    "kbps": 12991,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 39,
+     "median": 47,
+     "p95": 57,
+     "max": 57
+    },
+    "arrival_to_decoded": {
+     "min": 7.8,
+     "median": 11.9,
+     "p95": 17.2,
+     "max": 19.4
+    },
+    "decode": {
+     "min": 6.7,
+     "median": 9.3,
+     "p95": 13.9,
+     "max": 16
+    },
+    "broken": 0
+   },
+   {
+    "t": 20,
+    "in": 44,
+    "shown": 45,
+    "skipped": 16,
+    "keys": 0,
+    "kbps": 12800,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 41,
+     "median": 48,
+     "p95": 58,
+     "max": 60
+    },
+    "arrival_to_decoded": {
+     "min": 7.2,
+     "median": 11.7,
+     "p95": 20.6,
+     "max": 23.8
+    },
+    "decode": {
+     "min": 6.1,
+     "median": 9.3,
+     "p95": 17.4,
+     "max": 22.1
+    },
+    "broken": 0
+   },
+   {
+    "t": 21,
+    "in": 49,
+    "shown": 49,
+    "skipped": 8,
+    "keys": 0,
+    "kbps": 13375,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 38,
+     "median": 48,
+     "p95": 59,
+     "max": 61
+    },
+    "arrival_to_decoded": {
+     "min": 7.6,
+     "median": 11,
+     "p95": 19.3,
+     "max": 19.8
+    },
+    "decode": {
+     "min": 6.6,
+     "median": 9,
+     "p95": 15.5,
+     "max": 17.7
+    },
+    "broken": 0
+   },
+   {
+    "t": 22,
+    "in": 45,
+    "shown": 44,
+    "skipped": 9,
+    "keys": 0,
+    "kbps": 11255,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 34,
+     "median": 46,
+     "p95": 64,
+     "max": 72
+    },
+    "arrival_to_decoded": {
+     "min": 7.3,
+     "median": 10.3,
+     "p95": 16.2,
+     "max": 20.1
+    },
+    "decode": {
+     "min": 6.4,
+     "median": 8.7,
+     "p95": 13.7,
+     "max": 15.8
+    },
+    "broken": 0
+   },
+   {
+    "t": 23,
+    "in": 50,
+    "shown": 50,
+    "skipped": 9,
+    "keys": 0,
+    "kbps": 12997,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 40,
+     "median": 46,
+     "p95": 62,
+     "max": 69
+    },
+    "arrival_to_decoded": {
+     "min": 7.9,
+     "median": 11.6,
+     "p95": 17.4,
+     "max": 18.3
+    },
+    "decode": {
+     "min": 6,
+     "median": 8.8,
+     "p95": 14.2,
+     "max": 15.3
+    },
+    "broken": 0
+   },
+   {
+    "t": 24,
+    "in": 41,
+    "shown": 41,
+    "skipped": 18,
+    "keys": 0,
+    "kbps": 10920,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 38,
+     "median": 46,
+     "p95": 54,
+     "max": 59
+    },
+    "arrival_to_decoded": {
+     "min": 8,
+     "median": 11.3,
+     "p95": 18,
+     "max": 19.7
+    },
+    "decode": {
+     "min": 5.9,
+     "median": 9,
+     "p95": 15.4,
+     "max": 15.9
+    },
+    "broken": 0
+   },
+   {
+    "t": 25,
+    "in": 44,
+    "shown": 45,
+    "skipped": 17,
+    "keys": 0,
+    "kbps": 11146,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 40,
+     "median": 49,
+     "p95": 63,
+     "max": 65
+    },
+    "arrival_to_decoded": {
+     "min": 6.7,
+     "median": 10.9,
+     "p95": 17.2,
+     "max": 19
+    },
+    "decode": {
+     "min": 5.8,
+     "median": 8.8,
+     "p95": 14.6,
+     "max": 17.1
+    },
+    "broken": 0
+   }
+  ]
+ },
+ {
+  "codec": "h264",
+  "fps": 30,
+  "kbps": 8000,
+  "scene": "slides",
+  "hint": "motion",
+  "summary": {
+   "frames": 602,
+   "seconds": 20,
+   "fps": 30.1,
+   "skipped": 609,
+   "latency": {
+    "min": 42,
+    "median": 62,
+    "p95": 84,
+    "max": 123
+   },
+   "arrival_to_decoded": {
+    "min": 5.5,
+    "median": 12.8,
+    "p95": 19.4,
+    "max": 52.7
+   },
+   "decode": {
+    "min": 4,
+    "median": 10.2,
+    "p95": 16.1,
+    "max": 39.6
+   },
+   "sizes": "{(1920, 1080): 667}"
+  },
+  "sender": {
+   "fps_sent": 28.6,
+   "encode_ms": 28.2,
+   "kbps": 7781.9,
+   "limit": "none",
+   "size": "1920x1080"
+  },
+  "seconds_log": [
+   {
+    "t": 2,
+    "in": 13,
+    "shown": 13,
+    "skipped": 13,
+    "keys": 1,
+    "kbps": 1917,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 50,
+     "median": 63,
+     "p95": 127,
+     "max": 148
+    },
+    "arrival_to_decoded": {
+     "min": 7.3,
+     "median": 10.8,
+     "p95": 33.2,
+     "max": 76.2
+    },
+    "decode": {
+     "min": 5,
+     "median": 8.5,
+     "p95": 14.2,
+     "max": 24.2
+    },
+    "broken": 0
+   },
+   {
+    "t": 3,
+    "in": 29,
+    "shown": 29,
+    "skipped": 25,
+    "keys": 0,
+    "kbps": 5252,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 54,
+     "median": 65,
+     "p95": 123,
+     "max": 129
+    },
+    "arrival_to_decoded": {
+     "min": 7.6,
+     "median": 14.4,
+     "p95": 21.7,
+     "max": 55.1
+    },
+    "decode": {
+     "min": 6.6,
+     "median": 12,
+     "p95": 15.6,
+     "max": 17.5
+    },
+    "broken": 0
+   },
+   {
+    "t": 4,
+    "in": 24,
+    "shown": 23,
+    "skipped": 22,
+    "keys": 0,
+    "kbps": 4827,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 54,
+     "median": 76,
+     "p95": 139,
+     "max": 140
+    },
+    "arrival_to_decoded": {
+     "min": 7.4,
+     "median": 14.8,
+     "p95": 57.5,
+     "max": 64.3
+    },
+    "decode": {
+     "min": 5.5,
+     "median": 11.8,
+     "p95": 20,
+     "max": 23
+    },
+    "broken": 0
+   },
+   {
+    "t": 5,
+    "in": 27,
+    "shown": 27,
+    "skipped": 28,
+    "keys": 0,
+    "kbps": 5828,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 48,
+     "median": 62,
+     "p95": 81,
+     "max": 93
+    },
+    "arrival_to_decoded": {
+     "min": 6.8,
+     "median": 12.4,
+     "p95": 21.5,
+     "max": 52.7
+    },
+    "decode": {
+     "min": 5.8,
+     "median": 9.3,
+     "p95": 16.3,
+     "max": 16.5
+    },
+    "broken": 0
+   },
+   {
+    "t": 6,
+    "in": 26,
+    "shown": 27,
+    "skipped": 31,
+    "keys": 0,
+    "kbps": 5861,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 48,
+     "median": 62,
+     "p95": 78,
+     "max": 83
+    },
+    "arrival_to_decoded": {
+     "min": 6.3,
+     "median": 12.5,
+     "p95": 18.1,
+     "max": 21.6
+    },
+    "decode": {
+     "min": 5.5,
+     "median": 9.8,
+     "p95": 14.4,
+     "max": 15
+    },
+    "broken": 0
+   },
+   {
+    "t": 7,
+    "in": 30,
+    "shown": 29,
+    "skipped": 28,
+    "keys": 0,
+    "kbps": 7121,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 55,
+     "median": 67,
+     "p95": 102,
+     "max": 109
+    },
+    "arrival_to_decoded": {
+     "min": 8.3,
+     "median": 13.4,
+     "p95": 17.9,
+     "max": 19.5
+    },
+    "decode": {
+     "min": 6.4,
+     "median": 10.8,
+     "p95": 15.2,
+     "max": 15.4
+    },
+    "broken": 0
+   },
+   {
+    "t": 8,
+    "in": 27,
+    "shown": 27,
+    "skipped": 30,
+    "keys": 0,
+    "kbps": 6911,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 49,
+     "median": 58,
+     "p95": 84,
+     "max": 88
+    },
+    "arrival_to_decoded": {
+     "min": 8.5,
+     "median": 12.6,
+     "p95": 19.8,
+     "max": 20.2
+    },
+    "decode": {
+     "min": 6.3,
+     "median": 10.8,
+     "p95": 16.8,
+     "max": 17.2
+    },
+    "broken": 0
+   },
+   {
+    "t": 9,
+    "in": 29,
+    "shown": 29,
+    "skipped": 27,
+    "keys": 0,
+    "kbps": 8091,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 47,
+     "median": 61,
+     "p95": 84,
+     "max": 93
+    },
+    "arrival_to_decoded": {
+     "min": 6.2,
+     "median": 11.5,
+     "p95": 18.4,
+     "max": 23.2
+    },
+    "decode": {
+     "min": 4.2,
+     "median": 8.9,
+     "p95": 15.6,
+     "max": 18.4
+    },
+    "broken": 0
+   },
+   {
+    "t": 10,
+    "in": 29,
+    "shown": 30,
+    "skipped": 30,
+    "keys": 0,
+    "kbps": 8265,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 44,
+     "median": 61,
+     "p95": 77,
+     "max": 77
+    },
+    "arrival_to_decoded": {
+     "min": 7,
+     "median": 12.8,
+     "p95": 19.7,
+     "max": 20.4
+    },
+    "decode": {
+     "min": 4.6,
+     "median": 10,
+     "p95": 16.7,
+     "max": 16.8
+    },
+    "broken": 0
+   },
+   {
+    "t": 11,
+    "in": 30,
+    "shown": 29,
+    "skipped": 30,
+    "keys": 0,
+    "kbps": 8577,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 42,
+     "median": 61,
+     "p95": 76,
+     "max": 76
+    },
+    "arrival_to_decoded": {
+     "min": 5.5,
+     "median": 12.1,
+     "p95": 19.7,
+     "max": 25.8
+    },
+    "decode": {
+     "min": 4,
+     "median": 10.2,
+     "p95": 15.2,
+     "max": 23.1
+    },
+    "broken": 0
+   },
+   {
+    "t": 12,
+    "in": 30,
+    "shown": 30,
+    "skipped": 30,
+    "keys": 0,
+    "kbps": 8133,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 49,
+     "median": 58,
+     "p95": 68,
+     "max": 69
+    },
+    "arrival_to_decoded": {
+     "min": 7,
+     "median": 12.7,
+     "p95": 19.2,
+     "max": 19.6
+    },
+    "decode": {
+     "min": 4,
+     "median": 9.8,
+     "p95": 16.3,
+     "max": 16.3
+    },
+    "broken": 0
+   },
+   {
+    "t": 13,
+    "in": 30,
+    "shown": 31,
+    "skipped": 31,
+    "keys": 0,
+    "kbps": 7923,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 49,
+     "median": 57,
+     "p95": 66,
+     "max": 73
+    },
+    "arrival_to_decoded": {
+     "min": 8,
+     "median": 12.8,
+     "p95": 18,
+     "max": 20.1
+    },
+    "decode": {
+     "min": 6.4,
+     "median": 10.3,
+     "p95": 16,
+     "max": 17
+    },
+    "broken": 0
+   },
+   {
+    "t": 14,
+    "in": 30,
+    "shown": 29,
+    "skipped": 28,
+    "keys": 0,
+    "kbps": 7975,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 46,
+     "median": 56,
+     "p95": 65,
+     "max": 65
+    },
+    "arrival_to_decoded": {
+     "min": 7.2,
+     "median": 11.7,
+     "p95": 18.8,
+     "max": 19.8
+    },
+    "decode": {
+     "min": 4.4,
+     "median": 8.9,
+     "p95": 15.6,
+     "max": 16.1
+    },
+    "broken": 0
+   },
+   {
+    "t": 15,
+    "in": 23,
+    "shown": 23,
+    "skipped": 27,
+    "keys": 0,
+    "kbps": 6121,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 60,
+     "median": 71,
+     "p95": 116,
+     "max": 123
+    },
+    "arrival_to_decoded": {
+     "min": 7.4,
+     "median": 13.8,
+     "p95": 35.5,
+     "max": 43.8
+    },
+    "decode": {
+     "min": 4.7,
+     "median": 11.2,
+     "p95": 32.5,
+     "max": 39.6
+    },
+    "broken": 0
+   },
+   {
+    "t": 16,
+    "in": 30,
+    "shown": 30,
+    "skipped": 24,
+    "keys": 0,
+    "kbps": 8451,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 55,
+     "median": 63,
+     "p95": 74,
+     "max": 85
+    },
+    "arrival_to_decoded": {
+     "min": 9.8,
+     "median": 14.6,
+     "p95": 19.6,
+     "max": 19.8
+    },
+    "decode": {
+     "min": 6.8,
+     "median": 11.7,
+     "p95": 16.1,
+     "max": 16.5
+    },
+    "broken": 0
+   },
+   {
+    "t": 17,
+    "in": 30,
+    "shown": 31,
+    "skipped": 30,
+    "keys": 0,
+    "kbps": 8951,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 52,
+     "median": 66,
+     "p95": 86,
+     "max": 96
+    },
+    "arrival_to_decoded": {
+     "min": 9.9,
+     "median": 14.2,
+     "p95": 19.3,
+     "max": 19.8
+    },
+    "decode": {
+     "min": 7.2,
+     "median": 11.4,
+     "p95": 15.8,
+     "max": 15.9
+    },
+    "broken": 0
+   },
+   {
+    "t": 18,
+    "in": 30,
+    "shown": 30,
+    "skipped": 28,
+    "keys": 0,
+    "kbps": 8631,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 50,
+     "median": 61,
+     "p95": 74,
+     "max": 76
+    },
+    "arrival_to_decoded": {
+     "min": 8.6,
+     "median": 12.8,
+     "p95": 18,
+     "max": 19.5
+    },
+    "decode": {
+     "min": 5.8,
+     "median": 9.4,
+     "p95": 14.9,
+     "max": 16
+    },
+    "broken": 0
+   },
+   {
+    "t": 19,
+    "in": 31,
+    "shown": 30,
+    "skipped": 30,
+    "keys": 0,
+    "kbps": 7987,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 46,
+     "median": 58,
+     "p95": 82,
+     "max": 87
+    },
+    "arrival_to_decoded": {
+     "min": 8.8,
+     "median": 12.7,
+     "p95": 17.4,
+     "max": 18.9
+    },
+    "decode": {
+     "min": 5.7,
+     "median": 10,
+     "p95": 14.4,
+     "max": 16.7
+    },
+    "broken": 0
+   },
+   {
+    "t": 20,
+    "in": 30,
+    "shown": 30,
+    "skipped": 29,
+    "keys": 0,
+    "kbps": 7693,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 51,
+     "median": 67,
+     "p95": 89,
+     "max": 94
+    },
+    "arrival_to_decoded": {
+     "min": 8.8,
+     "median": 12.1,
+     "p95": 20,
+     "max": 20.4
+    },
+    "decode": {
+     "min": 6.5,
+     "median": 10.2,
+     "p95": 16.6,
+     "max": 17.6
+    },
+    "broken": 0
+   },
+   {
+    "t": 21,
+    "in": 27,
+    "shown": 27,
+    "skipped": 29,
+    "keys": 0,
+    "kbps": 7235,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 51,
+     "median": 67,
+     "p95": 85,
+     "max": 86
+    },
+    "arrival_to_decoded": {
+     "min": 6.8,
+     "median": 14.8,
+     "p95": 19.6,
+     "max": 25
+    },
+    "decode": {
+     "min": 4.6,
+     "median": 11.5,
+     "p95": 16.2,
+     "max": 21.8
+    },
+    "broken": 0
+   },
+   {
+    "t": 22,
+    "in": 27,
+    "shown": 27,
+    "skipped": 31,
+    "keys": 0,
+    "kbps": 7593,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 51,
+     "median": 64,
+     "p95": 72,
+     "max": 78
+    },
+    "arrival_to_decoded": {
+     "min": 6.8,
+     "median": 11.6,
+     "p95": 17.6,
+     "max": 18.5
+    },
+    "decode": {
+     "min": 4.1,
+     "median": 9.3,
+     "p95": 13.9,
+     "max": 15.5
+    },
+    "broken": 0
+   },
+   {
+    "t": 23,
+    "in": 29,
+    "shown": 29,
+    "skipped": 28,
+    "keys": 0,
+    "kbps": 8312,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 50,
+     "median": 59,
+     "p95": 75,
+     "max": 108
+    },
+    "arrival_to_decoded": {
+     "min": 6.3,
+     "median": 11.1,
+     "p95": 17.2,
+     "max": 17.5
+    },
+    "decode": {
+     "min": 4.3,
+     "median": 8.5,
+     "p95": 15.5,
+     "max": 15.7
+    },
+    "broken": 0
+   },
+   {
+    "t": 24,
+    "in": 30,
+    "shown": 30,
+    "skipped": 30,
+    "keys": 0,
+    "kbps": 8524,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 50,
+     "median": 63,
+     "p95": 79,
+     "max": 80
+    },
+    "arrival_to_decoded": {
+     "min": 8,
+     "median": 13.2,
+     "p95": 19.5,
+     "max": 20.3
+    },
+    "decode": {
+     "min": 5.9,
+     "median": 10.1,
+     "p95": 15.2,
+     "max": 16.5
+    },
+    "broken": 0
+   },
+   {
+    "t": 25,
+    "in": 27,
+    "shown": 27,
+    "skipped": 30,
+    "keys": 0,
+    "kbps": 7350,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 54,
+     "median": 67,
+     "p95": 82,
+     "max": 92
+    },
+    "arrival_to_decoded": {
+     "min": 9.2,
+     "median": 15.5,
+     "p95": 19.7,
+     "max": 20.2
+    },
+    "decode": {
+     "min": 7,
+     "median": 12,
+     "p95": 16.7,
+     "max": 17
+    },
+    "broken": 0
+   }
+  ]
+ },
+ {
+  "codec": "h264",
+  "fps": 60,
+  "kbps": 12000,
+  "scene": "slides",
+  "hint": "motion",
+  "start": 0,
+  "summary": {
+   "frames": 1022,
+   "seconds": 20,
+   "fps": 51.1,
+   "skipped": 184,
+   "latency": {
+    "min": 21,
+    "median": 32,
+    "p95": 66,
+    "max": 95
+   },
+   "arrival_to_decoded": {
+    "min": 1.3,
+    "median": 6,
+    "p95": 12.3,
+    "max": 53.8
+   },
+   "decode": {
+    "min": 0.9,
+    "median": 3.8,
+    "p95": 8.8,
+    "max": 16.5
+   },
+   "sizes": "{(1280, 720): 191, (1920, 1080): 55, (960, 540): 212, (640, 360): 682}"
+  },
+  "sender": {
+   "fps_sent": 49.1,
+   "encode_ms": 10.1,
+   "kbps": 8892.3,
+   "limit": "bandwidth,none",
+   "size": "1920x1080"
+  },
+  "seconds_log": [
+   {
+    "t": 2,
+    "in": 18,
+    "shown": 17,
+    "skipped": 11,
+    "keys": 1,
+    "kbps": 920,
+    "w": 640,
+    "h": 360,
+    "latency": {
+     "min": 21,
+     "median": 28,
+     "p95": 62,
+     "max": 98
+    },
+    "arrival_to_decoded": {
+     "min": 2.2,
+     "median": 3.5,
+     "p95": 10.1,
+     "max": 64.7
+    },
+    "decode": {
+     "min": 0.8,
+     "median": 2.3,
+     "p95": 4.7,
+     "max": 8.4
+    },
+    "broken": 0
+   },
+   {
+    "t": 3,
+    "in": 51,
+    "shown": 51,
+    "skipped": 8,
+    "keys": 0,
+    "kbps": 3666,
+    "w": 640,
+    "h": 360,
+    "latency": {
+     "min": 21,
+     "median": 26,
+     "p95": 34,
+     "max": 40
+    },
+    "arrival_to_decoded": {
+     "min": 1.6,
+     "median": 3.8,
+     "p95": 5.7,
+     "max": 7.2
+    },
+    "decode": {
+     "min": 1.2,
+     "median": 2.8,
+     "p95": 4.4,
+     "max": 6.1
+    },
+    "broken": 0
+   },
+   {
+    "t": 4,
+    "in": 50,
+    "shown": 50,
+    "skipped": 12,
+    "keys": 0,
+    "kbps": 3949,
+    "w": 640,
+    "h": 360,
+    "latency": {
+     "min": 20,
+     "median": 24,
+     "p95": 31,
+     "max": 33
+    },
+    "arrival_to_decoded": {
+     "min": 2.4,
+     "median": 3.6,
+     "p95": 5.6,
+     "max": 5.9
+    },
+    "decode": {
+     "min": 1.4,
+     "median": 2.7,
+     "p95": 4.3,
+     "max": 4.7
+    },
+    "broken": 0
+   },
+   {
+    "t": 5,
+    "in": 51,
+    "shown": 51,
+    "skipped": 5,
+    "keys": 0,
+    "kbps": 4828,
+    "w": 640,
+    "h": 360,
+    "latency": {
+     "min": 21,
+     "median": 27,
+     "p95": 41,
+     "max": 49
+    },
+    "arrival_to_decoded": {
+     "min": 2.1,
+     "median": 4,
+     "p95": 6.6,
+     "max": 11.4
+    },
+    "decode": {
+     "min": 1.2,
+     "median": 2.7,
+     "p95": 4.1,
+     "max": 5.2
+    },
+    "broken": 0
+   },
+   {
+    "t": 6,
+    "in": 31,
+    "shown": 31,
+    "skipped": 15,
+    "keys": 0,
+    "kbps": 3633,
+    "w": 640,
+    "h": 360,
+    "latency": {
+     "min": 29,
+     "median": 44,
+     "p95": 58,
+     "max": 72
+    },
+    "arrival_to_decoded": {
+     "min": 1.3,
+     "median": 6.7,
+     "p95": 15.8,
+     "max": 19.1
+    },
+    "decode": {
+     "min": 0.9,
+     "median": 3.6,
+     "p95": 10.5,
+     "max": 12.4
+    },
+    "broken": 0
+   },
+   {
+    "t": 7,
+    "in": 48,
+    "shown": 48,
+    "skipped": 8,
+    "keys": 0,
+    "kbps": 6120,
+    "w": 640,
+    "h": 360,
+    "latency": {
+     "min": 22,
+     "median": 50,
+     "p95": 79,
+     "max": 93
+    },
+    "arrival_to_decoded": {
+     "min": 2.1,
+     "median": 6.8,
+     "p95": 49.1,
+     "max": 53.8
+    },
+    "decode": {
+     "min": 1,
+     "median": 3.4,
+     "p95": 5.4,
+     "max": 8.5
+    },
+    "broken": 0
+   },
+   {
+    "t": 8,
+    "in": 54,
+    "shown": 54,
+    "skipped": 6,
+    "keys": 0,
+    "kbps": 7155,
+    "w": 640,
+    "h": 360,
+    "latency": {
+     "min": 21,
+     "median": 28,
+     "p95": 83,
+     "max": 94
+    },
+    "arrival_to_decoded": {
+     "min": 2.1,
+     "median": 4.5,
+     "p95": 42.4,
+     "max": 45.2
+    },
+    "decode": {
+     "min": 1.2,
+     "median": 2.8,
+     "p95": 4.4,
+     "max": 5.2
+    },
+    "broken": 0
+   },
+   {
+    "t": 9,
+    "in": 49,
+    "shown": 50,
+    "skipped": 12,
+    "keys": 0,
+    "kbps": 6229,
+    "w": 640,
+    "h": 360,
+    "latency": {
+     "min": 23,
+     "median": 28,
+     "p95": 36,
+     "max": 39
+    },
+    "arrival_to_decoded": {
+     "min": 1.7,
+     "median": 4.9,
+     "p95": 8.2,
+     "max": 9.9
+    },
+    "decode": {
+     "min": 1.2,
+     "median": 3.4,
+     "p95": 6.8,
+     "max": 7
+    },
+    "broken": 0
+   },
+   {
+    "t": 10,
+    "in": 49,
+    "shown": 48,
+    "skipped": 9,
+    "keys": 0,
+    "kbps": 6517,
+    "w": 640,
+    "h": 360,
+    "latency": {
+     "min": 22,
+     "median": 27,
+     "p95": 32,
+     "max": 42
+    },
+    "arrival_to_decoded": {
+     "min": 2,
+     "median": 4.6,
+     "p95": 6.7,
+     "max": 6.9
+    },
+    "decode": {
+     "min": 1.2,
+     "median": 3.2,
+     "p95": 4.5,
+     "max": 5.2
+    },
+    "broken": 0
+   },
+   {
+    "t": 11,
+    "in": 52,
+    "shown": 53,
+    "skipped": 8,
+    "keys": 0,
+    "kbps": 7378,
+    "w": 640,
+    "h": 360,
+    "latency": {
+     "min": 22,
+     "median": 26,
+     "p95": 35,
+     "max": 40
+    },
+    "arrival_to_decoded": {
+     "min": 1.4,
+     "median": 4.6,
+     "p95": 7.7,
+     "max": 12.4
+    },
+    "decode": {
+     "min": 0.9,
+     "median": 3.1,
+     "p95": 4.4,
+     "max": 5.8
+    },
+    "broken": 0
+   },
+   {
+    "t": 12,
+    "in": 54,
+    "shown": 53,
+    "skipped": 6,
+    "keys": 0,
+    "kbps": 7892,
+    "w": 640,
+    "h": 360,
+    "latency": {
+     "min": 21,
+     "median": 26,
+     "p95": 32,
+     "max": 40
+    },
+    "arrival_to_decoded": {
+     "min": 2.1,
+     "median": 4.7,
+     "p95": 6.6,
+     "max": 8.7
+    },
+    "decode": {
+     "min": 1,
+     "median": 3,
+     "p95": 4.5,
+     "max": 5.2
+    },
+    "broken": 0
+   },
+   {
+    "t": 13,
+    "in": 51,
+    "shown": 51,
+    "skipped": 7,
+    "keys": 0,
+    "kbps": 8417,
+    "w": 640,
+    "h": 360,
+    "latency": {
+     "min": 22,
+     "median": 28,
+     "p95": 36,
+     "max": 46
+    },
+    "arrival_to_decoded": {
+     "min": 2.6,
+     "median": 5,
+     "p95": 6.6,
+     "max": 7.7
+    },
+    "decode": {
+     "min": 1.6,
+     "median": 3.2,
+     "p95": 4.6,
+     "max": 5.2
+    },
+    "broken": 0
+   },
+   {
+    "t": 14,
+    "in": 54,
+    "shown": 54,
+    "skipped": 6,
+    "keys": 0,
+    "kbps": 10044,
+    "w": 640,
+    "h": 360,
+    "latency": {
+     "min": 21,
+     "median": 27,
+     "p95": 34,
+     "max": 40
+    },
+    "arrival_to_decoded": {
+     "min": 1.9,
+     "median": 5.5,
+     "p95": 6.8,
+     "max": 8.1
+    },
+    "decode": {
+     "min": 1.1,
+     "median": 3.1,
+     "p95": 4,
+     "max": 4.4
+    },
+    "broken": 0
+   },
+   {
+    "t": 15,
+    "in": 51,
+    "shown": 51,
+    "skipped": 6,
+    "keys": 0,
+    "kbps": 9788,
+    "w": 640,
+    "h": 360,
+    "latency": {
+     "min": 24,
+     "median": 29,
+     "p95": 37,
+     "max": 41
+    },
+    "arrival_to_decoded": {
+     "min": 2,
+     "median": 5.4,
+     "p95": 8.9,
+     "max": 11.2
+    },
+    "decode": {
+     "min": 1.3,
+     "median": 3.6,
+     "p95": 6.5,
+     "max": 7.4
+    },
+    "broken": 0
+   },
+   {
+    "t": 16,
+    "in": 54,
+    "shown": 54,
+    "skipped": 4,
+    "keys": 1,
+    "kbps": 10462,
+    "w": 960,
+    "h": 540,
+    "latency": {
+     "min": 25,
+     "median": 31,
+     "p95": 39,
+     "max": 56
+    },
+    "arrival_to_decoded": {
+     "min": 3.2,
+     "median": 6.5,
+     "p95": 10.4,
+     "max": 15.7
+    },
+    "decode": {
+     "min": 1.7,
+     "median": 4.2,
+     "p95": 7.3,
+     "max": 11.8
+    },
+    "broken": 0
+   },
+   {
+    "t": 17,
+    "in": 56,
+    "shown": 56,
+    "skipped": 3,
+    "keys": 0,
+    "kbps": 11773,
+    "w": 960,
+    "h": 540,
+    "latency": {
+     "min": 27,
+     "median": 33,
+     "p95": 44,
+     "max": 51
+    },
+    "arrival_to_decoded": {
+     "min": 4,
+     "median": 7.1,
+     "p95": 11.2,
+     "max": 12.5
+    },
+    "decode": {
+     "min": 2.5,
+     "median": 4.8,
+     "p95": 7.2,
+     "max": 8.3
+    },
+    "broken": 0
+   },
+   {
+    "t": 18,
+    "in": 53,
+    "shown": 53,
+    "skipped": 8,
+    "keys": 0,
+    "kbps": 10664,
+    "w": 960,
+    "h": 540,
+    "latency": {
+     "min": 26,
+     "median": 32,
+     "p95": 40,
+     "max": 48
+    },
+    "arrival_to_decoded": {
+     "min": 4.3,
+     "median": 6.9,
+     "p95": 11,
+     "max": 12
+    },
+    "decode": {
+     "min": 2.4,
+     "median": 4.4,
+     "p95": 6.6,
+     "max": 9.7
+    },
+    "broken": 0
+   },
+   {
+    "t": 19,
+    "in": 49,
+    "shown": 50,
+    "skipped": 10,
+    "keys": 0,
+    "kbps": 8561,
+    "w": 960,
+    "h": 540,
+    "latency": {
+     "min": 27,
+     "median": 32,
+     "p95": 42,
+     "max": 47
+    },
+    "arrival_to_decoded": {
+     "min": 2.4,
+     "median": 6.6,
+     "p95": 11.1,
+     "max": 13.5
+    },
+    "decode": {
+     "min": 1.7,
+     "median": 4.6,
+     "p95": 7.8,
+     "max": 9.6
+    },
+    "broken": 0
+   },
+   {
+    "t": 20,
+    "in": 45,
+    "shown": 44,
+    "skipped": 9,
+    "keys": 1,
+    "kbps": 8642,
+    "w": 1280,
+    "h": 720,
+    "latency": {
+     "min": 27,
+     "median": 41,
+     "p95": 53,
+     "max": 61
+    },
+    "arrival_to_decoded": {
+     "min": 4.4,
+     "median": 7,
+     "p95": 12.7,
+     "max": 17
+    },
+    "decode": {
+     "min": 2.7,
+     "median": 5.3,
+     "p95": 10.1,
+     "max": 13.7
+    },
+    "broken": 0
+   },
+   {
+    "t": 21,
+    "in": 48,
+    "shown": 48,
+    "skipped": 10,
+    "keys": 0,
+    "kbps": 11049,
+    "w": 1280,
+    "h": 720,
+    "latency": {
+     "min": 35,
+     "median": 41,
+     "p95": 53,
+     "max": 58
+    },
+    "arrival_to_decoded": {
+     "min": 4.5,
+     "median": 7.7,
+     "p95": 11.5,
+     "max": 12.6
+    },
+    "decode": {
+     "min": 3.3,
+     "median": 5.3,
+     "p95": 9.9,
+     "max": 11.1
+    },
+    "broken": 0
+   },
+   {
+    "t": 22,
+    "in": 49,
+    "shown": 49,
+    "skipped": 8,
+    "keys": 0,
+    "kbps": 12371,
+    "w": 1280,
+    "h": 720,
+    "latency": {
+     "min": 31,
+     "median": 42,
+     "p95": 50,
+     "max": 51
+    },
+    "arrival_to_decoded": {
+     "min": 4.1,
+     "median": 7.5,
+     "p95": 12.3,
+     "max": 12.5
+    },
+    "decode": {
+     "min": 2.2,
+     "median": 5.3,
+     "p95": 8.8,
+     "max": 10
+    },
+    "broken": 0
+   },
+   {
+    "t": 23,
+    "in": 46,
+    "shown": 46,
+    "skipped": 14,
+    "keys": 0,
+    "kbps": 11923,
+    "w": 1280,
+    "h": 720,
+    "latency": {
+     "min": 32,
+     "median": 41,
+     "p95": 54,
+     "max": 61
+    },
+    "arrival_to_decoded": {
+     "min": 4.1,
+     "median": 7.9,
+     "p95": 11.4,
+     "max": 14.1
+    },
+    "decode": {
+     "min": 2.4,
+     "median": 5.1,
+     "p95": 9.1,
+     "max": 10.3
+    },
+    "broken": 0
+   },
+   {
+    "t": 24,
+    "in": 43,
+    "shown": 43,
+    "skipped": 15,
+    "keys": 1,
+    "kbps": 9864,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 34,
+     "median": 47,
+     "p95": 84,
+     "max": 95
+    },
+    "arrival_to_decoded": {
+     "min": 5.2,
+     "median": 9,
+     "p95": 16.6,
+     "max": 21
+    },
+    "decode": {
+     "min": 3.2,
+     "median": 6.9,
+     "p95": 13.5,
+     "max": 16.2
+    },
+    "broken": 0
+   },
+   {
+    "t": 25,
+    "in": 34,
+    "shown": 35,
+    "skipped": 15,
+    "keys": 0,
+    "kbps": 8141,
+    "w": 1920,
+    "h": 1080,
+    "latency": {
+     "min": 48,
+     "median": 68,
+     "p95": 76,
+     "max": 82
+    },
+    "arrival_to_decoded": {
+     "min": 7.1,
+     "median": 10.2,
+     "p95": 16.8,
+     "max": 19.2
+    },
+    "decode": {
+     "min": 5.9,
+     "median": 8.2,
+     "p95": 13,
+     "max": 16.5
+    },
+    "broken": 0
+   }
+  ]
+ }
+]

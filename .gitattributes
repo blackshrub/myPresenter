@@ -1,0 +1,2 @@
+# The product manifests compare the exact shared contract across build hosts.
+api/proto/mypresenter/api/v1/api.proto text eol=lf

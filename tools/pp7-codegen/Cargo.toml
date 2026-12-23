@@ -1,0 +1,11 @@
+[package]
+name = "pp7-codegen"
+version = "0.1.0"
+license = "GPL-3.0-only"
+edition = "2024"
+publish = false
+
+# Run only when the vendored ProPresenter schemas change: regenerates engine/src/pp7.rs.
+[dependencies]
+prost-build = "0.14"
+protox = "0.10"

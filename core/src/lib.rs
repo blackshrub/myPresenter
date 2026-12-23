@@ -1,0 +1,41 @@
+//! The core process glue: turns the engine's library model into renderer scenes.
+
+pub mod backup;
+pub mod check;
+pub mod clock;
+pub mod control;
+pub mod cue;
+#[cfg(unix)]
+pub mod desktop;
+pub mod editors;
+pub mod draft_output;
+pub mod diagnostics;
+pub mod flight;
+pub mod gpu;
+pub mod help;
+pub mod import;
+pub mod laptop;
+pub mod mem;
+pub mod ndi_out;
+pub mod omt_out;
+pub mod persist;
+pub mod prep;
+pub mod presets;
+pub mod preview;
+pub mod music;
+pub mod rate;
+pub mod remote;
+pub mod secrets;
+mod segment;
+pub mod settings;
+pub mod show;
+pub mod backgrounds;
+pub mod song_scenes;
+pub mod shapes;
+pub mod slides;
+pub mod studio;
+pub mod sound;
+pub mod system;
+pub mod update;
+pub mod videos;
+pub mod wall;

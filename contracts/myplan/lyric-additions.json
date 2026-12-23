@@ -1,0 +1,16 @@
+{
+  "slide": {
+    "id": "v3", "enabled": true, "elements": [{"text": {"text": "Damai"}}],
+    "lyricLanguages": {"source": "id", "primary": "zh", "pairsPerSlide": 1,
+      "translations": [{"language": "en", "text": "Peace"}, {"language": "zh", "text": "平安"}]}
+  },
+  "section": {
+    "id": "pc", "name": "Pre-Chorus", "slides": [
+      {"id": "pc1", "enabled": true, "elements": [{"text": {"text": "Kasih"}}],
+       "lyricLanguages": {"source": "id", "primary": "zh", "pairsPerSlide": 1,
+         "translations": [{"language": "en", "text": "Love"}, {"language": "zh", "text": "爱"}]}}
+    ]
+  },
+  "order": ["v", "c", "v", "pc"],
+  "playback": ["v1", "v2", "v3", "c1", "blank", "v1", "v2", "v3", "pc1"]
+}

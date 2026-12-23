@@ -1,0 +1,3 @@
+yjs_dart to yjs_dart, same edit: MISMATCH (38 chars expected, 92 received)
+Yrs snapshot + edit read by yjs_dart: MISMATCH (37 -> 92 chars)
+yjs_dart: loaded 1340 Yrs snapshots (15.2 MB) in 1474 ms, RSS +250 MB

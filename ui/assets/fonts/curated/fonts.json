@@ -1,0 +1,242 @@
+{
+ "families": [
+  {
+   "family": "Montserrat",
+   "group": "lyrics",
+   "files": [
+    "Montserrat-Regular.ttf",
+    "Montserrat-Bold.ttf",
+    "Montserrat-Italic.ttf",
+    "Montserrat-BoldItalic.ttf"
+   ]
+  },
+  {
+   "family": "Poppins",
+   "group": "lyrics",
+   "files": [
+    "Poppins-Regular.ttf",
+    "Poppins-Bold.ttf",
+    "Poppins-Italic.ttf",
+    "Poppins-BoldItalic.ttf"
+   ]
+  },
+  {
+   "family": "Inter",
+   "group": "lyrics",
+   "files": [
+    "Inter-Regular.ttf",
+    "Inter-Bold.ttf",
+    "Inter-Italic.ttf",
+    "Inter-BoldItalic.ttf"
+   ]
+  },
+  {
+   "family": "Open Sans",
+   "group": "lyrics",
+   "files": [
+    "OpenSans-Regular.ttf",
+    "OpenSans-Bold.ttf",
+    "OpenSans-Italic.ttf",
+    "OpenSans-BoldItalic.ttf"
+   ]
+  },
+  {
+   "family": "Lato",
+   "group": "lyrics",
+   "files": [
+    "Lato-Regular.ttf",
+    "Lato-Bold.ttf",
+    "Lato-Italic.ttf",
+    "Lato-BoldItalic.ttf"
+   ]
+  },
+  {
+   "family": "Nunito Sans",
+   "group": "lyrics",
+   "files": [
+    "NunitoSans-Regular.ttf",
+    "NunitoSans-Bold.ttf",
+    "NunitoSans-Italic.ttf",
+    "NunitoSans-BoldItalic.ttf"
+   ]
+  },
+  {
+   "family": "Figtree",
+   "group": "lyrics",
+   "files": [
+    "Figtree-Regular.ttf",
+    "Figtree-Bold.ttf",
+    "Figtree-Italic.ttf",
+    "Figtree-BoldItalic.ttf"
+   ]
+  },
+  {
+   "family": "Plus Jakarta Sans",
+   "group": "lyrics",
+   "files": [
+    "PlusJakartaSans-Bold.ttf",
+    "PlusJakartaSans-BoldItalic.ttf",
+    "PlusJakartaSans-Italic.ttf",
+    "PlusJakartaSans-Regular.ttf"
+   ]
+  },
+  {
+   "family": "Oswald",
+   "group": "titles",
+   "files": [
+    "Oswald-Regular.ttf",
+    "Oswald-Bold.ttf"
+   ]
+  },
+  {
+   "family": "Bebas Neue",
+   "group": "titles",
+   "files": [
+    "BebasNeue-Regular.ttf"
+   ]
+  },
+  {
+   "family": "Anton",
+   "group": "titles",
+   "files": [
+    "Anton-Regular.ttf"
+   ]
+  },
+  {
+   "family": "Lora",
+   "group": "verses",
+   "files": [
+    "Lora-Regular.ttf",
+    "Lora-Bold.ttf",
+    "Lora-Italic.ttf",
+    "Lora-BoldItalic.ttf"
+   ]
+  },
+  {
+   "family": "Merriweather",
+   "group": "verses",
+   "files": [
+    "Merriweather-Regular.ttf",
+    "Merriweather-Bold.ttf",
+    "Merriweather-Italic.ttf",
+    "Merriweather-BoldItalic.ttf"
+   ]
+  },
+  {
+   "family": "Playfair Display",
+   "group": "verses",
+   "files": [
+    "PlayfairDisplay-Regular.ttf",
+    "PlayfairDisplay-Bold.ttf",
+    "PlayfairDisplay-Italic.ttf",
+    "PlayfairDisplay-BoldItalic.ttf"
+   ]
+  },
+  {
+   "family": "Newsreader 72pt",
+   "group": "verses",
+   "files": [
+    "Newsreader72pt-Bold.ttf",
+    "Newsreader72pt-BoldItalic.ttf",
+    "Newsreader72pt-Italic.ttf",
+    "Newsreader72pt-Regular.ttf"
+   ]
+  }
+ ],
+ "sha256": {
+  "Anton-Regular.ttf": "32b374351ce91509e1f4d5c20b270fa7a8c9bbadbb233e6f654ebc36b9bca055",
+  "BebasNeue-Regular.ttf": "ce18c4bbf806595e8a2393f26019b2864d0127f53e3cb64dd294ef1a0ada98f4",
+  "Figtree-Bold.ttf": "28ef0174711a6381e19eec90b2a8d657f52ab37e5fb491234bf2eb05c385e655",
+  "Figtree-BoldItalic.ttf": "abd1675e39762f2c266e102cc431b6f0d63f2bdd5ec705b07d9e401f0296caa8",
+  "Figtree-Italic.ttf": "4aae9ff01d956a075e81203d77117cddbe641f8ebda35013f901d9f96bdb85b4",
+  "Figtree-Regular.ttf": "48d8c91d7499fcdaa236c692e772db673a4c45dca42df9cef266fcee7a545b9f",
+  "Inter-Bold.ttf": "68056f0154d86ffb532045ede95c20e67e831743f98b2155d97830a453618c2f",
+  "Inter-BoldItalic.ttf": "27a626dd378881790bd76760c7469a95af1ed507e6c149797abeed0b3bed3a0f",
+  "Inter-Italic.ttf": "eaeb7a61152da0f6b40041b00b0bec46c07affe2b48d2a7f30a6bc2584f91d23",
+  "Inter-Regular.ttf": "efdc110bcd8950d78b947159a01bd22483151cecc2731556e4f6db244d2685b0",
+  "Lato-Bold.ttf": "6b7966c8982dc7a59500cab0074ba226b5f39df0501e86e34c4078bc0c05bd64",
+  "Lato-BoldItalic.ttf": "12f02b539d6b60c7e25da37d9ba4775a7ff1793444a4260ccd5410d2264fb514",
+  "Lato-Italic.ttf": "ba41151a0c9eb63deac6f1313928006d6b5aea65c9e7ccfcd2951ef04ef97ce2",
+  "Lato-Regular.ttf": "fd2d3c3e34c8eccfe851f1be3fc6a41e92916db444a1e8264f1c94dbe5134427",
+  "Lora-Bold.ttf": "680b751141a055aab6bb81d6dd3e079358e732f3958defd12c9313c9f103a92b",
+  "Lora-BoldItalic.ttf": "2322736489a34905a5ef550bed049082ccd2efa929eaa347718691809d916e34",
+  "Lora-Italic.ttf": "8c84783c128e921d7b807e14c8df5c0539974aa0d233ab9bdba4bb8755087bc5",
+  "Lora-Regular.ttf": "4a0ca0030c0916d9a5ac12aeed7bdba100d9b4b12a2ff21b8b3c2dd890a650d3",
+  "Merriweather-Bold.ttf": "af163c47d3d87f23077e206da777ece9da5f1046cbbda366b86926cec1826427",
+  "Merriweather-BoldItalic.ttf": "2ba66fc16d14492a3fee72082e3f8ac8379f4f5baf842ff264333b62d9388434",
+  "Merriweather-Italic.ttf": "0624e772be12b0880e9609cedcb5b82e5e0da3d288f44fdfe3f3b2d0f427cc9f",
+  "Merriweather-Regular.ttf": "7fe316b4da2fac6b71703904ea972049d911aef3a3c3600b4c046ddc3f900fa9",
+  "Montserrat-Bold.ttf": "dae28ae716a772a281634fea3d02c20e71e194807b972772421d03fd4f7ace5d",
+  "Montserrat-BoldItalic.ttf": "f15d5743d573d3eb4bddd3e6f60100c1cc773877a9e748e60e1884a6f52421c5",
+  "Montserrat-Italic.ttf": "7ef7c2102c6243b687f9468b1a78c0d9d700947ffcc7882adf9d7ffab4df1176",
+  "Montserrat-Regular.ttf": "1d112d9d9097c822c0a6b5cfe4d2e6ea65ec94de06c9cbd1fc0584d2a5125b19",
+  "Newsreader72pt-Bold.ttf": "5b751eeb9894eea0364ada1675ae1b48b544bd98617a349ca0cd134f0f746f1b",
+  "Newsreader72pt-BoldItalic.ttf": "9892282e8610ed861bb0ffe6d54ce42a614c15bc239a1e2b17cbd397f67dab68",
+  "Newsreader72pt-Italic.ttf": "6751149095efa6c0aaac09fa76efc87fd99c331e211d2be55cd4a3c4fb950294",
+  "Newsreader72pt-Regular.ttf": "fda3ed5d7dc98387a94eed6a9f1384c9d5929ff1ad6d4851e223ffe119fe95c0",
+  "NunitoSans-Bold.ttf": "80068b9c9a623e1215f61387dcde9b351b83a9f3d9ba9c37de03d626fc9b8947",
+  "NunitoSans-BoldItalic.ttf": "e9bd16a1b5d5ff0ab22ef0bcccf33ff404e875f9ca079b8fd1ebf520248e5491",
+  "NunitoSans-Italic.ttf": "858c725d148d291553d7a9b590544cb576fa1085ba1cf795df7703d22420bef3",
+  "NunitoSans-Regular.ttf": "b6b110610a5f65cd6235d5e8d7f7e577cf894af7b0b3f6b2f8b59cfe6beb03b6",
+  "OpenSans-Bold.ttf": "56b44de4adf3fbd3a2834b0638e5c8d9f8e61f277c15e4ccc396015a53568c64",
+  "OpenSans-BoldItalic.ttf": "8882fddea1a1853f2165b8893168e3420d579102f43aebd45e597cd3f4fb83b3",
+  "OpenSans-Italic.ttf": "a2405bf5f8443d93017c7808a498c8ab931f5507329a36eff52d5686a60b116e",
+  "OpenSans-Regular.ttf": "692c60a5ba7fc62e6d6138c1ac9fc653d06993b0507db3926c04690968ff93f4",
+  "Oswald-Bold.ttf": "afeb0c4ffbe940c6e79fc99475e3ad15ea96488eac8a6872119094f957e51cb5",
+  "Oswald-Regular.ttf": "8cd087d8be006a48bd6dc2c792525d7b8c51706a08e1d7da0e65bbfc4241654e",
+  "PlayfairDisplay-Bold.ttf": "18b157da949a28800a2e31aa2744ec42852de14647278d467adfa894b039f49a",
+  "PlayfairDisplay-BoldItalic.ttf": "c78f2bcad057943ddbe0ef327f846b7ea16c6fb5ab701daa349e9ccd4f74f950",
+  "PlayfairDisplay-Italic.ttf": "2ac73bc8f99697ce6f26fd73e24bdc3986b8980e78bd9c12ae1334c20086b55e",
+  "PlayfairDisplay-Regular.ttf": "8be3be6032baa97abbf26149ae3269d8770321a48e900f87f991341b01c903ef",
+  "PlusJakartaSans-Bold.ttf": "5f5342ef76862b5b5365d1dff1a667629dfa484e388dd602552f647219c3870f",
+  "PlusJakartaSans-BoldItalic.ttf": "333bf7237f496aefdd71de40c7cc5452394d5f842a85dad00629d4007ad3c6d7",
+  "PlusJakartaSans-Italic.ttf": "140ae2bc35471386ca0a4a2a91cdae2f7ed600e70745a25293cc8db08754cd7c",
+  "PlusJakartaSans-Regular.ttf": "bd6276d4060e3b1ebc45047469e0bb86b08f301ba681cdf1ceb6245ea10478d2",
+  "Poppins-Bold.ttf": "a1a18f2564dba70a482f36088587f81c2f69f8469684425a5013385520fa33e2",
+  "Poppins-BoldItalic.ttf": "b96257175428feda5dcdcac3286e1811ddab9d5c4b17893f925d102a5a3910db",
+  "Poppins-Italic.ttf": "90335dc85872e00aa44982e33a91f9bd1f22c9e555e528461bf3f1b28eef87d0",
+  "Poppins-Regular.ttf": "9180f7dca412fa4d935d95b9f83cc41bad23fbcc92ec98758fa5679d4b9661b6"
+ },
+ "pins": {
+  "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/anton/Anton-Regular.ttf": "a4ba3a92350ebb031da0cb47630ac49eb265082ca1bc0450442f4a83ab947cab",
+  "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/anton/OFL.txt": "ee67e6ee22790b7929f1a3769ca2801d565c64b5a9096942c1adf5596de9c9e4",
+  "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/bebasneue/BebasNeue-Regular.ttf": "08e4623805102d819f58601e46e345648846075e363b2ceb23313c2d1c83ec73",
+  "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/bebasneue/OFL.txt": "72082f6cb4d04be2ecf7cc7d9e1e7d73787f0af8a5a278a47cade70c16b78341",
+  "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/figtree/Figtree%5Bwght%5D.ttf": "26ad3db9b31ff7dde67a91ff515d022d2f495cd506590699cf264f0bfe6fb714",
+  "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/figtree/Figtree-Italic%5Bwght%5D.ttf": "94dec1f18b9275d69e8b4a91b6514bdc18199048347e1c36e1285b11b0b87653",
+  "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/figtree/OFL.txt": "140d37233e7f3ce7313798befa9600893bcceaf41a55fa0fa5ad52f7f657a268",
+  "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/inter/Inter%5Bopsz%2Cwght%5D.ttf": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031",
+  "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/inter/Inter-Italic%5Bopsz%2Cwght%5D.ttf": "acd98e64795781b2058f07b18475e0ecee2a0fe2b42a49e2f9e37d0d6bf66ce6",
+  "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/inter/OFL.txt": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57",
+  "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/lato/Lato-Bold.ttf": "8a0aace75d33794eece4b28187bfc1df0bbd2888b5d8a56e01788c8d65d16be1",
+  "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/lato/Lato-BoldItalic.ttf": "62c1b7f0d2e74b45960154c3520efc337b553db0961bfdc950d5618334596cc8",
+  "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/lato/Lato-Italic.ttf": "e399c44efe1387100531d26c7e4800c5d12251b890d6654a3098c7c679cb1786",
+  "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/lato/Lato-Regular.ttf": "d636e4683231f931eda222d588e944d082bfd3bdba02f928bee461c0f185b251",
+  "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/lato/OFL.txt": "74ba064d03f1f1c4a952da936c3eb71866c34404916734de3cae73b34357e59e",
+  "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/lora/Lora%5Bwght%5D.ttf": "822a6621ccbe8d97d20ac88c1c41f5615c9c2c202eaa75f272cd452aac6475a7",
+  "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/lora/Lora-Italic%5Bwght%5D.ttf": "22d8d8854b53807aa664ca34f2031a9ed57a1d0dea296b8b96cdd3aad937a2b3",
+  "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/lora/OFL.txt": "1d9a970809ac804b582a6ce7f0ebc4e7fefcbfd7ff6299cad35ee656a21be716",
+  "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/merriweather/Merriweather%5Bopsz%2Cwdth%2Cwght%5D.ttf": "d0ed0e359e396af7ad05e73dffd11a3a4c326ea0d0283c56bd9361cb2cc86a96",
+  "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/merriweather/Merriweather-Italic%5Bopsz%2Cwdth%2Cwght%5D.ttf": "f68a8f4989258679e4fbaf50aa42400132b5373c2d9d2514ba82ef6e85947a0b",
+  "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/merriweather/OFL.txt": "715bd349bfa6116f99e351e1548321dcfa25b91df65502d22ca8d624557697d2",
+  "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/montserrat/Montserrat%5Bwght%5D.ttf": "0f7b311b2f3279e4eef9b2f968bcdbab6e28f4daeb1f049f4f278a902bcd82f7",
+  "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/montserrat/Montserrat-Italic%5Bwght%5D.ttf": "51607f316bc020e59f03cbf51543eecffbea501c0b31d73e5b82927c5cca442c",
+  "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/montserrat/OFL.txt": "8b7141c03fa4f8d44e6345d5d4931709290f0f67875e452e95ac1fd3a027802e",
+  "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/nunitosans/NunitoSans%5BYTLC%2Copsz%2Cwdth%2Cwght%5D.ttf": "f934d7142fb4784bf828da485b7dcbd90c0c80d514e9d49a5da0ed3a1ae2491d",
+  "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/nunitosans/NunitoSans-Italic%5BYTLC%2Copsz%2Cwdth%2Cwght%5D.ttf": "d9d5db18f3c11221a4fbb553cbc709391c1179964c7eaa4466ef43c78aa4492f",
+  "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/nunitosans/OFL.txt": "efbb0c9e864cef973982d9a17567e6be5c3d1759695574586f3f18c7ecca064b",
+  "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/opensans/OFL.txt": "fbbbcfef55318de350562559b671360de6d597112ecc5c73881b05092db89602",
+  "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/opensans/OpenSans%5Bwdth%2Cwght%5D.ttf": "36643644f318a812aab2d2ed3bb98f8cf0872527f835fe9398d95fe6b9adb878",
+  "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/opensans/OpenSans-Italic%5Bwdth%2Cwght%5D.ttf": "fe269381e992f32e135801740998544d6235061e37c93ec067ad2be3edd5b17b",
+  "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/oswald/OFL.txt": "0fd731a904b729a4e02eaf5e8ebd06783edd9abe400e8882760160230675b652",
+  "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/oswald/Oswald%5Bwght%5D.ttf": "5b38c246e255a12f5712d640d56bcced0472466fc68983d2d0410ec0457c2817",
+  "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/playfairdisplay/OFL.txt": "566be814f8e96e93dfa16101331557eb6b5467e9e03f627c0910fe93ca12300e",
+  "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/playfairdisplay/PlayfairDisplay%5Bwght%5D.ttf": "c40f2293766a503bc70cce9e512ef844a4ccb7cbcde792fe2ea31d191917d8d6",
+  "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/playfairdisplay/PlayfairDisplay-Italic%5Bwght%5D.ttf": "a5e26dc5e2e77fb2803a0bf02fd4f81ee136ec8dea863ccdb0c59a263b21378b",
+  "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/poppins/OFL.txt": "6be04893d770899a015649c7aa3b582f871b272f8747a92b78b17c3e5c8b2573",
+  "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/poppins/Poppins-Bold.ttf": "983676516167748b74de6f4771fb384c664fd913acb8b471122ecacf5da5ea6c",
+  "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/poppins/Poppins-BoldItalic.ttf": "3572ac8116a0ac7317d342262b29937bcbaf94d8f03f90df6fe666fa7e2fb43a",
+  "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/poppins/Poppins-Italic.ttf": "4fa76ae75b40f926420514044722cb97f32186cafd3b38263cc34dad7174d46d",
+  "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/poppins/Poppins-Regular.ttf": "7e65201e9b79159e2300267cc885e16c8dcef2424cdfa09a29bfb0980a94a7ba"
+ }
+}

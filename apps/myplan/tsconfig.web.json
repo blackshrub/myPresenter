@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "moduleSuffixes": ["", ".web"] },
+  "exclude": [
+    "node_modules",
+    "dist",
+    "android",
+    "ios",
+    ".expo",
+    "src/platform/*.native.ts",
+    "src/platform/*.native.tsx"
+  ]
+}

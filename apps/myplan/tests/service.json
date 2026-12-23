@@ -1,0 +1,129 @@
+{
+  "phone": "081200000001",
+  "otp": "4628",
+  "accessId": "MYPLAN123456",
+  "passcode": "82461235",
+  "booth": "Aula Utama · GKBJ",
+  "member": "Dewi",
+  "name": "Ibadah Minggu",
+  "document": "sunday",
+  "item": "talk",
+  "label": "Send verification code",
+  "invalidPhone": "Enter a valid mobile number.",
+  "buttonRadius": 12,
+  "buttonHeight": 50,
+  "updatesPort": 18753,
+  "card": "Firman",
+  "newTitle": "Firman dan respons",
+  "file": "renungan.pdf",
+  "driveLink": "https://drive.google.com/file/d/valid-file-12345/view",
+  "driveFile": "Khotbah di Drive.pdf",
+  "sourcesLabel": "Import from Google Drive or Canva",
+  "protocol": 86,
+  "canvaEditLink": "https://www.canva.com/design/a/b/edit",
+  "journey": [
+    "validation",
+    "sms-code",
+    "timeline",
+    "card-saved",
+    "readiness",
+    "service-preview",
+    "print-preview",
+    "export-options",
+    "booth-receipt",
+    "drive-available",
+    "canva-invalid",
+    "drive-checked",
+    "drive-received",
+    "files-return",
+    "presentation-selected"
+  ],
+  "operations": [
+    "sms",
+    "login",
+    "startUpload",
+    "sendChunk",
+    "completeUpload",
+    "drive",
+    "attachDrive",
+    "useAttachment"
+  ],
+  "boothFeatures": [
+    "scripture",
+    "librarySearch",
+    "rundownFiles",
+    "fileRemoval",
+    "pptx",
+    "slidePreview",
+    "cardPreview",
+    "lyricEdits",
+    "lyricPreview",
+    "lyricStructure",
+    "lyricMerge",
+    "lyricDelete",
+    "canva",
+    "canvaPackages",
+    "planMaterials",
+    "planSync",
+    "laptop"
+  ],
+  "receipt": "Booth received the file",
+  "rundown": {
+    "id": "sunday",
+    "name": "Ibadah Minggu",
+    "date": "2032-07-04",
+    "revision": "1",
+    "startMinute": 540,
+    "targetEndMinute": 615,
+    "segments": [
+      {
+        "id": "opening",
+        "name": "Pembukaan",
+        "items": [
+          {
+            "id": "welcome",
+            "placeholder": "Selamat datang",
+            "durationSeconds": 120,
+            "libraryCategory": "Teks rundown"
+          },
+          {
+            "id": "praise",
+            "placeholder": "Pujian",
+            "libraryCategory": "Song",
+            "durationSeconds": 300
+          },
+          {
+            "id": "prayer",
+            "placeholder": "Doa bersama",
+            "libraryCategory": "Liturgi",
+            "durationSeconds": 120
+          }
+        ]
+      },
+      {
+        "id": "message",
+        "name": "Pelayanan firman",
+        "items": [
+          {
+            "id": "reading",
+            "placeholder": "Pembacaan Alkitab",
+            "libraryCategory": "Ayat",
+            "durationSeconds": 180
+          },
+          {
+            "id": "talk",
+            "placeholder": "Firman",
+            "libraryCategory": "PPT",
+            "durationSeconds": 2400
+          },
+          {
+            "id": "announcements",
+            "placeholder": "Pengumuman",
+            "libraryCategory": "Media",
+            "durationSeconds": 180
+          }
+        ]
+      }
+    ]
+  }
+}

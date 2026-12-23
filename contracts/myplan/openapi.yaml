@@ -1,0 +1,2736 @@
+openapi: 3.1.0
+info:
+  title: myPlan
+  version: 1.0.0
+  description: PIC accounts require a current church grant and an enabled paired booth. Superadmin routes verify FaithFlow
+    permissions. Send a same-origin HttpOnly cookie on Web. Native requests must omit cookies and browser origin headers.
+servers:
+- {url: /plan/api}
+security:
+- {picCookie: []}
+- {device: [], native: []}
+# Compare these projections with the compiled myPresenter descriptors.
+# "booth" fields stay with myPresenter. "local" fields belong to the gateway.
+x-booth:
+  Snapshot:
+    schema: Snapshot
+    booth: [seq, playlists, screens, looks, timers, stageLayouts, audioPlaylists]
+    local: [epoch, planProtocol, features, confirmed, libraryQueue, serverScripture, checkedAt, planCategories,
+      draftKey, liveRundown, removable, speakerOrigin, speakers, rehearsals, attachments, placements, mediaCatalog, pending, lyricScreens]
+  Rundown: {schema: PlanDoc}
+  Template: {schema: PlanDoc, local: [date, templateId, archived, progress, startMinute, targetEndMinute, deleteRequestedBy]}
+  Segment: {schema: Segment}
+  SegmentMedia: {schema: SegmentSettings}
+  SegmentCountdown: {schema: Countdown}
+  SegmentLogo: {schema: Logo}
+  OverlayPlacement: {schema: OverlayPlacement}
+  OverlayFrame: {schema: OverlayFrame}
+  Item: {schema: Item}
+  PlanPlacement: {schema: Placement}
+  PlanClarification: {schema: Clarification}
+  PresentationItem: {schema: Link}
+  SlideRange: {schema: SlideRange}
+  VerseBreaks: {schema: VerseBreaks}
+  MediaItem: {schema: Media}
+  MediaPlayback: {schema: Playback}
+  CardTiming: {schema: CardTiming}
+  EditRundown: {schema: Edit, booth: [delete, applyCountdown], local: [copyFrom]}
+  EditTemplate: {schema: Edit, booth: [delete], local: [copyFrom, create]}
+  NewRundown: {schema: Create}
+  RundownProgress: {schema: RundownProgress}
+  ResumePoint: {schema: ResumePoint}
+  PresentationSummary: {schema: Presentation, booth: [lyricsUnchecked], local: [syncing, original, savedSlides, savedLyrics, queued, libraryIssue]}
+  Presentation: {schema: Song, booth: [ccliSongNumber, bibleReference, transition, verified, deck, liturgyScreenId, lyricsUnchecked]}
+  Group: {schema: SongGroup, booth: [color]}
+  Arrangement: {schema: Arrangement}
+  Slide: {schema: SongSlide, booth: [label, background, actions, notes, transition, completion, sourceText, pptxPhases, pptxAlpha, pptxAudio, pptxTrack]}
+  Element: {schema: Element, booth: [image, shape, video]}
+  TextBox: {schema: TextElement, booth: [name, italic, allCaps, align, valign, scale, stroke, shadow, group, field]}
+  LyricLanguages: {schema: Languages}
+  LyricTranslation: {schema: Translation}
+  SongProposal:
+    schema: LyricResult
+    booth: [fitIssues, baseRevision, splits, authoredBreaks]
+    local: [status, suggestions, sectionRenames, sharedReview, preparation, fromLibrary, existingSongs]
+  LyricReview: {schema: Review, booth: [baseRevision], local: [sharedReview]}
+  LyricSectionRename: {schema: Rename}
+  Correction: {schema: Correction, booth: [id, rule, decidedBy, private]}
+  SongSectionIssue: {schema: SectionIssue, booth: [heading, ambiguous, tooManyRepeats, times]}
+  SongSectionChoice: {schema: Reference}
+  LibraryHit: {schema: SearchHit, booth: [name, library, title, rank]}
+  BibleInfo: {schema: Bible}
+  ScriptureHit: {schema: Verse}
+  ScriptureHits: {schema: VerseHits}
+  ScreenInfo: {schema: Screen, booth: [stage, alpha]}
+  PlanAttachment:
+    schema: Attachment
+    rename: {itemId: item}
+    local: [document, digest, changed, arrived, downloadFailed, edited, usedBy]
+  PlanAttachmentCard: {schema: PreviewCard, local: [revision]}
+  Done: {schema: Done, booth: [liveFrame], local: [queued, pendingToken, draft, restore]}
+paths:
+  /otp/{stage}:
+    parameters:
+    - name: stage
+      in: path
+      required: true
+      schema: {enum: [send, verify, select]}
+    post:
+      operationId: authenticate
+      security: []
+      parameters:
+      - {$ref: '#/components/parameters/Client'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+              - {$ref: '#/components/schemas/SendOtp'}
+              - {$ref: '#/components/schemas/VerifyOtp'}
+              - {$ref: '#/components/schemas/SelectMember'}
+      description: send accepts SendOtp. verify accepts VerifyOtp. select accepts SelectMember. Only assigned members can
+        sign in. All stages are rate limited.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AuthResult'}
+        default: {$ref: '#/components/responses/Failure'}
+  /me/notifications:
+    get:
+      operationId: deliveryPreferences
+      parameters:
+      - {$ref: '#/components/parameters/Account'}
+      responses:
+        '200':
+          description: Receipt notification preference for this signed-in device
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DeliveryPreferences'}
+        default: {$ref: '#/components/responses/Failure'}
+    put:
+      operationId: enableDelivery
+      parameters:
+      - {$ref: '#/components/parameters/Account'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [endpoint, language]
+              properties:
+                endpoint: {type: string, description: Expo push token or browser push service endpoint}
+                language: {enum: [id, en]}
+                auth: {type: string}
+                p256dh: {type: string}
+      responses:
+        '200':
+          description: Receipt notification preference for this signed-in device
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DeliveryPreferences'}
+        default: {$ref: '#/components/responses/Failure'}
+    delete:
+      operationId: disableDelivery
+      parameters:
+      - {$ref: '#/components/parameters/Account'}
+      responses:
+        '200':
+          description: Receipt notification preference for this signed-in device
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DeliveryPreferences'}
+        default: {$ref: '#/components/responses/Failure'}
+  /me:
+    get:
+      operationId: identity
+      parameters:
+      - {$ref: '#/components/parameters/Account'}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Identity'}
+        default: {$ref: '#/components/responses/Failure'}
+    delete:
+      operationId: logout
+      parameters:
+      - {$ref: '#/components/parameters/Account'}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Empty'}
+        default: {$ref: '#/components/responses/Failure'}
+  /guidelines:
+    post:
+      operationId: acceptGuidelines
+      parameters:
+      - {$ref: '#/components/parameters/Account'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [version]
+              properties:
+                version: {type: integer, const: 1}
+      responses:
+        '200':
+          description: Current team guidelines accepted
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Empty'}
+        default: {$ref: '#/components/responses/Failure'}
+  /reports:
+    post:
+      operationId: reportConcern
+      parameters:
+      - {$ref: '#/components/parameters/Account'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Concern'}
+      responses:
+        '200':
+          description: Received for private review by an administrator
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Empty'}
+        default: {$ref: '#/components/responses/Failure'}
+  /admin/reports:
+    get:
+      operationId: listReports
+      security:
+      - {adminCookie: []}
+      - {device: [], native: []}
+      responses:
+        '200':
+          description: Up to 50 open reports in order of arrival
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/SafetyReport'}
+        default: {$ref: '#/components/responses/Failure'}
+  /admin/reports/{report}:
+    post:
+      operationId: resolveReport
+      security:
+      - {adminCookie: []}
+      - {device: [], native: []}
+      parameters:
+      - name: report
+        in: path
+        required: true
+        schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [outcome]
+              properties:
+                outcome: {enum: [acted, dismissed]}
+      responses:
+        '200':
+          description: Resolution recorded
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Empty'}
+        default: {$ref: '#/components/responses/Failure'}
+  /admin/session:
+    get:
+      operationId: adminIdentity
+      security:
+      - {adminCookie: []}
+      - {device: [], native: []}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SignIn'}
+        default: {$ref: '#/components/responses/Failure'}
+    post:
+      operationId: adminLogin
+      security: []
+      parameters:
+      - {$ref: '#/components/parameters/Client'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: {type: string}
+                password: {type: string}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SignIn'}
+        default: {$ref: '#/components/responses/Failure'}
+    delete:
+      operationId: adminLogout
+      security:
+      - {adminCookie: []}
+      - {device: [], native: []}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Empty'}
+        default: {$ref: '#/components/responses/Failure'}
+  /admin/members:
+    get:
+      operationId: members
+      security:
+      - {adminCookie: []}
+      - {device: [], native: []}
+      parameters:
+      - name: q
+        in: query
+        schema: {type: string}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/Access'}}
+        default: {$ref: '#/components/responses/Failure'}
+    options:
+      operationId: memberSearchPreflight
+      security: []
+      parameters:
+      - {$ref: '#/components/parameters/Client'}
+      responses:
+        '204': {description: No content}
+        default: {$ref: '#/components/responses/Failure'}
+  /admin/members/{id}:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema: {type: string}
+    put:
+      operationId: grant
+      security:
+      - {adminCookie: []}
+      - {device: [], native: []}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [assigned]
+                properties:
+                  assigned: {type: boolean}
+        default: {$ref: '#/components/responses/Failure'}
+    delete:
+      operationId: revoke
+      security:
+      - {adminCookie: []}
+      - {device: [], native: []}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [assigned]
+                properties:
+                  assigned: {type: boolean}
+        default: {$ref: '#/components/responses/Failure'}
+    options:
+      operationId: assignmentPreflight
+      security: []
+      parameters:
+      - {$ref: '#/components/parameters/Client'}
+      responses:
+        '204': {description: No content}
+        default: {$ref: '#/components/responses/Failure'}
+  /admin/recovery:
+    get:
+      operationId: recoveryBooths
+      security:
+      - {adminCookie: []}
+      - {device: [], native: []}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [booths]
+                properties:
+                  booths: {type: array, items: {$ref: '#/components/schemas/Member'}}
+        default: {$ref: '#/components/responses/Failure'}
+  /admin/recovery/{id}:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema: {type: string}
+    post:
+      operationId: recoveryCode
+      security:
+      - {adminCookie: []}
+      - {device: [], native: []}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [code]
+                properties:
+                  code: {type: string}
+        default: {$ref: '#/components/responses/Failure'}
+  /booths:
+    get:
+      operationId: booths
+      parameters:
+      - {$ref: '#/components/parameters/Account'}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/Booth'}}
+        default: {$ref: '#/components/responses/Failure'}
+    post:
+      operationId: pair
+      parameters:
+      - {$ref: '#/components/parameters/Account'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Pair'}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/Booth'}}
+        default: {$ref: '#/components/responses/Failure'}
+  /booths/{id}:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema: {type: string}
+    patch:
+      operationId: rename
+      parameters:
+      - {$ref: '#/components/parameters/Account'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [alias]
+              properties:
+                alias: {type: string}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/Booth'}}
+        default: {$ref: '#/components/responses/Failure'}
+  /booths/{id}/events:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema: {type: string}
+    get:
+      operationId: watch
+      parameters:
+      - {$ref: '#/components/parameters/Account'}
+      description: Read UTF-8 SSE frames. Ready and Keepalive are comments. Read a fresh snapshot on Ready or booth,
+        stop on expired. On disconnected, drop this booth and reload the device's booth list.
+        Service frames only update the Live clock and never trigger a document fetch.
+        Events have no replay buffer.
+      x-sse-events:
+        booth: {$ref: '#/components/schemas/Event'}
+        expired: {$ref: '#/components/schemas/Event'}
+        disconnected: {$ref: '#/components/schemas/Event'}
+        transfers: {$ref: '#/components/schemas/FileActivity'}
+        service:
+          oneOf:
+          - {$ref: '#/components/schemas/Empty'}
+          - {$ref: '#/components/schemas/ServiceVisit'}
+          - {$ref: '#/components/schemas/StaleVisit'}
+      responses:
+        '200':
+          description: OK
+          content:
+            text/event-stream:
+              schema: {$ref: '#/components/schemas/Event'}
+        default: {$ref: '#/components/responses/Failure'}
+  /booths/{id}/plans:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema: {type: string}
+    get:
+      operationId: snapshot
+      parameters:
+      - {$ref: '#/components/parameters/Account'}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Snapshot'}
+        default: {$ref: '#/components/responses/Failure'}
+    post:
+      operationId: save
+      parameters:
+      - {$ref: '#/components/parameters/Account'}
+      - name: Idempotency-Key
+        in: header
+        schema: {type: string, pattern: '^[A-Za-z0-9_-]{16,96}$'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Save'}
+      description: Uses booth epoch and baseRevision. Use the same operation ID and body after connection loss. Receipts last
+        72 hours. A 202 response is saved at myPlan, pending booth acceptance.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Done'}
+        '202':
+          description: Accepted for booth transfer
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Done'}
+        default: {$ref: '#/components/responses/Failure'}
+  /booths/{id}/rundowns/{doc}:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema: {type: string}
+    - name: doc
+      in: path
+      required: true
+      schema: {type: string}
+    delete:
+      operationId: deleteRundown
+      parameters:
+      - {$ref: '#/components/parameters/Account'}
+      - name: If-Match
+        in: header
+        required: true
+        schema: {type: string}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Empty'}
+        default: {$ref: '#/components/responses/Failure'}
+  /booths/{id}/plans/compare:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema: {type: string}
+    post:
+      operationId: compare
+      parameters:
+      - {$ref: '#/components/parameters/Account'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Compare'}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Comparison'}
+        default: {$ref: '#/components/responses/Failure'}
+  /booths/{id}/pending/{kind}/{document}:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema: {type: string}
+    - name: kind
+      in: path
+      required: true
+      schema: {$ref: '#/components/schemas/Kind'}
+    - name: document
+      in: path
+      required: true
+      schema: {type: string}
+    post:
+      operationId: resolve
+      parameters:
+      - {$ref: '#/components/parameters/Account'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Resolve'}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Done'}
+        default: {$ref: '#/components/responses/Failure'}
+    delete:
+      operationId: discard
+      parameters:
+      - {$ref: '#/components/parameters/Account'}
+      - name: version
+        in: query
+        required: true
+        schema: {type: string}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Empty'}
+        default: {$ref: '#/components/responses/Failure'}
+  /booths/{id}/lyrics:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema: {type: string}
+    post:
+      operationId: reviewLyrics
+      parameters:
+      - {$ref: '#/components/parameters/Account'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/LyricRequest'}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/LyricResult'}
+        default: {$ref: '#/components/responses/Failure'}
+  /booths/{id}/songs:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema: {type: string}
+    post:
+      operationId: createSong
+      parameters:
+      - {$ref: '#/components/parameters/Account'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/SongSave'}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Done'}
+        default: {$ref: '#/components/responses/Failure'}
+  /booths/{id}/songs/{song}:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema: {type: string}
+    - name: song
+      in: path
+      required: true
+      schema: {type: string}
+    get:
+      operationId: song
+      parameters:
+      - {$ref: '#/components/parameters/Account'}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/StoredSong'}
+        default: {$ref: '#/components/responses/Failure'}
+    put:
+      operationId: saveSong
+      parameters:
+      - {$ref: '#/components/parameters/Account'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/SongSave'}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Done'}
+        default: {$ref: '#/components/responses/Failure'}
+  /booths/{id}/attachments:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema: {type: string}
+    get:
+      operationId: attachments
+      parameters:
+      - {$ref: '#/components/parameters/Account'}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/Attachment'}}
+        default: {$ref: '#/components/responses/Failure'}
+  /booths/{id}/drive:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema: {type: string}
+    post:
+      operationId: drive
+      parameters:
+      - {$ref: '#/components/parameters/Account'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [link]
+              properties:
+                link: {type: string}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DriveFile'}
+        default: {$ref: '#/components/responses/Failure'}
+  /booths/{id}/canva:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema: {type: string}
+    post:
+      operationId: canva
+      parameters:
+      - {$ref: '#/components/parameters/Account'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CanvaRequest'}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CanvaResult'}
+        default: {$ref: '#/components/responses/Failure'}
+  /booths/{id}/canva/{ticket}:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema: {type: string}
+    - name: ticket
+      in: path
+      required: true
+      schema: {type: string}
+    get:
+      operationId: canvaProgress
+      parameters:
+      - {$ref: '#/components/parameters/Account'}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CanvaResult'}
+        default: {$ref: '#/components/responses/Failure'}
+  /booths/{id}/originals/{version}:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema: {type: string}
+    - name: version
+      in: path
+      required: true
+      schema: {$ref: '#/components/schemas/Version'}
+    get:
+      operationId: original
+      parameters:
+      - {$ref: '#/components/parameters/Account'}
+      responses:
+        '200':
+          description: Current verified booth source
+          content:
+            application/octet-stream:
+              schema: {type: string, format: binary}
+        default: {$ref: '#/components/responses/Failure'}
+  /booths/{id}/materials:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema: {type: string}
+    post:
+      operationId: materials
+      parameters:
+      - {$ref: '#/components/parameters/Account'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/MaterialRequest'}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MaterialResult'}
+        default: {$ref: '#/components/responses/Failure'}
+  /booths/{id}/library/search:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema: {type: string}
+    post:
+      operationId: searchLibrary
+      parameters:
+      - {$ref: '#/components/parameters/Account'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [query]
+              properties:
+                query: {type: string}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/SearchHit'}}
+        default: {$ref: '#/components/responses/Failure'}
+  /booths/{id}/library/{item}/preview:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema: {type: string}
+    - name: item
+      in: path
+      required: true
+      schema: {type: string}
+    get:
+      operationId: libraryPreview
+      parameters:
+      - {$ref: '#/components/parameters/Account'}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/LibrarySlides'}
+        default: {$ref: '#/components/responses/Failure'}
+  /booths/{id}/preview-slide:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema: {type: string}
+    post:
+      operationId: previewSlide
+      parameters:
+      - {$ref: '#/components/parameters/Account'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/SlideRequest'}
+      responses:
+        '200':
+          description: OK
+          content:
+            image/png:
+              schema: {type: string, format: binary}
+        default: {$ref: '#/components/responses/Failure'}
+  /booths/{id}/bibles:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema: {type: string}
+    get:
+      operationId: bibles
+      parameters:
+      - {$ref: '#/components/parameters/Account'}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/Bible'}}
+        default: {$ref: '#/components/responses/Failure'}
+  /booths/{id}/scripture:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema: {type: string}
+    post:
+      operationId: scripture
+      parameters:
+      - {$ref: '#/components/parameters/Account'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Scripture'}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ScriptureResult'}
+        default: {$ref: '#/components/responses/Failure'}
+  /booths/{id}/documents/{doc}/check-files:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema: {type: string}
+    - name: doc
+      in: path
+      required: true
+      schema: {type: string}
+    post:
+      operationId: checkFiles
+      parameters:
+      - {$ref: '#/components/parameters/Account'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [revision]
+              properties:
+                revision: {$ref: '#/components/schemas/Revision'}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/FileReport'}
+        default: {$ref: '#/components/responses/Failure'}
+  /booths/{id}/documents/{doc}/transition:
+    parameters:
+    - {name: id, in: path, required: true, schema: {type: string}}
+    - {name: doc, in: path, required: true, schema: {type: string}}
+    post:
+      operationId: confirmTransition
+      parameters:
+      - {$ref: '#/components/parameters/Account'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token]
+              properties:
+                token: {$ref: '#/components/schemas/Digest'}
+      responses:
+        '200':
+          description: Preview confirmed for the current slide, clip and playback settings
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [accepted]
+                properties:
+                  accepted: {type: boolean}
+        '409': {$ref: '#/components/responses/Failure'}
+        default: {$ref: '#/components/responses/Failure'}
+  /booths/{id}/documents/{doc}/rehearse:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema: {type: string}
+    - name: doc
+      in: path
+      required: true
+      schema: {type: string}
+    post:
+      operationId: rehearse
+      parameters:
+      - {$ref: '#/components/parameters/Account'}
+      - name: failed
+        in: query
+        schema: {enum: ['1', '0']}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [accepted]
+                properties:
+                  accepted: {type: boolean}
+        default: {$ref: '#/components/responses/Failure'}
+  /booths/{id}/documents/{doc}/items/{item}/speaker:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema: {type: string}
+    - name: doc
+      in: path
+      required: true
+      schema: {type: string}
+    - name: item
+      in: path
+      required: true
+      schema: {type: string}
+    post:
+      operationId: invite
+      parameters:
+      - {$ref: '#/components/parameters/Account'}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Invite'}
+        default: {$ref: '#/components/responses/Failure'}
+    patch:
+      operationId: speakerReference
+      parameters:
+      - {$ref: '#/components/parameters/Account'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [version, reference]
+              properties:
+                version: {type: string}
+                reference: {type: boolean}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [reference]
+                properties:
+                  reference: {type: boolean}
+        default: {$ref: '#/components/responses/Failure'}
+    delete:
+      operationId: closeInvite
+      parameters:
+      - {$ref: '#/components/parameters/Account'}
+      - name: If-Match
+        in: header
+        required: true
+        schema: {type: string}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [closed]
+                properties:
+                  closed: {type: boolean}
+        default: {$ref: '#/components/responses/Failure'}
+  /booths/{id}/slides/{version}/{page}:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema: {type: string}
+    - name: version
+      in: path
+      required: true
+      schema: {type: string}
+    - name: page
+      in: path
+      required: true
+      schema: {type: string}
+    get:
+      operationId: speakerSlide
+      parameters:
+      - {$ref: '#/components/parameters/Account'}
+      - name: step
+        in: query
+        schema: {type: string}
+      - name: movie
+        in: query
+        schema: {enum: ['1', '0']}
+      responses:
+        '200':
+          description: OK
+          content:
+            image/jpeg:
+              schema: {type: string, format: binary}
+            video/mp4:
+              schema: {type: string, format: binary}
+        default: {$ref: '#/components/responses/Failure'}
+  /booths/{id}/documents/{doc}/items/{item}/uploads:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema: {type: string}
+    - name: doc
+      in: path
+      required: true
+      schema: {type: string}
+    - name: item
+      in: path
+      required: true
+      schema: {type: string}
+    post:
+      operationId: startUpload
+      parameters:
+      - {$ref: '#/components/parameters/Account'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Upload'}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Transfer'}
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Transfer'}
+        default: {$ref: '#/components/responses/Failure'}
+  /booths/{id}/documents/{doc}/items/{item}/uploads/{upload}:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema: {type: string}
+    - name: doc
+      in: path
+      required: true
+      schema: {type: string}
+    - name: item
+      in: path
+      required: true
+      schema: {type: string}
+    - name: upload
+      in: path
+      required: true
+      schema: {$ref: '#/components/schemas/Version'}
+    get:
+      operationId: upload
+      parameters:
+      - {$ref: '#/components/parameters/Account'}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Transfer'}
+        default: {$ref: '#/components/responses/Failure'}
+    patch:
+      operationId: sendChunk
+      parameters:
+      - {$ref: '#/components/parameters/Account'}
+      - name: Upload-Offset
+        in: header
+        required: true
+        schema: {type: integer}
+      - name: X-Chunk-SHA256
+        in: header
+        required: true
+        schema: {$ref: '#/components/schemas/Digest'}
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema: {type: string, format: binary}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Transfer'}
+        default: {$ref: '#/components/responses/Failure'}
+    delete:
+      operationId: cancelUpload
+      parameters:
+      - {$ref: '#/components/parameters/Account'}
+      responses:
+        '204': {description: No content}
+        default: {$ref: '#/components/responses/Failure'}
+  /booths/{id}/documents/{doc}/items/{item}/uploads/{upload}/complete:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema: {type: string}
+    - name: doc
+      in: path
+      required: true
+      schema: {type: string}
+    - name: item
+      in: path
+      required: true
+      schema: {type: string}
+    - name: upload
+      in: path
+      required: true
+      schema: {$ref: '#/components/schemas/Version'}
+    post:
+      operationId: completeUpload
+      parameters:
+      - {$ref: '#/components/parameters/Account'}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Transfer'}
+        default: {$ref: '#/components/responses/Failure'}
+  /booths/{id}/documents/{doc}/items/{item}/attachments/drive:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema: {type: string}
+    - name: doc
+      in: path
+      required: true
+      schema: {type: string}
+    - name: item
+      in: path
+      required: true
+      schema: {type: string}
+    post:
+      operationId: attachDrive
+      parameters:
+      - {$ref: '#/components/parameters/Account'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/DriveSource'}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Attachment'}
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Attachment'}
+        default: {$ref: '#/components/responses/Failure'}
+  /booths/{id}/documents/{doc}/items/{item}/attachments/{asset}/drive:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema: {type: string}
+    - name: doc
+      in: path
+      required: true
+      schema: {type: string}
+    - name: item
+      in: path
+      required: true
+      schema: {type: string}
+    - name: asset
+      in: path
+      required: true
+      schema: {$ref: '#/components/schemas/Version'}
+    put:
+      operationId: replaceDrive
+      parameters:
+      - {$ref: '#/components/parameters/Account'}
+      - name: If-Match
+        in: header
+        required: true
+        schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/DriveSource'}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Attachment'}
+        default: {$ref: '#/components/responses/Failure'}
+  /booths/{id}/documents/{doc}/items/{item}/attachments/canva:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema: {type: string}
+    - name: doc
+      in: path
+      required: true
+      schema: {type: string}
+    - name: item
+      in: path
+      required: true
+      schema: {type: string}
+    post:
+      operationId: attachCanva
+      parameters:
+      - {$ref: '#/components/parameters/Account'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CanvaSource'}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Attachment'}
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Attachment'}
+        default: {$ref: '#/components/responses/Failure'}
+  /booths/{id}/documents/{doc}/items/{item}/attachments/{asset}/canva:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema: {type: string}
+    - name: doc
+      in: path
+      required: true
+      schema: {type: string}
+    - name: item
+      in: path
+      required: true
+      schema: {type: string}
+    - name: asset
+      in: path
+      required: true
+      schema: {$ref: '#/components/schemas/Version'}
+    put:
+      operationId: replaceCanva
+      parameters:
+      - {$ref: '#/components/parameters/Account'}
+      - name: If-Match
+        in: header
+        required: true
+        schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CanvaSource'}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Attachment'}
+        default: {$ref: '#/components/responses/Failure'}
+  /booths/{id}/documents/{doc}/items/{item}/attachments:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema: {type: string}
+    - name: doc
+      in: path
+      required: true
+      schema: {type: string}
+    - name: item
+      in: path
+      required: true
+      schema: {type: string}
+    post:
+      operationId: attachFile
+      parameters:
+      - {$ref: '#/components/parameters/Account'}
+      - name: X-File-Name
+        in: header
+        required: true
+        schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema: {type: string, format: binary}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Attachment'}
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Attachment'}
+        default: {$ref: '#/components/responses/Failure'}
+  /booths/{id}/documents/{doc}/items/{item}/attachments/{asset}:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema: {type: string}
+    - name: doc
+      in: path
+      required: true
+      schema: {type: string}
+    - name: item
+      in: path
+      required: true
+      schema: {type: string}
+    - name: asset
+      in: path
+      required: true
+      schema: {$ref: '#/components/schemas/Version'}
+    put:
+      operationId: replaceFile
+      parameters:
+      - {$ref: '#/components/parameters/Account'}
+      - name: X-File-Name
+        in: header
+        required: true
+        schema: {type: string}
+      - name: If-Match
+        in: header
+        required: true
+        schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema: {type: string, format: binary}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Attachment'}
+        default: {$ref: '#/components/responses/Failure'}
+    get:
+      operationId: download
+      parameters:
+      - {$ref: '#/components/parameters/Account'}
+      - name: version
+        in: query
+        description: Request this exact attachment revision. A replaced file returns 409.
+        schema: {$ref: '#/components/schemas/Version'}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/octet-stream:
+              schema: {type: string, format: binary}
+            application/pdf:
+              schema: {type: string, format: binary}
+            application/vnd.openxmlformats-officedocument.presentationml.presentation:
+              schema: {type: string, format: binary}
+            image/png:
+              schema: {type: string, format: binary}
+            image/jpeg:
+              schema: {type: string, format: binary}
+            image/webp:
+              schema: {type: string, format: binary}
+            video/mp4:
+              schema: {type: string, format: binary}
+        default: {$ref: '#/components/responses/Failure'}
+    delete:
+      operationId: removeAttachment
+      parameters:
+      - {$ref: '#/components/parameters/Account'}
+      - name: If-Match
+        in: header
+        required: true
+        schema: {type: string}
+      responses:
+        '204': {description: No content}
+        default: {$ref: '#/components/responses/Failure'}
+components:
+  securitySchemes:
+    picCookie: {type: apiKey, in: cookie, name: myplan_session}
+    adminCookie: {type: apiKey, in: cookie, name: myplan_admin}
+    device:
+      type: http
+      scheme: bearer
+      description: Revocable native session. Separate credentials for PIC and admin.
+    native:
+      type: apiKey
+      in: header
+      name: X-MyPlan-Client
+      description: Must equal native on a device.
+  parameters:
+    Client:
+      name: X-MyPlan-Client
+      in: header
+      schema: {enum: [native]}
+    Account:
+      name: X-MyPlan-Account
+      in: header
+      schema: {$ref: '#/components/schemas/Digest'}
+  responses:
+    Failure:
+      description: 400 invalid input, 401 expired or changed account, 403 permission denied, 404 unavailable, 409 revision
+        conflict, 413 storage limit, 415 format, 422 rejected, 423 Live lock, 429 retry later, 503 offline or unavailable.
+      content:
+        text/plain:
+          schema: {type: string}
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+  schemas:
+    DeliveryPreferences:
+      type: object
+      required: [enabled, publicKey]
+      properties:
+        enabled: {type: boolean}
+        publicKey: {type: string}
+    Kind: {enum: [editRundown, editTemplate]}
+    Language: {enum: [en, id, zh]}
+    Category: {enum: [Song, Liturgi, Ayat, PPT, Media, Teks rundown]}
+    Choices: {type: object, additionalProperties: {enum: [booth, draft]}}
+    Revision:
+      type: string
+      pattern: ^[0-9]{1,20}$
+      description: Decimal string. Compare with the epoch of this booth connection.
+    Digest: {type: string, pattern: '^[0-9a-f]{64}$'}
+    Version: {type: string, pattern: '^[0-9a-f]{32}$'}
+    Minute: {type: integer, minimum: 0, maximum: 1439}
+    Event:
+      type: object
+      additionalProperties: false
+      description: Empty SSE data object. Fetch the latest authorized snapshot after booth or reconnect. Stop delivery on
+        expired.
+    FileActivity:
+      description: Ephemeral byte counts. An empty frame clears both directions. Never a file receipt.
+      type: object
+      additionalProperties: false
+      properties:
+        download:
+          type: object
+          required: [id, version, transferred]
+          additionalProperties: false
+          properties:
+            id: {type: string}
+            version: {type: string}
+            transferred: {type: integer, minimum: 0}
+        upload:
+          type: object
+          required: [name, bytes, transferred]
+          additionalProperties: false
+          properties:
+            name: {type: string}
+            bytes: {type: integer, minimum: 1}
+            transferred: {type: integer, minimum: 0}
+    ServiceVisit:
+      type: object
+      required: [document, revision, run, segment, item, second, elapsed, skipped, estimate]
+      properties:
+        document: {type: string}
+        revision: {type: string}
+        run: {type: integer, minimum: 0}
+        segment: {type: string}
+        item: {type: string}
+        second: {type: integer, minimum: 0}
+        elapsed: {type: integer, minimum: 0}
+        skipped: {type: array, items: {type: string}}
+        estimate: {type: [integer, 'null']}
+        stage: {type: [integer, 'null']}
+        running: {type: [boolean, 'null']}
+    StaleVisit:
+      type: object
+      required: [document, stale, second]
+      properties:
+        document: {type: string}
+        stale: {const: true}
+        second: {type: [integer, 'null']}
+    Empty: {type: object, additionalProperties: false}
+    Error:
+      type: object
+      properties:
+        code: {anyOf: [{type: string}, {type: integer}]}
+        message: {type: string}
+        details: {type: string}
+    SignIn:
+      type: object
+      required: [name]
+      properties:
+        name: {type: string}
+        token: {type: string}
+        expires: {type: integer}
+      description: Only native clients receive the revocable device credential. Never include it in a URL.
+    Concern:
+      type: object
+      required: [kind, subject, details]
+      properties:
+        kind: {enum: [content, person]}
+        subject: {type: string, minLength: 1, maxLength: 140}
+        details: {type: string, minLength: 1, maxLength: 1200}
+        context: {type: string, maxLength: 300}
+    SafetyReport:
+      allOf:
+      - {$ref: '#/components/schemas/Concern'}
+      - type: object
+        required: [id, name, created]
+        properties:
+          id: {type: string}
+          name: {type: string}
+          created: {type: integer}
+    Identity:
+      type: object
+      required: [name, account, expires]
+      properties:
+        name: {type: string}
+        account: {$ref: '#/components/schemas/Digest'}
+        needsGuidelines: {type: boolean}
+        expires: {type: integer}
+      description: Opaque account scope includes church ID. Expires is the offline cache freshness deadline in Unix seconds. Refresh online without signing in again.
+    Member:
+      type: object
+      required: [id, name]
+      properties:
+        id: {type: string}
+        name: {type: string}
+    Access:
+      type: object
+      required: [id, name, assigned, canSignIn]
+      properties:
+        id: {type: string}
+        name: {type: string}
+        assigned: {type: boolean}
+        canSignIn: {type: boolean}
+        photo: {type: string}
+    Selection:
+      type: object
+      required: [selectionToken, members]
+      properties:
+        selectionToken: {type: string}
+        members: {type: array, items: {$ref: '#/components/schemas/Member'}}
+    OtpChannel:
+      type: string
+      enum: [whatsapp, sms]
+    SendOtp:
+      type: object
+      required: [phone]
+      properties:
+        phone: {type: string}
+        channel: {$ref: '#/components/schemas/OtpChannel', default: whatsapp}
+      additionalProperties: false
+    VerifyOtp:
+      type: object
+      required: [phone, otp]
+      properties:
+        phone: {type: string}
+        otp: {type: string, pattern: '^[0-9]{4}$'}
+      additionalProperties: false
+    SelectMember:
+      type: object
+      required: [selectionToken, memberId]
+      properties:
+        selectionToken: {type: string}
+        memberId: {type: string}
+      additionalProperties: false
+    AuthResult:
+      type: object
+      properties:
+        sent: {type: boolean}
+        channel: {$ref: '#/components/schemas/OtpChannel', description: Delivery channel after any provider fallback.}
+        name: {type: string}
+        token: {type: string}
+        expires: {type: integer}
+        selectionToken: {type: string}
+        members: {type: array, items: {$ref: '#/components/schemas/Member'}}
+      oneOf:
+      - {required: [sent]}
+      - {required: [name]}
+      - {required: [selectionToken]}
+    Booth:
+      type: object
+      required: [id, name, enabled, online]
+      properties:
+        id: {type: string}
+        name: {type: string}
+        alias: {anyOf: [{type: string}, {type: 'null'}]}
+        enabled: {anyOf: [{type: integer}, {type: boolean}]}
+        online: {type: boolean}
+        last_online: {type: integer}
+        paired: {type: boolean, description: Marks the booth matched by this pairing request.}
+    Pair:
+      type: object
+      required: [accessId, passcode]
+      properties:
+        accessId: {type: string, pattern: '^([A-Z0-9]{6}|[A-Z0-9]{12,24})$'}
+        passcode: {type: string, pattern: '^([0-9]{4}|[0-9]{6,12})$'}
+    Original:
+      type: object
+      required: [name, bytes, version]
+      properties:
+        name: {type: string}
+        bytes: {type: integer}
+        version: {anyOf: [{$ref: '#/components/schemas/Version'}, {type: 'null'}]}
+    FileChoice:
+      type: object
+      required: [kind, document, item, name, token, files, issue]
+      properties:
+        kind: {$ref: '#/components/schemas/Kind'}
+        document: {type: string}
+        item: {type: string}
+        name: {type: string}
+        token: {$ref: '#/components/schemas/Version'}
+        files: {type: array, items: {$ref: '#/components/schemas/AttachmentRef'}}
+        issue: {enum: ['', changed, import]}
+    Presentation:
+      type: object
+      required: [id, name]
+      properties:
+        slides: {type: integer, minimum: 0}
+        id: {type: string}
+        name: {type: string}
+        library: {type: string}
+        revision: {$ref: '#/components/schemas/Revision'}
+        syncing: {type: boolean}
+        original: {$ref: '#/components/schemas/Original'}
+        savedSlides:
+          type: boolean
+          description: A text preview and sections are available for this exact copy.
+        savedLyrics: {type: boolean, description: The PIC can open the text editor without a booth connection.}
+        queued: {type: boolean, description: Saved in myPlan and awaiting the booth library.}
+        libraryIssue: {type: string}
+    Placement:
+      type: object
+      required: [anchorItemId, position]
+      properties:
+        anchorItemId: {type: string}
+        position: {enum: [PLAN_POSITION_BEFORE, PLAN_POSITION_AFTER]}
+        slideIndex: {type: integer, minimum: 0, maximum: 9999}
+    VerseBreaks:
+      type: object
+      required: [firstSlideId, sourceSlides]
+      properties:
+        firstSlideId: {type: string}
+        sourceSlides: {type: integer, minimum: 1, maximum: 256}
+        afterCharacters: {type: array, maxItems: 63, items: {type: integer, minimum: 1}}
+    SlideRange:
+      type: object
+      properties:
+        verses: {type: array, items: {$ref: '#/components/schemas/VerseBreaks'}}
+        firstSlideId: {type: string}
+        lastSlideId: {type: string}
+        slideOrder: {type: array, items: {type: string}}
+    Link:
+      type: object
+      required: [name]
+      properties:
+        path: {type: string, readOnly: true}
+        backgroundPath: {type: string, readOnly: true}
+        displayPresetId: {type: string, readOnly: true}
+        displayOverride: {type: object, readOnly: true}
+        timing: {$ref: '#/components/schemas/CardTiming'}
+        name: {type: string}
+        presentationId: {type: string}
+        groupOrder: {type: array, items: {type: string}}
+        arrangement: {type: string}
+        slideRange: {$ref: '#/components/schemas/SlideRange'}
+    Media:
+      type: object
+      properties:
+        displayPresetId: {type: string, readOnly: true}
+        displayOverride: {type: object, readOnly: true}
+        name: {type: string}
+        path: {type: string}
+        standalone: {type: boolean}
+        playback: {$ref: '#/components/schemas/Playback'}
+    Playback:
+      type: object
+      properties:
+        fill: {type: boolean}
+        startMs: {type: integer, minimum: 0}
+        endMs: {type: integer, minimum: 1}
+        volumePercent: {type: integer, minimum: 0, maximum: 150}
+        pauseMusic: {type: boolean}
+        imageSeconds: {type: integer, minimum: 1, maximum: 86400}
+        audioFadeMs: {type: integer, minimum: 0, maximum: 5000}
+        onEnd: {type: string}
+    CardTiming:
+      type: object
+      properties:
+        onEnd: {type: string}
+        seconds: {type: integer, minimum: 0, maximum: 86400}
+    Clarification:
+      type: object
+      properties:
+        question: {type: string}
+        answer: {type: string}
+    Item:
+      type: object
+      required: [id]
+      oneOf:
+      - {required: [presentation]}
+      - {required: [media]}
+      - {required: [placeholder]}
+      - {required: [cue]}
+      - {required: [stageNote]}
+      - {required: [laptop]}
+      properties:
+        clarification: {$ref: '#/components/schemas/Clarification'}
+        id: {type: string}
+        level: {anyOf: [{type: string}, {type: integer}]}
+        sequenceId: {type: string}
+        presentation: {$ref: '#/components/schemas/Link'}
+        media: {$ref: '#/components/schemas/Media'}
+        placeholder: {type: string}
+        cue: {type: string}
+        stageNote: {type: string}
+        laptop: {type: string, maxLength: 160}
+        operatorNote: {type: string}
+        liturgyText: {type: string}
+        sungLanguage: {enum: [en, id, zh, '']}
+        durationSeconds: {anyOf: [{type: integer, minimum: 0, maximum: 86400}, {type: 'null'}]}
+        placement: {anyOf: [{$ref: '#/components/schemas/Placement'}, {type: 'null'}]}
+        libraryCategory: {enum: [Song, Liturgi, Ayat, PPT, Media, Teks rundown, '']}
+        planningTitle: {type: string}
+        speaker: {type: string, maxLength: 160}
+        topic: {type: string, maxLength: 160}
+    SegmentSettings:
+      type: object
+      properties:
+        stageTimerSeconds: {anyOf: [{type: integer, minimum: 1, maximum: 86400}, {type: 'null'}]}
+        advance: {type: boolean}
+        repeat: {type: boolean}
+        seconds: {type: integer, minimum: 0, maximum: 86400}
+        musicTracks: {type: array, items: {type: string}}
+        musicVolumePercent: {type: integer, minimum: 0, maximum: 100}
+        playMusicOnce: {type: boolean}
+        musicShuffle: {type: boolean}
+        musicCrossfadeMs: {type: integer, minimum: 0, maximum: 20000}
+        musicTitles: {type: object, additionalProperties: {type: string}}
+        backgroundPath: {type: string}
+        countdown: {$ref: '#/components/schemas/Countdown'}
+        logo: {$ref: '#/components/schemas/Logo'}
+    OverlayFrame:
+      type: object
+      properties:
+        x: {type: integer}
+        y: {type: integer}
+        width: {type: integer}
+        height: {type: integer}
+    OverlayPlacement:
+      type: object
+      properties:
+        screenId: {type: string}
+        frame: {$ref: '#/components/schemas/OverlayFrame'}
+    Logo:
+      type: object
+      properties:
+        path: {type: string}
+        positions: {type: array, items: {$ref: '#/components/schemas/OverlayPlacement'}}
+        frame: {$ref: '#/components/schemas/OverlayFrame'}
+        opacityPercent: {type: integer}
+    Countdown:
+      type: object
+      properties:
+        seconds: {type: integer}
+        positions: {type: array, items: {$ref: '#/components/schemas/OverlayPlacement'}}
+        frame: {$ref: '#/components/schemas/OverlayFrame'}
+        label: {type: string}
+        font: {type: string}
+        bold: {type: boolean}
+        colorRgb: {type: integer}
+        backing: {type: boolean}
+        targetMinute: {$ref: '#/components/schemas/Minute'}
+        finishText: {type: string}
+        followServiceStart: {type: boolean}
+    ResumePoint:
+      type: object
+      properties:
+        segmentId: {type: string}
+        presentationId: {type: string}
+        revision: {$ref: '#/components/schemas/Revision'}
+        slideId: {type: string}
+        index: {type: integer}
+        occurrence: {type: integer}
+        confirmedMs: {type: string}
+        preset: {type: string}
+        hidden: {type: array, items: {type: string}}
+    RundownProgress:
+      type: object
+      readOnly: true
+      properties:
+        itemId: {type: string}
+        done: {type: array, items: {type: string}}
+        run: {type: integer}
+        skipped: {type: array, items: {type: string}}
+        resume: {$ref: '#/components/schemas/ResumePoint'}
+    Segment:
+      type: object
+      required: [id, name]
+      properties:
+        id: {type: string}
+        name: {type: string}
+        media: {$ref: '#/components/schemas/SegmentSettings'}
+        items: {type: array, items: {$ref: '#/components/schemas/Item'}}
+        fromTemplate: {type: boolean}
+        receives: {anyOf: [{type: string}, {type: integer}]}
+    PlanDoc:
+      type: object
+      required: [id, name, revision, segments]
+      properties:
+        progress: {$ref: '#/components/schemas/RundownProgress'}
+        id: {type: string}
+        name: {type: string}
+        revision: {$ref: '#/components/schemas/Revision'}
+        date: {type: string}
+        archived: {type: boolean}
+        templateId: {type: string}
+        startMinute: {anyOf: [{$ref: '#/components/schemas/Minute'}, {type: 'null'}]}
+        targetEndMinute: {anyOf: [{$ref: '#/components/schemas/Minute'}, {type: 'null'}]}
+        deleteRequestedBy:
+          type: string
+          description: The PIC who asks the operator to delete this rundown, from protocol 1.73. The gateway sets the name.
+        segments: {type: array, items: {$ref: '#/components/schemas/Segment'}}
+    Restore:
+      type: object
+      required: [content, proof]
+      properties:
+        content: {type: string}
+        proof: {type: string}
+    Create:
+      type: object
+      required: [templateId, name, date]
+      properties:
+        templateId: {type: string}
+        name: {type: string}
+        date: {type: string}
+        startMinute: {anyOf: [{$ref: '#/components/schemas/Minute'}, {type: 'null'}]}
+        targetEndMinute: {anyOf: [{$ref: '#/components/schemas/Minute'}, {type: 'null'}]}
+    CopyFrom:
+      type: object
+      required: [kind, id, revision, name]
+      properties:
+        kind: {$ref: '#/components/schemas/Kind'}
+        id: {type: string}
+        revision: {$ref: '#/components/schemas/Revision'}
+        name: {type: string}
+        date: {type: string}
+        startMinute: {anyOf: [{$ref: '#/components/schemas/Minute'}, {type: 'null'}]}
+        targetEndMinute: {anyOf: [{$ref: '#/components/schemas/Minute'}, {type: 'null'}]}
+    Edit:
+      type: object
+      required: [id, baseRevision]
+      properties:
+        id: {type: string}
+        baseRevision: {$ref: '#/components/schemas/Revision'}
+        replace: {$ref: '#/components/schemas/PlanDoc'}
+        create: {$ref: '#/components/schemas/Create'}
+        copyFrom: {$ref: '#/components/schemas/CopyFrom'}
+      oneOf:
+      - {required: [replace]}
+      - {required: [create]}
+      - {required: [copyFrom]}
+    Save:
+      type: object
+      required: [epoch, kind, edit]
+      properties:
+        epoch: {type: string}
+        kind: {$ref: '#/components/schemas/Kind'}
+        edit: {$ref: '#/components/schemas/Edit'}
+        restore: {$ref: '#/components/schemas/Restore'}
+        pendingToken: {type: string}
+    Done:
+      type: object
+      required: [id]
+      properties:
+        id: {type: string}
+        revision: {$ref: '#/components/schemas/Revision'}
+        queued: {type: boolean}
+        pendingToken: {type: string}
+        draft: {$ref: '#/components/schemas/PlanDoc'}
+        restore: {$ref: '#/components/schemas/Restore'}
+    Conflict:
+      type: object
+      required: [key, label, draft, booth]
+      properties:
+        key: {type: string}
+        label: {type: string}
+        draft: {type: string}
+        booth: {type: string}
+    Pending:
+      type: object
+      required: [id, kind, issue, pendingToken]
+      properties:
+        id: {type: string}
+        kind: {$ref: '#/components/schemas/Kind'}
+        issue: {type: string}
+        draft: {$ref: '#/components/schemas/PlanDoc'}
+        pendingToken: {type: string}
+        conflictToken: {type: string}
+        conflicts: {type: array, items: {$ref: '#/components/schemas/Conflict'}}
+        queued: {type: boolean}
+    Compare:
+      type: object
+      required: [kind, base, draft]
+      properties:
+        kind: {$ref: '#/components/schemas/Kind'}
+        base: {$ref: '#/components/schemas/PlanDoc'}
+        draft: {$ref: '#/components/schemas/PlanDoc'}
+        token: {type: string}
+        choices: {$ref: '#/components/schemas/Choices'}
+    Comparison:
+      type: object
+      required: [base, draft, epoch, token, conflicts]
+      properties:
+        base: {$ref: '#/components/schemas/PlanDoc'}
+        draft: {$ref: '#/components/schemas/PlanDoc'}
+        epoch: {type: string}
+        token: {type: string}
+        conflicts: {type: array, items: {$ref: '#/components/schemas/Conflict'}}
+    Resolve:
+      type: object
+      required: [conflictToken, choices]
+      properties:
+        conflictToken: {type: string}
+        choices: {$ref: '#/components/schemas/Choices'}
+    Attachment:
+      type: object
+      required: [id, document, item, name, version, digest, bytes, mime, changed]
+      properties:
+        id: {$ref: '#/components/schemas/Version'}
+        document: {type: string}
+        item: {type: string}
+        name: {type: string}
+        version: {$ref: '#/components/schemas/Version'}
+        digest: {$ref: '#/components/schemas/Digest'}
+        bytes: {type: integer}
+        mime: {type: string}
+        changed: {type: integer}
+        arrived: {anyOf: [{type: integer}, {type: 'null'}]}
+        downloadFailed: {type: boolean}
+        edited: {type: boolean}
+        presentationId: {type: string}
+        usedBy:
+          type: string
+          description: Card ID using this exact file version in this document. A booth receipt alone does not imply use.
+    Upload:
+      type: object
+      required: [upload, name, bytes, sha256]
+      properties:
+        upload: {$ref: '#/components/schemas/Version'}
+        name: {type: string}
+        bytes: {type: integer, minimum: 1, maximum: 536870912}
+        sha256: {$ref: '#/components/schemas/Digest'}
+        asset: {$ref: '#/components/schemas/Version'}
+        version: {$ref: '#/components/schemas/Version'}
+      dependentRequired: {version: [asset], asset: [version]}
+    Progress:
+      type: object
+      properties:
+        done: {type: integer}
+        total: {type: integer}
+        retrying: {type: boolean}
+    Transfer:
+      type: object
+      required: [upload, offset, bytes, sha256, expires, chunkBytes]
+      properties:
+        upload: {$ref: '#/components/schemas/Version'}
+        offset: {type: integer}
+        bytes: {type: integer}
+        sha256: {$ref: '#/components/schemas/Digest'}
+        expires: {type: integer}
+        chunkBytes: {type: integer}
+        checking: {$ref: '#/components/schemas/Progress'}
+        attachment: {$ref: '#/components/schemas/Attachment'}
+      description: Only offset bytes have been flushed. An attachment confirms gateway storage. Only arrived on the current
+        version confirms booth receipt.
+    AttachmentRef:
+      type: object
+      required: [id, version]
+      properties:
+        id: {$ref: '#/components/schemas/Version'}
+        version: {$ref: '#/components/schemas/Version'}
+    DriveFile:
+      type: object
+      required: [name, bytes, version, export]
+      properties:
+        name: {type: string}
+        bytes: {type: integer}
+        version: {type: string}
+        export: {type: boolean}
+    DriveSource:
+      type: object
+      required: [link, version]
+      properties:
+        link: {type: string}
+        version: {type: string}
+    CanvaSource:
+      type: object
+      required: [package, page, video]
+      properties:
+        package: {type: string}
+        page: {type: integer}
+        video: {type: boolean}
+    CanvaRequest:
+      type: object
+      required: [url]
+      properties:
+        url: {type: string}
+        media: {type: boolean}
+    CanvaPage:
+      type: object
+      required: [thumbnail, motion, audio, millis]
+      properties:
+        thumbnail: {type: string}
+        motion: {type: boolean}
+        audio: {type: boolean}
+        millis: {type: integer}
+    CanvaResult:
+      type: object
+      properties:
+        pending: {type: string}
+        error: {type: string}
+        completed: {type: integer}
+        total: {type: integer}
+        presentation: {$ref: '#/components/schemas/Presentation'}
+        id: {type: string}
+        name: {type: string}
+        pages:
+          description: Presentation imports report a page count. A media import returns the page previews instead.
+          oneOf:
+          - {type: integer, minimum: 1}
+          - {type: array, items: {$ref: '#/components/schemas/CanvaPage'}}
+        clips: {type: integer}
+        review: {type: array, items: {type: integer}}
+    Invite:
+      type: object
+      required: [code, url]
+      properties:
+        code: {type: string}
+        url: {type: string}
+    MediaCheck:
+      type: object
+      required: [state]
+      properties:
+        state: {enum: [checking, ok, booth, error]}
+        message: {type: string}
+        pages: {type: integer}
+        clips: {type: integer}
+        seconds: {anyOf: [{type: integer}, {type: 'null'}]}
+        steps: {type: integer}
+        at: {type: integer}
+        warnings: {type: array, items: {type: string}}
+        done: {type: integer}
+        total: {type: integer}
+        retrying: {type: boolean}
+    SpeakerPart:
+      type: object
+      required: [version, name, arrived, check]
+      properties:
+        version: {type: string}
+        name: {type: string}
+        kind: {type: string}
+        arrived: {type: boolean}
+        after: {anyOf: [{type: integer}, {type: 'null'}]}
+        reference: {type: boolean}
+        placed: {type: boolean}
+        check: {$ref: '#/components/schemas/MediaCheck'}
+    SpeakerUpload:
+      type: object
+      required: [total, received, failed]
+      properties:
+        total: {type: integer}
+        received: {type: array, items: {type: string}}
+        checked: {type: integer}
+        failed: {type: boolean}
+        batch: {type: string}
+    SpeakerOrder:
+      type: object
+      properties:
+        card: {type: string}
+        video: {type: boolean}
+        version: {type: string}
+        n: {type: integer}
+        step: {type: integer}
+        name: {type: string}
+        seconds: {anyOf: [{type: integer}, {type: 'null'}]}
+    CanvaDeck:
+      type: object
+      required: [id, name, check]
+      properties:
+        id: {type: string}
+        name: {type: string}
+        check: {$ref: '#/components/schemas/MediaCheck'}
+    Speaker:
+      type: object
+      required: [code, document, item, locked, files]
+      properties:
+        code: {type: string}
+        document: {type: string}
+        item: {type: string}
+        minutes: {anyOf: [{type: integer}, {type: 'null'}]}
+        locked: {type: boolean}
+        target: {type: string}
+        assigned: {type: boolean}
+        orderPending: {type: boolean}
+        timer: {anyOf: [{type: integer}, {type: 'null'}]}
+        upload: {$ref: '#/components/schemas/SpeakerUpload'}
+        order: {type: array, items: {$ref: '#/components/schemas/SpeakerOrder'}}
+        canva: {$ref: '#/components/schemas/CanvaDeck'}
+        files: {type: array, items: {$ref: '#/components/schemas/SpeakerPart'}}
+    Finding:
+      type: object
+      required: [item, message]
+      properties:
+        item: {type: string}
+        message: {type: string}
+        file: {type: string}
+        version: {type: string}
+        offset: {type: integer}
+        kind: {enum: [reference, file, embedded, interrupted, note]}
+    PageFrame:
+      type: object
+      required: [version, step, n]
+      properties:
+        version: {type: string}
+        step: {type: integer, minimum: 1}
+        n: {type: integer, minimum: 1}
+        slide: {type: integer, minimum: 1, description: Source slide number when each image is its own page 1}
+    ClipTransition:
+      type: object
+      required: [clip, token, before, after, name, item, asset, version, start, end, auto, loop, inherit, watched]
+      properties:
+        clip: {type: string}
+        token: {$ref: '#/components/schemas/Digest'}
+        before: {$ref: '#/components/schemas/PageFrame'}
+        after: {$ref: '#/components/schemas/PageFrame'}
+        name: {type: string}
+        item: {type: string}
+        asset: {type: string}
+        version: {type: string}
+        start: {type: integer, minimum: 0}
+        end: {type: [integer, 'null']}
+        auto: {type: boolean}
+        loop: {type: boolean}
+        inherit: {type: boolean}
+        watched: {type: [integer, 'null']}
+    PageChanges:
+      type: object
+      required: [file, added, removed, changed, kept, reordered]
+      properties:
+        file: {type: string}
+        version: {type: string}
+        added: {type: integer}
+        removed: {type: integer}
+        changed: {type: integer}
+        kept: {type: integer}
+        reordered: {type: boolean}
+    Rehearsal:
+      type: object
+      required: [revision, cards, checked, total, steps, clips, pages, waiting, local, issues]
+      properties:
+        revision: {$ref: '#/components/schemas/Revision'}
+        cards: {type: integer}
+        checked: {type: integer}
+        total: {type: integer}
+        steps: {type: integer}
+        clips: {type: integer}
+        pages: {type: integer}
+        waiting: {type: integer}
+        local: {type: integer}
+        boothOnly: {type: integer}
+        retrying: {type: integer}
+        seconds: {type: integer}
+        transitions: {type: integer}
+        joins: {type: array, items: {$ref: '#/components/schemas/ClipTransition'}}
+        revisions: {type: array, items: {$ref: '#/components/schemas/PageChanges'}}
+        issues: {type: array, items: {$ref: '#/components/schemas/Finding'}}
+    Snapshot:
+      type: object
+      required: [features, confirmed, checkedAt, draftKey, liveRundown, speakers, rehearsals, rundowns, templates, presentations,
+        attachments, pending]
+      properties:
+        epoch: {type: string}
+        planProtocol: {type: integer}
+        features: {type: array, items: {type: string}}
+        confirmed: {type: boolean}
+        libraryQueue: {type: boolean}
+        serverScripture: {type: boolean}
+        checkedAt: {anyOf: [{type: integer}, {type: 'null'}]}
+        planCategories: {type: boolean}
+        draftKey: {$ref: '#/components/schemas/Digest'}
+        liveRundown: {type: string}
+        removable:
+          type: array
+          description: Rundowns a PIC may delete without the operator. Only PICs changed them, and they hold no file or speaker invitation.
+          items: {type: string}
+        lyricScreens: {type: array, items: {$ref: '#/components/schemas/Screen'}}
+        speakerOrigin: {type: string, format: uri}
+        speakers: {type: array, items: {$ref: '#/components/schemas/Speaker'}}
+        rehearsals: {type: object, additionalProperties: {$ref: '#/components/schemas/Rehearsal'}}
+        rundowns: {type: array, items: {$ref: '#/components/schemas/PlanDoc'}}
+        templates: {type: array, items: {$ref: '#/components/schemas/PlanDoc'}}
+        presentations: {type: array, items: {$ref: '#/components/schemas/Presentation'}}
+        attachments: {type: array, items: {$ref: '#/components/schemas/Attachment'}}
+        placements: {type: array, items: {$ref: '#/components/schemas/FileChoice'}}
+        mediaCatalog: {type: array, items: {$ref: '#/components/schemas/MaterialAsset'}}
+        pending: {type: array, items: {$ref: '#/components/schemas/Pending'}}
+      description: confirmed means a fresh booth read. Pending entries belong to the authenticated account. The draftKey binds
+        the account, church and booth.
+    FileIssue:
+      type: object
+      required: [file, kind]
+      properties:
+        item: {anyOf: [{type: string}, {type: 'null'}]}
+        section: {anyOf: [{type: string}, {type: 'null'}]}
+        file: {type: string}
+        kind: {type: string}
+    FileReport:
+      type: object
+      required: [revision, checkedAt, issues]
+      properties:
+        revision: {$ref: '#/components/schemas/Revision'}
+        checkedAt: {type: integer}
+        issues: {type: array, items: {$ref: '#/components/schemas/FileIssue'}}
+    SlideTile:
+      type: object
+      required: [page, index, enabled]
+      properties:
+        page: {type: integer}
+        index: {type: integer}
+        enabled: {type: boolean}
+    VideoTile:
+      type: object
+      required: [clip, name, advance]
+      properties:
+        clip: {type: string}
+        name: {type: string}
+        advance: {type: boolean}
+    MaterialTile: {anyOf: [{$ref: '#/components/schemas/SlideTile'}, {$ref: '#/components/schemas/VideoTile'}]}
+    MaterialAsset:
+      type: object
+      required: [name, key, video]
+      properties:
+        name: {type: string}
+        key: {type: string}
+        video: {type: boolean}
+        original: {$ref: '#/components/schemas/Original'}
+        attached: {type: boolean}
+        after: {anyOf: [{type: integer}, {type: 'null'}]}
+    MaterialRestore:
+      type: object
+      required: [content, proof, previous]
+      properties:
+        content: {type: string}
+        proof: {type: string}
+        previous: {type: string}
+    MaterialRequest:
+      type: object
+      required: [action, epoch, kind, doc, item, revision]
+      properties:
+        action: {enum: [view, move, insert, remove, advance, attach, assign, undo, revision, queue, cancel]}
+        pendingToken: {type: string}
+        token: {$ref: '#/components/schemas/Version'}
+        epoch: {type: string}
+        kind: {$ref: '#/components/schemas/Kind'}
+        doc: {type: string}
+        item: {type: string}
+        revision: {$ref: '#/components/schemas/Revision'}
+        files: {type: array, items: {$ref: '#/components/schemas/AttachmentRef'}}
+        deck: {type: string}
+        deckRevision: {type: string}
+        from: {type: integer}
+        to: {type: integer}
+        key: {type: string}
+        advance: {type: boolean}
+        previous: {type: string}
+        target: {type: string}
+        choices: {type: object, additionalProperties: {type: integer}}
+        restore: {$ref: '#/components/schemas/MaterialRestore'}
+    MaterialResult:
+      type: object
+      required: [root]
+      properties:
+        root: {type: string}
+        queued: {type: boolean}
+        title: {type: string}
+        deck: {type: string}
+        deckRevision: {anyOf: [{type: string}, {type: 'null'}]}
+        screens: {type: array, items: {$ref: '#/components/schemas/Screen'}}
+        assets: {type: array, items: {$ref: '#/components/schemas/MaterialAsset'}}
+        tiles: {type: array, items: {$ref: '#/components/schemas/MaterialTile'}}
+        document: {$ref: '#/components/schemas/PlanDoc'}
+        restore: {$ref: '#/components/schemas/MaterialRestore'}
+        resolve:
+          type: array
+          items:
+            type: object
+            required: [id, name]
+            properties:
+              id: {type: string}
+              name: {type: string}
+              candidates: {type: array, items: {type: integer, minimum: 1}}
+    Screen:
+      type: object
+      required: [id, name, width, height]
+      properties:
+        id: {type: string}
+        name: {type: string}
+        width: {type: integer}
+        height: {type: integer}
+    SlideText:
+      type: object
+      required: [section, text]
+      properties:
+        verse: {type: string}
+        reference: {type: string}
+        section: {type: string}
+        text: {type: string}
+        index: {type: integer}
+        page: {type: integer}
+        enabled: {type: boolean}
+    SearchHit:
+      type: object
+      required: [id, line, slides]
+      properties:
+        id: {type: string}
+        line: {type: string}
+        slides: {type: integer}
+    LibraryGroup:
+      type: object
+      required: [id, name, start, count]
+      properties:
+        id: {type: string}
+        name: {type: string}
+        start: {type: integer}
+        count: {type: integer}
+    Arrangement:
+      type: object
+      required: [id, groups]
+      properties:
+        id: {type: string}
+        name: {type: string}
+        groups: {type: array, items: {type: string}}
+    LibrarySlides:
+      type: object
+      required: [title, revision, slides, screens, groups, arrangements, selectedArrangement, slideIds]
+      properties:
+        title: {type: string}
+        revision: {$ref: '#/components/schemas/Revision'}
+        slides: {type: array, items: {$ref: '#/components/schemas/SlideText'}}
+        screens: {type: array, items: {$ref: '#/components/schemas/Screen'}}
+        groups: {type: array, items: {$ref: '#/components/schemas/LibraryGroup'}}
+        arrangements: {type: array, items: {$ref: '#/components/schemas/Arrangement'}}
+        selectedArrangement: {type: string}
+        slideIds: {type: array, items: {type: string}}
+    Bible:
+      type: object
+      required: [abbreviation, name]
+      properties:
+        abbreviation: {type: string}
+        name: {type: string}
+        language: {type: string}
+        books: {type: integer}
+        copyright: {type: string}
+    Verse:
+      type: object
+      required: [label, reference, text]
+      properties:
+        label: {type: string}
+        reference: {type: string}
+        text: {type: string}
+    Scripture:
+      type: object
+      required: [query, bible, slideParts, verseNumbers]
+      properties:
+        query: {type: string}
+        bible: {type: string}
+        slideParts: {type: integer}
+        verseNumbers: {type: boolean}
+        preparation: {type: string}
+        save: {type: boolean}
+    Passage:
+      type: object
+      required: [title, slides, screens, preparation]
+      properties:
+        title: {type: string}
+        slides: {type: array, items: {$ref: '#/components/schemas/SlideText'}}
+        screens: {type: array, items: {$ref: '#/components/schemas/Screen'}}
+        preparation: {type: string}
+        existing: {$ref: '#/components/schemas/Presentation'}
+    PassageSource:
+      type: object
+      required: [query, bible, slideParts, verseNumbers, preparation]
+      properties:
+        query: {type: string}
+        bible: {type: string}
+        slideParts: {type: integer}
+        verseNumbers: {type: boolean}
+        preparation: {type: string}
+    VerseHits:
+      type: object
+      required: [hits]
+      properties:
+        hits: {type: array, items: {$ref: '#/components/schemas/Verse'}}
+    ScriptureResult: {anyOf: [{$ref: '#/components/schemas/Presentation'}, {$ref: '#/components/schemas/Passage'}, {$ref: '#/components/schemas/VerseHits'}]}
+    PreviewCard:
+      type: object
+      required: [documentId, itemId, revision]
+      additionalProperties: false
+      properties:
+        documentId: {type: string}
+        itemId: {type: string}
+        revision: {$ref: '#/components/schemas/Revision'}
+    SlideRequest:
+      type: object
+      required: [screen, index]
+      properties:
+        card: {$ref: '#/components/schemas/PreviewCard'}
+        lyric:
+          type: object
+          required: [words]
+          properties:
+            words: {type: array, items: {type: string}}
+            languages: {$ref: '#/components/schemas/Languages'}
+        screen: {type: string}
+        index: {type: integer}
+        passage: {$ref: '#/components/schemas/PassageSource'}
+        presentation: {type: string}
+        revision: {$ref: '#/components/schemas/Revision'}
+      oneOf:
+      - {required: [passage], not: {anyOf: [{required: [card]}, {required: [presentation]}, {required: [revision]}, {required: [lyric]}]}}
+      - {required: [lyric], not: {anyOf: [{required: [card]}, {required: [presentation]}, {required: [revision]}, {required: [passage]}]}}
+      - {required: [presentation, revision], not: {required: [passage]}}
+    Translation:
+      type: object
+      required: [language, text]
+      properties:
+        language: {$ref: '#/components/schemas/Language'}
+        text: {type: string}
+    Languages:
+      type: object
+      required: [source, primary, translations]
+      properties:
+        source: {$ref: '#/components/schemas/Language'}
+        primary: {$ref: '#/components/schemas/Language'}
+        translations: {type: array, items: {$ref: '#/components/schemas/Translation'}}
+        continuationOf: {type: string}
+        pairsPerSlide: {type: integer}
+    TextElement:
+      type: object
+      required: [text]
+      properties:
+        text: {type: string}
+        rect: {type: array, items: {type: number}}
+        size: {type: number}
+        font: {type: string}
+        color: {type: array, items: {type: number}}
+        bold: {type: boolean}
+    Element:
+      type: object
+      properties:
+        text: {$ref: '#/components/schemas/TextElement'}
+    SongSlide:
+      type: object
+      required: [id, elements]
+      properties:
+        enabled: {type: boolean}
+        id: {type: string}
+        lyricLanguages: {$ref: '#/components/schemas/Languages'}
+        size: {type: array, items: {type: number}}
+        elements: {type: array, items: {$ref: '#/components/schemas/Element'}}
+    SongGroup:
+      type: object
+      required: [id, name, slides]
+      properties:
+        id: {type: string}
+        name: {type: string}
+        slides: {type: array, items: {$ref: '#/components/schemas/SongSlide'}}
+    Song:
+      type: object
+      required: [id, name, groups]
+      properties:
+        id: {type: string}
+        name: {type: string}
+        library: {type: string}
+        groups: {type: array, items: {$ref: '#/components/schemas/SongGroup'}}
+        selectedArrangement: {type: string}
+        arrangements: {type: array, items: {$ref: '#/components/schemas/Arrangement'}}
+    Correction:
+      type: object
+      required: [slideId, before, after]
+      properties:
+        slideId: {type: string}
+        auto: {type: boolean}
+        element: {type: integer}
+        at: {type: integer}
+        before: {type: string}
+        after: {type: string}
+    Rename:
+      type: object
+      required: [groupId, before, after]
+      properties:
+        groupId: {type: string}
+        before: {type: string}
+        after: {type: string}
+    Review:
+      type: object
+      properties:
+        status: {anyOf: [{type: string}, {type: integer}]}
+        suggestions: {type: array, items: {$ref: '#/components/schemas/Correction'}}
+        sectionRenames: {type: array, items: {$ref: '#/components/schemas/Rename'}}
+        sharedReview: {type: boolean}
+    Reference:
+      type: object
+      required: [firstLine, reference]
+      properties:
+        firstLine: {type: string}
+        reference: {type: string}
+    SectionIssue:
+      type: object
+      required: [line]
+      properties:
+        line: {type: integer}
+        choices: {type: array, items: {$ref: '#/components/schemas/Reference'}}
+    LyricRequest:
+      type: object
+      properties:
+        text: {type: string}
+        title: {type: string}
+        reviewOnly: {type: boolean}
+        linesPerSlide: {type: integer, minimum: 0, maximum: 4}
+        draft: {$ref: '#/components/schemas/Song'}
+        slideBreaks: {type: boolean}
+        wording: {type: boolean}
+        songMap: {type: boolean}
+      oneOf:
+      - {required: [text]}
+      - {required: [draft]}
+    LyricResult:
+      type: object
+      properties:
+        status: {anyOf: [{type: string}, {type: integer}]}
+        suggestions: {type: array, items: {$ref: '#/components/schemas/Correction'}}
+        sectionRenames: {type: array, items: {$ref: '#/components/schemas/Rename'}}
+        corrections: {type: array, items: {$ref: '#/components/schemas/Correction'}}
+        sharedReview: {type: boolean}
+        presentation: {$ref: '#/components/schemas/Song'}
+        preparation: {type: string}
+        fromLibrary: {type: boolean}
+        existingSongs: {type: array, items: {$ref: '#/components/schemas/Presentation'}}
+        itemGroupOrder: {type: array, items: {type: string}}
+        review: {$ref: '#/components/schemas/Review'}
+        sectionIssue: {$ref: '#/components/schemas/SectionIssue'}
+    StoredSong:
+      type: object
+      required: [presentation, editable, epoch, revision, source]
+      properties:
+        presentation: {$ref: '#/components/schemas/Song'}
+        protectedSlideIds:
+          description: Saved slides with booth settings or layers that must be kept.
+          type: array
+          uniqueItems: true
+          items: {type: string, minLength: 1}
+        editable: {type: boolean}
+        queued: {type: boolean}
+        libraryIssue: {type: string}
+        epoch: {type: string}
+        revision: {$ref: '#/components/schemas/Revision'}
+        source: {type: string}
+        comparison:
+          type: object
+          required: [presentation, proof]
+          properties:
+            presentation: {$ref: '#/components/schemas/Song'}
+            proof: {type: string}
+    SongSave:
+      type: object
+      required: [presentation]
+      properties:
+        deletedSlideIds:
+          description: Saved slides explicitly removed in source order. Excludes merged slides. Requires lyricDelete.
+          type: array
+          uniqueItems: true
+          items: {type: string, minLength: 1}
+        mergedSlideIds:
+          description: Saved slides explicitly joined to the preceding slide in the same section, in source order. Requires lyricMerge.
+          type: array
+          uniqueItems: true
+          items: {type: string, minLength: 1}
+        mergeSource: {type: string}
+        useBooth: {type: boolean, description: Discard only the reviewed conflicting edit and keep the booth lyrics.}
+        presentation: {$ref: '#/components/schemas/Song'}
+        preparation: {type: string}
+        baseRevision: {$ref: '#/components/schemas/Revision'}
+        epoch: {type: string}
+        source: {type: string}

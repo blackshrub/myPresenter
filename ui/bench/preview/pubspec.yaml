@@ -1,0 +1,11 @@
+name: preview_bench
+description: "What showing output previews costs the Flutter UI (research only)."
+publish_to: 'none'
+environment:
+  sdk: ^3.14.0
+dependencies:
+  flutter:
+    sdk: flutter
+dev_dependencies:
+  flutter_test:
+    sdk: flutter

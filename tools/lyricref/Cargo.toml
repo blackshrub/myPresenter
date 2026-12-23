@@ -1,0 +1,17 @@
+[package]
+name = "lyricref"
+version = "0.1.0"
+license = "GPL-3.0-only"
+edition = "2024"
+publish = false
+
+# Checks one song's lyrics against web references (LRCLIB, kidung.co hymnals, web consensus via
+# SearXNG) and prints a word-level diff with pronoun swaps (ku/Mu/Nya) flagged. Reads the library
+# read-only; downloads are cached outside the repository. See docs/text/lyric-references.md.
+[dependencies]
+engine = { path = "../../engine" }
+# rustls with ring: aws-lc-rs (ureq's default) needs NASM or CMake to build on the church PC
+ureq = { version = "3", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots", "gzip"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

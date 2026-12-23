@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Web QA on this server: the shared Web build and a real core behind a local gateway, driven by Chrome
+# without a screen. The run works on a copy of the library and never changes the library itself.
+#   tools/qa/run [task...]   run the operator tasks in tools/qa/tasks.mjs and check their step budgets
+#   tools/qa/run serve       keep it running for hand steps: node tools/qa/qa.mjs drive STEP...
+# Needs: target/release/mypresenter, ui/build/web, pnpm install in apps/myplan, Chrome, python3 with aiohttp.
+# Env: QA_LIBRARY (a library.db), QA_PORT (17950), CORE_API (127.0.0.1:4790), QA_CDP (9333), CORE, WEB, CHROME.
+# Results: target/qa/<time>/ (report.txt, a screenshot per task, gateway.log, data/core.log).
+set -euo pipefail
+repo=$(cd "$(dirname "$0")/../.." && pwd)
+library=${QA_LIBRARY:-/scratch/work/qa-library/library.db}  # this server's copy of the test library
+export CORE=${CORE:-$repo/target/release/mypresenter} BIBLES=$repo/data/bibles
+export QA_PORT=${QA_PORT:-17950} QA_CDP=${QA_CDP:-9333}
+export CHROME=${CHROME:-$(command -v google-chrome || command -v chromium || echo google-chrome)}
+web=${WEB:-$repo/ui/build/web}
+need() { [[ -e $1 ]] || { echo "missing $1: $2" >&2; exit 2; }; }
+need "$library" "set QA_LIBRARY to a library.db"
+need "$CORE" "cargo build --release --manifest-path core/Cargo.toml"
+need "$web/index.html" "cd ui && flutter build web --release --no-pub --wasm --no-web-resources-cdn --base-href /"
+need "$repo/apps/myplan/node_modules/playwright-core" "cd apps/myplan && pnpm install"
+# this server's FFmpeg for the core; other computers set LD_LIBRARY_PATH themselves
+if [[ -z ${FFMPEG_DIR:-} && -f /scratch/work/ffmpeg/env.sh ]]; then . /scratch/work/ffmpeg/env.sh; fi
+
+run=$repo/target/qa/$(date +%Y%m%d-%H%M%S)
+mkdir -p "$run/data"
+cp "$library" "$run/data/library.db" && chmod u+w "$run/data/library.db"
+export QA_OUT=$run
+python3 "$repo/tools/qa/gateway.py" "$run/data" "$web" "$QA_PORT" > "$run/gateway.log" 2>&1 &
+gateway=$!
+trap 'kill $gateway 2>/dev/null; wait $gateway 2>/dev/null; rm -f "$run"/data/library.db*' EXIT
+for _ in $(seq 120); do
+  grep -q 'booth control connected' "$run/gateway.log" && break
+  kill -0 $gateway 2>/dev/null || { tail -5 "$run/gateway.log" >&2; exit 1; }
+  sleep 0.5
+done
+grep -q 'booth control connected' "$run/gateway.log" || { echo "the core did not connect, see $run" >&2; exit 1; }
+if [[ ${1:-} == serve ]]; then node "$repo/tools/qa/qa.mjs" serve; else node "$repo/tools/qa/qa.mjs" run "$@"; fi

@@ -1,0 +1,23 @@
+[package]
+name = "audio"
+version = "0.1.0"
+license = "GPL-3.0-only"
+edition = "2024"
+publish = false
+
+[dependencies]
+ffmpeg-next = { version = "9.1", default-features = false, features = ["codec", "format", "software-resampling", "software-scaling"] }
+rubato = "5.1"
+rtrb = "0.4"
+cpu-time = "1"
+
+[target.'cfg(windows)'.dependencies]
+wasapi = "0.28"
+windows-sys = { version = "0.101", features = ["Win32_Foundation", "Win32_System_Performance", "Win32_System_Threading"] }
+
+# The resampler is far too slow unoptimised for the long-run clock test.
+[profile.test]
+opt-level = 3
+
+[target.'cfg(target_os = "macos")'.dependencies]
+cpal = "0.18.2" # Core Audio HAL, including device UIDs and playback timestamps

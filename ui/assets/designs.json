@@ -1,0 +1,3219 @@
+{
+  "designs": [
+    {
+      "category": "speaker",
+      "elements": [
+        {
+          "shape": {
+            "color": [
+              0.063,
+              0.075,
+              0.11,
+              0.64
+            ],
+            "name": "",
+            "rect": [
+              106.6,
+              758.9,
+              544.4,
+              196.8
+            ],
+            "style": {
+              "group": "a",
+              "hug": {
+                "padding": [
+                  46,
+                  30,
+                  54,
+                  32
+                ]
+              },
+              "outline": {
+                "color": [
+                  1,
+                  1,
+                  1,
+                  0.16
+                ],
+                "width": 1.5
+              },
+              "radius": 21,
+              "shadow": {
+                "blur": 58,
+                "color": [
+                  0,
+                  0,
+                  0,
+                  0.28
+                ],
+                "offset": [
+                  0,
+                  23
+                ]
+              }
+            }
+          }
+        },
+        {
+          "shape": {
+            "color": [
+              0.886,
+              0.753,
+              0.486,
+              1
+            ],
+            "name": "",
+            "rect": [
+              106.6,
+              783.9,
+              6.0,
+              146.8
+            ],
+            "style": {
+              "group": "a",
+              "hug": {
+                "padding": [
+                  46,
+                  5,
+                  54,
+                  7
+                ],
+                "side": "HUG_SIDE_LEFT"
+              },
+              "radius": 3
+            }
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_LEFT",
+            "allCaps": true,
+            "bold": true,
+            "color": [
+              0.886,
+              0.753,
+              0.486,
+              1
+            ],
+            "font": "Plus Jakarta Sans",
+            "group": "a",
+            "name": "@fixed-text",
+            "rect": [
+              152,
+              790,
+              1500,
+              28
+            ],
+            "scale": "TEXT_SCALE_FIXED",
+            "size": 20,
+            "text": "{speaker_label}",
+            "valign": "V_ALIGN_TOP"
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_LEFT",
+            "bold": true,
+            "color": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "field": "TEXT_FIELD_SPEAKER",
+            "font": "Plus Jakarta Sans",
+            "group": "a",
+            "name": "@fixed-text",
+            "rect": [
+              152,
+              822,
+              1500,
+              62
+            ],
+            "scale": "TEXT_SCALE_FIXED",
+            "size": 50,
+            "text": "{name}",
+            "valign": "V_ALIGN_TOP"
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_LEFT",
+            "color": [
+              1,
+              1,
+              1,
+              0.78
+            ],
+            "font": "Plus Jakarta Sans",
+            "group": "a",
+            "name": "@fixed-text",
+            "rect": [
+              152,
+              890,
+              1500,
+              40
+            ],
+            "scale": "TEXT_SCALE_FIXED",
+            "size": 28,
+            "text": "{role}",
+            "valign": "V_ALIGN_TOP"
+          }
+        }
+      ],
+      "id": "speaker-glass"
+    },
+    {
+      "category": "speaker",
+      "elements": [
+        {
+          "shape": {
+            "color": [
+              0.969,
+              0.961,
+              0.941,
+              1
+            ],
+            "name": "",
+            "rect": [
+              106.0,
+              730.0,
+              586.9,
+              245.7
+            ],
+            "style": {
+              "group": "a",
+              "hug": {
+                "padding": [
+                  62,
+                  40,
+                  62,
+                  42
+                ]
+              },
+              "radius": 6,
+              "shadow": {
+                "blur": 58,
+                "color": [
+                  0,
+                  0,
+                  0,
+                  0.35
+                ],
+                "offset": [
+                  0,
+                  23
+                ]
+              }
+            }
+          }
+        },
+        {
+          "shape": {
+            "color": [
+              0.487,
+              0.414,
+              0.267,
+              1
+            ],
+            "name": "",
+            "rect": [
+              168,
+              770,
+              58,
+              4
+            ],
+            "style": {
+              "group": "a"
+            }
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_LEFT",
+            "allCaps": true,
+            "bold": true,
+            "color": [
+              0.353,
+              0.373,
+              0.42,
+              1
+            ],
+            "font": "Plus Jakarta Sans",
+            "group": "a",
+            "name": "@fixed-text",
+            "rect": [
+              168,
+              797,
+              1500,
+              28
+            ],
+            "scale": "TEXT_SCALE_FIXED",
+            "size": 21,
+            "text": "{role}",
+            "valign": "V_ALIGN_TOP"
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_LEFT",
+            "bold": true,
+            "color": [
+              0.078,
+              0.086,
+              0.106,
+              1
+            ],
+            "field": "TEXT_FIELD_SPEAKER",
+            "font": "Plus Jakarta Sans",
+            "group": "a",
+            "name": "@fixed-text",
+            "rect": [
+              168,
+              830,
+              1500,
+              64
+            ],
+            "scale": "TEXT_SCALE_FIXED",
+            "size": 52,
+            "text": "{name}",
+            "valign": "V_ALIGN_TOP"
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_LEFT",
+            "color": [
+              0.333,
+              0.357,
+              0.4,
+              1
+            ],
+            "font": "Plus Jakarta Sans",
+            "group": "a",
+            "name": "@fixed-text",
+            "rect": [
+              168,
+              900,
+              1500,
+              40
+            ],
+            "scale": "TEXT_SCALE_FIXED",
+            "size": 28,
+            "text": "{service}",
+            "valign": "V_ALIGN_TOP"
+          }
+        }
+      ],
+      "id": "speaker-porcelain"
+    },
+    {
+      "category": "speaker",
+      "elements": [
+        {
+          "shape": {
+            "color": [
+              0.031,
+              0.035,
+              0.051,
+              0.84
+            ],
+            "name": "",
+            "rect": [
+              106.0,
+              784.0,
+              566.3,
+              157.9
+            ],
+            "style": {
+              "group": "a",
+              "hug": {
+                "padding": [
+                  21,
+                  21,
+                  50,
+                  21
+                ]
+              },
+              "outline": {
+                "color": [
+                  1,
+                  1,
+                  1,
+                  0.1
+                ],
+                "width": 1.3
+              },
+              "radius": 8
+            }
+          }
+        },
+        {
+          "shape": {
+            "color": [
+              0.886,
+              0.753,
+              0.486,
+              1
+            ],
+            "name": "",
+            "rect": [
+              127,
+              818,
+              88,
+              88
+            ],
+            "style": {
+              "form": "SHAPE_FORM_ELLIPSE",
+              "gradient": {
+                "angle": 50,
+                "color": [
+                  1,
+                  1,
+                  1,
+                  0.53
+                ]
+              },
+              "group": "a"
+            }
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_CENTER",
+            "color": [
+              0.078,
+              0.086,
+              0.106,
+              1
+            ],
+            "field": "TEXT_FIELD_INITIALS",
+            "font": "Newsreader 72pt",
+            "group": "a",
+            "name": "@fixed-text",
+            "rect": [
+              127,
+              818,
+              88,
+              88
+            ],
+            "scale": "TEXT_SCALE_FIXED",
+            "size": 33,
+            "text": "{initials}",
+            "valign": "V_ALIGN_MIDDLE"
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_LEFT",
+            "allCaps": true,
+            "bold": true,
+            "color": [
+              0.886,
+              0.753,
+              0.486,
+              1
+            ],
+            "font": "Plus Jakarta Sans",
+            "group": "a",
+            "name": "@fixed-text",
+            "rect": [
+              242,
+              806,
+              1400,
+              26
+            ],
+            "scale": "TEXT_SCALE_FIXED",
+            "size": 18,
+            "text": "{preacher_label}",
+            "valign": "V_ALIGN_TOP"
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_LEFT",
+            "color": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "field": "TEXT_FIELD_SPEAKER",
+            "font": "Newsreader 72pt",
+            "group": "a",
+            "italic": true,
+            "name": "@fixed-text",
+            "rect": [
+              242,
+              834,
+              1400,
+              62
+            ],
+            "scale": "TEXT_SCALE_FIXED",
+            "size": 50,
+            "text": "{name}",
+            "valign": "V_ALIGN_TOP"
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_LEFT",
+            "allCaps": true,
+            "color": [
+              1,
+              1,
+              1,
+              0.66
+            ],
+            "font": "Plus Jakarta Sans",
+            "group": "a",
+            "name": "@fixed-text",
+            "rect": [
+              242,
+              898,
+              1400,
+              28
+            ],
+            "scale": "TEXT_SCALE_FIXED",
+            "size": 19,
+            "text": "{role}",
+            "valign": "V_ALIGN_TOP"
+          }
+        }
+      ],
+      "id": "speaker-elegant"
+    },
+    {
+      "category": "speaker",
+      "elements": [
+        {
+          "shape": {
+            "color": [
+              0.016,
+              0.02,
+              0.031,
+              0
+            ],
+            "name": "",
+            "rect": [
+              0,
+              540,
+              1920,
+              540
+            ],
+            "style": {
+              "gradient": {
+                "angle": 90,
+                "color": [
+                  0.016,
+                  0.02,
+                  0.031,
+                  0.82
+                ]
+              },
+              "group": "a"
+            }
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_LEFT",
+            "bold": true,
+            "color": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "field": "TEXT_FIELD_SPEAKER",
+            "font": "Plus Jakarta Sans",
+            "group": "a",
+            "name": "@fixed-text",
+            "rect": [
+              106,
+              835,
+              1500,
+              66
+            ],
+            "scale": "TEXT_SCALE_FIXED",
+            "size": 56,
+            "text": "{name}",
+            "valign": "V_ALIGN_TOP"
+          }
+        },
+        {
+          "shape": {
+            "color": [
+              0.886,
+              0.753,
+              0.486,
+              1
+            ],
+            "name": "",
+            "rect": [
+              110.4,
+              920.5,
+              494.1,
+              4.0
+            ],
+            "style": {
+              "gradient": {
+                "angle": 0,
+                "color": [
+                  0.886,
+                  0.753,
+                  0.486,
+                  0.15
+                ]
+              },
+              "group": "a",
+              "hug": {
+                "padding": [
+                  0,
+                  0,
+                  0,
+                  22
+                ],
+                "side": "HUG_SIDE_BOTTOM",
+                "target": "TEXT_FIELD_SPEAKER"
+              }
+            }
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_LEFT",
+            "color": [
+              1,
+              1,
+              1,
+              0.82
+            ],
+            "font": "Plus Jakarta Sans",
+            "group": "a",
+            "name": "@fixed-text",
+            "rect": [
+              106,
+              925,
+              1500,
+              40
+            ],
+            "scale": "TEXT_SCALE_FIXED",
+            "size": 28,
+            "text": "{role}",
+            "valign": "V_ALIGN_TOP"
+          }
+        }
+      ],
+      "id": "speaker-underline"
+    },
+    {
+      "category": "speaker",
+      "elements": [
+        {
+          "shape": {
+            "color": [
+              0.016,
+              0.02,
+              0.031,
+              0
+            ],
+            "name": "",
+            "rect": [
+              0,
+              540,
+              1920,
+              540
+            ],
+            "style": {
+              "gradient": {
+                "angle": 90,
+                "color": [
+                  0.016,
+                  0.02,
+                  0.031,
+                  0.82
+                ]
+              },
+              "group": "a"
+            }
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_CENTER",
+            "allCaps": true,
+            "bold": true,
+            "color": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "field": "TEXT_FIELD_SPEAKER",
+            "font": "Plus Jakarta Sans",
+            "group": "a",
+            "name": "@fixed-text",
+            "rect": [
+              160,
+              838,
+              1600,
+              56
+            ],
+            "scale": "TEXT_SCALE_FIXED",
+            "size": 46,
+            "text": "{name}",
+            "valign": "V_ALIGN_TOP"
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_CENTER",
+            "allCaps": true,
+            "bold": true,
+            "color": [
+              0.886,
+              0.753,
+              0.486,
+              1
+            ],
+            "font": "Plus Jakarta Sans",
+            "group": "a",
+            "name": "@fixed-text",
+            "rect": [
+              160,
+              912,
+              1600,
+              30
+            ],
+            "scale": "TEXT_SCALE_FIXED",
+            "size": 22,
+            "text": "{role}",
+            "valign": "V_ALIGN_TOP"
+          }
+        },
+        {
+          "shape": {
+            "color": [
+              1,
+              1,
+              1,
+              0.75
+            ],
+            "name": "",
+            "rect": [
+              639.4,
+              863.5,
+              2.5,
+              103.0
+            ],
+            "style": {
+              "group": "a",
+              "hug": {
+                "padding": [
+                  80,
+                  -28,
+                  80,
+                  28
+                ],
+                "side": "HUG_SIDE_LEFT"
+              }
+            }
+          }
+        },
+        {
+          "shape": {
+            "color": [
+              1,
+              1,
+              1,
+              0.75
+            ],
+            "name": "",
+            "rect": [
+              1279.4,
+              863.5,
+              2.5,
+              103.0
+            ],
+            "style": {
+              "group": "a",
+              "hug": {
+                "padding": [
+                  80,
+                  -28,
+                  80,
+                  28
+                ],
+                "side": "HUG_SIDE_RIGHT"
+              }
+            }
+          }
+        },
+        {
+          "shape": {
+            "color": [
+              1,
+              1,
+              1,
+              0.75
+            ],
+            "name": "",
+            "rect": [
+              639.4,
+              964.0,
+              642.5,
+              2.5
+            ],
+            "style": {
+              "group": "a",
+              "hug": {
+                "padding": [
+                  80,
+                  -28,
+                  80,
+                  28
+                ],
+                "side": "HUG_SIDE_BOTTOM"
+              }
+            }
+          }
+        },
+        {
+          "shape": {
+            "color": [
+              1,
+              1,
+              1,
+              0.75
+            ],
+            "name": "",
+            "rect": [
+              639.4,
+              863.5,
+              48.0,
+              2.5
+            ],
+            "style": {
+              "group": "a",
+              "hug": {
+                "padding": [
+                  80,
+                  -28,
+                  80,
+                  28
+                ],
+                "side": "HUG_SIDE_TOP_LEFT"
+              }
+            }
+          }
+        },
+        {
+          "shape": {
+            "color": [
+              1,
+              1,
+              1,
+              0.75
+            ],
+            "name": "",
+            "rect": [
+              1233.9,
+              863.5,
+              48.0,
+              2.5
+            ],
+            "style": {
+              "group": "a",
+              "hug": {
+                "padding": [
+                  80,
+                  -28,
+                  80,
+                  28
+                ],
+                "side": "HUG_SIDE_TOP_RIGHT"
+              }
+            }
+          }
+        }
+      ],
+      "id": "speaker-frame"
+    },
+    {
+      "category": "title",
+      "elements": [
+        {
+          "shape": {
+            "color": [
+              0.024,
+              0.027,
+              0.043,
+              0.72
+            ],
+            "name": "",
+            "rect": [
+              0,
+              0,
+              1920,
+              1080
+            ],
+            "style": {
+              "group": "a"
+            }
+          }
+        },
+        {
+          "shape": {
+            "color": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "name": "",
+            "rect": [
+              958.5,
+              300,
+              3,
+              44
+            ],
+            "style": {
+              "group": "a"
+            }
+          }
+        },
+        {
+          "shape": {
+            "color": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "name": "",
+            "rect": [
+              947.5,
+              312,
+              25,
+              3
+            ],
+            "style": {
+              "group": "a"
+            }
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_CENTER",
+            "allCaps": true,
+            "bold": true,
+            "color": [
+              0.886,
+              0.753,
+              0.486,
+              1
+            ],
+            "font": "Plus Jakarta Sans",
+            "group": "a",
+            "name": "@fixed-text",
+            "rect": [
+              360,
+              370,
+              1200,
+              30
+            ],
+            "scale": "TEXT_SCALE_FIXED",
+            "size": 22,
+            "text": "{sermon_label}",
+            "valign": "V_ALIGN_TOP"
+          }
+        },
+        {
+          "shape": {
+            "color": [
+              0.886,
+              0.753,
+              0.486,
+              0.7
+            ],
+            "name": "",
+            "rect": [
+              820.1,
+              382.8,
+              69.0,
+              2.0
+            ],
+            "style": {
+              "group": "a",
+              "hug": {
+                "padding": [
+                  92,
+                  -14,
+                  92,
+                  0
+                ],
+                "side": "HUG_SIDE_TOP_LEFT",
+                "target": "TEXT_FIELD_TYPED"
+              }
+            }
+          }
+        },
+        {
+          "shape": {
+            "color": [
+              0.886,
+              0.753,
+              0.486,
+              0.7
+            ],
+            "name": "",
+            "rect": [
+              1030.0,
+              382.8,
+              69.0,
+              2.0
+            ],
+            "style": {
+              "group": "a",
+              "hug": {
+                "padding": [
+                  92,
+                  -14,
+                  92,
+                  0
+                ],
+                "side": "HUG_SIDE_TOP_RIGHT",
+                "target": "TEXT_FIELD_TYPED"
+              }
+            }
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_CENTER",
+            "color": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "field": "TEXT_FIELD_TOPIC",
+            "font": "Newsreader 72pt",
+            "group": "a",
+            "name": "@fixed-text",
+            "rect": [
+              345,
+              420,
+              1230,
+              240
+            ],
+            "scale": "TEXT_SCALE_SHRINK_TO_FIT",
+            "size": 100,
+            "text": "{title}",
+            "valign": "V_ALIGN_MIDDLE"
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_CENTER",
+            "color": [
+              1,
+              1,
+              1,
+              0.75
+            ],
+            "field": "TEXT_FIELD_SPEAKER",
+            "font": "Newsreader 72pt",
+            "group": "a",
+            "italic": true,
+            "name": "@fixed-text",
+            "rect": [
+              360,
+              690,
+              1200,
+              44
+            ],
+            "scale": "TEXT_SCALE_FIXED",
+            "size": 33,
+            "text": "{name}",
+            "valign": "V_ALIGN_TOP"
+          }
+        }
+      ],
+      "id": "title-editorial"
+    },
+    {
+      "category": "title",
+      "elements": [
+        {
+          "shape": {
+            "color": [
+              0.024,
+              0.027,
+              0.043,
+              0.6
+            ],
+            "name": "",
+            "rect": [
+              0,
+              0,
+              1920,
+              1080
+            ],
+            "style": {
+              "group": "a"
+            }
+          }
+        },
+        {
+          "shape": {
+            "color": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "name": "",
+            "rect": [
+              0,
+              0,
+              1920,
+              211
+            ],
+            "style": {
+              "group": "a"
+            }
+          }
+        },
+        {
+          "shape": {
+            "color": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "name": "",
+            "rect": [
+              0,
+              869,
+              1920,
+              211
+            ],
+            "style": {
+              "group": "a"
+            }
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_CENTER",
+            "allCaps": true,
+            "bold": true,
+            "color": [
+              0.886,
+              0.753,
+              0.486,
+              1
+            ],
+            "font": "Plus Jakarta Sans",
+            "group": "a",
+            "name": "@fixed-text",
+            "rect": [
+              360,
+              380,
+              1200,
+              28
+            ],
+            "scale": "TEXT_SCALE_FIXED",
+            "size": 20,
+            "text": "{series}",
+            "valign": "V_ALIGN_TOP"
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_CENTER",
+            "allCaps": true,
+            "color": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "field": "TEXT_FIELD_TOPIC",
+            "font": "Newsreader 72pt",
+            "group": "a",
+            "name": "@fixed-text",
+            "rect": [
+              200,
+              425,
+              1520,
+              230
+            ],
+            "scale": "TEXT_SCALE_SHRINK_TO_FIT",
+            "size": 75,
+            "text": "{title}",
+            "valign": "V_ALIGN_MIDDLE"
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_CENTER",
+            "allCaps": true,
+            "bold": true,
+            "color": [
+              1,
+              1,
+              1,
+              0.66
+            ],
+            "field": "TEXT_FIELD_SPEAKER",
+            "font": "Plus Jakarta Sans",
+            "group": "a",
+            "name": "@fixed-text",
+            "rect": [
+              360,
+              680,
+              1200,
+              28
+            ],
+            "scale": "TEXT_SCALE_FIXED",
+            "size": 20,
+            "text": "{name}",
+            "valign": "V_ALIGN_TOP"
+          }
+        }
+      ],
+      "id": "title-cinema"
+    },
+    {
+      "category": "title",
+      "elements": [
+        {
+          "shape": {
+            "color": [
+              0.063,
+              0.075,
+              0.11,
+              0.64
+            ],
+            "name": "",
+            "rect": [
+              106.3,
+              753.9,
+              677.3,
+              214.4
+            ],
+            "style": {
+              "group": "a",
+              "hug": {
+                "padding": [
+                  50,
+                  31,
+                  50,
+                  31
+                ]
+              },
+              "outline": {
+                "color": [
+                  1,
+                  1,
+                  1,
+                  0.16
+                ],
+                "width": 1.5
+              },
+              "radius": 21,
+              "shadow": {
+                "blur": 58,
+                "color": [
+                  0,
+                  0,
+                  0,
+                  0.28
+                ],
+                "offset": [
+                  0,
+                  23
+                ]
+              }
+            }
+          }
+        },
+        {
+          "shape": {
+            "color": [
+              0.886,
+              0.753,
+              0.486,
+              1
+            ],
+            "name": "",
+            "rect": [
+              139.3,
+              774.9,
+              211.4,
+              45.2
+            ],
+            "style": {
+              "group": "a",
+              "hug": {
+                "padding": [
+                  17,
+                  10,
+                  17,
+                  10
+                ],
+                "target": "TEXT_FIELD_TYPED"
+              },
+              "radius": 8
+            }
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_LEFT",
+            "allCaps": true,
+            "bold": true,
+            "color": [
+              0.078,
+              0.086,
+              0.106,
+              1
+            ],
+            "font": "Plus Jakarta Sans",
+            "group": "a",
+            "name": "@fixed-text",
+            "rect": [
+              156,
+              786,
+              1100,
+              28
+            ],
+            "scale": "TEXT_SCALE_FIXED",
+            "size": 20,
+            "text": "{today}",
+            "valign": "V_ALIGN_TOP"
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_LEFT",
+            "bold": true,
+            "color": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "field": "TEXT_FIELD_TOPIC",
+            "font": "Plus Jakarta Sans",
+            "group": "a",
+            "name": "@fixed-text",
+            "rect": [
+              156,
+              830,
+              1100,
+              64
+            ],
+            "scale": "TEXT_SCALE_SHRINK_TO_FIT",
+            "size": 52,
+            "text": "{title}",
+            "valign": "V_ALIGN_TOP"
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_LEFT",
+            "color": [
+              1,
+              1,
+              1,
+              0.78
+            ],
+            "field": "TEXT_FIELD_SPEAKER",
+            "font": "Plus Jakarta Sans",
+            "group": "a",
+            "name": "@fixed-text",
+            "rect": [
+              156,
+              906,
+              1100,
+              36
+            ],
+            "scale": "TEXT_SCALE_FIXED",
+            "size": 26,
+            "text": "{name}",
+            "valign": "V_ALIGN_TOP"
+          }
+        }
+      ],
+      "id": "title-lower"
+    },
+    {
+      "category": "verse",
+      "elements": [
+        {
+          "shape": {
+            "color": [
+              0.016,
+              0.02,
+              0.031,
+              0
+            ],
+            "name": "",
+            "rect": [
+              0,
+              540,
+              1920,
+              540
+            ],
+            "style": {
+              "gradient": {
+                "angle": 90,
+                "color": [
+                  0.016,
+                  0.02,
+                  0.031,
+                  0.82
+                ]
+              },
+              "group": "a"
+            }
+          }
+        },
+        {
+          "shape": {
+            "color": [
+              0.886,
+              0.753,
+              0.486,
+              1
+            ],
+            "name": "",
+            "rect": [
+              106,
+              800,
+              69,
+              4
+            ],
+            "style": {
+              "group": "a"
+            }
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_LEFT",
+            "bold": true,
+            "color": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "font": "Plus Jakarta Sans",
+            "group": "a",
+            "name": "Scripture reference",
+            "rect": [
+              106,
+              825,
+              1600,
+              92
+            ],
+            "scale": "TEXT_SCALE_FIXED",
+            "size": 84,
+            "text": "{ref}",
+            "valign": "V_ALIGN_TOP"
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_LEFT",
+            "color": [
+              1,
+              1,
+              1,
+              0.78
+            ],
+            "font": "Plus Jakarta Sans",
+            "group": "a",
+            "name": "@fixed-text",
+            "rect": [
+              106,
+              930,
+              1600,
+              40
+            ],
+            "scale": "TEXT_SCALE_FIXED",
+            "size": 29,
+            "text": "{reader}",
+            "valign": "V_ALIGN_TOP"
+          }
+        }
+      ],
+      "id": "verse-label"
+    },
+    {
+      "category": "verse",
+      "elements": [
+        {
+          "shape": {
+            "color": [
+              0.024,
+              0.027,
+              0.043,
+              0.72
+            ],
+            "name": "",
+            "rect": [
+              0,
+              0,
+              1920,
+              1080
+            ],
+            "style": {
+              "group": "a"
+            }
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_CENTER",
+            "color": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "font": "Plus Jakarta Sans",
+            "group": "a",
+            "name": "Scripture verse",
+            "rect": [
+              326,
+              140,
+              1268,
+              600
+            ],
+            "scale": "TEXT_SCALE_SHRINK_TO_FIT",
+            "size": 56,
+            "text": "{verse}",
+            "valign": "V_ALIGN_BOTTOM"
+          }
+        },
+        {
+          "shape": {
+            "color": [
+              0.886,
+              0.753,
+              0.486,
+              1
+            ],
+            "name": "",
+            "rect": [
+              931,
+              782,
+              58,
+              4
+            ],
+            "style": {
+              "group": "a"
+            }
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_CENTER",
+            "allCaps": true,
+            "bold": true,
+            "color": [
+              1,
+              1,
+              1,
+              0.78
+            ],
+            "font": "Plus Jakarta Sans",
+            "group": "a",
+            "name": "Scripture reference",
+            "rect": [
+              360,
+              812,
+              1200,
+              34
+            ],
+            "scale": "TEXT_SCALE_FIXED",
+            "size": 23,
+            "text": "{ref}",
+            "valign": "V_ALIGN_TOP"
+          }
+        }
+      ],
+      "id": "verse-center"
+    },
+    {
+      "category": "verse",
+      "elements": [
+        {
+          "shape": {
+            "color": [
+              0.063,
+              0.075,
+              0.11,
+              0.64
+            ],
+            "name": "",
+            "rect": [
+              326.0,
+              280.0,
+              1268.0,
+              321.7
+            ],
+            "style": {
+              "group": "a",
+              "hug": {
+                "padding": [
+                  0,
+                  50,
+                  0,
+                  54
+                ],
+                "side": "HUG_SIDE_HEIGHT"
+              },
+              "outline": {
+                "color": [
+                  1,
+                  1,
+                  1,
+                  0.16
+                ],
+                "width": 1.5
+              },
+              "radius": 27,
+              "shadow": {
+                "blur": 58,
+                "color": [
+                  0,
+                  0,
+                  0,
+                  0.28
+                ],
+                "offset": [
+                  0,
+                  23
+                ]
+              }
+            }
+          }
+        },
+        {
+          "shape": {
+            "color": [
+              0.886,
+              0.753,
+              0.486,
+              1
+            ],
+            "name": "",
+            "rect": [
+              388,
+              330,
+              50,
+              4
+            ],
+            "style": {
+              "group": "a"
+            }
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_LEFT",
+            "allCaps": true,
+            "bold": true,
+            "color": [
+              0.886,
+              0.753,
+              0.486,
+              1
+            ],
+            "font": "Plus Jakarta Sans",
+            "group": "a",
+            "name": "@fixed-text",
+            "rect": [
+              388,
+              352,
+              1144,
+              28
+            ],
+            "scale": "TEXT_SCALE_FIXED",
+            "size": 20,
+            "text": "{reading}",
+            "valign": "V_ALIGN_TOP"
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_RIGHT",
+            "allCaps": true,
+            "bold": true,
+            "color": [
+              0.886,
+              0.753,
+              0.486,
+              1
+            ],
+            "font": "Plus Jakarta Sans",
+            "group": "a",
+            "name": "Scripture reference",
+            "rect": [
+              388,
+              352,
+              1144,
+              28
+            ],
+            "scale": "TEXT_SCALE_FIXED",
+            "size": 22,
+            "text": "{ref}",
+            "valign": "V_ALIGN_TOP"
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_LEFT",
+            "color": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "font": "Plus Jakarta Sans",
+            "group": "a",
+            "name": "Scripture verse",
+            "rect": [
+              388,
+              404,
+              1144,
+              420
+            ],
+            "scale": "TEXT_SCALE_SHRINK_TO_FIT",
+            "size": 41,
+            "text": "{verse}",
+            "valign": "V_ALIGN_TOP"
+          }
+        }
+      ],
+      "id": "verse-card"
+    },
+    {
+      "category": "verse",
+      "elements": [
+        {
+          "shape": {
+            "color": [
+              0.024,
+              0.027,
+              0.043,
+              0.72
+            ],
+            "name": "",
+            "rect": [
+              0,
+              0,
+              1920,
+              1080
+            ],
+            "style": {
+              "group": "a"
+            }
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_CENTER",
+            "color": [
+              0.886,
+              0.753,
+              0.486,
+              1
+            ],
+            "font": "Newsreader 72pt",
+            "group": "a",
+            "name": "@fixed-text",
+            "rect": [
+              810,
+              330,
+              300,
+              190
+            ],
+            "scale": "TEXT_SCALE_FIXED",
+            "size": 154,
+            "text": "“",
+            "valign": "V_ALIGN_BOTTOM"
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_CENTER",
+            "color": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "font": "Newsreader 72pt",
+            "group": "a",
+            "name": "",
+            "rect": [
+              384,
+              400,
+              1152,
+              340
+            ],
+            "scale": "TEXT_SCALE_SHRINK_TO_FIT",
+            "size": 65,
+            "text": "{quote}",
+            "valign": "V_ALIGN_MIDDLE"
+          }
+        },
+        {
+          "shape": {
+            "color": [
+              1,
+              1,
+              1,
+              0.5
+            ],
+            "name": "",
+            "rect": [
+              931,
+              772,
+              58,
+              3.5
+            ],
+            "style": {
+              "group": "a"
+            }
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_CENTER",
+            "allCaps": true,
+            "bold": true,
+            "color": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "field": "TEXT_FIELD_SPEAKER",
+            "font": "Plus Jakarta Sans",
+            "group": "b",
+            "name": "@fixed-text",
+            "rect": [
+              360,
+              802,
+              1200,
+              30
+            ],
+            "scale": "TEXT_SCALE_FIXED",
+            "size": 23,
+            "text": "{name}",
+            "valign": "V_ALIGN_TOP"
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_CENTER",
+            "color": [
+              1,
+              1,
+              1,
+              0.66
+            ],
+            "font": "Plus Jakarta Sans",
+            "group": "b",
+            "name": "@fixed-text",
+            "rect": [
+              360,
+              840,
+              1200,
+              30
+            ],
+            "scale": "TEXT_SCALE_FIXED",
+            "size": 23,
+            "text": "{role}",
+            "valign": "V_ALIGN_TOP"
+          }
+        }
+      ],
+      "id": "quote"
+    },
+    {
+      "category": "song",
+      "elements": [
+        {
+          "shape": {
+            "color": [
+              0.063,
+              0.075,
+              0.11,
+              0.64
+            ],
+            "name": "",
+            "rect": [
+              108.3,
+              798.3,
+              848.3,
+              153.3
+            ],
+            "style": {
+              "group": "a",
+              "hug": {
+                "padding": [
+                  48,
+                  27,
+                  54,
+                  27
+                ]
+              },
+              "outline": {
+                "color": [
+                  1,
+                  1,
+                  1,
+                  0.16
+                ],
+                "width": 1.5
+              },
+              "radius": 21,
+              "shadow": {
+                "blur": 58,
+                "color": [
+                  0,
+                  0,
+                  0,
+                  0.28
+                ],
+                "offset": [
+                  0,
+                  23
+                ]
+              }
+            }
+          }
+        },
+        {
+          "shape": {
+            "color": [
+              0.886,
+              0.753,
+              0.486,
+              1
+            ],
+            "name": "",
+            "rect": [
+              135.3,
+              844.3,
+              128.4,
+              63.8
+            ],
+            "style": {
+              "group": "a",
+              "hug": {
+                "padding": [
+                  21,
+                  13,
+                  21,
+                  13
+                ],
+                "target": "TEXT_FIELD_TYPED"
+              },
+              "radius": 8
+            }
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_LEFT",
+            "allCaps": true,
+            "bold": true,
+            "color": [
+              0.078,
+              0.086,
+              0.106,
+              1
+            ],
+            "font": "Plus Jakarta Sans",
+            "group": "a",
+            "name": "@fixed-text",
+            "rect": [
+              154,
+              859,
+              110,
+              40
+            ],
+            "scale": "TEXT_SCALE_SHRINK_TO_FIT",
+            "size": 30,
+            "text": "{song_label}",
+            "valign": "V_ALIGN_TOP"
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_LEFT",
+            "bold": true,
+            "color": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "field": "TEXT_FIELD_TITLE",
+            "font": "Plus Jakarta Sans",
+            "group": "a",
+            "name": "@fixed-text",
+            "rect": [
+              320,
+              828,
+              1400,
+              62
+            ],
+            "scale": "TEXT_SCALE_FIXED",
+            "size": 50,
+            "text": "{hymn}",
+            "valign": "V_ALIGN_TOP"
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_LEFT",
+            "color": [
+              1,
+              1,
+              1,
+              0.75
+            ],
+            "field": "TEXT_FIELD_SPEAKER",
+            "font": "Plus Jakarta Sans",
+            "group": "a",
+            "name": "@fixed-text",
+            "rect": [
+              320,
+              892,
+              1400,
+              36
+            ],
+            "scale": "TEXT_SCALE_FIXED",
+            "size": 27,
+            "text": "{leader}",
+            "valign": "V_ALIGN_TOP"
+          }
+        }
+      ],
+      "id": "song-tag"
+    },
+    {
+      "category": "broadcast",
+      "elements": [
+        {
+          "shape": {
+            "color": [
+              0.886,
+              0.753,
+              0.486,
+              1
+            ],
+            "name": "",
+            "rect": [
+              77,
+              77,
+              5,
+              58
+            ],
+            "style": {
+              "group": "a",
+              "radius": 3
+            }
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_LEFT",
+            "allCaps": true,
+            "bold": true,
+            "color": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "field": "TEXT_FIELD_SEGMENT",
+            "font": "Plus Jakarta Sans",
+            "group": "a",
+            "name": "@fixed-text",
+            "rect": [
+              100,
+              74,
+              900,
+              34
+            ],
+            "scale": "TEXT_SCALE_FIXED",
+            "size": 25,
+            "text": "{segment}",
+            "valign": "V_ALIGN_TOP"
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_LEFT",
+            "color": [
+              1,
+              1,
+              1,
+              0.63
+            ],
+            "field": "TEXT_FIELD_CLOCK",
+            "font": "Plus Jakarta Sans",
+            "group": "a",
+            "name": "@fixed-text",
+            "rect": [
+              100,
+              108,
+              300,
+              30
+            ],
+            "scale": "TEXT_SCALE_FIXED",
+            "size": 21,
+            "text": "{clock}",
+            "valign": "V_ALIGN_TOP"
+          }
+        }
+      ],
+      "id": "segment-tag"
+    },
+    {
+      "category": "broadcast",
+      "elements": [
+        {
+          "shape": {
+            "color": [
+              0.063,
+              0.075,
+              0.11,
+              0.64
+            ],
+            "name": "",
+            "rect": [
+              1698.2,
+              67.8,
+              144.1,
+              61.7
+            ],
+            "style": {
+              "group": "a",
+              "hug": {
+                "padding": [
+                  65,
+                  17,
+                  35,
+                  17
+                ]
+              },
+              "outline": {
+                "color": [
+                  1,
+                  1,
+                  1,
+                  0.16
+                ],
+                "width": 1.5
+              },
+              "radius": 31,
+              "shadow": {
+                "blur": 58,
+                "color": [
+                  0,
+                  0,
+                  0,
+                  0.28
+                ],
+                "offset": [
+                  0,
+                  23
+                ]
+              }
+            }
+          }
+        },
+        {
+          "shape": {
+            "color": [
+              1,
+              0.302,
+              0.302,
+              1
+            ],
+            "name": "",
+            "rect": [
+              1727.2,
+              89.3,
+              19.0,
+              18.7
+            ],
+            "style": {
+              "form": "SHAPE_FORM_ELLIPSE",
+              "group": "a",
+              "hug": {
+                "padding": [
+                  36,
+                  -4.5,
+                  0,
+                  -4.5
+                ],
+                "side": "HUG_SIDE_LEFT"
+              }
+            }
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_RIGHT",
+            "allCaps": true,
+            "bold": true,
+            "color": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "font": "Plus Jakarta Sans",
+            "group": "a",
+            "name": "@fixed-text",
+            "rect": [
+              1300,
+              86,
+              508,
+              28
+            ],
+            "scale": "TEXT_SCALE_FIXED",
+            "size": 22,
+            "text": "{live}",
+            "valign": "V_ALIGN_TOP"
+          }
+        }
+      ],
+      "id": "live-badge"
+    },
+    {
+      "category": "broadcast",
+      "elements": [
+        {
+          "shape": {
+            "color": [
+              0.031,
+              0.039,
+              0.063,
+              0.86
+            ],
+            "name": "",
+            "rect": [
+              0,
+              976,
+              1920,
+              104
+            ],
+            "style": {
+              "group": "a"
+            }
+          }
+        },
+        {
+          "shape": {
+            "color": [
+              1,
+              1,
+              1,
+              0.13
+            ],
+            "name": "",
+            "rect": [
+              0,
+              976,
+              1920,
+              1.5
+            ],
+            "style": {
+              "group": "a"
+            }
+          }
+        },
+        {
+          "shape": {
+            "color": [
+              0.886,
+              0.753,
+              0.486,
+              1
+            ],
+            "name": "",
+            "rect": [
+              0,
+              976,
+              290,
+              104
+            ],
+            "style": {
+              "group": "a"
+            }
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_CENTER",
+            "allCaps": true,
+            "bold": true,
+            "color": [
+              0.078,
+              0.086,
+              0.106,
+              1
+            ],
+            "font": "Plus Jakarta Sans",
+            "group": "a",
+            "name": "@fixed-text",
+            "rect": [
+              0,
+              976,
+              290,
+              104
+            ],
+            "scale": "TEXT_SCALE_SHRINK_TO_FIT",
+            "size": 22,
+            "text": "{news_label}",
+            "valign": "V_ALIGN_MIDDLE"
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_LEFT",
+            "color": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "field": "TEXT_FIELD_LINES",
+            "font": "Plus Jakarta Sans",
+            "group": "a",
+            "name": "@fixed-text",
+            "rect": [
+              332,
+              976,
+              1350,
+              104
+            ],
+            "scale": "TEXT_SCALE_SHRINK_TO_FIT",
+            "size": 30,
+            "text": "{news}",
+            "valign": "V_ALIGN_MIDDLE"
+          }
+        },
+        {
+          "shape": {
+            "color": [
+              1,
+              1,
+              1,
+              0.13
+            ],
+            "name": "",
+            "rect": [
+              1712,
+              976,
+              1.5,
+              104
+            ],
+            "style": {
+              "group": "a"
+            }
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_CENTER",
+            "bold": true,
+            "color": [
+              1,
+              1,
+              1,
+              0.69
+            ],
+            "field": "TEXT_FIELD_CLOCK",
+            "font": "Plus Jakarta Sans",
+            "group": "a",
+            "name": "@fixed-text",
+            "rect": [
+              1714,
+              976,
+              206,
+              104
+            ],
+            "scale": "TEXT_SCALE_FIXED",
+            "size": 27,
+            "text": "{clock}",
+            "valign": "V_ALIGN_MIDDLE"
+          }
+        }
+      ],
+      "id": "ticker",
+      "thumb": [
+        0,
+        540,
+        960,
+        540
+      ]
+    },
+    {
+      "category": "notice",
+      "elements": [
+        {
+          "shape": {
+            "color": [
+              0.969,
+              0.961,
+              0.941,
+              1
+            ],
+            "name": "",
+            "rect": [
+              1114,
+              342,
+              710,
+              396
+            ],
+            "style": {
+              "group": "a",
+              "radius": 23,
+              "shadow": {
+                "blur": 77,
+                "color": [
+                  0,
+                  0,
+                  0,
+                  0.4
+                ],
+                "offset": [
+                  0,
+                  31
+                ]
+              }
+            }
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_LEFT",
+            "allCaps": true,
+            "bold": true,
+            "color": [
+              0.487,
+              0.414,
+              0.267,
+              1
+            ],
+            "font": "Plus Jakarta Sans",
+            "group": "a",
+            "name": "@fixed-text",
+            "rect": [
+              1164,
+              388,
+              610,
+              24
+            ],
+            "scale": "TEXT_SCALE_FIXED",
+            "size": 19,
+            "text": "{ann_label}",
+            "valign": "V_ALIGN_TOP"
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_LEFT",
+            "bold": true,
+            "color": [
+              0.078,
+              0.086,
+              0.106,
+              1
+            ],
+            "font": "Plus Jakarta Sans",
+            "group": "a",
+            "name": "@fixed-text",
+            "rect": [
+              1164,
+              424,
+              610,
+              72
+            ],
+            "scale": "TEXT_SCALE_SHRINK_TO_FIT",
+            "size": 58,
+            "text": "{ann}",
+            "valign": "V_ALIGN_TOP"
+          }
+        },
+        {
+          "shape": {
+            "color": [
+              0.487,
+              0.414,
+              0.267,
+              1
+            ],
+            "name": "",
+            "rect": [
+              1166,
+              529,
+              14,
+              14
+            ],
+            "style": {
+              "form": "SHAPE_FORM_DIAMOND",
+              "group": "a"
+            }
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_LEFT",
+            "color": [
+              0.239,
+              0.259,
+              0.298,
+              1
+            ],
+            "font": "Plus Jakarta Sans",
+            "group": "a",
+            "name": "@fixed-text",
+            "rect": [
+              1196,
+              518,
+              578,
+              36
+            ],
+            "scale": "TEXT_SCALE_SHRINK_TO_FIT",
+            "size": 28,
+            "text": "{ann_date}",
+            "valign": "V_ALIGN_TOP"
+          }
+        },
+        {
+          "shape": {
+            "color": [
+              0.487,
+              0.414,
+              0.267,
+              1
+            ],
+            "name": "",
+            "rect": [
+              1166,
+              580,
+              14,
+              14
+            ],
+            "style": {
+              "form": "SHAPE_FORM_DIAMOND",
+              "group": "a"
+            }
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_LEFT",
+            "color": [
+              0.239,
+              0.259,
+              0.298,
+              1
+            ],
+            "font": "Plus Jakarta Sans",
+            "group": "a",
+            "name": "@fixed-text",
+            "rect": [
+              1196,
+              569,
+              578,
+              36
+            ],
+            "scale": "TEXT_SCALE_SHRINK_TO_FIT",
+            "size": 28,
+            "text": "{ann_place}",
+            "valign": "V_ALIGN_TOP"
+          }
+        },
+        {
+          "shape": {
+            "color": [
+              0.487,
+              0.414,
+              0.267,
+              1
+            ],
+            "name": "",
+            "rect": [
+              1114,
+              638,
+              710,
+              100
+            ],
+            "style": {
+              "group": "a",
+              "radius": 23
+            }
+          }
+        },
+        {
+          "shape": {
+            "color": [
+              0.487,
+              0.414,
+              0.267,
+              1
+            ],
+            "name": "",
+            "rect": [
+              1114,
+              638,
+              710,
+              40
+            ],
+            "style": {
+              "group": "a"
+            }
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_LEFT",
+            "bold": true,
+            "color": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "font": "Plus Jakarta Sans",
+            "group": "a",
+            "name": "@fixed-text",
+            "rect": [
+              1164,
+              638,
+              610,
+              100
+            ],
+            "scale": "TEXT_SCALE_SHRINK_TO_FIT",
+            "size": 26,
+            "text": "{ann_cta}",
+            "valign": "V_ALIGN_MIDDLE"
+          }
+        }
+      ],
+      "id": "announcement"
+    },
+    {
+      "category": "notice",
+      "elements": [
+        {
+          "shape": {
+            "color": [
+              0.063,
+              0.075,
+              0.11,
+              0.64
+            ],
+            "name": "",
+            "rect": [
+              916,
+              354,
+              908,
+              372
+            ],
+            "style": {
+              "group": "a",
+              "outline": {
+                "color": [
+                  1,
+                  1,
+                  1,
+                  0.16
+                ],
+                "width": 1.5
+              },
+              "radius": 27,
+              "shadow": {
+                "blur": 58,
+                "color": [
+                  0,
+                  0,
+                  0,
+                  0.28
+                ],
+                "offset": [
+                  0,
+                  23
+                ]
+              }
+            }
+          }
+        },
+        {
+          "shape": {
+            "color": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "name": "",
+            "rect": [
+              958,
+              396,
+              288,
+              288
+            ],
+            "style": {
+              "group": "a",
+              "radius": 19
+            }
+          }
+        },
+        {
+          "image": {
+            "group": "a",
+            "name": "",
+            "opacity": 1,
+            "path": "",
+            "rect": [
+              979,
+              417,
+              246,
+              246
+            ]
+          }
+        },
+        {
+          "shape": {
+            "color": [
+              0.886,
+              0.753,
+              0.486,
+              1
+            ],
+            "name": "",
+            "rect": [
+              1296,
+              424,
+              50,
+              4
+            ],
+            "style": {
+              "group": "a"
+            }
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_LEFT",
+            "bold": true,
+            "color": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "font": "Plus Jakarta Sans",
+            "group": "a",
+            "name": "@fixed-text",
+            "rect": [
+              1296,
+              446,
+              470,
+              70
+            ],
+            "scale": "TEXT_SCALE_SHRINK_TO_FIT",
+            "size": 58,
+            "text": "{offering}",
+            "valign": "V_ALIGN_TOP"
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_LEFT",
+            "color": [
+              1,
+              1,
+              1,
+              0.78
+            ],
+            "font": "Plus Jakarta Sans",
+            "group": "a",
+            "name": "@fixed-text",
+            "rect": [
+              1296,
+              530,
+              470,
+              84
+            ],
+            "scale": "TEXT_SCALE_SHRINK_TO_FIT",
+            "size": 28,
+            "text": "{scan}",
+            "valign": "V_ALIGN_TOP"
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_LEFT",
+            "allCaps": true,
+            "bold": true,
+            "color": [
+              0.886,
+              0.753,
+              0.486,
+              1
+            ],
+            "font": "Plus Jakarta Sans",
+            "group": "a",
+            "name": "@fixed-text",
+            "rect": [
+              1296,
+              632,
+              470,
+              30
+            ],
+            "scale": "TEXT_SCALE_SHRINK_TO_FIT",
+            "size": 23,
+            "text": "{account}",
+            "valign": "V_ALIGN_TOP"
+          }
+        }
+      ],
+      "id": "offering-qris"
+    },
+    {
+      "category": "before",
+      "elements": [
+        {
+          "shape": {
+            "color": [
+              0.024,
+              0.027,
+              0.043,
+              0.86
+            ],
+            "name": "",
+            "rect": [
+              0,
+              0,
+              1920,
+              1080
+            ],
+            "style": {
+              "group": "b"
+            }
+          }
+        },
+        {
+          "shape": {
+            "color": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "name": "",
+            "rect": [
+              958.5,
+              290,
+              3,
+              40
+            ],
+            "style": {
+              "group": "b"
+            }
+          }
+        },
+        {
+          "shape": {
+            "color": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "name": "",
+            "rect": [
+              948,
+              301,
+              24,
+              3
+            ],
+            "style": {
+              "group": "b"
+            }
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_CENTER",
+            "allCaps": true,
+            "bold": true,
+            "color": [
+              1,
+              1,
+              1,
+              0.85
+            ],
+            "font": "Plus Jakarta Sans",
+            "group": "a",
+            "name": "@fixed-text",
+            "rect": [
+              360,
+              362,
+              1200,
+              32
+            ],
+            "scale": "TEXT_SCALE_FIXED",
+            "size": 24,
+            "text": "{starts_in}",
+            "valign": "V_ALIGN_TOP"
+          }
+        },
+        {
+          "shape": {
+            "color": [
+              0.886,
+              0.753,
+              0.486,
+              0.7
+            ],
+            "name": "",
+            "rect": [
+              732.3,
+              375.7,
+              69.0,
+              2.0
+            ],
+            "style": {
+              "group": "a",
+              "hug": {
+                "padding": [
+                  92,
+                  -15,
+                  92,
+                  0
+                ],
+                "side": "HUG_SIDE_TOP_LEFT",
+                "target": "TEXT_FIELD_TYPED"
+              }
+            }
+          }
+        },
+        {
+          "shape": {
+            "color": [
+              0.886,
+              0.753,
+              0.486,
+              0.7
+            ],
+            "name": "",
+            "rect": [
+              1117.5,
+              375.7,
+              69.0,
+              2.0
+            ],
+            "style": {
+              "group": "a",
+              "hug": {
+                "padding": [
+                  92,
+                  -15,
+                  92,
+                  0
+                ],
+                "side": "HUG_SIDE_TOP_RIGHT",
+                "target": "TEXT_FIELD_TYPED"
+              }
+            }
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_CENTER",
+            "color": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "field": "TEXT_FIELD_COUNTDOWN",
+            "font": "Newsreader 72pt",
+            "group": "a",
+            "name": "@fixed-text",
+            "rect": [
+              260,
+              410,
+              1400,
+              280
+            ],
+            "scale": "TEXT_SCALE_SHRINK_TO_FIT",
+            "size": 250,
+            "text": "{countdown}",
+            "valign": "V_ALIGN_MIDDLE"
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_CENTER",
+            "color": [
+              1,
+              1,
+              1,
+              0.75
+            ],
+            "field": "TEXT_FIELD_SERVICE",
+            "font": "Newsreader 72pt",
+            "group": "b",
+            "italic": true,
+            "name": "@fixed-text",
+            "rect": [
+              360,
+              720,
+              1200,
+              46
+            ],
+            "scale": "TEXT_SCALE_FIXED",
+            "size": 35,
+            "text": "{service}",
+            "valign": "V_ALIGN_TOP"
+          }
+        }
+      ],
+      "id": "countdown"
+    },
+    {
+      "category": "before",
+      "elements": [
+        {
+          "shape": {
+            "color": [
+              0.11,
+              0.075,
+              0.047,
+              0.8
+            ],
+            "name": "",
+            "rect": [
+              0,
+              0,
+              1920,
+              1080
+            ],
+            "style": {
+              "gradient": {
+                "angle": 90,
+                "color": [
+                  0.02,
+                  0.024,
+                  0.035,
+                  0.9
+                ]
+              },
+              "group": "a"
+            }
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_CENTER",
+            "allCaps": true,
+            "bold": true,
+            "color": [
+              1,
+              1,
+              1,
+              0.63
+            ],
+            "font": "Plus Jakarta Sans",
+            "group": "a",
+            "name": "@fixed-text",
+            "rect": [
+              360,
+              388,
+              1200,
+              28
+            ],
+            "scale": "TEXT_SCALE_FIXED",
+            "size": 21,
+            "text": "{welcome}",
+            "valign": "V_ALIGN_TOP"
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_CENTER",
+            "color": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "field": "TEXT_FIELD_SERVICE",
+            "font": "Newsreader 72pt",
+            "group": "a",
+            "name": "@fixed-text",
+            "rect": [
+              160,
+              430,
+              1600,
+              130
+            ],
+            "scale": "TEXT_SCALE_SHRINK_TO_FIT",
+            "size": 104,
+            "text": "{service}",
+            "valign": "V_ALIGN_MIDDLE"
+          }
+        },
+        {
+          "shape": {
+            "color": [
+              0.886,
+              0.753,
+              0.486,
+              1
+            ],
+            "name": "",
+            "rect": [
+              931,
+              590,
+              58,
+              3.5
+            ],
+            "style": {
+              "group": "a"
+            }
+          }
+        },
+        {
+          "text": {
+            "align": "ALIGN_CENTER",
+            "color": [
+              1,
+              1,
+              1,
+              0.78
+            ],
+            "font": "Plus Jakarta Sans",
+            "group": "a",
+            "name": "@fixed-text",
+            "rect": [
+              360,
+              622,
+              1200,
+              46
+            ],
+            "scale": "TEXT_SCALE_FIXED",
+            "size": 33,
+            "text": "{welcome_line}",
+            "valign": "V_ALIGN_TOP"
+          }
+        }
+      ],
+      "id": "welcome"
+    }
+  ],
+  "samples": {
+    "en": {
+      "account": "Gereja Kita",
+      "ann": "Family Retreat 2027",
+      "ann_cta": "Sign up at the information desk by 4 January",
+      "ann_date": "16 to 18 January 2027",
+      "ann_label": "Announcement",
+      "ann_place": "Wisma Kinasih, Bogor",
+      "clock": "10:20 AM",
+      "countdown": "04:59",
+      "hymn": "Great Is Thy Faithfulness",
+      "initials": "DS",
+      "leader": "Gloria Choir",
+      "live": "Live",
+      "name": "Ps. Daniel Santoso",
+      "news": "Christmas Eve service, Thursday 24 December at 6 PM\nFamily retreat 16 to 18 January in Bogor\nPrayer meeting every Wednesday at 7 PM",
+      "news_label": "Church news",
+      "offering": "Offering",
+      "preacher_label": "Preacher",
+      "quote": "Love never fails, because love comes from God himself.",
+      "reader": "Read by Ruth Sinaga",
+      "reading": "Bible reading",
+      "ref": "John 3:16",
+      "role": "Senior Pastor",
+      "scan": "Scan the QR code with your bank or e-wallet app.",
+      "segment": "Prayers of the people",
+      "series": "Christmas Series 2026",
+      "sermon_label": "Sermon",
+      "service": "Sunday Service 2",
+      "song_label": "Hymn",
+      "speaker_label": "Speaker",
+      "starts_in": "The service starts in",
+      "title": "A Love That Never Ends",
+      "today": "Today's sermon",
+      "verse": "For God so loved the world that he gave his one and only Son, that whoever believes in him shall not perish but have eternal life.",
+      "welcome": "Welcome",
+      "welcome_line": "The service begins soon. Please take your seat."
+    },
+    "id": {
+      "account": "a.n. Gereja Kita",
+      "ann": "Retret Keluarga 2027",
+      "ann_cta": "Daftar di meja informasi sampai 4 Januari",
+      "ann_date": "16 sampai 18 Januari 2027",
+      "ann_label": "Pengumuman",
+      "ann_place": "Wisma Kinasih, Bogor",
+      "clock": "10.20",
+      "countdown": "04:59",
+      "hymn": "Bapa Engkau Sungguh Baik",
+      "initials": "DS",
+      "leader": "Paduan Suara Gloria",
+      "live": "Langsung",
+      "name": "Pdt. Daniel Santoso",
+      "news": "Ibadah Malam Natal, Kamis 24 Desember pukul 18.00\nRetret Keluarga 16 sampai 18 Januari di Bogor\nPersekutuan doa setiap Rabu pukul 19.00",
+      "news_label": "Warta jemaat",
+      "offering": "Persembahan",
+      "preacher_label": "Pengkhotbah",
+      "quote": "Kasih tidak pernah gagal, karena kasih datang dari Allah sendiri.",
+      "reader": "Dibacakan oleh Ibu Ruth Sinaga",
+      "reading": "Bacaan Alkitab",
+      "ref": "Yohanes 3:16",
+      "role": "Gembala Sidang",
+      "scan": "Pindai QRIS dengan aplikasi bank atau dompet digital Anda.",
+      "segment": "Doa Syafaat",
+      "series": "Seri Natal 2026",
+      "sermon_label": "Khotbah",
+      "service": "Ibadah Raya 2",
+      "song_label": "Pujian",
+      "speaker_label": "Pembicara",
+      "starts_in": "Ibadah dimulai dalam",
+      "title": "Kasih yang Tidak Berkesudahan",
+      "today": "Khotbah hari ini",
+      "verse": "Allah mencintai dunia sedemikian rupa sampai Ia memberikan Anak-Nya yang tunggal, agar setiap orang yang percaya kepada-Nya tidak binasa, tetapi menerima hidup yang kekal.",
+      "welcome": "Selamat datang",
+      "welcome_line": "Ibadah segera dimulai. Silakan mengambil tempat duduk."
+    }
+  },
+  "size": [
+    1920,
+    1080
+  ]
+}

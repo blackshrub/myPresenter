@@ -1,0 +1,36 @@
+#!/bin/sh
+# Our own CI runs before code reaches GitHub. Activate once per clone:
+#   git config core.hooksPath .githooks
+set -eu
+
+head=$(git rev-parse HEAD)
+myplan="apps/myplan contracts/myplan gateway api/proto"
+remote="apps/remote gateway"
+run_myplan=0
+run_remote=0
+changed() { ! git diff --quiet "$remote_sha" "$local_sha" -- "$@"; }
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ "$local_ref" != "(delete)" ] || continue
+  case "$remote_ref" in refs/heads/*) ;; *) continue ;; esac
+  known=$remote_sha
+  git cat-file -e "$known^{commit}" 2>/dev/null || known=$(git rev-parse -q --verify refs/remotes/origin/main || true)
+  if ! git cat-file -e "$remote_sha^{commit}" 2>/dev/null; then
+    remote_sha=$(git merge-base "$local_sha" refs/remotes/origin/main 2>/dev/null || git hash-object -t tree /dev/null)
+  fi
+  # What reaches the public repository cannot be taken back.
+  node tools/public/guard.mjs "$local_sha" "$known" || exit 1
+  if ! changed $myplan $remote; then continue; fi
+  if [ "$local_sha" != "$head" ]; then
+    echo "Check out $local_ref before pushing changes that need the myPlan or Remote checks." >&2
+    exit 1
+  fi
+  if changed $myplan; then run_myplan=1; fi
+  if changed $remote; then run_remote=1; fi
+done
+if [ "$run_myplan$run_remote" = 00 ]; then exit 0; fi
+if ! git diff --quiet HEAD -- $myplan $remote || [ -n "$(git ls-files --others --exclude-standard -- $myplan $remote)" ]; then
+  echo "Commit or stash changes to myPlan, the Remote, the gateway and the contract before pushing." >&2
+  exit 1
+fi
+if [ "$run_myplan" = 1 ]; then bash apps/myplan/scripts/ci.sh; fi
+if [ "$run_remote" = 1 ]; then bash tools/check.sh remote; fi

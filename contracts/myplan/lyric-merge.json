@@ -1,0 +1,26 @@
+{
+  "before": {
+    "id": "merge-song", "library": "SING", "name": "Terang pagi",
+    "selectedArrangement": "twice",
+    "arrangements": [{"id": "twice", "name": "Ulang", "groups": ["verse", "verse"]}],
+    "groups": [{"id": "verse", "name": "Verse", "slides": [
+      {"id": "first", "enabled": true, "elements": [{"text": {"text": "Terang pagi\nMenyinari"}}]},
+      {"id": "second", "enabled": true, "elements": [{"text": {"text": "Seluruh bumi\nHari ini"}}]}
+    ]}]
+  },
+  "after": {
+    "id": "merge-song", "library": "SING", "name": "Terang pagi",
+    "selectedArrangement": "twice",
+    "arrangements": [{"id": "twice", "name": "Ulang", "groups": ["verse", "verse"]}],
+    "groups": [{"id": "verse", "name": "Verse", "slides": [
+      {"id": "first", "enabled": true, "elements": [{"text": {"text": "Terang pagi\nMenyinari\nSeluruh bumi\nHari ini"}}]}
+    ]}]
+  },
+  "splitSlides": [
+    {"id": "first", "enabled": true, "elements": [{"text": {"text": "Terang pagi"}}]},
+    {"id": "inserted", "enabled": true, "elements": [{"text": {"text": "Menyinari"}}]},
+    {"id": "second", "enabled": true, "elements": [{"text": {"text": "Seluruh bumi\nHari ini"}}]}
+  ],
+  "mergedSlideIds": ["second"],
+  "deletedSlideIds": ["first"]
+}
