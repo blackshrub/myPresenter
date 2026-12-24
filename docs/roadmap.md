@@ -15,7 +15,7 @@ The aim: a church can move to myPresenter in an afternoon, with the equipment th
 ## 2. Equipment of small churches
 
 - [x] Lyrics over black or green on an HDMI output, for a switcher such as an ATEM Mini. Tested with the pictures that the app draws, not yet with a real switcher.
-- [ ] A camera or an NDI source behind the lyrics.
+- [x] A camera or an NDI source behind the lyrics. Tested with a real NDI sender and a simulated camera, not yet with a real USB camera or capture device.
 
 ## 3. Other equipment starts the slides
 
