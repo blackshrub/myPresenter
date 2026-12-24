@@ -1,4 +1,5 @@
 // Public help and data handling for the companion app. No account or JavaScript required.
+import { remoteLinks } from './features-page.mjs'
 export function remotePage(lang) {
   const id = lang === 'id'
   const t = (indonesian, english) => id ? indonesian : english
@@ -39,6 +40,7 @@ export function remotePage(lang) {
   <main>
     <h1>${title}</h1>
     <p>${t('Siapkan materi, ikuti rundown, dan kendalikan slide saat giliran Anda tiba. Minta kode undangan kepada operator myPresenter acara Anda.', 'Prepare your slides, follow the rundown and control your presentation when it is your turn. Ask the event operator for a myPresenter invitation code.')}</p>
+    <p>${remoteLinks(lang)}.</p>
     <nav><a href="#help">${t('Pertanyaan umum','Common questions')}</a><a href="#privacy">${t('Privasi','Privacy')}</a><a href="#contact">${t('Hubungi kami','Contact us')}</a></nav>
     <section id="help">
       <h2>${t('Menggunakan Remote','Using Remote')}</h2>

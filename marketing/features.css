@@ -67,7 +67,7 @@ nav a[aria-current] { background:#1d2130; color:var(--fg); font-weight:560 }
 .styles { display:grid; grid-template-columns:repeat(6,1fr); gap:1rem .7rem }
 .styles img { width:100%; border-radius:.45rem }
 .own p { font-size:.875rem; line-height:1.4; color:var(--dim); aspect-ratio:16/9; display:flex; align-items:center }
-#plan .links { margin-top:1.3rem }
+:is(#plan,#speakers) .links { margin-top:1.3rem }
 .note { margin-top:.9rem; font-size:.9375rem; color:var(--soft) }
 .more { display:none; margin-top:1.4rem }
 .more .icon { transition:rotate .2s }

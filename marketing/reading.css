@@ -41,6 +41,16 @@ article .turn a { display:block; padding:1rem 1.15rem; border:1px solid var(--li
 .versus :is(th,td):nth-child(2) { background:#121521; color:var(--fg) }
 .choice { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2rem clamp(1.5rem,4vw,4rem); padding-block:clamp(2.5rem,5vw,4rem) }
 .choice h2 { grid-column:1/-1 }
+.ahead { gap:2.75rem clamp(1.5rem,4vw,4rem); border-top:1px solid var(--line) }
+.ahead img { width:100%; height:auto; aspect-ratio:5/3; object-fit:cover; object-position:left top; border:1px solid var(--line); border-radius:.75rem; margin-bottom:1.15rem }
+.proof { border-top:1px solid var(--line); padding-block:clamp(2.5rem,5vw,4rem) }
+.proof > p:not(.note) { margin-top:1rem; max-width:46rem; color:#d3d6e1; line-height:1.65 }
+.proof dl { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:2rem clamp(1.25rem,2.5vw,2.5rem); margin-top:2.5rem }
+.proof dt { font-size:clamp(2rem,3.4vw,3rem); font-weight:600; letter-spacing:-.045em; line-height:1.1; color:var(--accent); font-variant-numeric:tabular-nums }
+.proof dd { margin-top:.6rem; line-height:1.5; color:var(--dim) }
+.proof .note { margin-top:2rem; max-width:62rem; line-height:1.6 }
+.proof a { color:var(--accent); text-decoration:underline; text-underline-offset:.22em }
+.tabled { padding-bottom:1.5rem; scroll-margin-top:1rem }
 .choice p { margin-top:.5rem; color:var(--dim) }
 .choice p a { color:var(--accent); text-decoration:underline; text-underline-offset:.22em }
 .sources { border-top:1px solid var(--line); padding-block:2rem; font-size:.9rem; color:var(--soft) }
@@ -58,4 +68,5 @@ article .turn a { display:block; padding:1rem 1.15rem; border:1px solid var(--li
 @media (max-width:42rem) {
   .versus table { min-width:50rem } .versus tbody th { width:7rem; padding-right:.5rem; hyphens:auto } .versus :is(th,td) { padding-inline:.75rem }
   .versus tbody th { padding-left:0 }
+  .proof dl { grid-template-columns:repeat(2,minmax(0,1fr)) }
   .topics,.choice,.turn { grid-template-columns:minmax(0,1fr) } .turn .next { grid-column:auto; text-align:left } }

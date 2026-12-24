@@ -1,3 +1,4 @@
+import { remoteLinks } from './features-page.mjs'
 // One source for the links under the stage and the matching import instructions.
 export function formats(t) {
   return [
@@ -80,9 +81,9 @@ export function benchmarks(t) {
     [t('0,8','0.8'), '%', t('Beban GPU', 'GPU activity'),
       t('Aktivitas unit komputasi GPU untuk lirik statis, turun dari 9,3%.',
         'GPU compute activity for static lyrics, down from 9.3%.')],
-    ['75', '%', t('Lebih sedikit data', 'Less data to upload'),
-      t('Transfer ke GPU per frame Hap Alpha 1080p turun dari 8,29 ke 2,07 MB.',
-        'GPU upload per 1080p Hap Alpha frame fell from 8.29 to 2.07 MB.')]
+    ['0', t('frame', 'frames'), t('Terlewat saat ganti slide', 'Skipped on slide changes'),
+      t('Dalam 1.551 pergantian slide pada 60 fps, tidak ada frame yang terlewat.',
+        'In 1,551 slide changes at 60 fps, the engine skipped no frame.')]
   ]
 }
 
@@ -194,7 +195,7 @@ export function specs(t) {
         t('Audio lokal memakai WASAPI di Windows dan Core Audio di Mac. Jalur audio jaringan memakai stereo 48 kHz dengan sampel float 32-bit planar dan penanda waktu.',
           'Local audio uses WASAPI on Windows and Core Audio on Mac. Network audio uses timestamped 48 kHz stereo blocks with planar 32-bit float samples.')]
     ]],
-    ['pembicara', 'slides', t('Undangan dan kendali pembicara', 'Speaker invitations and slide control'), [
+    ['pembicara', 'slides', t('myPresenter Remote untuk pembicara', 'myPresenter Remote for speakers'), [
       [t('Tautan atau kode QR', 'Link or QR code'),
         t('Di myPlan, buat undangan dari kartu khotbah. Pembicara membuka tautan di ponsel, mengirim materi, dan mengusulkan posisi video atau durasi khotbah.',
           'Create an invitation on the sermon card in myPlan. The speaker can open the link on a phone, send slides and suggest a video position or speaking time.')],
@@ -254,8 +255,11 @@ export function questions(t, { trial, download, compare, guide, repository }) {
       t(`Ya. Aplikasinya gratis untuk Windows dan Mac, tanpa langganan dan tanpa batas jumlah komputer. <a href="${repository}">Kode sumbernya ada di GitHub</a> dengan lisensi GPL-3.0. GKBJ Taman Kencana, gereja di Jakarta, membuatnya untuk ibadahnya sendiri.`,
         `Yes. The app is free for Windows and Mac, without a subscription and on as many computers as you need. <a href="${repository}">Its source code is on GitHub</a> under the GPL-3.0 licence. GKBJ Taman Kencana, a church in Jakarta, makes it for its own services.`)],
     [t('Bisakah myPresenter menggantikan ProPresenter atau EasyWorship?', 'Is myPresenter an alternative to ProPresenter or EasyWorship?'),
-      t(`Bisa, untuk lirik, ayat, slide khotbah, dan video di layar jemaat, panggung, dan siaran. myPresenter juga <a href="${guide}pindah-dari-propresenter/">mengimpor pustaka ProPresenter 7</a>. Output SDI, MIDI, dan laporan CCLI belum ada. <a href="${compare}">Lihat perbandingannya</a>, juga dengan FreeShow dan OpenLP.`,
-        `Yes, for lyrics, Scripture, sermon slides and video on the room, stage and stream screens. myPresenter also <a href="${guide}from-propresenter/">imports a ProPresenter 7 library</a>. It has no SDI output, MIDI or CCLI report. <a href="${compare}">See the comparison</a>, which includes FreeShow and OpenLP.`)],
+      t(`Bisa, untuk lirik, ayat, slide khotbah, dan video di layar jemaat, panggung, dan siaran. myPresenter juga <a href="${guide}pindah-dari-propresenter/">mengimpor pustaka ProPresenter 7</a>. Semuanya gratis. <a href="${compare}">Lihat apa yang kami kerjakan lebih baik</a>, juga dibandingkan dengan FreeShow dan OpenLP.`,
+        `Yes, for lyrics, Scripture, sermon slides and video on the room, stage and stream screens. myPresenter also <a href="${guide}from-propresenter/">imports a ProPresenter 7 library</a>. All of it is free. <a href="${compare}">See what we do better</a>, also compared with FreeShow and OpenLP.`)],
+    [t('Bisakah pembicara memindahkan slide dari ponselnya?', 'Can speakers move the slides from their own phone?'),
+      t(`Bisa, dengan myPresenter Remote. Pembicara membuka kode 4 karakter di aplikasi Android atau iPhone, atau langsung di browser, tanpa akun. Remote bekerja lewat internet dan hanya memindahkan slide pembicara itu, saat gilirannya. ${remoteLinks('id')}.`,
+        `Yes, with myPresenter Remote. The speaker opens a 4-character code in the app for Android or iPhone, or straight in the browser, without an account. Remote works over the internet and moves only the slides of that speaker, on their turn. ${remoteLinks('en')}.`)],
     [t('Apakah myPresenter bekerja dengan OBS dan vMix?', 'Does myPresenter work with OBS and vMix?'),
       t(`Ya. myPresenter mengirim lirik dengan latar transparan lewat NDI, dan OBS atau vMix meletakkannya di atas gambar kamera. <a href="${guide}lirik-di-obs-dan-vmix/">Ikuti langkahnya</a>. Siaran dan rekaman tetap dikerjakan OBS atau vMix.`,
         `Yes. myPresenter sends the lyrics over NDI with a transparent background, and OBS or vMix puts them over the camera picture. <a href="${guide}lyrics-in-obs-and-vmix/">Follow the steps</a>. OBS or vMix still does the streaming and recording.`)],

@@ -31,9 +31,10 @@ ${pages.map(({ path, sources }) => `  <url><loc>${origin}${path}</loc>${day(sour
 
 - Price: free, without a subscription. Licence: GPL-3.0. Source code: ${repository}
 - Systems: Windows 10 or 11 (x64), macOS 13 or later (Apple silicon and Intel). A second operator can work in Chrome or Edge.
+- Engine: our own, written in Rust, draws every screen on the GPU through Vulkan, DirectX 12 or Metal. Tests: ${origin}/#performa
 - Outputs: displays, NDI with transparency for OBS and vMix, and OMT. It has no SDI output, MIDI or CCLI report, and it does not stream or record.
 - Imports: ProPresenter 7 libraries, PowerPoint, PDF and Canva.
-- With it: myPlan to prepare the service on a phone or in a browser, and myPresenter Remote for the speaker.
+- With it: myPlan to prepare the service on a phone or in a browser, and myPresenter Remote for each speaker, on Android, iPhone and in a browser. Speakers move only their own slides, on their turn, over any network.
 - Languages of the app: English and Indonesian. Made by GKBJ Taman Kencana, a church in Jakarta.
 
 ## Pages

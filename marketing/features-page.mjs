@@ -9,6 +9,11 @@ export const guideHome = { id: '/id/panduan/', en: '/guide/' }
 export const comparePages = { id: '/id/perbandingan/', en: '/compare/' }
 export const repository = 'https://github.com/blackshrub/myPresenter'
 const stores = { android: 'https://play.google.com/store/apps/details?id=org.gkbj.myplan', ios: 'https://apps.apple.com/app/id6847911756' }
+// Remote is not in the App Store of every country, so its address names the Indonesian store.
+export const remoteStores = { android: 'https://play.google.com/store/apps/details?id=org.gkbj.presenter.remote', ios: 'https://apps.apple.com/id/app/mypresenter-remote/id6848158462' }
+export const remoteLinks = lang => lang === 'id'
+  ? `<a href="${remoteStores.android}">myPresenter Remote untuk Android</a> · <a href="${remoteStores.ios}">untuk iPhone dan iPad</a> · atau langsung di browser`
+  : `<a href="${remoteStores.android}">myPresenter Remote for Android</a> · <a href="${remoteStores.ios}">for iPhone and iPad</a> · or straight in the browser`
 const css = readFileSync(new URL('./features.css', import.meta.url), 'utf8')
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
 
@@ -30,8 +35,8 @@ const leads = {
   design: ['Atur tampilan satu kartu, atau simpan sebagai preset untuk semua lagu.', 'Design one card, or save the design as a preset for all songs.'],
   media: ['PowerPoint, PDF, dan Canva menjadi slide. Video bisa diletakkan di antara dua slide.', 'PowerPoint, PDF and Canva files become slides. A video can go between two slides.'],
   sound: ['Musik satu segmen terus berjalan saat kartunya berganti.', 'The music of a segment plays on while its cards change.'],
-  speakers: ['Beri pembicara kode empat karakter atau QR. Tombol slide muncul di ponselnya saat gilirannya tiba, tanpa akun dan tanpa memasang aplikasi.',
-    'Give the speaker a code of four characters or a QR. The slide buttons appear on their phone when their turn comes, without an account or an app to install.'],
+  speakers: ['myPresenter Remote ada di Android, iPhone, dan browser. Pembicara memasukkan kode empat karakter, dan tombol slide muncul di ponselnya saat gilirannya tiba.',
+    'myPresenter Remote is on Android, iPhone and in the browser. The speaker enters a code of four characters, and the slide buttons appear on their phone when their turn comes.'],
   plan: ['Susun rundown dari rumah dengan myPlan, juga saat komputer booth mati. Booth menerimanya ketika tersambung.',
     'Build the rundown at home with myPlan, also when the booth computer is off. The booth receives it when it connects.'],
   install: ['Pasang sekali di komputer booth. Pembaruan berikutnya datang lewat aplikasi.', 'Install once on the booth computer. Later updates come through the app.'],
@@ -91,6 +96,8 @@ export function renderFeatures({ lang, pages, origin, app, plan, brand, download
         <li class="own"><p>${t('Ganti lapisan, warna, dan cahayanya untuk membuat latar sendiri.', 'Change the layers, colours and light to make your own.')}</p></li></ul>`,
     plan: `<p class="links"><a class="button" href="${stores.android}">${t('myPlan di Google Play', 'myPlan on Google Play')}</a><a class="button" href="${stores.ios}">${t('myPlan di App Store', 'myPlan on the App Store')}</a><a class="button" href="${plan}">${t('Buka myPlan di browser', 'Open myPlan in the browser')}</a></p>
       <p class="note">${t('Admin gereja memberi akses lebih dulu. Untuk saat ini masuknya memakai nomor ponsel Indonesia.', 'An administrator of the church gives access first. Signing in needs an Indonesian phone number for now.')}</p>`,
+    speakers: `<p class="links"><a class="button" href="${remoteStores.android}">${t('Remote di Google Play', 'Remote on Google Play')}</a><a class="button" href="${remoteStores.ios}">${t('Remote di App Store', 'Remote on the App Store')}</a></p>
+      <p class="note">${t('Remote juga terbuka di browser ponsel, tanpa memasang apa pun.', 'Remote also opens in the browser of a phone, with nothing to install. The App Store does not offer it in every country yet, and the browser works in all of them.')}</p>`,
     install: `<p class="links">${get}</p>`,
     engine: `<div class="charts">${Object.keys(charts).map(name => chart(name, lang)).join('')}</div>`
   }

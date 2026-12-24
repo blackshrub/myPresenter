@@ -285,6 +285,15 @@ details[open] summary .plus { transform:rotate(45deg) }
 .availability a { text-decoration:underline; text-underline-offset:.2em }
 .all-features { margin-top:1.5rem }
 .plan a:focus-visible { outline-color:#193a97 }
+.remote-grid { display:grid; align-items:center; grid-template-columns:minmax(0,56fr) minmax(0,39fr); gap:5% }
+.remote-app h2 { font-size:clamp(2.25rem,3.8vw,4.15rem) }
+.remote-app h2 + p { margin-top:1.3rem; max-width:34rem; color:var(--dim); line-height:1.6 }
+.remote-app ul { display:grid; gap:.87rem; margin-block:1.65rem 2rem }
+.remote-app li { display:flex; gap:.75rem; align-items:flex-start; color:var(--dim) }
+.remote-app li svg { flex:none; color:#6fd0b0; stroke-width:2.2; margin-top:.2em }
+.remote-app .availability { margin-top:1.15rem; font-size:.94rem; color:var(--soft) }
+.remote-grid > img { grid-area:1/1; width:100%; height:auto; border:1px solid var(--line); border-radius:1rem }
+.remote-grid > div { grid-area:1/2 }
 .devices { position:relative; padding:3% 0 5% 9% }
 .devices a { display:block; border:1px solid #181d3229; overflow:hidden; background:white; box-shadow:0 18px 32px #1a2d5b22,0 4px 10px #1a2d5b09 }
 .desktop-device { position:relative; border-radius:.85rem }
@@ -494,6 +503,8 @@ dialog.picture { width:fit-content; min-width:min(88vw,24rem) }
   .die { width:140% }
   .split { grid-template-columns:33% 62%; gap:5% }
 }
+@container page (min-width:63.01rem) and (max-width:82rem) { nav a[href$="#fitur"] { display:none } }
+@container page (min-width:63.01rem) and (max-width:66rem) { nav { gap:.95rem } }
 @container page (max-width:63rem) {
   body { --bar:4.1rem }
   .bar-end { margin-left:auto; gap:1rem }
@@ -574,6 +585,8 @@ dialog.picture { width:fit-content; min-width:min(88vw,24rem) }
   .plan-grid,.split { grid-template-columns:1fr; gap:2.8rem }
   .plan h2,.split h2 { max-width:14em; font-size:clamp(2.2rem,6.4vw,3.4rem) }
   .plan-grid { max-width:43rem }
+  .remote-grid { grid-template-columns:minmax(0,1fr); gap:2.8rem; max-width:43rem }
+  .remote-grid > :is(img,div) { grid-area:auto }
   .devices { margin-inline:auto; width:min(100%,40rem) }
   .plan-copy ul { font-size:1rem }
   .split header { position:static }

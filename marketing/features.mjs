@@ -504,16 +504,8 @@ const audio = [
 ]
 
 const speakers = [
-  ['Speaker’s laptop without a cable', 'Laptop pembicara tanpa kabel', 'Tampilkan laptop tamu beserta suaranya lewat Chrome atau Edge dan kode 4 angka. Tidak ada yang dipasang.',
-    'The speaker’s laptop without a cable', 'Show a guest’s laptop with sound through Chrome or Edge and a 4-digit code. Nothing to install.'],
-  ['Direct path first', 'Jalur langsung lebih dulu', 'Gambar lewat jaringan lokal jika bisa, dan lewat server perantara jika tidak.',
-    'Direct path first', 'The picture goes straight over the local network when it can, and through a relay when it cannot.'],
-  ['Laptop drops, picture stays', 'Laptop putus, gambar bertahan', 'Layar mempertahankan gambar terakhir, dan laptop tersambung lagi sendiri.',
-    'The laptop drops, the picture stays', 'The screens keep the last picture and the laptop connects again by itself.'],
-  ['Never on air by surprise', 'Tidak tayang tiba-tiba', 'Laptop tampil hanya saat operator memilih gambarnya. Halamannya memberi tahu pembicara saat ia tayang.',
-    'Never on air by surprise', 'The laptop shows only when the operator selects its picture. The page tells the speaker when it is on air.'],
-  ['myPresenter Remote', 'myPresenter Remote', 'Beri setiap pembicara kode 4 karakter atau QR. Mereka membukanya di browser ponsel, tanpa akun.',
-    'myPresenter Remote', 'Give each speaker a 4-character code or a QR. They open it in the phone’s browser, without an account.'],
+  ['myPresenter Remote', 'myPresenter Remote', 'Beri setiap pembicara kode 4 karakter atau QR. Mereka membukanya di aplikasi Android, iPhone, atau browser, tanpa akun.',
+    'myPresenter Remote', 'Give each speaker a 4-character code or a QR. They open it in the app for Android or iPhone, or in a browser, without an account.'],
   ['Send slides from home', 'Kirim materi dari rumah', 'Pembicara mengunggah atau mengganti materi sebelum ibadah, juga saat komputer booth mati.',
     'Send slides from home', 'The speaker uploads or replaces material before the service, also when the booth computer is off.'],
   ['Rehearse', 'Berlatih', 'Pembicara berlatih di ponsel dengan catatan pribadi dan durasinya.',
@@ -523,7 +515,15 @@ const speakers = [
   ['Get ready', 'Bersiap', 'Ponsel memberi tahu pembicara dua kartu sebelum gilirannya dan bergetar sekali.',
     'Get ready', 'The phone tells the speaker two cards before their turn and vibrates once.'],
   ['Speaker view', 'Tampilan pembicara', 'Lihat slide sekarang dan berikutnya, timer, serta posisi ibadah.',
-    'Speaker view', 'See the current and next slide, the timer and where the service is.']
+    'Speaker view', 'See the current and next slide, the timer and where the service is.'],
+  ['Speaker’s laptop without a cable', 'Laptop pembicara tanpa kabel', 'Tampilkan laptop tamu beserta suaranya lewat Chrome atau Edge dan kode 4 angka. Tidak ada yang dipasang.',
+    'The speaker’s laptop without a cable', 'Show a guest’s laptop with sound through Chrome or Edge and a 4-digit code. Nothing to install.'],
+  ['Direct path first', 'Jalur langsung lebih dulu', 'Gambar lewat jaringan lokal jika bisa, dan lewat server perantara jika tidak.',
+    'Direct path first', 'The picture goes straight over the local network when it can, and through a relay when it cannot.'],
+  ['Laptop drops, picture stays', 'Laptop putus, gambar bertahan', 'Layar mempertahankan gambar terakhir, dan laptop tersambung lagi sendiri.',
+    'The laptop drops, the picture stays', 'The screens keep the last picture and the laptop connects again by itself.'],
+  ['Never on air by surprise', 'Tidak tayang tiba-tiba', 'Laptop tampil hanya saat operator memilih gambarnya. Halamannya memberi tahu pembicara saat ia tayang.',
+    'Never on air by surprise', 'The laptop shows only when the operator selects its picture. The page tells the speaker when it is on air.']
 ]
 
 const plan = [
@@ -695,7 +695,7 @@ export const chapters = [
   { id: 'design', name: ['Tampilan dan huruf', 'Design and type'], sections: [[['Preset dan elemen', 'Presets and elements'], presets], [['Huruf', 'Type'], type]] },
   { id: 'media', name: ['Presentasi dan video', 'Slides and video'], sections: [[['Berkas presentasi', 'Presentation files'], files], [['Gambar dan video', 'Pictures and video'], video]] },
   { id: 'sound', name: ['Musik dan suara', 'Music and sound'], sections: [[['Suara', 'Sound'], audio]] },
-  { id: 'speakers', name: ['Pembicara tamu', 'Guest speakers'], sections: [[['Laptop dan ponsel pembicara', 'The speaker’s laptop and phone'], speakers]] },
+  { id: 'speakers', name: ['Remote dan pembicara tamu', 'Remote and guest speakers'], sections: [[['myPresenter Remote dan laptop pembicara', 'myPresenter Remote and the speaker’s laptop'], speakers]] },
   { id: 'plan', name: ['Rencana dan jarak jauh', 'Planning and remote'], sections: [[['myPlan', 'myPlan'], plan], [['Operator di browser', 'Operator in the browser'], web]] },
   { id: 'install', name: ['Pasang, perbarui, cadangkan', 'Install, update, back up'], sections: [[['Pembaruan, cadangan, keamanan', 'Updates, backup, security'], updates], [['Pemasangan', 'Installation'], platforms], [['Bahasa dan kenyamanan', 'Language and comfort'], comfort]] },
   { id: 'engine', name: ['Engine', 'Engine'], sections: [[['Cara engine bekerja', 'How the engine works'], engine], [['Untuk pengembang', 'For developers'], api]] }
