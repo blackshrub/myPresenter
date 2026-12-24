@@ -6,7 +6,7 @@ import '../design/icons.dart';
 import '../design/theme.dart';
 import '../design/widgets.dart';
 import '../l10n/strings.dart';
-import '../platform/windows.dart' show browserInputPending, openNdiSite;
+import '../platform/windows.dart' show browserInputPending, openSite;
 import '../show/playlist_pane.dart' show MpMenu;
 
 /// The overlay page Settings and the first run share (prototype .sheet): a left navigation and a
@@ -157,16 +157,30 @@ class SheetPage extends StatelessWidget {
   }
 }
 
-/// Attribution and the official site stay with the routing controls. If
-/// the OS has no default browser, the operator can copy the address.
-class NdiNotice extends StatefulWidget {
+/// Attribution and the official site stay with the routing controls.
+class NdiNotice extends StatelessWidget {
   const NdiNotice({super.key});
 
   @override
-  State<NdiNotice> createState() => _NdiNoticeState();
+  Widget build(BuildContext context) {
+    final t = MpTheme.of(context);
+    final s = S.of(context);
+    return SiteLine(text: s.ndiTrademark, link: 'ndi.video', label: s.ndiWebsite, address: 'https://ndi.video/', style: t.caption);
+  }
 }
 
-class _NdiNoticeState extends State<NdiNotice> {
+/// A line of text with a link to a website. If the OS has no default
+/// browser, the operator can copy the address.
+class SiteLine extends StatefulWidget {
+  const SiteLine({super.key, required this.text, required this.link, required this.label, required this.address, required this.style});
+  final String text, link, label, address;
+  final TextStyle style;
+
+  @override
+  State<SiteLine> createState() => _SiteLineState();
+}
+
+class _SiteLineState extends State<SiteLine> {
   bool _copy = false;
   bool _copied = false;
 
@@ -178,23 +192,23 @@ class _NdiNoticeState extends State<NdiNotice> {
       spacing: MpSpace.s1,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        Text(s.ndiTrademark, style: t.caption.copyWith(color: t.c.text3)),
+        Text(widget.text, style: widget.style.copyWith(color: t.c.text3)),
         if (_copy)
-          MpButton(tooltip: _copied ? s.ndiCopiedTip : s.ndiCopyTip, label: _copied ? s.phoneCopied : s.phoneCopy, kind: ButtonKind.ghost,
+          MpButton(tooltip: _copied ? s.siteCopiedTip : s.siteCopyTip, label: _copied ? s.phoneCopied : s.phoneCopy, kind: ButtonKind.ghost,
             icon: _copied ? MpIcons.check : MpIcons.link,
             onPressed: () async {
-              await Clipboard.setData(const ClipboardData(text: 'https://ndi.video/'));
+              await Clipboard.setData(ClipboardData(text: widget.address));
               if (mounted) setState(() => _copied = true);
             })
         else
           Semantics(link: true, child: Pressable(
-            button: false, semanticLabel: s.ndiWebsite,
+            button: false, semanticLabel: widget.label,
             onPressed: () async {
-              if (!await openNdiSite() && mounted) setState(() => _copy = true);
+              if (!await openSite(widget.address) && mounted) setState(() => _copy = true);
             },
             builder: (_, state) => FocusRing(show: state.focused, child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 7),
-              child: Text('ndi.video', semanticsLabel: '', style: t.caption.copyWith(
+              child: Text(widget.link, semanticsLabel: '', style: widget.style.copyWith(
                 decoration: TextDecoration.underline,
                 color: state.hovered || state.focused ? t.c.text1 : t.c.text2,
               )),

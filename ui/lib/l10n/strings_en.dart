@@ -14200,11 +14200,10 @@ class SEn extends S {
   String get boothLessHistoryTip => 'Show recent sessions. Lists only the six newest sessions. Nothing changes.';
 
   @override
-  String get ndiCopyTip => 'Copy link. Copies the NDI website address to the clipboard. Nothing else changes.';
+  String get siteCopyTip => 'Copy link. Copies the website address to the clipboard. Nothing else changes.';
 
   @override
-  String get ndiCopiedTip =>
-      'Link copied. Copies the NDI website address to the clipboard again. Nothing else changes.';
+  String get siteCopiedTip => 'Link copied. Copies the website address to the clipboard again. Nothing else changes.';
 
   @override
   String get lockUnlockTip => 'Lets you edit during the service. Select Lock again to stop editing.';
@@ -15247,4 +15246,10 @@ class SEn extends S {
   @override
   String get bgShadeTip =>
       'Shade behind the lyrics. A small value shows more of the picture. A large value makes the lyrics easier to read.';
+
+  @override
+  String get setLicense => 'Free software under the GNU GPL-3.0 licence.';
+
+  @override
+  String get setSourceCode => 'Open the source code on GitHub in the browser';
 }
