@@ -882,6 +882,8 @@ class _SettingsSheetState extends State<SettingsSheet> {
           if (!checking && info.update.checkedMs > 0)
             Text(s.setCheckedAt(_whenMs(info.update.checkedMs.toInt())), style: t.body.copyWith(color: t.c.text3)),
         ]),
+        SiteLine(text: s.setLicense, link: 'github.com/blackshrub/myPresenter', label: s.setSourceCode,
+          address: 'https://github.com/blackshrub/myPresenter', style: t.body),
         if (ready.isNotEmpty)
           MpButton(tooltip: s.restartToUpdateTip, label: s.restartToUpdate, wrapLabel: true,
             kind: _onAir ? ButtonKind.standard : ButtonKind.primary, onPressed: () => restartToUpdate(context, setup.show))

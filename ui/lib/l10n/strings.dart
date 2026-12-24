@@ -24371,17 +24371,17 @@ abstract class S {
   /// **'Show recent sessions. Lists only the six newest sessions. Nothing changes.'**
   String get boothLessHistoryTip;
 
-  /// No description provided for @ndiCopyTip.
+  /// No description provided for @siteCopyTip.
   ///
   /// In en, this message translates to:
-  /// **'Copy link. Copies the NDI website address to the clipboard. Nothing else changes.'**
-  String get ndiCopyTip;
+  /// **'Copy link. Copies the website address to the clipboard. Nothing else changes.'**
+  String get siteCopyTip;
 
-  /// No description provided for @ndiCopiedTip.
+  /// No description provided for @siteCopiedTip.
   ///
   /// In en, this message translates to:
-  /// **'Link copied. Copies the NDI website address to the clipboard again. Nothing else changes.'**
-  String get ndiCopiedTip;
+  /// **'Link copied. Copies the website address to the clipboard again. Nothing else changes.'**
+  String get siteCopiedTip;
 
   /// No description provided for @lockUnlockTip.
   ///
@@ -26302,6 +26302,18 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Shade behind the lyrics. A small value shows more of the picture. A large value makes the lyrics easier to read.'**
   String get bgShadeTip;
+
+  /// No description provided for @setLicense.
+  ///
+  /// In en, this message translates to:
+  /// **'Free software under the GNU GPL-3.0 licence.'**
+  String get setLicense;
+
+  /// No description provided for @setSourceCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the source code on GitHub in the browser'**
+  String get setSourceCode;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

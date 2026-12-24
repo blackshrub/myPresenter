@@ -2,8 +2,8 @@ import 'dart:js_interop';
 
 import 'package:web/web.dart' as web;
 
-Future<bool> openNdiSite() async {
-  web.window.open('https://ndi.video/', '_blank', 'noopener,noreferrer');
+Future<bool> openSite(String address) async {
+  web.window.open(address, '_blank', 'noopener,noreferrer');
   return true;
 }
 

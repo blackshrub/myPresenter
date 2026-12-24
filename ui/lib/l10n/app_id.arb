@@ -4083,8 +4083,8 @@
   "boothHidePasscodeTip": "Sembunyikan. Menyembunyikan kode akses. Kode akses tidak berubah.",
   "boothMoreHistoryTip": "Lihat semua sesi. Menampilkan semua sesi jarak jauh di riwayat. Tidak ada yang berubah.",
   "boothLessHistoryTip": "Lihat sesi terbaru. Hanya menampilkan enam sesi terbaru. Tidak ada yang berubah.",
-  "ndiCopyTip": "Salin tautan. Menyalin alamat situs NDI ke papan klip. Hal lain tidak berubah.",
-  "ndiCopiedTip": "Tautan disalin. Menyalin alamat situs NDI ke papan klip sekali lagi. Hal lain tidak berubah.",
+  "siteCopyTip": "Salin tautan. Menyalin alamat situs ke papan klip. Hal lain tidak berubah.",
+  "siteCopiedTip": "Tautan disalin. Menyalin alamat situs ke papan klip sekali lagi. Hal lain tidak berubah.",
   "lockUnlockTip": "Memungkinkan Anda mengedit saat ibadah berlangsung. Pilih Kunci lagi untuk berhenti mengedit.",
   "setDiscardTip": "Buang perubahan. Membuang perubahan yang menunggu Terapkan. Anda tidak dapat memulihkannya.",
   "setApplyTip": "Terapkan. Menyimpan perubahan yang menunggu dan menerapkannya ke booth sekarang. Audio dan koneksi dapat berubah saat ibadah berlangsung.",
@@ -4404,5 +4404,7 @@
   "bgHard": "Lirik sulit dibaca",
   "bgClear": "Perjelas lirik",
   "bgClearTip": "Perjelas lirik. Meredupkan latar di belakang lirik secukupnya. Ctrl+Z mengembalikannya.",
-  "bgShadeTip": "Peredup di belakang lirik. Nilai kecil menampilkan lebih banyak gambar. Nilai besar membuat lirik lebih mudah dibaca."
+  "bgShadeTip": "Peredup di belakang lirik. Nilai kecil menampilkan lebih banyak gambar. Nilai besar membuat lirik lebih mudah dibaca.",
+  "setLicense": "Perangkat lunak bebas berlisensi GNU GPL-3.0.",
+  "setSourceCode": "Buka kode sumber di GitHub dengan browser"
 }
