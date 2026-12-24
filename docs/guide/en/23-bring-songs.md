@@ -11,7 +11,9 @@ myPresenter reads the songs of OpenLP, EasyWorship, FreeShow and OpenSong. It al
 3. Select **Import songs**.
 4. Select a program below **Found on this computer**.
 
-If your program is not in the list, select **Choose files** or **Choose folder**.
+If your program is not in the list, select **Choose files** or **Choose folder**. **Where other programs keep their songs** shows the correct folder.
+
+The import keeps the title, the verses, their order, the line breaks and the CCLI song number.
 
 The booth saves a backup before it adds the first song. The screens do not change, also during a service. You can close the window while the import continues.
 

@@ -47,7 +47,8 @@ class ImportBooth {
   late final ShowController show;
   final folders = _Folders();
   var files = <String>[];
-  var sources = [SongSource(program: 'OpenLP', path: r'C:\Users\Booth\AppData\Roaming\openlp\data\songs\songs.sqlite')];
+  var sources = [SongSource(program: 'OpenLP', path: r'C:\Users\Booth\AppData\Roaming\openlp\data\songs\songs.sqlite',
+    songs: 53, titles: ['Abide with Me', 'Amazing Grace', 'Be Thou My Vision'])];
   final read = <Request>[];
   Completer<Response>? songs;
   bool unreadable = false;
@@ -143,12 +144,12 @@ Future<void> importSongs(WidgetTester tester, FakeCore core, {String language = 
     booth.read.add(r.deepCopy());
     return answer.future;
   };
-  await press(tester, s.songImportFrom('OpenLP'));
+  await press(tester, s.songImportFrom('OpenLP', 53));
   expect(booth.read.single.importSongs.paths, [booth.sources.single.path]);
   expect(find.text(s.songImporting(0)), findsOneWidget);
   booth.arrive(48);
   await settle(tester);
-  expect(find.text(s.songImporting(48)), findsOneWidget);
+  expect(find.text(s.songImportOf(48, 53)), findsOneWidget);
   await shot?.call(tester, 'songs-busy');
   answer.complete(Response(importReport: ImportReport(presentations: 48, already: 3, skipped: 2, unread: ['Broken.xml', 'Notes.xml'])));
   await settle(tester);
@@ -176,7 +177,7 @@ Future<void> importBible(WidgetTester tester, FakeCore core, {String language = 
   await press(tester, s.bibleAdd);
   await shot?.call(tester, 'bible-choose');
   await press(tester, s.bibleFile);
-  expect(find.text(s.bibleBooks(27)), findsOneWidget);
+  expect(find.text(s.bibleSomeBooks(27)), findsOneWidget);
   // The church has TB already: the file cannot take its place.
   expect(find.text(s.bibleExists('TB')), findsOneWidget);
   expect(tester.widget<MpButton>(button(s.bibleAdd).last).onPressed, isNull);
@@ -262,7 +263,7 @@ void main() {
     final answer = Completer<Response>();
     booth.core.later = (r) => r.hasImportSongs() && r.importSongs.paths.isNotEmpty ? answer.future : null;
     await press(tester, s.songImport);
-    await press(tester, s.songImportFrom('OpenLP'));
+    await press(tester, s.songImportFrom('OpenLP', 53));
     await press(tester, s.close);
     await press(tester, s.songImport);
     expect(find.text(s.songImporting(0)), findsOneWidget, reason: 'opened again, it shows the same import');
@@ -287,16 +288,37 @@ void main() {
     await _leave(tester);
   });
 
+  testWidgets('a window closed during the import shows the unread files at its next opening', (tester) async {
+    window(tester, const Size(1920, 1032));
+    final core = FakeCore();
+    final booth = ImportBooth(core);
+    final s = await openLibrarySettings(tester, booth);
+    await press(tester, s.songImport);
+    final answer = Completer<Response>();
+    core.later = (r) => r.hasImportSongs() && r.importSongs.paths.isNotEmpty ? answer.future : null;
+    await press(tester, s.songImportFrom('OpenLP', 53));
+    await press(tester, s.close);
+    answer.complete(Response(importReport: ImportReport(presentations: 48, skipped: 1, unread: ['Broken.xml'])));
+    await settle(tester);
+    expect(find.textContaining(s.songImportDoneUnread(48, 1)), findsOneWidget);
+    await press(tester, s.songImport);
+    expect(find.text('Broken.xml'), findsOneWidget);
+    await press(tester, s.close);
+    await press(tester, s.songImport);
+    expect(find.text('Broken.xml'), findsNothing, reason: 'seen once');
+    await press(tester, s.close);
+    await _leave(tester);
+  });
+
   testWidgets('the first start offers the songs of another program', (tester) async {
     window(tester, const Size(1920, 1032));
     final booth = ImportBooth(FakeCore(), firstRun: true, empty: true);
     await tester.pumpWidget(app(booth.show));
     await settle(tester);
     final s = await S.delegate.load(const Locale('en'));
-    expect(find.text(s.frLibSongsFound('OpenLP')), findsOneWidget);
+    expect(find.text(s.frLibSongsFound('OpenLP (53 songs)')), findsOneWidget);
     await shot?.call(tester, 'first-start');
-    await tester.tap(find.text(s.frLibSongs));
-    await settle(tester);
+    // Songs were found, so this choice is ready without a click.
     for (var step = 0; step < 4 && find.text(s.songImportHint).evaluate().isEmpty; step++) {
       await shot?.call(tester, 'first-start-$step');
       final next = find.byWidgetPredicate((w) => w is MpButton && w.kind == ButtonKind.primary && w.onPressed != null);
@@ -304,7 +326,7 @@ void main() {
       await settle(tester);
     }
     expect(booth.info.settings.firstRun, isFalse);
-    expect(button(s.songImportFrom('OpenLP')), findsOneWidget);
+    expect(button(s.songImportFrom('OpenLP', 53)), findsOneWidget);
     await shot?.call(tester, 'first-start-songs');
     await _leave(tester);
   });

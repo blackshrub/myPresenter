@@ -380,16 +380,24 @@ class _SettingsSheetState extends State<SettingsSheet> {
           ],
           // A church moves once. What it uses again stays above (owner, 24 Dec 2026).
           Semantics(header: true, child: Text(s.setMove, style: t.subtitle)),
-          Wrap(spacing: MpSpace.s1, runSpacing: MpSpace.s1, children: [
-            if (setup.canImport) MpButton(tooltip: s.songImportTip, label: s.songImport, icon: MpIcons.arrowDown,
-              onPressed: () => openSongImport(context, setup)),
-            MpButton(tooltip: s.setImportTip, label: s.frLibImport, icon: MpIcons.arrowDown, busy: busy && restoring == null,
-              onPressed: !_canReplace || info.propresenter.isEmpty && backupPort == null ? null
-                  : () => _library(s.setImportTitle(info.propresenterPresentations), chooseFolder: info.propresenter.isEmpty)),
+          for (final (name, warning, effect, button) in [
+            if (setup.canImport) (s.setMoveSongs, '', s.setMoveSongsHint, MpButton(tooltip: s.songImportTip, label: s.songImport,
+              icon: MpIcons.arrowDown, onPressed: () => openSongImport(context, setup))),
+            ('ProPresenter', s.setProPresenterReplaces, info.propresenter.isNotEmpty ? s.frLibFound(info.propresenter, info.propresenterPresentations)
+                : backupPort == null ? s.frLibNotFound : s.frLibChoose,
+              MpButton(tooltip: s.setImportTip, label: s.frLibImport, icon: MpIcons.arrowDown, busy: busy && restoring == null,
+                onPressed: !_canReplace || info.propresenter.isEmpty && backupPort == null ? null
+                    : () => _library(s.setImportTitle(info.propresenterPresentations), chooseFolder: info.propresenter.isEmpty))),
+          ]) Row(children: [
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(name, style: t.bodyStrong),
+              const SizedBox(height: MpSpace.s0),
+              if (warning.isNotEmpty) Para(warning),
+              Para(effect, hint: true),
+            ])),
+            const SizedBox(width: MpSpace.s3),
+            button,
           ]),
-          if (setup.canImport) Para(s.setProPresenterReplaces, hint: true),
-          Para(info.propresenter.isNotEmpty ? s.frLibFound(info.propresenter, info.propresenterPresentations)
-              : backupPort == null ? s.frLibNotFound : s.frLibChoose, hint: true),
         ],
       ),
       'auto' => _auto(context, info, st, common),

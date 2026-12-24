@@ -15174,8 +15174,7 @@ class SId extends S {
       'Impor lagu. Membuka jendela untuk menambahkan lagu dari program lain. Tidak ada yang berubah sampai Anda memilih sumbernya.';
 
   @override
-  String get songImportHint =>
-      'Menambahkan lagu dari OpenLP, EasyWorship, FreeShow, OpenSong, OpenLyrics, dan ChordPro. Lagu yang sudah ada dilewati.';
+  String get songImportHint => 'Menambahkan lagu dari program lama Anda ke pustaka ini. Lagu yang sudah ada dilewati.';
 
   @override
   String get songImportLooking => 'Mencari lagu di komputer ini…';
@@ -15184,8 +15183,8 @@ class SId extends S {
   String get songImportHere => 'Ditemukan di komputer ini';
 
   @override
-  String songImportFrom(String name) {
-    return 'Impor dari $name';
+  String songImportFrom(String name, num n) {
+    return 'Impor $n lagu dari $name';
   }
 
   @override
@@ -15271,15 +15270,14 @@ class SId extends S {
       'Impor terhenti. Lagu yang sudah ditambahkan tetap ada di pustaka. Impor lagi untuk menambahkan sisanya.';
 
   @override
-  String get setProPresenterReplaces =>
-      'Impor lagu menambah isi pustaka. Impor dari ProPresenter mengganti seluruhnya.';
+  String get setProPresenterReplaces => 'Mengganti seluruh pustaka Anda.';
 
   @override
   String get bibles => 'Terjemahan Alkitab';
 
   @override
-  String biblesBuiltIn(int n, String names) {
-    return '$n terjemahan bawaan pustaka ini: $names';
+  String biblesBuiltIn(String names) {
+    return 'Bawaan aplikasi: $names';
   }
 
   @override
@@ -15293,8 +15291,7 @@ class SId extends S {
       'Tambah terjemahan. Membuka jendela untuk menambahkan Alkitab dari berkas. Tidak ada yang berubah sampai Anda menyimpan.';
 
   @override
-  String get bibleAddHint =>
-      'Membaca berkas OSIS, Zefania, OpenSong, USFM, dan JSON. Untuk USFM, pilih folder yang berisi kitab-kitabnya.';
+  String get bibleAddHint => 'Pilih berkas Alkitab yang boleh dipakai gereja Anda.';
 
   @override
   String get bibleFile => 'Pilih berkas';
@@ -15348,7 +15345,7 @@ class SId extends S {
 
   @override
   String bibleExists(String name) {
-    return '$name adalah singkatan terjemahan bawaan pustaka ini. Pakai singkatan lain.';
+    return '$name sudah dipakai. Pilih singkatan lain, paling banyak 12 huruf dan angka, misalnya TB2.';
   }
 
   @override
@@ -15380,11 +15377,11 @@ class SId extends S {
 
   @override
   String get frLibSongsBody =>
-      'Dari OpenLP, EasyWorship, FreeShow, OpenSong, OpenLyrics, atau ChordPro. Anda memilih lagunya di langkah terakhir.';
+      'Dari OpenLP, EasyWorship, FreeShow, OpenSong, OpenLyrics, atau ChordPro. Impornya di langkah terakhir.';
 
   @override
   String frLibSongsFound(String names) {
-    return 'Ditemukan di komputer ini: $names. Anda memilih lagunya di langkah terakhir.';
+    return 'Ditemukan di komputer ini: $names. Impornya di langkah terakhir.';
   }
 
   @override
@@ -15396,4 +15393,77 @@ class SId extends S {
 
   @override
   String get findBibleImport => 'impor alkitab terjemahan versi osis zefania usfm ayat';
+
+  @override
+  String songImportCount(int n) {
+    return '$n lagu';
+  }
+
+  @override
+  String songImportTitles(String titles) {
+    return '$titles, dan lainnya';
+  }
+
+  @override
+  String get songImportWhat => 'Tempat program lain menyimpan lagu';
+
+  @override
+  String get songImportWhatOpenLP => 'Berkas songs.sqlite di %APPDATA%\\openlp\\data\\songs';
+
+  @override
+  String get songImportWhatEasyWorship => 'Folder Public Documents\\Softouch\\EasyWorship';
+
+  @override
+  String get songImportWhatFreeShow => 'Folder Documents\\FreeShow\\Shows';
+
+  @override
+  String get songImportWhatOpenSong => 'Folder Documents\\OpenSong\\Songs';
+
+  @override
+  String get songImportWhatFiles => 'Berkas lagunya, atau folder yang berisi semuanya';
+
+  @override
+  String songImportOf(int n, int all) {
+    return '$n dari $all lagu';
+  }
+
+  @override
+  String get songImportUnreadHelp =>
+      'Berkas ini rusak atau tidak berisi lirik. Ekspor lagi lagunya dari program lama, atau tempel liriknya lewat Buat lagu.';
+
+  @override
+  String get setMoveSongs => 'Lagu dari program lain';
+
+  @override
+  String get setMoveSongsHint =>
+      'Menambah lagu dari OpenLP, EasyWorship, FreeShow, OpenSong, OpenLyrics, dan ChordPro. Pustaka Anda tetap ada.';
+
+  @override
+  String get bibleFormats =>
+      'Bisa berkas .xml, .usfm, .sfm, atau .json: OSIS, Zefania, OpenSong, dan USFM. Kalau tiap kitab punya berkas sendiri, pilih foldernya.';
+
+  @override
+  String bibleSomeBooks(int n) {
+    return 'Hanya $n dari 66 kitab';
+  }
+
+  @override
+  String get bibleOther => 'Pilih berkas lain';
+
+  @override
+  String get bibleOtherTip =>
+      'Pilih berkas lain. Kembali ke langkah pertama untuk memilih berkasnya. Tidak ada yang disimpan.';
+
+  @override
+  String get bibleNotRemoved => 'Terjemahan belum terhapus. Coba lagi.';
+
+  @override
+  String songImportDoneUnread(int n, int files) {
+    return '$n lagu ditambahkan, $files berkas tidak dapat dibaca. Buka Impor lagu lagi untuk melihat daftarnya.';
+  }
+
+  @override
+  String songImportNoneNew(String name) {
+    return '$name: semua lagunya sudah ada di pustaka.';
+  }
 }

@@ -58,7 +58,7 @@ x-booth:
   SongSectionIssue: {schema: SectionIssue, booth: [heading, ambiguous, tooManyRepeats, times]}
   SongSectionChoice: {schema: Reference}
   LibraryHit: {schema: SearchHit, booth: [name, library, title, rank]}
-  BibleInfo: {schema: Bible}
+  BibleInfo: {schema: Bible, booth: [added]}
   ScriptureHit: {schema: Verse}
   ScriptureHits: {schema: VerseHits}
   ScreenInfo: {schema: Screen, booth: [stage, alpha]}

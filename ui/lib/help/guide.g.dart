@@ -2542,7 +2542,9 @@ myPresenter reads the songs of OpenLP, EasyWorship, FreeShow and OpenSong. It al
 3. Select **Import songs**.
 4. Select a program below **Found on this computer**.
 
-If your program is not in the list, select **Choose files** or **Choose folder**.
+If your program is not in the list, select **Choose files** or **Choose folder**. **Where other programs keep their songs** shows the correct folder.
+
+The import keeps the title, the verses, their order, the line breaks and the CCLI song number.
 
 The booth saves a backup before it adds the first song. The screens do not change, also during a service. You can close the window while the import continues.
 
@@ -5117,7 +5119,9 @@ myPresenter membaca lagu dari OpenLP, EasyWorship, FreeShow dan OpenSong. Berkas
 3. Pilih **Impor lagu**.
 4. Pilih program di bawah **Ditemukan di komputer ini**.
 
-Jika program Anda tidak ada di daftar, pilih **Pilih berkas** atau **Pilih folder**.
+Jika program Anda tidak ada di daftar, pilih **Pilih berkas** atau **Pilih folder**. **Tempat program lain menyimpan lagu** menunjukkan folder yang benar.
+
+Impor mempertahankan judul, bait, urutannya, pemenggalan baris, dan nomor lagu CCLI.
 
 Booth menyimpan cadangan sebelum menambahkan lagu pertama. Layar tidak berubah, juga saat ibadah berlangsung. Anda boleh menutup jendelanya selama impor berjalan.
 

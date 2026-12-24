@@ -797,6 +797,17 @@ fn make(lib: &Library, p: &pb::ProposeSong, (groups, order): Sections) -> Result
     Ok(doc)
 }
 
+/// The programs on this computer that have songs, and what each would add to this library.
+pub fn sources(lib: &Library) -> Vec<pb::SongSource> {
+    engine::import::songs::installed().into_iter().filter_map(|(program, path)| {
+        let path = path.to_string_lossy().into_owned();
+        let (songs, report) = import(lib, std::slice::from_ref(&path));
+        let titles = songs.iter().filter_map(|s| s.presentation.as_ref()).map(|p| p.name.clone()).take(3).collect();
+        (songs.len() + report.already as usize > 0)
+            .then(|| pb::SongSource { program: program.into(), path, songs: songs.len() as u32, titles })
+    }).collect()
+}
+
 /// The songs in these files that the library does not have yet, in its house style, and what was left out.
 pub fn import(lib: &Library, paths: &[String]) -> (Vec<pb::SongProposal>, pb::ImportReport) {
     let paths: Vec<_> = paths.iter().map(std::path::PathBuf::from).collect();

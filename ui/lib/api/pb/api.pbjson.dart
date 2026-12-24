@@ -4874,13 +4874,15 @@ const SongSource$json = {
   '2': [
     {'1': 'program', '3': 1, '4': 1, '5': 9, '10': 'program'},
     {'1': 'path', '3': 2, '4': 1, '5': 9, '10': 'path'},
+    {'1': 'songs', '3': 3, '4': 1, '5': 13, '10': 'songs'},
+    {'1': 'titles', '3': 4, '4': 3, '5': 9, '10': 'titles'},
   ],
 };
 
 /// Descriptor for `SongSource`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List songSourceDescriptor = $convert.base64Decode(
     'CgpTb25nU291cmNlEhgKB3Byb2dyYW0YASABKAlSB3Byb2dyYW0SEgoEcGF0aBgCIAEoCVIEcG'
-    'F0aA==');
+    'F0aBIUCgVzb25ncxgDIAEoDVIFc29uZ3MSFgoGdGl0bGVzGAQgAygJUgZ0aXRsZXM=');
 
 @$core.Deprecated('Use importSongsDescriptor instead')
 const ImportSongs$json = {
