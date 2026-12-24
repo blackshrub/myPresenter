@@ -83,9 +83,12 @@ export PATH="$root/nasm-3.02:$PATH"
 build_ffmpeg() (
   local arch=$1 prefix=$2
   shift 2
-  if [[ -s "$prefix/COPYING.LGPLv2.1" ]] && lipo -verify_arch "$arch" "$prefix/lib/libavcodec.dylib"; then
+  # avfoundation: the cameras of a Mac. lavfi: a test picture in place of a camera, as on Windows.
+  local options=(--disable-indevs --enable-avfoundation --enable-indev=avfoundation --enable-indev=lavfi --disable-outdevs)
+  if [[ -s "$prefix/COPYING.LGPLv2.1" && "$(cat "$prefix/options" 2>/dev/null)" == "${options[*]}" ]] && lipo -verify_arch "$arch" "$prefix/lib/libavcodec.dylib"; then
     exit 0
   fi
+  rm -rf "build-$arch" "$prefix"
   mkdir -p "build-$arch"
   cd "build-$arch"
   tar -xf "$root/ffmpeg-8.1.4.tar.xz"
@@ -95,12 +98,13 @@ build_ffmpeg() (
     --enable-shared --disable-static --disable-programs --disable-doc \
     --disable-debug --disable-autodetect --enable-zlib --enable-bzlib \
     --enable-iconv --extra-libs=-liconv --enable-videotoolbox --enable-audiotoolbox \
-    --disable-indevs --enable-avfoundation --enable-indev=avfoundation --disable-outdevs \
+    "${options[@]}" \
     --extra-cflags="-arch $arch -mmacosx-version-min=$MACOSX_DEPLOYMENT_TARGET" \
     --extra-ldflags="-arch $arch -mmacosx-version-min=$MACOSX_DEPLOYMENT_TARGET"
   make -j"${CARGO_BUILD_JOBS:-4}"
   make install
   cp COPYING.LGPLv2.1 "$prefix/"
+  echo "${options[*]}" > "$prefix/options"
 )
 build_ffmpeg arm64 "$root/ffmpeg"
 build_ffmpeg x86_64 "$root/ffmpeg-intel" --enable-cross-compile --target-os=darwin

@@ -1,5 +1,6 @@
 // A pedal and OSC against the real core: the page of Settings learns a key, and the same key then changes the slide
-// on the screens. The core of Linux has a "Test pedal" that takes MIDI messages from a UDP port.
+// on the screens. The core of Linux has a "Test pedal" that takes MIDI messages from a UDP port. On a Mac pedal.swift
+// makes a MIDI device with that name, so the core opens it the way it opens a real one.
 // With MYPRESENTER_SHOT the window (1920 x 1032) is saved as <shot>-*.png.
 import 'dart:convert';
 import 'dart:io';
@@ -25,6 +26,14 @@ Future<int> _freePort() async {
   return port;
 }
 
+Future<void> _macPedal(int port) async {
+  final pedal = await Process.start('/usr/bin/swift', ['-suppress-warnings', 'test/integration/pedal.swift', '$port']);
+  addTearDown(pedal.kill);
+  pedal.stderr.transform(utf8.decoder).listen(stdout.write);
+  await pedal.stdout.transform(utf8.decoder).transform(const LineSplitter()).firstWhere((line) => line == 'ready')
+      .timeout(const Duration(seconds: 60));
+}
+
 List<int> _osc(String address) {
   List<int> text(String s) { final b = [...utf8.encode(s), 0]; while (b.length % 4 != 0) { b.add(0); } return b; }
   return [...text(address), ...text(',')];
@@ -40,6 +49,7 @@ void main() {
     window(tester, const Size(1920, 1032));
     addTearDown(() => binding.setSurfaceSize(null));
     final midi = await _freePort(), port = await _freePort();
+    if (Platform.isMacOS) await _macPedal(midi);
     final core = await runCore(store: '', environment: {'MYPRESENTER_MIDI_TEST': '$midi'}, settings: {
       'api': {'listen': '127.0.0.1:0'}, 'audio': {'output': ''}, 'operator': {'language': env['MYPRESENTER_LANG'] ?? 'en'},
       'controllers': {'midi': 'Test pedal', 'osc': true, 'osc_port': port, 'keys': [{'input': 'note:36', 'action': 'slides'}, {'input': 'program:4', 'action': 'section/C'}]},
