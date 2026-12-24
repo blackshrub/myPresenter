@@ -91,7 +91,9 @@ mod mac {
 
     /// The process that keeps the pictures: it lives longer than the engine that started it.
     fn aside(path: &str) -> Option<i64> {
-        let found = Command::new("/usr/bin/pgrep").args(["-f", &format!("{} {path}", display::hold::ASIDE)]).output().unwrap();
+        let what = format!("{} {path}", display::hold::ASIDE.trim_start_matches('-')); // pgrep reads "--" as an option
+        let found = Command::new("/usr/bin/pgrep").args(["-f", &what]).output().unwrap();
+        assert!(found.stderr.is_empty(), "{}", String::from_utf8_lossy(&found.stderr));
         String::from_utf8_lossy(&found.stdout).lines().next()?.parse().ok()
     }
 
