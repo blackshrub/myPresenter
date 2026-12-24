@@ -58,8 +58,11 @@ class BackgroundCatalog {
 }
 
 /// The words of a field: the background in use, also a file or one that was deleted.
-String backgroundLabel(S s, String path, Iterable<BackgroundChoice> church) => backgroundName(s, path, church) ??
-    (isCamera(path) ? s.camGone : path.startsWith(recipePath) ? s.bgGone : path.split(RegExp(r'[\\/]')).last);
+String backgroundLabel(S s, String path, Iterable<BackgroundChoice> church) {
+  final name = backgroundName(s, path, church);
+  if (isCamera(path)) return name == null ? s.camGone : s.camNamed(name);
+  return name ?? (path.startsWith(recipePath) ? s.bgGone : path.split(RegExp(r'[\\/]')).last);
+}
 
 String backgroundId(String path) => path.startsWith(recipePath) ? path.substring(recipePath.length) : '';
 

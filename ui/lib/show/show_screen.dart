@@ -355,6 +355,7 @@ class _ShowScreenState extends State<ShowScreen> {
   @override
   void initState() {
     super.initState();
+    widget.setup.openSettings = (page) => _settings.value = page;
     LiveKeys.run = _liveKey;
     LiveKeys.go = _modeKey;
     LiveKeys.tabs = _modeTabs;
@@ -465,6 +466,7 @@ class _ShowScreenState extends State<ShowScreen> {
     _tool.dispose();
     _liveOrder.dispose();
     _reveal.dispose();
+    widget.setup.openSettings = null;
     _settings.dispose();
     _edit.dispose();
     _previews.dispose();

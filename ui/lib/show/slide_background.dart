@@ -135,18 +135,21 @@ class SlideBackgrounds {
           if (shown != ContentKind.CONTENT_KIND_LYRICS && !_wordless(slide)) return compose(null);
           final choice = songBackgroundChoice(look, defaults, screen.id, slide.id, state.occurrence);
           Widget artwork(Widget? picture) => compose(picture, source: SlideBackdrop.artwork);
-          if (choice.scene case final scene?) return _made(scene.scene, artwork);
-          if (posters.core.protocolMinor < 81 || !show.boothConnected) return compose(null);
-          final plan = _plans.putIfAbsent((doc, sequence, choice.profile), () => _plan(p.name, order, choice.profile));
-          if (_plans.length > 12) _plans.remove(_plans.keys.first);
-          return FutureBuilder<List<SongCue>>(
-            key: ValueKey(plan), future: plan,
-            builder: (context, state) {
-              final cues = state.data ?? const <SongCue>[];
-              final cue = cues.take(index + 1).where((c) => c.energy > 0).lastOrNull ?? cues.where((c) => c.energy > 0).firstOrNull;
-              return cue == null ? compose(null) : _made(cue.scene, artwork);
-            },
-          );
+          Widget automatic() {
+            if (posters.core.protocolMinor < 81 || !show.boothConnected) return compose(null);
+            final plan = _plans.putIfAbsent((doc, sequence, choice.profile), () => _plan(p.name, order, choice.profile));
+            if (_plans.length > 12) _plans.remove(_plans.keys.first);
+            return FutureBuilder<List<SongCue>>(
+              key: ValueKey(plan), future: plan,
+              builder: (context, state) {
+                final cues = state.data ?? const <SongCue>[];
+                final cue = cues.take(index + 1).where((c) => c.energy > 0).lastOrNull ?? cues.where((c) => c.energy > 0).firstOrNull;
+                return cue == null ? compose(null) : _made(cue.scene, artwork);
+              },
+            );
+          }
+          if (choice.scene case final scene?) return _made(scene.scene, artwork, camera: isCamera(scene.scene) ? automatic() : null);
+          return automatic();
         }
         // The booth also names the scene that the song brings by itself. The tile already shows that one.
         final onAir = index == current ? air.background ?? '' : '';
@@ -165,14 +168,15 @@ class SlideBackgrounds {
     return result.outputPicture.cues;
   }
 
-  Widget _made(String path, _Compose compose) {
+  /// [camera] is what the screens show while a camera sends nothing.
+  Widget _made(String path, _Compose compose, {Widget? camera}) {
     if (readyPicture(path) case final picture?) {
       return Image.asset(picture, fit: BoxFit.cover, excludeFromSemantics: true,
         frameBuilder: (_, child, frame, _) => compose(frame == null ? null : child),
         errorBuilder: (_, _, _) => compose(null));
     }
     final own = churchBackground(path, church);
-    if (own != null && isCamera(path)) return compose(CameraPicture(key: ValueKey(path), core: posters.core, path: path, words: false));
+    if (own != null && isCamera(path)) return CameraPicture(key: ValueKey(path), core: posters.core, path: path, words: false, place: compose, instead: camera ?? compose(null));
     return compose(own == null ? null : BackgroundStill(core: posters.core, path: path, version: '${own.recipe.hashCode}', width: 320));
   }
 

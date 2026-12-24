@@ -26822,7 +26822,7 @@ abstract class S {
   /// No description provided for @camLead.
   ///
   /// In en, this message translates to:
-  /// **'A camera or an NDI source can play behind the lyrics. A camera on this page is also in the background library.'**
+  /// **'Add a camera here. You then find it in the background library, in the group Cameras, and it plays behind the lyrics.'**
   String get camLead;
 
   /// No description provided for @camAddTitle.
@@ -26846,7 +26846,7 @@ abstract class S {
   /// No description provided for @camOnNetwork.
   ///
   /// In en, this message translates to:
-  /// **'NDI source on the network'**
+  /// **'On the network (NDI)'**
   String get camOnNetwork;
 
   /// No description provided for @camOnComputer.
@@ -26867,17 +26867,29 @@ abstract class S {
   /// **'No camera found. Connect a camera or a capture device to this computer, or start an NDI source on the network. It appears here by itself.'**
   String get camNone;
 
+  /// No description provided for @camNoneHere.
+  ///
+  /// In en, this message translates to:
+  /// **'No camera found. Connect a camera or a capture device to this computer. It appears here by itself.'**
+  String get camNoneHere;
+
   /// No description provided for @camNoMore.
   ///
   /// In en, this message translates to:
-  /// **'No other camera found. A new one appears here by itself.'**
+  /// **'No other camera found. When you connect one, it appears here by itself.'**
   String get camNoMore;
 
   /// No description provided for @camNoNdi.
   ///
   /// In en, this message translates to:
-  /// **'NDI is not available on this computer. Only the cameras of this computer are in the list.'**
+  /// **'To use cameras on the network, install NDI Tools on this computer, and start myPresenter again.'**
   String get camNoNdi;
+
+  /// No description provided for @camNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get camNameLabel;
 
   /// No description provided for @camName.
   ///
@@ -26918,13 +26930,13 @@ abstract class S {
   /// No description provided for @camRemoveLiveTitle.
   ///
   /// In en, this message translates to:
-  /// **'Remove {name} from the screens?'**
+  /// **'Remove the camera {name}?'**
   String camRemoveLiveTitle(String name);
 
   /// No description provided for @camRemoveLiveBody.
   ///
   /// In en, this message translates to:
-  /// **'This camera is behind the lyrics now. The lyrics stay, and the automatic background of the song takes its place.'**
+  /// **'This camera is behind the lyrics now. The lyrics stay, and the automatic background of the song takes its place. Other songs that use this camera also show their automatic background.'**
   String get camRemoveLiveBody;
 
   /// No description provided for @camWaiting.
@@ -26942,7 +26954,7 @@ abstract class S {
   /// No description provided for @camShows.
   ///
   /// In en, this message translates to:
-  /// **'Sends {size} at {rate} frames per second'**
+  /// **'Picture received · {size} · {rate} frames per second'**
   String camShows(String size, String rate);
 
   /// No description provided for @camCheckSource.
@@ -26968,6 +26980,24 @@ abstract class S {
   /// In en, this message translates to:
   /// **'This camera is no longer in Settings. The song uses the automatic background.'**
   String get camGoneNotice;
+
+  /// No description provided for @camManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage cameras'**
+  String get camManage;
+
+  /// No description provided for @camManageTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage cameras. Closes this window and opens the page Cameras of Settings. The screens do not change.'**
+  String get camManageTip;
+
+  /// No description provided for @camNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera · {name}'**
+  String camNamed(String name);
 
   /// No description provided for @camFindSilent.
   ///

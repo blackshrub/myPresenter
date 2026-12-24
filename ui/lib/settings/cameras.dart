@@ -20,6 +20,10 @@ bool hasCameras(SetupController setup) => setup.canConfigureDevices && setup.cor
 /// "BOOTH-PC (Camera 1)" is a computer and what it sends. People know it by the second part.
 String cameraName(FoundCamera found) => RegExp(r'\((.+)\)$').firstMatch(found.ndi ? found.name : '')?[1] ?? found.name;
 
+/// A camera at 29.97 or 30 is measured as 29 to 31. The number stays still while someone looks at it.
+int cameraRate(double fps) => const [24, 25, 30, 50, 60].where((r) => (fps - r).abs() <= r * .06)
+    .fold<int?>(null, (best, r) => best == null || (fps - r).abs() < (fps - best).abs() ? r : best) ?? fps.round();
+
 class CamerasPanel extends StatefulWidget {
   const CamerasPanel({super.key, required this.setup, required this.cameras, required this.onChange});
   final SetupController setup;
@@ -37,6 +41,7 @@ class _CamerasPanelState extends State<CamerasPanel> {
   /// How often a camera had no picture in a row. A camera needs a few seconds to start.
   final _misses = <String, int>{};
   static const _patience = 3;
+  static const double _width = 640;
   /// The source that a press adds now.
   String _adding = '';
 
@@ -107,7 +112,7 @@ class _CamerasPanelState extends State<CamerasPanel> {
       Semantics(header: true, child: Text(s.camAddTitle, style: t.subtitle)),
       const SizedBox(height: MpSpace.s1),
       for (final f in found) Padding(padding: const EdgeInsets.symmetric(vertical: MpSpace.s0), child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 560), child: Row(children: [
+        constraints: const BoxConstraints(maxWidth: _width), child: Row(children: [
           MpIcon(f.ndi ? MpIcons.broadcast : MpIcons.camera, color: t.c.text2),
           const SizedBox(width: MpSpace.s2),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -119,8 +124,8 @@ class _CamerasPanelState extends State<CamerasPanel> {
             onPressed: _adding.isEmpty ? () => unawaited(_add(f)) : null),
         ]))),
       if (now == null) Notice(s.camLooking, icon: MpIcons.clock)
-      else if (found.isEmpty) Para(widget.cameras.isEmpty ? s.camNone : s.camNoMore, hint: true),
-      if (now != null && !now.ndiAvailable) ...[const SizedBox(height: MpSpace.s2), Notice(s.camNoNdi)],
+      else if (found.isEmpty) Para(widget.cameras.isNotEmpty ? s.camNoMore : now.ndiAvailable ? s.camNone : s.camNoneHere, hint: true),
+      if (now != null && !now.ndiAvailable) ...[const SizedBox(height: MpSpace.s2), SiteLine(text: s.camNoNdi, link: 'ndi.video/tools', label: s.ndiWebsite, address: 'https://ndi.video/tools/', style: t.caption)],
     ]);
   }
 
@@ -129,8 +134,10 @@ class _CamerasPanelState extends State<CamerasPanel> {
     final starting = state == null && (_misses[_key(camera)] ?? 0) < _patience;
     final ndi = camera.source.startsWith('ndi:'), source = camera.source.substring(camera.source.indexOf(':') + 1);
     final others = [for (final f in _now?.found ?? const <FoundCamera>[]) if (f.source != camera.source) (f.source, f.name)];
+    Widget word(String label) => SizedBox(width: 64, child: ExcludeSemantics(child: Text(label, style: t.label)));
     final details = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [
+        word(s.camNameLabel),
         Expanded(child: CommitField(value: camera.name, name: s.camName, check: (v) => v.isEmpty || v.length > 80 ? s.camNameNeeded : null,
           onCommit: (v) => unawaited(_change((list) { for (final c in list) { if (c.id == camera.id) c.name = v; } })))),
         const SizedBox(width: MpSpace.s1),
@@ -138,20 +145,20 @@ class _CamerasPanelState extends State<CamerasPanel> {
           onPressed: () => unawaited(_remove(camera))),
       ]),
       const SizedBox(height: MpSpace.s1),
-      ChoiceMenu<String>(label: s.camSource, tooltip: s.camSourceTip, icon: ndi ? MpIcons.broadcast : MpIcons.camera, kind: ButtonKind.quiet,
+      Row(children: [word(s.camSource), Expanded(child: ChoiceMenu<String>(label: s.camSource, tooltip: s.camSourceTip, icon: ndi ? MpIcons.broadcast : MpIcons.camera, kind: ButtonKind.quiet,
         selected: camera.source, values: [
           (camera.source, _now?.found.where((f) => f.source == camera.source).firstOrNull?.name ?? source), ...others],
-        onSelect: (v) => unawaited(_change((list) { for (final c in list) { if (c.id == camera.id) c.source = v; } }))),
+        onSelect: (v) => unawaited(_change((list) { for (final c in list) { if (c.id == camera.id) c.source = v; } }))))]),
       const SizedBox(height: MpSpace.s1),
       Semantics(liveRegion: true, child: Row(children: [
         MpIcon(state != null ? MpIcons.check : starting ? MpIcons.clock : MpIcons.warn,
           color: state != null ? t.c.text1 : starting ? t.c.text3 : t.c.warn),
         const SizedBox(width: MpSpace.s1),
         Expanded(child: Text(state == null ? starting ? s.camWaiting : ndi ? s.camCheckSource : s.camCheckCable
-          : s.camShows('${state.width} × ${state.height}', '${state.fps.round()}'), style: t.caption)),
+          : s.camShows('${state.width} × ${state.height}', '${cameraRate(state.fps)}'), style: t.caption)),
       ])),
     ]);
-    return ConstrainedBox(constraints: const BoxConstraints(maxWidth: 640), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    return ConstrainedBox(constraints: const BoxConstraints(maxWidth: _width), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
       SizedBox(width: 192, child: ClipRRect(borderRadius: BorderRadius.circular(MpRadius.card), child: AspectRatio(aspectRatio: 16 / 9,
         child: CameraPicture(key: ValueKey(camera.source), core: widget.setup.core, path: '$cameraPath${camera.id}', words: false)))),
       const SizedBox(width: MpSpace.s3),

@@ -13,7 +13,7 @@ import 'package:mypresenter_ui/design/icons.dart' show MpIcons;
 import 'package:mypresenter_ui/design/theme.dart' show MpColor, MpTheme;
 import 'package:mypresenter_ui/design/widgets.dart' show MpButton;
 import 'package:mypresenter_ui/l10n/strings.dart' show S;
-import 'package:mypresenter_ui/settings/cameras.dart' show CamerasPanel, cameraName;
+import 'package:mypresenter_ui/settings/cameras.dart' show CamerasPanel, cameraName, cameraRate;
 import 'package:mypresenter_ui/settings/setup.dart' show SetupController;
 
 import 'settings_test.dart' show SetupCore, ctrl, done, settle, setupLoaded, tapIn, type;
@@ -85,7 +85,7 @@ Future<List<Request>> cameraBehindLyrics(WidgetTester tester) async {
   expect(core.saved.single.source, _ndi);
   expect(core.saved.single.name, 'Camera 1', reason: 'the name people know, without the computer');
   expect(_button('Add · BOOTH-PC (Camera 1)'), findsNothing, reason: 'it is in the list above now');
-  expect(find.text('Sends 1920 × 1080 at 30 frames per second'), findsOneWidget);
+  expect(find.text('Picture received · 1920 × 1080 · 30 frames per second'), findsOneWidget);
   final id = core.saved.single.id;
 
   await type(tester, 'Name of the camera', 'Pulpit');
@@ -107,7 +107,7 @@ Future<List<Request>> cameraBehindLyrics(WidgetTester tester) async {
   await tester.pump(const Duration(seconds: 1));
   await settle(tester);
   await _press(tester, _button('Remove camera · Pulpit'));
-  expect(find.text('Remove Pulpit from the screens?'), findsOneWidget);
+  expect(find.text('Remove the camera Pulpit?'), findsOneWidget);
   await tester.tap(find.text('Cancel').last);
   await settle(tester);
   expect(core.saved, hasLength(1));
@@ -139,7 +139,7 @@ void main() {
     await settle(tester);
     await _open(tester);
     expect(find.textContaining('No camera found'), findsOneWidget);
-    expect(find.textContaining('NDI is not available'), findsOneWidget);
+    expect(find.textContaining('install NDI Tools'), findsOneWidget);
     core.found.add(late.last);
     await tester.pump(const Duration(seconds: 2));
     await settle(tester);
@@ -192,7 +192,23 @@ void main() {
     await settle(tester);
     expect(find.byWidgetPredicate((w) => w is MpButton && (w.icon == MpIcons.trash || w.icon == MpIcons.play || w.icon == MpIcons.pause)), findsNothing);
     expect(got, 'camera:a1');
+
+    // One press from the group to the page that adds, names and removes them.
+    String? page;
+    setup.openSettings = (v) => page = v;
+    await tester.enterText(find.byType(EditableText).first, 'Pulpit');
+    await settle(tester);
+    await tester.enterText(find.byType(EditableText).first, '');
+    await settle(tester);
+    await tester.tap(find.text('Cameras').first);
+    await settle(tester);
+    await tester.tap(find.text('Manage cameras'));
+    expect(page, 'cameras');
     await done(tester);
+  });
+
+  test('The frame rate of a camera stays still while it is measured', () {
+    expect([for (final fps in [28.97, 29.97, 31.0, 23.98, 25.1, 59.94, 48.9, 15.2]) cameraRate(fps)], [30, 30, 30, 24, 25, 60, 50, 15]);
   });
 
   test('A camera gets the name people know', () {

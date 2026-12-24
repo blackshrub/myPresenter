@@ -10,6 +10,7 @@ import '../design/icons.dart';
 import '../design/theme.dart';
 import '../design/widgets.dart';
 import '../l10n/strings.dart';
+import '../settings/cameras.dart' show hasCameras;
 import '../settings/fields.dart';
 import '../settings/setup.dart';
 import '../state/show.dart' show Note, StatusNote;
@@ -346,6 +347,11 @@ class _BackgroundBrowserState extends State<BackgroundBrowser> {
           child: Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
             Semantics(header: true, child: Text(g.name, style: t.bodyStrong)),
             if (g.when != null) ...[const SizedBox(width: MpSpace.s1), Text(g.when!, style: t.caption)],
+            if (g.key == '@camera' && widget.setup.openSettings != null && hasCameras(widget.setup)) ...[const Spacer(),
+              MpButton(label: s.camManage, icon: MpIcons.gear, kind: ButtonKind.quiet, tooltip: s.camManageTip, onPressed: () {
+                widget.onClose?.call();
+                widget.setup.openSettings!('cameras');
+              })],
           ]))),
         SliverPadding(padding: const EdgeInsets.symmetric(horizontal: MpSpace.s0), sliver: SliverGrid.builder(
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: columns, mainAxisExtent: BackgroundSetTile.heightOf(t, width, sets),
