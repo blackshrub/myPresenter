@@ -8,7 +8,7 @@ The aim: a church can move to myPresenter in an afternoon, with the equipment th
 
 - [x] Songs from other programs: OpenLyrics and OpenLP ([#12](https://github.com/blackshrub/myPresenter/issues/12)), OpenSong, ChordPro, EasyWorship and FreeShow. Songs already in the library are skipped, and the result says how many.
 - [x] Bibles: add a translation from a file in the app (OSIS, USFM, Zefania XML, and the JSON of our own tool).
-- [ ] The README and the site say only what the app does today.
+- [x] The README and the site say only what the app does today, and mark what comes with the next version.
 - [ ] Installers on the GitHub release page, and a winget package.
 - [ ] A signed installer for Windows. Waits for the owner: it costs money and needs an identity check.
 
