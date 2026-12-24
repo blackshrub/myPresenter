@@ -10,10 +10,13 @@ const fn fourcc(s: &[u8; 4]) -> u32 {
 pub const FOURCC_RGBA: u32 = fourcc(b"RGBA");
 pub const FOURCC_UYVY: u32 = fourcc(b"UYVY");
 pub const FOURCC_UYVA: u32 = fourcc(b"UYVA");
+pub const FOURCC_BGRA: u32 = fourcc(b"BGRA");
+pub const FOURCC_BGRX: u32 = fourcc(b"BGRX");
 /// Planar 32-bit float audio, the only audio format NDI 6 sends.
 const FOURCC_FLTP: u32 = fourcc(b"FLTp");
 const PROGRESSIVE: c_int = 1;
 const TIMECODE_SYNTHESIZE: i64 = i64::MAX;
+const RECV_COLOR_UYVY_BGRA: c_int = 1;
 const RECV_COLOR_RGBX_RGBA: c_int = 2;
 const RECV_BANDWIDTH_HIGHEST: c_int = 100;
 const FRAME_TYPE_VIDEO: c_int = 1;
@@ -401,6 +404,61 @@ impl Ndi {
         unsafe { (self.sym::<unsafe extern "C" fn(Handle)>(b"NDIlib_recv_destroy\0"))(recv) };
         Ok(())
     }
+
+    /// Receives the pictures of the source with exactly this name until `on_picture` returns false. It is asked at
+    /// least five times a second, with None while no picture comes. NDI finds the source by its name when it appears,
+    /// and connects again when it comes back.
+    pub fn watch(&self, name: &str, mut on_picture: impl FnMut(Option<Picture>) -> bool) -> Result<(), String> {
+        let name = CString::new(name).map_err(|_| "invalid NDI source name")?;
+        let settings = RecvCreate {
+            source: Source { name: name.as_ptr(), url: std::ptr::null() },
+            color_format: RECV_COLOR_UYVY_BGRA,
+            bandwidth: RECV_BANDWIDTH_HIGHEST,
+            allow_video_fields: false,
+            recv_name: std::ptr::null(),
+        };
+        // SAFETY: the layouts follow the NDI 6 header, and `name` outlives the receiver.
+        let recv = unsafe {
+            (self.sym::<unsafe extern "C" fn(*const RecvCreate) -> Handle>(b"NDIlib_recv_create_v3\0"))(&settings)
+        };
+        if recv.is_null() {
+            return Err("NDIlib_recv_create_v3 failed".into());
+        }
+        let capture = self.sym::<unsafe extern "C" fn(Handle, *mut VideoFrame, *mut AudioFrame, *mut c_void, u32) -> c_int>(
+            b"NDIlib_recv_capture_v3\0",
+        );
+        let free = self.sym::<unsafe extern "C" fn(Handle, *const VideoFrame)>(b"NDIlib_recv_free_video_v2\0");
+        loop {
+            let mut video: VideoFrame = unsafe { std::mem::zeroed() };
+            // Without a place for them, NDI drops the sound and the metadata.
+            let kind = unsafe { capture(recv, &mut video, std::ptr::null_mut(), std::ptr::null_mut(), 200) };
+            let go_on = if kind == FRAME_TYPE_VIDEO && !video.data.is_null() && video.line_stride > 0 && video.yres > 0 {
+                let stride = video.line_stride as usize;
+                // SAFETY: NDI owns this many bytes until the frame is given back below.
+                let data = unsafe { std::slice::from_raw_parts(video.data, stride * video.yres as usize) };
+                on_picture(Some(Picture { width: video.xres as u32, height: video.yres as u32, fourcc: video.fourcc, stride, data }))
+            } else {
+                // A lost connection answers at once, not after the 200 ms.
+                if kind != FRAME_TYPE_VIDEO && kind != 0 { std::thread::sleep(std::time::Duration::from_millis(20)); }
+                on_picture(None)
+            };
+            if kind == FRAME_TYPE_VIDEO {
+                unsafe { free(recv, &video) };
+            }
+            if !go_on { break; }
+        }
+        unsafe { (self.sym::<unsafe extern "C" fn(Handle)>(b"NDIlib_recv_destroy\0"))(recv) };
+        Ok(())
+    }
+}
+
+/// A picture of [`Ndi::watch`], still in NDI's memory: UYVY, or BGRA when the source has an alpha channel.
+pub struct Picture<'a> {
+    pub width: u32,
+    pub height: u32,
+    pub fourcc: u32,
+    pub stride: usize,
+    pub data: &'a [u8],
 }
 
 /// A frame from [`Ndi::receive`]. Timecodes are the sender's, in 100 ns units.

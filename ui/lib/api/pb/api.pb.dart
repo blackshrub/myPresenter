@@ -934,6 +934,7 @@ enum Request_Body {
   renderBackground,
   importSongs,
   importBible,
+  findCameras,
   notSet
 }
 
@@ -1008,6 +1009,7 @@ class Request extends $pb.GeneratedMessage {
     RenderBackground? renderBackground,
     ImportSongs? importSongs,
     ImportBible? importBible,
+    Empty? findCameras,
   }) {
     final result = Request._();
     if (id != null) result.id = id;
@@ -1086,6 +1088,7 @@ class Request extends $pb.GeneratedMessage {
     if (renderBackground != null) result.renderBackground = renderBackground;
     if (importSongs != null) result.importSongs = importSongs;
     if (importBible != null) result.importBible = importBible;
+    if (findCameras != null) result.findCameras = findCameras;
     return result;
   }
 
@@ -1167,6 +1170,7 @@ class Request extends $pb.GeneratedMessage {
     103: Request_Body.renderBackground,
     104: Request_Body.importSongs,
     105: Request_Body.importBible,
+    106: Request_Body.findCameras,
     0: Request_Body.notSet
   };
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
@@ -1242,7 +1246,8 @@ class Request extends $pb.GeneratedMessage {
       102,
       103,
       104,
-      105
+      105,
+      106
     ])
     ..a<$fixnum.Int64>(1, _omitFieldNames ? '' : 'id', $pb.PbFieldType.OU6,
         defaultOrMaker: $fixnum.Int64.ZERO)
@@ -1384,6 +1389,8 @@ class Request extends $pb.GeneratedMessage {
         subBuilder: ImportSongs.$_createMessage)
     ..aOM<ImportBible>(105, _omitFieldNames ? '' : 'importBible',
         subBuilder: ImportBible.$_createMessage)
+    ..aOM<Empty>(106, _omitFieldNames ? '' : 'findCameras',
+        subBuilder: Empty.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -1474,6 +1481,7 @@ class Request extends $pb.GeneratedMessage {
   @$pb.TagNumber(103)
   @$pb.TagNumber(104)
   @$pb.TagNumber(105)
+  @$pb.TagNumber(106)
   Request_Body whichBody() => _Request_BodyByTag[$_whichOneof(0)]!;
   @$pb.TagNumber(10)
   @$pb.TagNumber(11)
@@ -1543,6 +1551,7 @@ class Request extends $pb.GeneratedMessage {
   @$pb.TagNumber(103)
   @$pb.TagNumber(104)
   @$pb.TagNumber(105)
+  @$pb.TagNumber(106)
   void clearBody() => $_clearField($_whichOneof(0));
 
   @$pb.TagNumber(1)
@@ -2301,6 +2310,17 @@ class Request extends $pb.GeneratedMessage {
   void clearImportBible() => $_clearField(105);
   @$pb.TagNumber(105)
   ImportBible ensureImportBible() => $_ensure(68);
+
+  @$pb.TagNumber(106)
+  Empty get findCameras => $_getN(69);
+  @$pb.TagNumber(106)
+  set findCameras(Empty value) => $_setField(106, value);
+  @$pb.TagNumber(106)
+  $core.bool hasFindCameras() => $_has(69);
+  @$pb.TagNumber(106)
+  void clearFindCameras() => $_clearField(106);
+  @$pb.TagNumber(106)
+  Empty ensureFindCameras() => $_ensure(69);
 }
 
 enum Response_Result {
@@ -2338,6 +2358,7 @@ enum Response_Result {
   musicLink,
   fontSamples,
   backgroundPicture,
+  cameras,
   notSet
 }
 
@@ -2378,6 +2399,7 @@ class Response extends $pb.GeneratedMessage {
     MusicLink? musicLink,
     FontSamplePictures? fontSamples,
     BackgroundPicture? backgroundPicture,
+    CameraList? cameras,
   }) {
     final result = Response._();
     if (id != null) result.id = id;
@@ -2415,6 +2437,7 @@ class Response extends $pb.GeneratedMessage {
     if (musicLink != null) result.musicLink = musicLink;
     if (fontSamples != null) result.fontSamples = fontSamples;
     if (backgroundPicture != null) result.backgroundPicture = backgroundPicture;
+    if (cameras != null) result.cameras = cameras;
     return result;
   }
 
@@ -2462,6 +2485,7 @@ class Response extends $pb.GeneratedMessage {
     40: Response_Result.musicLink,
     41: Response_Result.fontSamples,
     42: Response_Result.backgroundPicture,
+    43: Response_Result.cameras,
     0: Response_Result.notSet
   };
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
@@ -2503,7 +2527,8 @@ class Response extends $pb.GeneratedMessage {
       32,
       40,
       41,
-      42
+      42,
+      43
     ])
     ..a<$fixnum.Int64>(1, _omitFieldNames ? '' : 'id', $pb.PbFieldType.OU6,
         defaultOrMaker: $fixnum.Int64.ZERO)
@@ -2575,6 +2600,8 @@ class Response extends $pb.GeneratedMessage {
         subBuilder: FontSamplePictures.$_createMessage)
     ..aOM<BackgroundPicture>(42, _omitFieldNames ? '' : 'backgroundPicture',
         subBuilder: BackgroundPicture.$_createMessage)
+    ..aOM<CameraList>(43, _omitFieldNames ? '' : 'cameras',
+        subBuilder: CameraList.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -2631,6 +2658,7 @@ class Response extends $pb.GeneratedMessage {
   @$pb.TagNumber(40)
   @$pb.TagNumber(41)
   @$pb.TagNumber(42)
+  @$pb.TagNumber(43)
   Response_Result whichResult() => _Response_ResultByTag[$_whichOneof(0)]!;
   @$pb.TagNumber(2)
   @$pb.TagNumber(3)
@@ -2666,6 +2694,7 @@ class Response extends $pb.GeneratedMessage {
   @$pb.TagNumber(40)
   @$pb.TagNumber(41)
   @$pb.TagNumber(42)
+  @$pb.TagNumber(43)
   void clearResult() => $_clearField($_whichOneof(0));
 
   @$pb.TagNumber(1)
@@ -3050,6 +3079,17 @@ class Response extends $pb.GeneratedMessage {
   void clearBackgroundPicture() => $_clearField(42);
   @$pb.TagNumber(42)
   BackgroundPicture ensureBackgroundPicture() => $_ensure(34);
+
+  @$pb.TagNumber(43)
+  CameraList get cameras => $_getN(35);
+  @$pb.TagNumber(43)
+  set cameras(CameraList value) => $_setField(43, value);
+  @$pb.TagNumber(43)
+  $core.bool hasCameras() => $_has(35);
+  @$pb.TagNumber(43)
+  void clearCameras() => $_clearField(43);
+  @$pb.TagNumber(43)
+  CameraList ensureCameras() => $_ensure(35);
 }
 
 class SetBoothAccess extends $pb.GeneratedMessage {
@@ -11210,6 +11250,7 @@ class Settings extends $pb.GeneratedMessage {
     $core.bool? startAtSignIn,
     StudioSettings? studio,
     $core.String? standbyPicture,
+    CameraSettings? cameras,
   }) {
     final result = Settings._();
     if (api != null) result.api = api;
@@ -11224,6 +11265,7 @@ class Settings extends $pb.GeneratedMessage {
     if (startAtSignIn != null) result.startAtSignIn = startAtSignIn;
     if (studio != null) result.studio = studio;
     if (standbyPicture != null) result.standbyPicture = standbyPicture;
+    if (cameras != null) result.cameras = cameras;
     return result;
   }
 
@@ -11261,6 +11303,8 @@ class Settings extends $pb.GeneratedMessage {
     ..aOM<StudioSettings>(30, _omitFieldNames ? '' : 'studio',
         subBuilder: StudioSettings.$_createMessage)
     ..aOS(31, _omitFieldNames ? '' : 'standbyPicture')
+    ..aOM<CameraSettings>(32, _omitFieldNames ? '' : 'cameras',
+        subBuilder: CameraSettings.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -11399,6 +11443,397 @@ class Settings extends $pb.GeneratedMessage {
   $core.bool hasStandbyPicture() => $_has(11);
   @$pb.TagNumber(31)
   void clearStandbyPicture() => $_clearField(31);
+
+  @$pb.TagNumber(32)
+  CameraSettings get cameras => $_getN(12);
+  @$pb.TagNumber(32)
+  set cameras(CameraSettings value) => $_setField(32, value);
+  @$pb.TagNumber(32)
+  $core.bool hasCameras() => $_has(12);
+  @$pb.TagNumber(32)
+  void clearCameras() => $_clearField(32);
+  @$pb.TagNumber(32)
+  CameraSettings ensureCameras() => $_ensure(12);
+}
+
+/// 1.88. Cameras behind the lyrics. Each one is a background, "camera:<id>", and LookList.backgrounds names it.
+class CameraSettings extends $pb.GeneratedMessage {
+  factory CameraSettings({
+    $core.Iterable<Camera>? list,
+  }) {
+    final result = CameraSettings._();
+    if (list != null) result.list.addAll(list);
+    return result;
+  }
+
+  CameraSettings._();
+
+  factory CameraSettings.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      CameraSettings()..mergeFromBuffer(data, registry);
+  factory CameraSettings.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      CameraSettings()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'CameraSettings',
+      package:
+          const $pb.PackageName(_omitMessageNames ? '' : 'mypresenter.api.v1'),
+      createEmptyInstance: CameraSettings.$_createMessage)
+    ..pPM<Camera>(1, _omitFieldNames ? '' : 'list',
+        subBuilder: Camera.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  CameraSettings clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  CameraSettings copyWith(void Function(CameraSettings) updates) =>
+      super.copyWith((message) => updates(message as CameraSettings))
+          as CameraSettings;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use CameraSettings() / CameraSettings.new instead')
+  static CameraSettings create() => CameraSettings._();
+  static $pb.GeneratedMessage $_createMessage() => CameraSettings._();
+  @$core.override
+  CameraSettings createEmptyInstance() => CameraSettings._();
+  @$core.pragma('dart2js:noInline')
+  static CameraSettings getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<CameraSettings>(
+          CameraSettings.$_createMessage);
+  static CameraSettings? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $pb.PbList<Camera> get list => $_getList(0);
+}
+
+class Camera extends $pb.GeneratedMessage {
+  factory Camera({
+    $core.String? id,
+    $core.String? name,
+    $core.String? source,
+  }) {
+    final result = Camera._();
+    if (id != null) result.id = id;
+    if (name != null) result.name = name;
+    if (source != null) result.source = source;
+    return result;
+  }
+
+  Camera._();
+
+  factory Camera.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      Camera()..mergeFromBuffer(data, registry);
+  factory Camera.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      Camera()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'Camera',
+      package:
+          const $pb.PackageName(_omitMessageNames ? '' : 'mypresenter.api.v1'),
+      createEmptyInstance: Camera.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'id')
+    ..aOS(2, _omitFieldNames ? '' : 'name')
+    ..aOS(3, _omitFieldNames ? '' : 'source')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  Camera clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  Camera copyWith(void Function(Camera) updates) =>
+      super.copyWith((message) => updates(message as Camera)) as Camera;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use Camera() / Camera.new instead')
+  static Camera create() => Camera._();
+  static $pb.GeneratedMessage $_createMessage() => Camera._();
+  @$core.override
+  Camera createEmptyInstance() => Camera._();
+  @$core.pragma('dart2js:noInline')
+  static Camera getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<Camera>(Camera.$_createMessage);
+  static Camera? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get id => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set id($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearId() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get name => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set name($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasName() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearName() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.String get source => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set source($core.String value) => $_setString(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasSource() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearSource() => $_clearField(3);
+}
+
+class CameraList extends $pb.GeneratedMessage {
+  factory CameraList({
+    $core.Iterable<FoundCamera>? found,
+    $core.bool? ndiAvailable,
+    $core.Iterable<CameraState>? states,
+  }) {
+    final result = CameraList._();
+    if (found != null) result.found.addAll(found);
+    if (ndiAvailable != null) result.ndiAvailable = ndiAvailable;
+    if (states != null) result.states.addAll(states);
+    return result;
+  }
+
+  CameraList._();
+
+  factory CameraList.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      CameraList()..mergeFromBuffer(data, registry);
+  factory CameraList.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      CameraList()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'CameraList',
+      package:
+          const $pb.PackageName(_omitMessageNames ? '' : 'mypresenter.api.v1'),
+      createEmptyInstance: CameraList.$_createMessage)
+    ..pPM<FoundCamera>(1, _omitFieldNames ? '' : 'found',
+        subBuilder: FoundCamera.$_createMessage)
+    ..aOB(2, _omitFieldNames ? '' : 'ndiAvailable')
+    ..pPM<CameraState>(3, _omitFieldNames ? '' : 'states',
+        subBuilder: CameraState.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  CameraList clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  CameraList copyWith(void Function(CameraList) updates) =>
+      super.copyWith((message) => updates(message as CameraList)) as CameraList;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use CameraList() / CameraList.new instead')
+  static CameraList create() => CameraList._();
+  static $pb.GeneratedMessage $_createMessage() => CameraList._();
+  @$core.override
+  CameraList createEmptyInstance() => CameraList._();
+  @$core.pragma('dart2js:noInline')
+  static CameraList getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<CameraList>(CameraList.$_createMessage);
+  static CameraList? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $pb.PbList<FoundCamera> get found => $_getList(0);
+
+  @$pb.TagNumber(2)
+  $core.bool get ndiAvailable => $_getBF(1);
+  @$pb.TagNumber(2)
+  set ndiAvailable($core.bool value) => $_setBool(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasNdiAvailable() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearNdiAvailable() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $pb.PbList<CameraState> get states => $_getList(2);
+}
+
+class FoundCamera extends $pb.GeneratedMessage {
+  factory FoundCamera({
+    $core.String? source,
+    $core.String? name,
+    $core.bool? ndi,
+  }) {
+    final result = FoundCamera._();
+    if (source != null) result.source = source;
+    if (name != null) result.name = name;
+    if (ndi != null) result.ndi = ndi;
+    return result;
+  }
+
+  FoundCamera._();
+
+  factory FoundCamera.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      FoundCamera()..mergeFromBuffer(data, registry);
+  factory FoundCamera.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      FoundCamera()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'FoundCamera',
+      package:
+          const $pb.PackageName(_omitMessageNames ? '' : 'mypresenter.api.v1'),
+      createEmptyInstance: FoundCamera.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'source')
+    ..aOS(2, _omitFieldNames ? '' : 'name')
+    ..aOB(3, _omitFieldNames ? '' : 'ndi')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  FoundCamera clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  FoundCamera copyWith(void Function(FoundCamera) updates) =>
+      super.copyWith((message) => updates(message as FoundCamera))
+          as FoundCamera;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use FoundCamera() / FoundCamera.new instead')
+  static FoundCamera create() => FoundCamera._();
+  static $pb.GeneratedMessage $_createMessage() => FoundCamera._();
+  @$core.override
+  FoundCamera createEmptyInstance() => FoundCamera._();
+  @$core.pragma('dart2js:noInline')
+  static FoundCamera getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<FoundCamera>(
+          FoundCamera.$_createMessage);
+  static FoundCamera? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get source => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set source($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasSource() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearSource() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get name => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set name($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasName() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearName() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.bool get ndi => $_getBF(2);
+  @$pb.TagNumber(3)
+  set ndi($core.bool value) => $_setBool(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasNdi() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearNdi() => $_clearField(3);
+}
+
+class CameraState extends $pb.GeneratedMessage {
+  factory CameraState({
+    $core.String? id,
+    $core.int? width,
+    $core.int? height,
+    $core.double? fps,
+  }) {
+    final result = CameraState._();
+    if (id != null) result.id = id;
+    if (width != null) result.width = width;
+    if (height != null) result.height = height;
+    if (fps != null) result.fps = fps;
+    return result;
+  }
+
+  CameraState._();
+
+  factory CameraState.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      CameraState()..mergeFromBuffer(data, registry);
+  factory CameraState.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      CameraState()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'CameraState',
+      package:
+          const $pb.PackageName(_omitMessageNames ? '' : 'mypresenter.api.v1'),
+      createEmptyInstance: CameraState.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'id')
+    ..aI(2, _omitFieldNames ? '' : 'width', fieldType: $pb.PbFieldType.OU3)
+    ..aI(3, _omitFieldNames ? '' : 'height', fieldType: $pb.PbFieldType.OU3)
+    ..aD(4, _omitFieldNames ? '' : 'fps')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  CameraState clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  CameraState copyWith(void Function(CameraState) updates) =>
+      super.copyWith((message) => updates(message as CameraState))
+          as CameraState;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use CameraState() / CameraState.new instead')
+  static CameraState create() => CameraState._();
+  static $pb.GeneratedMessage $_createMessage() => CameraState._();
+  @$core.override
+  CameraState createEmptyInstance() => CameraState._();
+  @$core.pragma('dart2js:noInline')
+  static CameraState getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<CameraState>(
+          CameraState.$_createMessage);
+  static CameraState? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get id => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set id($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearId() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.int get width => $_getIZ(1);
+  @$pb.TagNumber(2)
+  set width($core.int value) => $_setUnsignedInt32(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasWidth() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearWidth() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.int get height => $_getIZ(2);
+  @$pb.TagNumber(3)
+  set height($core.int value) => $_setUnsignedInt32(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasHeight() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearHeight() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.double get fps => $_getN(3);
+  @$pb.TagNumber(4)
+  set fps($core.double value) => $_setDouble(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasFps() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearFps() => $_clearField(4);
 }
 
 class UpdateSettings extends $pb.GeneratedMessage {

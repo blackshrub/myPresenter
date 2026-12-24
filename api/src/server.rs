@@ -514,6 +514,8 @@ async fn request(app: &App, req: pb::Request, local: bool, client: u64, help: &c
         Some(Body::InspectMusicLink(r)) if engine::model::is_music_link(&r.url) =>
             to_core_within(app, Command::InspectMusicLink(r.url), CHECK_TIMEOUT).await,
         Some(Body::InspectMusicLink(_)) => Err(error(ErrorCode::BadRequest, "Paste a YouTube or YouTube Music link.")),
+        Some(Body::FindCameras(_)) if local => to_core(app, Command::FindCameras).await,
+        Some(Body::FindCameras(_)) => Err(error(ErrorCode::Unauthorized, "Choose cameras on the booth computer.")),
         Some(Body::FontSamples(r)) if r.fonts.len() <= 32 => to_core_within(app, Command::FontSamples(r), CHECK_TIMEOUT).await,
         Some(Body::FontSamples(_)) => Err(error(ErrorCode::BadRequest, "Ask for at most 32 fonts at a time.")),
         Some(Body::FitSavedLyrics(f)) => fit_saved_lyrics(app, f).await,

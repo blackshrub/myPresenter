@@ -304,6 +304,8 @@ pub struct Scan {
     pub firewall: Option<bool>,
     /// The booth has a code for a guest laptop, which on this network connects straight to the core.
     pub laptop: bool,
+    /// Cameras behind the lyrics that a view waits for, without a picture (cameras::silent).
+    pub cameras: Vec<String>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -1149,6 +1151,12 @@ pub fn check(scan: &Scan) -> (Vec<Found>, Vec<pb::NotChecked>) {
     if scan.firewall == Some(false) && (scan.laptop || own.screens.iter().any(inbound)) {
         out.push(found("firewall".into(), Check::Unspecified, App::Mypresenter, false, 10, "",
             String::new(), String::new(), Some(Fix::Firewall), false));
+    }
+
+    // It shows its last picture, or the background of the song when it never sent one.
+    if !scan.cameras.is_empty() {
+        out.push(found("camera".into(), Check::Camera, App::Mypresenter, false, 15, &scan.cameras.join(", "),
+            String::new(), String::new(), None, false));
     }
 
     // If a receiver already reports the consequence, do not deduct twice
@@ -2038,6 +2046,7 @@ impl Studio {
         }
         scan.firewall = cfg!(windows).then(|| self.firewall.load(Relaxed));
         scan.laptop = !crate::laptop::input().status().code.is_empty();
+        scan.cameras = crate::cameras::silent();
         scan.receivers = self.outputs.lock().expect("outputs").clone();
         // Inspect the latest frame after any slow network calls.
         scan.booth = self.probe.latest();

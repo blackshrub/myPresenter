@@ -204,7 +204,7 @@ pub struct Request {
     pub id: u64,
     #[prost(
         oneof = "request::Body",
-        tags = "10, 11, 12, 20, 21, 30, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 64, 62, 97, 70, 71, 72, 63, 65, 66, 67, 68, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 98, 83, 84, 85, 86, 87, 88, 89, 93, 95, 96, 94, 99, 100, 101, 102, 103, 104, 105"
+        tags = "10, 11, 12, 20, 21, 30, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 64, 62, 97, 70, 71, 72, 63, 65, 66, 67, 68, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 98, 83, 84, 85, 86, 87, 88, 89, 93, 95, 96, 94, 99, 100, 101, 102, 103, 104, 105, 106"
     )]
     pub body: ::core::option::Option<request::Body>,
 }
@@ -408,6 +408,9 @@ pub mod request {
         /// 1.87. Only from the core's own computer; answers BibleList
         #[prost(message, tag = "105")]
         ImportBible(super::ImportBible),
+        /// 1.88. Answered with CameraList. NDI needs a moment to find sources: ask again while the list is open
+        #[prost(message, tag = "106")]
+        FindCameras(super::Empty),
     }
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -416,7 +419,7 @@ pub struct Response {
     pub id: u64,
     #[prost(
         oneof = "response::Result",
-        tags = "2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 40, 41, 42"
+        tags = "2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 40, 41, 42, 43"
     )]
     pub result: ::core::option::Option<response::Result>,
 }
@@ -497,6 +500,9 @@ pub mod response {
         /// 1.84
         #[prost(message, tag = "42")]
         BackgroundPicture(super::BackgroundPicture),
+        /// 1.88
+        #[prost(message, tag = "43")]
+        Cameras(super::CameraList),
     }
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -1786,6 +1792,58 @@ pub struct Settings {
     /// 1.74. The library picture (its path) that standby shows on screens other than Stage; empty: black. Absent: unchanged.
     #[prost(string, optional, tag = "31")]
     pub standby_picture: ::core::option::Option<::prost::alloc::string::String>,
+    /// 1.88. Applies at once; absent: unchanged
+    #[prost(message, optional, tag = "32")]
+    pub cameras: ::core::option::Option<CameraSettings>,
+}
+/// 1.88. Cameras behind the lyrics. Each one is a background, "camera:<id>", and LookList.backgrounds names it.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CameraSettings {
+    #[prost(message, repeated, tag = "1")]
+    pub list: ::prost::alloc::vec::Vec<Camera>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct Camera {
+    /// empty: a new one
+    #[prost(string, tag = "1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub name: ::prost::alloc::string::String,
+    /// "ndi:<source name>" or "device:<name of the device>", as in CameraList
+    #[prost(string, tag = "3")]
+    pub source: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CameraList {
+    #[prost(message, repeated, tag = "1")]
+    pub found: ::prost::alloc::vec::Vec<FoundCamera>,
+    #[prost(bool, tag = "2")]
+    pub ndi_available: bool,
+    /// of the cameras in the settings that run now
+    #[prost(message, repeated, tag = "3")]
+    pub states: ::prost::alloc::vec::Vec<CameraState>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct FoundCamera {
+    #[prost(string, tag = "1")]
+    pub source: ::prost::alloc::string::String,
+    /// as people see it
+    #[prost(string, tag = "2")]
+    pub name: ::prost::alloc::string::String,
+    /// on the network; else a camera or capture stick of this computer
+    #[prost(bool, tag = "3")]
+    pub ndi: bool,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CameraState {
+    #[prost(string, tag = "1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(uint32, tag = "2")]
+    pub width: u32,
+    #[prost(uint32, tag = "3")]
+    pub height: u32,
+    #[prost(double, tag = "4")]
+    pub fps: f64,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct UpdateSettings {
@@ -2123,7 +2181,7 @@ pub struct LookList {
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct BackgroundChoice {
-    /// "latar:<id>"
+    /// "latar:<id>"; since 1.88 also "camera:<id>", without a recipe
     #[prost(string, tag = "1")]
     pub path: ::prost::alloc::string::String,
     #[prost(string, tag = "2")]
@@ -5782,6 +5840,8 @@ pub enum CheckKind {
     MusicDownloading = 14,
     /// 1.76. a YouTube song did not download; the booth tries again (text: its title, else its link)
     MusicFailed = 15,
+    /// 1.88. a camera behind the lyrics sends no picture (text: its background path)
+    CameraSilent = 16,
 }
 impl CheckKind {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -5806,6 +5866,7 @@ impl CheckKind {
             Self::LyricsUnchecked => "CHECK_KIND_LYRICS_UNCHECKED",
             Self::MusicDownloading => "CHECK_KIND_MUSIC_DOWNLOADING",
             Self::MusicFailed => "CHECK_KIND_MUSIC_FAILED",
+            Self::CameraSilent => "CHECK_KIND_CAMERA_SILENT",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -5827,6 +5888,7 @@ impl CheckKind {
             "CHECK_KIND_LYRICS_UNCHECKED" => Some(Self::LyricsUnchecked),
             "CHECK_KIND_MUSIC_DOWNLOADING" => Some(Self::MusicDownloading),
             "CHECK_KIND_MUSIC_FAILED" => Some(Self::MusicFailed),
+            "CHECK_KIND_CAMERA_SILENT" => Some(Self::CameraSilent),
             _ => None,
         }
     }
@@ -7009,6 +7071,8 @@ pub enum HealthCheck {
     DisplayUnavailable = 25,
     /// 1.56. Percent of frames OBS could not render in time
     ObsRenderLag = 26,
+    /// 1.88. subject: cameras that a screen or preview waits for, without a picture
+    Camera = 27,
 }
 impl HealthCheck {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -7044,6 +7108,7 @@ impl HealthCheck {
             Self::RenderStalled => "HEALTH_CHECK_RENDER_STALLED",
             Self::DisplayUnavailable => "HEALTH_CHECK_DISPLAY_UNAVAILABLE",
             Self::ObsRenderLag => "HEALTH_CHECK_OBS_RENDER_LAG",
+            Self::Camera => "HEALTH_CHECK_CAMERA",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -7076,6 +7141,7 @@ impl HealthCheck {
             "HEALTH_CHECK_RENDER_STALLED" => Some(Self::RenderStalled),
             "HEALTH_CHECK_DISPLAY_UNAVAILABLE" => Some(Self::DisplayUnavailable),
             "HEALTH_CHECK_OBS_RENDER_LAG" => Some(Self::ObsRenderLag),
+            "HEALTH_CHECK_CAMERA" => Some(Self::Camera),
             _ => None,
         }
     }
@@ -11831,6 +11897,496 @@ impl<'de> serde::Deserialize<'de> for BoothHealth {
         deserializer.deserialize_struct("mypresenter.api.v1.BoothHealth", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for Camera {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.id.is_empty() {
+            len += 1;
+        }
+        if !self.name.is_empty() {
+            len += 1;
+        }
+        if !self.source.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("mypresenter.api.v1.Camera", len)?;
+        if !self.id.is_empty() {
+            struct_ser.serialize_field("id", &self.id)?;
+        }
+        if !self.name.is_empty() {
+            struct_ser.serialize_field("name", &self.name)?;
+        }
+        if !self.source.is_empty() {
+            struct_ser.serialize_field("source", &self.source)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for Camera {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "id",
+            "name",
+            "source",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Id,
+            Name,
+            Source,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl serde::de::Visitor<'_> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "id" => Ok(GeneratedField::Id),
+                            "name" => Ok(GeneratedField::Name),
+                            "source" => Ok(GeneratedField::Source),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = Camera;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct mypresenter.api.v1.Camera")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<Camera, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut id__ = None;
+                let mut name__ = None;
+                let mut source__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Id => {
+                            if id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("id"));
+                            }
+                            id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Name => {
+                            if name__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("name"));
+                            }
+                            name__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Source => {
+                            if source__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("source"));
+                            }
+                            source__ = Some(map_.next_value()?);
+                        }
+                    }
+                }
+                Ok(Camera {
+                    id: id__.unwrap_or_default(),
+                    name: name__.unwrap_or_default(),
+                    source: source__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("mypresenter.api.v1.Camera", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for CameraList {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.found.is_empty() {
+            len += 1;
+        }
+        if self.ndi_available {
+            len += 1;
+        }
+        if !self.states.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("mypresenter.api.v1.CameraList", len)?;
+        if !self.found.is_empty() {
+            struct_ser.serialize_field("found", &self.found)?;
+        }
+        if self.ndi_available {
+            struct_ser.serialize_field("ndiAvailable", &self.ndi_available)?;
+        }
+        if !self.states.is_empty() {
+            struct_ser.serialize_field("states", &self.states)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for CameraList {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "found",
+            "ndi_available",
+            "ndiAvailable",
+            "states",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Found,
+            NdiAvailable,
+            States,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl serde::de::Visitor<'_> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "found" => Ok(GeneratedField::Found),
+                            "ndiAvailable" | "ndi_available" => Ok(GeneratedField::NdiAvailable),
+                            "states" => Ok(GeneratedField::States),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = CameraList;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct mypresenter.api.v1.CameraList")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<CameraList, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut found__ = None;
+                let mut ndi_available__ = None;
+                let mut states__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Found => {
+                            if found__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("found"));
+                            }
+                            found__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::NdiAvailable => {
+                            if ndi_available__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("ndiAvailable"));
+                            }
+                            ndi_available__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::States => {
+                            if states__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("states"));
+                            }
+                            states__ = Some(map_.next_value()?);
+                        }
+                    }
+                }
+                Ok(CameraList {
+                    found: found__.unwrap_or_default(),
+                    ndi_available: ndi_available__.unwrap_or_default(),
+                    states: states__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("mypresenter.api.v1.CameraList", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for CameraSettings {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.list.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("mypresenter.api.v1.CameraSettings", len)?;
+        if !self.list.is_empty() {
+            struct_ser.serialize_field("list", &self.list)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for CameraSettings {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "list",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            List,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl serde::de::Visitor<'_> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "list" => Ok(GeneratedField::List),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = CameraSettings;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct mypresenter.api.v1.CameraSettings")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<CameraSettings, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut list__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::List => {
+                            if list__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("list"));
+                            }
+                            list__ = Some(map_.next_value()?);
+                        }
+                    }
+                }
+                Ok(CameraSettings {
+                    list: list__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("mypresenter.api.v1.CameraSettings", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for CameraState {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.id.is_empty() {
+            len += 1;
+        }
+        if self.width != 0 {
+            len += 1;
+        }
+        if self.height != 0 {
+            len += 1;
+        }
+        if self.fps != 0. {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("mypresenter.api.v1.CameraState", len)?;
+        if !self.id.is_empty() {
+            struct_ser.serialize_field("id", &self.id)?;
+        }
+        if self.width != 0 {
+            struct_ser.serialize_field("width", &self.width)?;
+        }
+        if self.height != 0 {
+            struct_ser.serialize_field("height", &self.height)?;
+        }
+        if self.fps != 0. {
+            struct_ser.serialize_field("fps", &self.fps)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for CameraState {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "id",
+            "width",
+            "height",
+            "fps",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Id,
+            Width,
+            Height,
+            Fps,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl serde::de::Visitor<'_> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "id" => Ok(GeneratedField::Id),
+                            "width" => Ok(GeneratedField::Width),
+                            "height" => Ok(GeneratedField::Height),
+                            "fps" => Ok(GeneratedField::Fps),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = CameraState;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct mypresenter.api.v1.CameraState")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<CameraState, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut id__ = None;
+                let mut width__ = None;
+                let mut height__ = None;
+                let mut fps__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Id => {
+                            if id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("id"));
+                            }
+                            id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Width => {
+                            if width__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("width"));
+                            }
+                            width__ =
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::Height => {
+                            if height__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("height"));
+                            }
+                            height__ =
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::Fps => {
+                            if fps__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("fps"));
+                            }
+                            fps__ =
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                    }
+                }
+                Ok(CameraState {
+                    id: id__.unwrap_or_default(),
+                    width: width__.unwrap_or_default(),
+                    height: height__.unwrap_or_default(),
+                    fps: fps__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("mypresenter.api.v1.CameraState", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for CanvaMediaPage {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -12883,6 +13439,7 @@ impl serde::Serialize for CheckKind {
             Self::LyricsUnchecked => "CHECK_KIND_LYRICS_UNCHECKED",
             Self::MusicDownloading => "CHECK_KIND_MUSIC_DOWNLOADING",
             Self::MusicFailed => "CHECK_KIND_MUSIC_FAILED",
+            Self::CameraSilent => "CHECK_KIND_CAMERA_SILENT",
         };
         serializer.serialize_str(variant)
     }
@@ -12910,6 +13467,7 @@ impl<'de> serde::Deserialize<'de> for CheckKind {
             "CHECK_KIND_LYRICS_UNCHECKED",
             "CHECK_KIND_MUSIC_DOWNLOADING",
             "CHECK_KIND_MUSIC_FAILED",
+            "CHECK_KIND_CAMERA_SILENT",
         ];
 
         struct GeneratedVisitor;
@@ -12966,6 +13524,7 @@ impl<'de> serde::Deserialize<'de> for CheckKind {
                     "CHECK_KIND_LYRICS_UNCHECKED" => Ok(CheckKind::LyricsUnchecked),
                     "CHECK_KIND_MUSIC_DOWNLOADING" => Ok(CheckKind::MusicDownloading),
                     "CHECK_KIND_MUSIC_FAILED" => Ok(CheckKind::MusicFailed),
+                    "CHECK_KIND_CAMERA_SILENT" => Ok(CheckKind::CameraSilent),
                     _ => Err(serde::de::Error::unknown_variant(value, FIELDS)),
                 }
             }
@@ -21141,6 +21700,131 @@ impl<'de> serde::Deserialize<'de> for FontSamples {
         deserializer.deserialize_struct("mypresenter.api.v1.FontSamples", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for FoundCamera {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.source.is_empty() {
+            len += 1;
+        }
+        if !self.name.is_empty() {
+            len += 1;
+        }
+        if self.ndi {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("mypresenter.api.v1.FoundCamera", len)?;
+        if !self.source.is_empty() {
+            struct_ser.serialize_field("source", &self.source)?;
+        }
+        if !self.name.is_empty() {
+            struct_ser.serialize_field("name", &self.name)?;
+        }
+        if self.ndi {
+            struct_ser.serialize_field("ndi", &self.ndi)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for FoundCamera {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "source",
+            "name",
+            "ndi",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Source,
+            Name,
+            Ndi,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl serde::de::Visitor<'_> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "source" => Ok(GeneratedField::Source),
+                            "name" => Ok(GeneratedField::Name),
+                            "ndi" => Ok(GeneratedField::Ndi),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = FoundCamera;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct mypresenter.api.v1.FoundCamera")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<FoundCamera, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut source__ = None;
+                let mut name__ = None;
+                let mut ndi__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Source => {
+                            if source__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("source"));
+                            }
+                            source__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Name => {
+                            if name__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("name"));
+                            }
+                            name__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Ndi => {
+                            if ndi__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("ndi"));
+                            }
+                            ndi__ = Some(map_.next_value()?);
+                        }
+                    }
+                }
+                Ok(FoundCamera {
+                    source: source__.unwrap_or_default(),
+                    name: name__.unwrap_or_default(),
+                    ndi: ndi__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("mypresenter.api.v1.FoundCamera", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for GetDeckPage {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -22376,6 +23060,7 @@ impl serde::Serialize for HealthCheck {
             Self::RenderStalled => "HEALTH_CHECK_RENDER_STALLED",
             Self::DisplayUnavailable => "HEALTH_CHECK_DISPLAY_UNAVAILABLE",
             Self::ObsRenderLag => "HEALTH_CHECK_OBS_RENDER_LAG",
+            Self::Camera => "HEALTH_CHECK_CAMERA",
         };
         serializer.serialize_str(variant)
     }
@@ -22414,6 +23099,7 @@ impl<'de> serde::Deserialize<'de> for HealthCheck {
             "HEALTH_CHECK_RENDER_STALLED",
             "HEALTH_CHECK_DISPLAY_UNAVAILABLE",
             "HEALTH_CHECK_OBS_RENDER_LAG",
+            "HEALTH_CHECK_CAMERA",
         ];
 
         struct GeneratedVisitor;
@@ -22481,6 +23167,7 @@ impl<'de> serde::Deserialize<'de> for HealthCheck {
                     "HEALTH_CHECK_RENDER_STALLED" => Ok(HealthCheck::RenderStalled),
                     "HEALTH_CHECK_DISPLAY_UNAVAILABLE" => Ok(HealthCheck::DisplayUnavailable),
                     "HEALTH_CHECK_OBS_RENDER_LAG" => Ok(HealthCheck::ObsRenderLag),
+                    "HEALTH_CHECK_CAMERA" => Ok(HealthCheck::Camera),
                     _ => Err(serde::de::Error::unknown_variant(value, FIELDS)),
                 }
             }
@@ -42095,6 +42782,9 @@ impl serde::Serialize for Request {
                 request::Body::ImportBible(v) => {
                     struct_ser.serialize_field("importBible", v)?;
                 }
+                request::Body::FindCameras(v) => {
+                    struct_ser.serialize_field("findCameras", v)?;
+                }
             }
         }
         struct_ser.end()
@@ -42242,6 +42932,8 @@ impl<'de> serde::Deserialize<'de> for Request {
             "importSongs",
             "import_bible",
             "importBible",
+            "find_cameras",
+            "findCameras",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -42315,6 +43007,7 @@ impl<'de> serde::Deserialize<'de> for Request {
             RenderBackground,
             ImportSongs,
             ImportBible,
+            FindCameras,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -42405,6 +43098,7 @@ impl<'de> serde::Deserialize<'de> for Request {
                             "renderBackground" | "render_background" => Ok(GeneratedField::RenderBackground),
                             "importSongs" | "import_songs" => Ok(GeneratedField::ImportSongs),
                             "importBible" | "import_bible" => Ok(GeneratedField::ImportBible),
+                            "findCameras" | "find_cameras" => Ok(GeneratedField::FindCameras),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -42911,6 +43605,13 @@ impl<'de> serde::Deserialize<'de> for Request {
                             body__ = map_.next_value::<::std::option::Option<_>>()?.map(request::Body::ImportBible)
 ;
                         }
+                        GeneratedField::FindCameras => {
+                            if body__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("findCameras"));
+                            }
+                            body__ = map_.next_value::<::std::option::Option<_>>()?.map(request::Body::FindCameras)
+;
+                        }
                     }
                 }
                 Ok(Request {
@@ -43046,6 +43747,9 @@ impl serde::Serialize for Response {
                 response::Result::BackgroundPicture(v) => {
                     struct_ser.serialize_field("backgroundPicture", v)?;
                 }
+                response::Result::Cameras(v) => {
+                    struct_ser.serialize_field("cameras", v)?;
+                }
             }
         }
         struct_ser.end()
@@ -43113,6 +43817,7 @@ impl<'de> serde::Deserialize<'de> for Response {
             "fontSamples",
             "background_picture",
             "backgroundPicture",
+            "cameras",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -43152,6 +43857,7 @@ impl<'de> serde::Deserialize<'de> for Response {
             MusicLink,
             FontSamples,
             BackgroundPicture,
+            Cameras,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -43208,6 +43914,7 @@ impl<'de> serde::Deserialize<'de> for Response {
                             "musicLink" | "music_link" => Ok(GeneratedField::MusicLink),
                             "fontSamples" | "font_samples" => Ok(GeneratedField::FontSamples),
                             "backgroundPicture" | "background_picture" => Ok(GeneratedField::BackgroundPicture),
+                            "cameras" => Ok(GeneratedField::Cameras),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -43475,6 +44182,13 @@ impl<'de> serde::Deserialize<'de> for Response {
                                 return Err(serde::de::Error::duplicate_field("backgroundPicture"));
                             }
                             result__ = map_.next_value::<::std::option::Option<_>>()?.map(response::Result::BackgroundPicture)
+;
+                        }
+                        GeneratedField::Cameras => {
+                            if result__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("cameras"));
+                            }
+                            result__ = map_.next_value::<::std::option::Option<_>>()?.map(response::Result::Cameras)
 ;
                         }
                     }
@@ -49110,6 +49824,9 @@ impl serde::Serialize for Settings {
         if self.standby_picture.is_some() {
             len += 1;
         }
+        if self.cameras.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("mypresenter.api.v1.Settings", len)?;
         if let Some(v) = self.api.as_ref() {
             struct_ser.serialize_field("api", v)?;
@@ -49147,6 +49864,9 @@ impl serde::Serialize for Settings {
         if let Some(v) = self.standby_picture.as_ref() {
             struct_ser.serialize_field("standbyPicture", v)?;
         }
+        if let Some(v) = self.cameras.as_ref() {
+            struct_ser.serialize_field("cameras", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -49173,6 +49893,7 @@ impl<'de> serde::Deserialize<'de> for Settings {
             "studio",
             "standby_picture",
             "standbyPicture",
+            "cameras",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -49189,6 +49910,7 @@ impl<'de> serde::Deserialize<'de> for Settings {
             StartAtSignIn,
             Studio,
             StandbyPicture,
+            Cameras,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -49222,6 +49944,7 @@ impl<'de> serde::Deserialize<'de> for Settings {
                             "startAtSignIn" | "start_at_sign_in" => Ok(GeneratedField::StartAtSignIn),
                             "studio" => Ok(GeneratedField::Studio),
                             "standbyPicture" | "standby_picture" => Ok(GeneratedField::StandbyPicture),
+                            "cameras" => Ok(GeneratedField::Cameras),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -49253,6 +49976,7 @@ impl<'de> serde::Deserialize<'de> for Settings {
                 let mut start_at_sign_in__ = None;
                 let mut studio__ = None;
                 let mut standby_picture__ = None;
+                let mut cameras__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Api => {
@@ -49327,6 +50051,12 @@ impl<'de> serde::Deserialize<'de> for Settings {
                             }
                             standby_picture__ = map_.next_value()?;
                         }
+                        GeneratedField::Cameras => {
+                            if cameras__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("cameras"));
+                            }
+                            cameras__ = map_.next_value()?;
+                        }
                     }
                 }
                 Ok(Settings {
@@ -49342,6 +50072,7 @@ impl<'de> serde::Deserialize<'de> for Settings {
                     start_at_sign_in: start_at_sign_in__.unwrap_or_default(),
                     studio: studio__,
                     standby_picture: standby_picture__,
+                    cameras: cameras__,
                 })
             }
         }

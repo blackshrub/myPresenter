@@ -284,6 +284,8 @@ class CheckKind extends $pb.ProtobufEnum {
       CheckKind._(14, _omitEnumNames ? '' : 'CHECK_KIND_MUSIC_DOWNLOADING');
   static const CheckKind CHECK_KIND_MUSIC_FAILED =
       CheckKind._(15, _omitEnumNames ? '' : 'CHECK_KIND_MUSIC_FAILED');
+  static const CheckKind CHECK_KIND_CAMERA_SILENT =
+      CheckKind._(16, _omitEnumNames ? '' : 'CHECK_KIND_CAMERA_SILENT');
 
   static const $core.List<CheckKind> values = <CheckKind>[
     CHECK_KIND_UNSPECIFIED,
@@ -302,10 +304,11 @@ class CheckKind extends $pb.ProtobufEnum {
     CHECK_KIND_LYRICS_UNCHECKED,
     CHECK_KIND_MUSIC_DOWNLOADING,
     CHECK_KIND_MUSIC_FAILED,
+    CHECK_KIND_CAMERA_SILENT,
   ];
 
   static final $core.List<CheckKind?> _byValue =
-      $pb.ProtobufEnum.$_initByValueList(values, 15);
+      $pb.ProtobufEnum.$_initByValueList(values, 16);
   static CheckKind? valueOf($core.int value) =>
       value < 0 || value >= _byValue.length ? null : _byValue[value];
 
@@ -1236,6 +1239,8 @@ class HealthCheck extends $pb.ProtobufEnum {
       25, _omitEnumNames ? '' : 'HEALTH_CHECK_DISPLAY_UNAVAILABLE');
   static const HealthCheck HEALTH_CHECK_OBS_RENDER_LAG =
       HealthCheck._(26, _omitEnumNames ? '' : 'HEALTH_CHECK_OBS_RENDER_LAG');
+  static const HealthCheck HEALTH_CHECK_CAMERA =
+      HealthCheck._(27, _omitEnumNames ? '' : 'HEALTH_CHECK_CAMERA');
 
   static const $core.List<HealthCheck> values = <HealthCheck>[
     HEALTH_CHECK_UNSPECIFIED,
@@ -1265,10 +1270,11 @@ class HealthCheck extends $pb.ProtobufEnum {
     HEALTH_CHECK_RENDER_STALLED,
     HEALTH_CHECK_DISPLAY_UNAVAILABLE,
     HEALTH_CHECK_OBS_RENDER_LAG,
+    HEALTH_CHECK_CAMERA,
   ];
 
   static final $core.List<HealthCheck?> _byValue =
-      $pb.ProtobufEnum.$_initByValueList(values, 26);
+      $pb.ProtobufEnum.$_initByValueList(values, 27);
   static HealthCheck? valueOf($core.int value) =>
       value < 0 || value >= _byValue.length ? null : _byValue[value];
 

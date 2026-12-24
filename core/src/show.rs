@@ -3058,6 +3058,8 @@ pub struct Cache {
     shown_background: HashMap<String, Fill>,
     /// Backgrounds made of layers that a screen shows or shows next, with when each was last asked for.
     made: HashMap<String, (MediaId, Arc<background::Recipe>, f64)>,
+    /// Since when a camera behind the lyrics is asked for a picture, and when it was last asked.
+    cameras: HashMap<String, (std::time::Instant, std::time::Instant)>,
     /// The last take each screen has shown with its pictures. A new design or a file that opens
     /// again then never brings an older slide back.
     shown_take: HashMap<String, u64>,
@@ -3628,6 +3630,16 @@ impl Cache {
             *asked = now;
             return Some(*id).filter(|id| r.made_ready(*id));
         }
+        if crate::cameras::is_camera(path) {
+            let key = format!("bg:{path}");
+            let camera = self.videos.want(&key, path, fps, Default::default(), r).filter(|id| r.video_ready(*id));
+            let now = std::time::Instant::now();
+            let (since, asked) = self.cameras.entry(path.to_owned()).or_insert((now, now));
+            // A camera that shows, or that comes on air again, may take its time for the next first picture.
+            if camera.is_some() || now - *asked > std::time::Duration::from_secs(1) { *since = now; }
+            *asked = now;
+            return camera;
+        }
         if crate::videos::is_video(path) {
             let clip = renderer::video::Clip {
                 start_ms: self.draft_background_ms.unwrap_or_default(),
@@ -3648,6 +3660,9 @@ impl Cache {
     fn background_pending(&self, path: &str, r: &Renderer) -> bool {
         if path.starts_with(background::PATH) {
             self.made.get(path).is_some_and(|m| !r.made_ready(m.0))
+        } else if crate::cameras::is_camera(path) {
+            let key = format!("bg:{path}");
+            !self.camera_missing(path) && !self.videos.id(&key).is_some_and(|id| r.video_ready(id))
         } else if crate::videos::is_video(path) {
             self.videos.opening(&format!("bg:{path}"))
         } else {
@@ -3655,9 +3670,17 @@ impl Cache {
         }
     }
 
+    /// A camera that is not in the settings, or that has not sent its first picture in time.
+    fn camera_missing(&self, path: &str) -> bool {
+        self.videos.missing(&format!("bg:{path}"))
+            || self.cameras.get(path).is_some_and(|(since, _)| since.elapsed() >= crate::cameras::WAIT)
+    }
+
     fn background_missing(&self, path: &str, show: &Show) -> bool {
         if path.starts_with(background::PATH) {
             show.recipe(path).is_none()
+        } else if crate::cameras::is_camera(path) {
+            self.camera_missing(path)
         } else if crate::videos::is_video(path) {
             self.videos.missing(&format!("bg:{path}"))
         } else {

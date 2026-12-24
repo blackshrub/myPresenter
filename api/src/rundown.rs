@@ -248,6 +248,7 @@ pub fn segment_media_back(m: &pb::SegmentMedia) -> Result<m::SegmentMedia, pb::E
         || m.music_titles.iter().any(|(track, title)| !m.music_tracks.contains(track)
             || title.chars().count() > 300 || title.chars().any(char::is_control))
         || !m.background_path.is_empty() && !m::is_video(&m.background_path) && !m::is_picture(&m.background_path)
+            && !m::is_camera(&m.background_path)
             && !crate::convert::made(&crate::convert::renew(&m.background_path))
     {
         return Err(bad("Invalid segment duration or music."));
