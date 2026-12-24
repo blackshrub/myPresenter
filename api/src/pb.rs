@@ -1883,6 +1883,9 @@ pub struct OutputScreen {
     /// a stage screen's layout at start; empty: none
     #[prost(string, tag = "10")]
     pub stage_layout: ::prost::alloc::string::String,
+    /// a monitor output for a video switcher: lyrics on one colour, no background
+    #[prost(enumeration = "KeyColor", tag = "11")]
+    pub key: i32,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ApiSettings {
@@ -5824,6 +5827,35 @@ impl CheckKind {
             "CHECK_KIND_LYRICS_UNCHECKED" => Some(Self::LyricsUnchecked),
             "CHECK_KIND_MUSIC_DOWNLOADING" => Some(Self::MusicDownloading),
             "CHECK_KIND_MUSIC_FAILED" => Some(Self::MusicFailed),
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum KeyColor {
+    Off = 0,
+    Black = 1,
+    Green = 2,
+}
+impl KeyColor {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Off => "KEY_COLOR_OFF",
+            Self::Black => "KEY_COLOR_BLACK",
+            Self::Green => "KEY_COLOR_GREEN",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "KEY_COLOR_OFF" => Some(Self::Off),
+            "KEY_COLOR_BLACK" => Some(Self::Black),
+            "KEY_COLOR_GREEN" => Some(Self::Green),
             _ => None,
         }
     }
@@ -27323,6 +27355,80 @@ impl<'de> serde::Deserialize<'de> for ItemMove {
         deserializer.deserialize_struct("mypresenter.api.v1.ItemMove", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for KeyColor {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        let variant = match self {
+            Self::Off => "KEY_COLOR_OFF",
+            Self::Black => "KEY_COLOR_BLACK",
+            Self::Green => "KEY_COLOR_GREEN",
+        };
+        serializer.serialize_str(variant)
+    }
+}
+impl<'de> serde::Deserialize<'de> for KeyColor {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "KEY_COLOR_OFF",
+            "KEY_COLOR_BLACK",
+            "KEY_COLOR_GREEN",
+        ];
+
+        struct GeneratedVisitor;
+
+        impl serde::de::Visitor<'_> for GeneratedVisitor {
+            type Value = KeyColor;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                write!(formatter, "expected one of: {:?}", &FIELDS)
+            }
+
+            fn visit_i64<E>(self, v: i64) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                i32::try_from(v)
+                    .ok()
+                    .and_then(|x| x.try_into().ok())
+                    .ok_or_else(|| {
+                        serde::de::Error::invalid_value(serde::de::Unexpected::Signed(v), &self)
+                    })
+            }
+
+            fn visit_u64<E>(self, v: u64) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                i32::try_from(v)
+                    .ok()
+                    .and_then(|x| x.try_into().ok())
+                    .ok_or_else(|| {
+                        serde::de::Error::invalid_value(serde::de::Unexpected::Unsigned(v), &self)
+                    })
+            }
+
+            fn visit_str<E>(self, value: &str) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                match value {
+                    "KEY_COLOR_OFF" => Ok(KeyColor::Off),
+                    "KEY_COLOR_BLACK" => Ok(KeyColor::Black),
+                    "KEY_COLOR_GREEN" => Ok(KeyColor::Green),
+                    _ => Err(serde::de::Error::unknown_variant(value, FIELDS)),
+                }
+            }
+        }
+        deserializer.deserialize_any(GeneratedVisitor)
+    }
+}
 impl serde::Serialize for KindChoice {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -34895,6 +35001,9 @@ impl serde::Serialize for OutputScreen {
         if !self.stage_layout.is_empty() {
             len += 1;
         }
+        if self.key != 0 {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("mypresenter.api.v1.OutputScreen", len)?;
         if !self.id.is_empty() {
             struct_ser.serialize_field("id", &self.id)?;
@@ -34926,6 +35035,11 @@ impl serde::Serialize for OutputScreen {
         if !self.stage_layout.is_empty() {
             struct_ser.serialize_field("stageLayout", &self.stage_layout)?;
         }
+        if self.key != 0 {
+            let v = KeyColor::try_from(self.key)
+                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.key)))?;
+            struct_ser.serialize_field("key", &v)?;
+        }
         struct_ser.end()
     }
 }
@@ -34948,6 +35062,7 @@ impl<'de> serde::Deserialize<'de> for OutputScreen {
             "alpha",
             "stage_layout",
             "stageLayout",
+            "key",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -34962,6 +35077,7 @@ impl<'de> serde::Deserialize<'de> for OutputScreen {
             PremultipliedAlpha,
             Alpha,
             StageLayout,
+            Key,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -34993,6 +35109,7 @@ impl<'de> serde::Deserialize<'de> for OutputScreen {
                             "premultipliedAlpha" | "premultiplied_alpha" => Ok(GeneratedField::PremultipliedAlpha),
                             "alpha" => Ok(GeneratedField::Alpha),
                             "stageLayout" | "stage_layout" => Ok(GeneratedField::StageLayout),
+                            "key" => Ok(GeneratedField::Key),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -35022,6 +35139,7 @@ impl<'de> serde::Deserialize<'de> for OutputScreen {
                 let mut premultiplied_alpha__ = None;
                 let mut alpha__ = None;
                 let mut stage_layout__ = None;
+                let mut key__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Id => {
@@ -35090,6 +35208,12 @@ impl<'de> serde::Deserialize<'de> for OutputScreen {
                             }
                             stage_layout__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Key => {
+                            if key__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("key"));
+                            }
+                            key__ = Some(map_.next_value::<KeyColor>()? as i32);
+                        }
                     }
                 }
                 Ok(OutputScreen {
@@ -35103,6 +35227,7 @@ impl<'de> serde::Deserialize<'de> for OutputScreen {
                     premultiplied_alpha: premultiplied_alpha__.unwrap_or_default(),
                     alpha: alpha__.unwrap_or_default(),
                     stage_layout: stage_layout__.unwrap_or_default(),
+                    key: key__.unwrap_or_default(),
                 })
             }
         }

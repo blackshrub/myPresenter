@@ -1,5 +1,6 @@
 // Copies a finished output (linear, premultiplied) to a monitor's swapchain, scaled to its size.
-// The swapchain view is sRGB, so the hardware encodes; alpha is dropped (shown over black).
+// The swapchain view is sRGB, so the hardware encodes. It is blended over the colour that the pass
+// clears to: black, or the key colour for a video switcher.
 
 @group(0) @binding(0) var src: texture_2d<f32>;
 @group(0) @binding(1) var samp: sampler;
@@ -17,5 +18,5 @@ fn vs(@builtin(vertex_index) i: u32) -> V {
 
 @fragment
 fn fs(v: V) -> @location(0) vec4<f32> {
-    return vec4<f32>(textureSample(src, samp, v.uv).rgb, 1.0);
+    return textureSample(src, samp, v.uv);
 }

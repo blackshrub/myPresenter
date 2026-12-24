@@ -2867,6 +2867,7 @@ fn run() {
                 continue;
             };
             let resized = w.take_changed();
+            let behind = target.screen.key.map_or([0; 3], engine::model::KeyColor::rgb);
             let mut presented = false;
             if resized {
                 if let Some((width, height)) = w.size() {
@@ -2875,7 +2876,7 @@ fn run() {
             }
             // a new swapchain (resized, monitor back) needs the picture even if it did not change
             if w.size().is_some() && (target.dirty || resized) {
-                if r.present(d, &target.out) {
+                if r.present(d, &target.out, behind) {
                     presented = true;
                     #[cfg(target_os = "macos")]
                     if resized { w.reveal(); }
@@ -2886,7 +2887,7 @@ fn run() {
             }
             if let Some(held) = &mut win.held {
                 let still = target.drawn.is_some() || target.opacity == 0.0;
-                held.frame(&r, &target.out, w, t, core::hold::Frame { presented, still, settled, taken: changed || resized });
+                held.frame(&r, &target.out, w, t, core::hold::Frame { presented, still, settled, taken: changed || resized, behind });
             }
         }
         // NDI screens that changed: one GPU conversion pass and one wait for all of them (and the

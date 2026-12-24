@@ -420,6 +420,7 @@ fn screen(s: &pp7::ProPresenterScreen) -> Screen {
         fps: mode.refresh_rate,
         premultiplied_alpha: alpha == AlphaMode::Premultiplied,
         alpha: matches!(alpha, AlphaMode::Premultiplied | AlphaMode::Straight),
+        key: None,
         stage_layout: None,
     }
 }

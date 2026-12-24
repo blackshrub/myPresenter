@@ -8285,6 +8285,36 @@ abstract class S {
   /// **'Premultiplied'**
   String get scrAlphaPremultiplied;
 
+  /// No description provided for @scrKey.
+  ///
+  /// In en, this message translates to:
+  /// **'For a video switcher'**
+  String get scrKey;
+
+  /// No description provided for @scrKeyOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get scrKeyOff;
+
+  /// No description provided for @scrKeyBlack.
+  ///
+  /// In en, this message translates to:
+  /// **'Lyrics on black'**
+  String get scrKeyBlack;
+
+  /// No description provided for @scrKeyGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Lyrics on green'**
+  String get scrKeyGreen;
+
+  /// No description provided for @scrKeyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The switcher puts the camera in place of this colour. Backgrounds do not show on this output.'**
+  String get scrKeyHint;
+
   /// No description provided for @scrAddDisplay.
   ///
   /// In en, this message translates to:
@@ -19244,7 +19274,7 @@ abstract class S {
   /// No description provided for @songAlpha.
   ///
   /// In en, this message translates to:
-  /// **'{screen} is transparent. For an audience background, set Alpha to None in Outputs on the booth computer.'**
+  /// **'{screen} shows lyrics without a background. You can change this in Outputs on the booth computer.'**
   String songAlpha(String screen);
 
   /// No description provided for @songAlphaTip.

@@ -312,6 +312,28 @@ class CheckKind extends $pb.ProtobufEnum {
   const CheckKind._(super.value, super.name);
 }
 
+class KeyColor extends $pb.ProtobufEnum {
+  static const KeyColor KEY_COLOR_OFF =
+      KeyColor._(0, _omitEnumNames ? '' : 'KEY_COLOR_OFF');
+  static const KeyColor KEY_COLOR_BLACK =
+      KeyColor._(1, _omitEnumNames ? '' : 'KEY_COLOR_BLACK');
+  static const KeyColor KEY_COLOR_GREEN =
+      KeyColor._(2, _omitEnumNames ? '' : 'KEY_COLOR_GREEN');
+
+  static const $core.List<KeyColor> values = <KeyColor>[
+    KEY_COLOR_OFF,
+    KEY_COLOR_BLACK,
+    KEY_COLOR_GREEN,
+  ];
+
+  static final $core.List<KeyColor?> _byValue =
+      $pb.ProtobufEnum.$_initByValueList(values, 2);
+  static KeyColor? valueOf($core.int value) =>
+      value < 0 || value >= _byValue.length ? null : _byValue[value];
+
+  const KeyColor._(super.value, super.name);
+}
+
 class ErrorCode extends $pb.ProtobufEnum {
   static const ErrorCode ERROR_CODE_UNSPECIFIED =
       ErrorCode._(0, _omitEnumNames ? '' : 'ERROR_CODE_UNSPECIFIED');

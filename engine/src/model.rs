@@ -1281,6 +1281,24 @@ pub fn template_segment<'a>(template: Option<&'a Template>, id: &str) -> Option<
     template?.segments.iter().find(|s| s.id == id)
 }
 
+/// The colour that a video switcher takes away behind the lyrics.
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum KeyColor {
+    Black,
+    Green,
+}
+
+impl KeyColor {
+    /// sRGB. The green has no red or blue in it: a switcher keys that with its first setting.
+    pub fn rgb(self) -> [u8; 3] {
+        match self {
+            KeyColor::Black => [0, 0, 0],
+            KeyColor::Green => [0, 255, 0],
+        }
+    }
+}
+
 #[derive(Serialize, Deserialize, Debug, Clone, Default, PartialEq)]
 pub struct Screen {
     pub id: String,
@@ -1293,6 +1311,10 @@ pub struct Screen {
     pub fps: f64,
     pub premultiplied_alpha: bool,
     pub alpha: bool,
+    /// A monitor output that a video switcher keys: the lyrics stand on one colour, without a background.
+    /// `alpha` is on with it, so an older version shows the lyrics on black.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub key: Option<KeyColor>,
     /// For a stage screen: the layout it shows until a slide action changes it.
     #[serde(default)]
     pub stage_layout: Option<String>,
