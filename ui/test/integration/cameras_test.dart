@@ -2,7 +2,8 @@
 // background from the library, and the congregation screen shows it moving behind the lyrics. The core draws a
 // test picture in place of a camera ("device:lavfi:"), so no hardware is needed.
 // With MYPRESENTER_SHOT the window (1920 x 1032) is saved as <shot>-settings.png, -library.png and -live.png.
-// MYPRESENTER_CAMERA replaces the test picture by another lavfi graph.
+// MYPRESENTER_CAMERA replaces the test picture by another lavfi graph. The Mac release tests the packaged core, and
+// the FFmpeg that we ship cannot draw a test picture, so this test does not run there. Linux runs it in every check.
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -139,5 +140,5 @@ void main() {
     await shot('silent');
     await tester.tap(find.text('No picture from Choir'));
     await until('the page of the cameras', () => find.textContaining('Check the cable').evaluate().isNotEmpty);
-  }, skip: noCore != null, timeout: const Timeout(Duration(minutes: 2)));
+  }, skip: noCore != null || Platform.isMacOS, timeout: const Timeout(Duration(minutes: 2)));
 }

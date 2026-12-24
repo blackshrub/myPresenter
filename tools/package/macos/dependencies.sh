@@ -83,8 +83,8 @@ export PATH="$root/nasm-3.02:$PATH"
 build_ffmpeg() (
   local arch=$1 prefix=$2
   shift 2
-  # avfoundation: the cameras of a Mac. lavfi: a test picture in place of a camera, as on Windows.
-  local options=(--disable-indevs --enable-avfoundation --enable-indev=avfoundation --enable-indev=lavfi --disable-outdevs)
+  # Kept beside the result: a folder that was built with other options is built again.
+  local options=(--disable-indevs --enable-avfoundation --enable-indev=avfoundation --disable-outdevs)
   if [[ -s "$prefix/COPYING.LGPLv2.1" && "$(cat "$prefix/options" 2>/dev/null)" == "${options[*]}" ]] && lipo -verify_arch "$arch" "$prefix/lib/libavcodec.dylib"; then
     exit 0
   fi
