@@ -2121,7 +2121,9 @@ class _OutputDetailsState extends State<_OutputDetails> {
               if (showAlpha) const SizedBox(height: MpSpace.s1),
               FieldRow(label: s.scrKey, child: ChoiceMenu<KeyColor>(
                 label: s.scrKey, selected: o.key, values: [for (final k in KeyColor.values) (k, _keyName(s, k))],
-                onSelect: locked ? null : (v) => _edit((x) => x.key = v),
+                onSelect: locked ? null : (v) => _edit((x) => x
+                  ..key = v
+                  ..alpha = v != KeyColor.KEY_COLOR_OFF),
               )),
               if (o.key != KeyColor.KEY_COLOR_OFF) ...[const SizedBox(height: MpSpace.s0), Para(s.scrKeyHint, hint: true)],
             ],

@@ -614,7 +614,7 @@ impl Settings {
                     height: sc.height,
                     fps: sc.fps,
                     premultiplied_alpha: sc.premultiplied_alpha,
-                    alpha: if sc.output.trim().starts_with("display:") { key(sc).is_some() } else { sc.alpha },
+                    alpha: sc.alpha || key(sc).is_some(),
                     key: key(sc),
                     stage_layout: (!sc.stage_layout.trim().is_empty())
                         .then(|| sc.stage_layout.trim().to_owned()),
@@ -816,6 +816,10 @@ mod tests {
         let green = engine::model::KeyColor::Green;
         assert_eq!(screens.iter().map(|s| (s.key, s.alpha)).collect::<Vec<_>>(), [(Some(green), true), (None, false), (None, false)]);
         assert_eq!(super::output_screen(&screens[0]).key(), api::pb::KeyColor::Green);
+        // Saving another setting leaves a monitor that was transparent before as it is, so no output starts again.
+        let mut before = b.clone();
+        before.screens = vec![engine::model::Screen { key: None, alpha: true, ..screens[0].clone() }];
+        assert_eq!(before.from_pb(&before.to_pb(true)).unwrap().screens, before.screens);
         // the operator's choices and the automatic looks: kept when a client leaves them out,
         // checked when it sends them; finishing the setup clears first_run
         let mut asked = b.to_pb(true);
