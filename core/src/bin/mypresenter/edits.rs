@@ -14,7 +14,7 @@ pub(super) fn changes_library(command: &Command, plans: bool) -> bool {
         ImportProPresenter { .. } | RestoreBackup { .. } | EditPresentation(_)
         | EditPlanSong(_) | EditPlaylist(_) | RenameLook(_) | RenameStageLayout(_)
         | EditDisplayPreset(_) | EditLook(_) | EditStageLayout(_) | EditBackground(_) | DuplicateDisplayPreset(_)
-        | ApplyLyricFit(_) | Prepared(_) | ImportDeck(..) | AddSongs(_) => true,
+        | ApplyLyricFit(_) | Prepared(_) | ImportDeck(..) | AddSongs { .. } => true,
         _ => false,
     }
 }

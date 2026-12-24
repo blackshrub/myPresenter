@@ -4850,6 +4850,14 @@ const ImportReport$json = {
     {'1': 'skipped', '3': 2, '4': 1, '5': 13, '10': 'skipped'},
     {'1': 'already', '3': 3, '4': 1, '5': 13, '10': 'already'},
     {'1': 'unread', '3': 4, '4': 3, '5': 9, '10': 'unread'},
+    {
+      '1': 'sources',
+      '3': 5,
+      '4': 3,
+      '5': 11,
+      '6': '.mypresenter.api.v1.SongSource',
+      '10': 'sources'
+    },
   ],
 };
 
@@ -4857,7 +4865,22 @@ const ImportReport$json = {
 final $typed_data.Uint8List importReportDescriptor = $convert.base64Decode(
     'CgxJbXBvcnRSZXBvcnQSJAoNcHJlc2VudGF0aW9ucxgBIAEoDVINcHJlc2VudGF0aW9ucxIYCg'
     'dza2lwcGVkGAIgASgNUgdza2lwcGVkEhgKB2FscmVhZHkYAyABKA1SB2FscmVhZHkSFgoGdW5y'
-    'ZWFkGAQgAygJUgZ1bnJlYWQ=');
+    'ZWFkGAQgAygJUgZ1bnJlYWQSOAoHc291cmNlcxgFIAMoCzIeLm15cHJlc2VudGVyLmFwaS52MS'
+    '5Tb25nU291cmNlUgdzb3VyY2Vz');
+
+@$core.Deprecated('Use songSourceDescriptor instead')
+const SongSource$json = {
+  '1': 'SongSource',
+  '2': [
+    {'1': 'program', '3': 1, '4': 1, '5': 9, '10': 'program'},
+    {'1': 'path', '3': 2, '4': 1, '5': 9, '10': 'path'},
+  ],
+};
+
+/// Descriptor for `SongSource`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List songSourceDescriptor = $convert.base64Decode(
+    'CgpTb25nU291cmNlEhgKB3Byb2dyYW0YASABKAlSB3Byb2dyYW0SEgoEcGF0aBgCIAEoCVIEcG'
+    'F0aA==');
 
 @$core.Deprecated('Use importSongsDescriptor instead')
 const ImportSongs$json = {

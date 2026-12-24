@@ -802,7 +802,7 @@ If the audio device is not connected, the area says so. No sound plays until the
 '''),
   GuidePage('en', '08-bible', r'''# Put a Bible verse on the screen
 
-The Bible is in myPresenter. The available translations include TB, BIMK, NIV and ESV.
+The Bible is in myPresenter. The available translations include TB, BIMK, NIV and ESV. You can [add a translation](23-bring-songs.md) from a file.
 
 ## Find the passage
 
@@ -2473,7 +2473,7 @@ The gear opens **Settings**. The shortcut is Command and comma on Mac or Ctrl an
 - **General** has the language and the action for a click on a slide.
 - **Shortcuts** has the keys for **Live** and **Edit**.
 - **Appearance** changes the operator window. The screens stay the same.
-- **Import and backups** has the cloud backup controls.
+- **Import and backups** has the cloud backup controls and the [import of songs and Bibles](23-bring-songs.md).
 
 ## Update between services
 
@@ -2528,6 +2528,59 @@ The NDI source name shows below **Destination**. myPresenter uses the name “Br
 - If the edges of the letters are dark, change **Alpha** to **Premultiplied**.
 - If the sound plays two times, disable **Send audio over NDI** in **Settings**.
 - To move the lyrics to the bottom of the picture, change the layout for Broadcast in [the display preset](04-looks-and-stage.md).
+'''),
+  GuidePage('en', '23-bring-songs', r'''# Bring your songs and Bibles
+
+You can move the songs of another program to myPresenter. You usually do this only once.
+
+## Import songs
+
+myPresenter reads the songs of OpenLP, EasyWorship, FreeShow and OpenSong. It also reads OpenLyrics and ChordPro files.
+
+1. Open **Settings**.
+2. Select **Import and backups**.
+3. Select **Import songs**.
+4. Select a program below **Found on this computer**.
+
+If your program is not in the list, select **Choose files** or **Choose folder**.
+
+The booth saves a backup before it adds the first song. The screens do not change, also during a service. You can close the window while the import continues.
+
+The import skips a song that is already in the library. You can use it again without duplicates.
+
+The result shows the files that myPresenter could not read.
+
+An empty library shows the same import in **Songs**. The first start of the app shows it too.
+
+## Add a Bible translation
+
+You can add a translation that your church has permission to use. myPresenter reads OSIS, Zefania, OpenSong, USFM and JSON files.
+
+1. Open **Settings**.
+2. Select **Import and backups**.
+3. Select **Add translation**.
+4. Select **Choose file**.
+5. Check the **Name** and the **Short name**.
+6. Select **Add translation**.
+
+A USFM Bible has one file for each book. For that Bible, select **Choose folder**.
+
+The new translation is available in the [Bible search](08-bible.md) immediately.
+
+## Remove a translation
+
+1. Open **Settings**.
+2. Select **Import and backups**.
+3. Select **Remove translation** next to its name.
+4. Select **Remove translation** again.
+
+The verses in your rundowns stay.
+
+## Songs from ProPresenter
+
+**Import from ProPresenter** replaces the library. **Import songs** adds to it. If you use both, start with ProPresenter.
+
+See [Coming from ProPresenter](18-from-propresenter.md) for the differences.
 '''),
   GuidePage('id', '00-how-it-works', r'''# Cara myPresenter bekerja
 
@@ -3328,7 +3381,7 @@ Jika perangkat audio tidak tersambung, bagian ini menyebutnya. Suara tidak kelua
 '''),
   GuidePage('id', '08-bible', r'''# Menayangkan ayat Alkitab
 
-Alkitab sudah ada di myPresenter. Terjemahan yang tersedia antara lain TB, BIMK, NIV dan ESV.
+Alkitab sudah ada di myPresenter. Terjemahan yang tersedia antara lain TB, BIMK, NIV dan ESV. Anda bisa [menambahkan terjemahan](23-bring-songs.md) dari berkas.
 
 ## Mencari bacaan
 
@@ -4995,7 +5048,7 @@ Ikon roda gigi membuka **Pengaturan**. Pintasannya Command dan koma di Mac atau 
 - **Umum** memuat bahasa dan tindakan saat Anda mengeklik slide.
 - **Pintasan** memuat tombol untuk **Live** dan **Edit**.
 - **Tampilan** mengubah jendela operator. Tayangan tetap sama.
-- **Impor dan cadangan** memuat pengaturan cadangan cloud.
+- **Impor dan cadangan** memuat pengaturan cadangan cloud dan [impor lagu dan Alkitab](23-bring-songs.md).
 
 ## Memperbarui aplikasi di luar jam ibadah
 
@@ -5050,5 +5103,58 @@ Nama sumber NDI tampil di bawah **Tujuan**. myPresenter mengenali layar untuk si
 - Jika tepi huruf gelap, ubah **Alpha** ke **Premultiplied**.
 - Jika suara terdengar dua kali, matikan **Kirim audio melalui NDI** di **Pengaturan**.
 - Untuk memindahkan lirik ke bagian bawah gambar, ubah tata letak Broadcast di [preset tampilan](04-looks-and-stage.md).
+'''),
+  GuidePage('id', '23-bring-songs', r'''# Membawa lagu dan Alkitab Anda
+
+Anda bisa memindahkan lagu dari program lain ke myPresenter. Biasanya ini cukup dilakukan sekali.
+
+## Mengimpor lagu
+
+myPresenter membaca lagu dari OpenLP, EasyWorship, FreeShow dan OpenSong. Berkas OpenLyrics dan ChordPro juga bisa.
+
+1. Buka **Pengaturan**.
+2. Pilih **Impor dan cadangan**.
+3. Pilih **Impor lagu**.
+4. Pilih program di bawah **Ditemukan di komputer ini**.
+
+Jika program Anda tidak ada di daftar, pilih **Pilih berkas** atau **Pilih folder**.
+
+Booth menyimpan cadangan sebelum menambahkan lagu pertama. Layar tidak berubah, juga saat ibadah berlangsung. Anda boleh menutup jendelanya selama impor berjalan.
+
+Impor melewati lagu yang sudah ada di pustaka. Anda bisa mengulanginya tanpa membuat lagu ganda.
+
+Hasilnya menampilkan berkas yang tidak dapat dibaca myPresenter.
+
+Pustaka yang masih kosong menampilkan impor yang sama di **Lagu**. Impor ini juga muncul saat aplikasi pertama kali dibuka.
+
+## Menambahkan terjemahan Alkitab
+
+Anda bisa menambahkan terjemahan yang boleh dipakai gereja Anda. myPresenter membaca berkas OSIS, Zefania, OpenSong, USFM dan JSON.
+
+1. Buka **Pengaturan**.
+2. Pilih **Impor dan cadangan**.
+3. Pilih **Tambah terjemahan**.
+4. Pilih **Pilih berkas**.
+5. Periksa **Nama** dan **Singkatan**.
+6. Pilih **Tambah terjemahan**.
+
+Alkitab USFM terdiri dari satu berkas untuk setiap kitab. Untuk Alkitab itu, pilih **Pilih folder**.
+
+Terjemahan baru langsung tersedia di [pencarian Alkitab](08-bible.md).
+
+## Menghapus terjemahan
+
+1. Buka **Pengaturan**.
+2. Pilih **Impor dan cadangan**.
+3. Pilih **Hapus terjemahan** di samping namanya.
+4. Pilih **Hapus terjemahan** sekali lagi.
+
+Ayat di rundown Anda tetap ada.
+
+## Lagu dari ProPresenter
+
+**Impor dari ProPresenter** mengganti isi pustaka. **Impor lagu** menambah isinya. Jika Anda memakai keduanya, mulai dengan ProPresenter.
+
+Lihat [Pindah dari ProPresenter](18-from-propresenter.md) untuk perbedaannya.
 '''),
 ];

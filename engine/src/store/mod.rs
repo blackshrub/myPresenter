@@ -12,7 +12,7 @@ mod sqlite;
 
 pub use sqlite::SqliteStore;
 
-use crate::model::{Element, Library, PlaylistNode, Presentation, Rundown, Template};
+use crate::model::{Library, PlaylistNode, Presentation, Rundown, Template};
 
 /// A template or a rundown, as the store keeps them (one row each, in the `plan` table).
 pub enum Plan<'a> {

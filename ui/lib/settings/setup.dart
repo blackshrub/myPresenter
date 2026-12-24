@@ -21,6 +21,16 @@ class LibraryChange {
   bool get busy => count == null && error == null;
 }
 
+/// Songs from other programs, on their way into the library.
+class SongImport {
+  const SongImport(this.before, {this.report, this.error});
+  /// How many the library had. The booth adds the songs in parts, so the difference is the progress.
+  final int before;
+  final ImportReport? report;
+  final CoreError? error;
+  bool get busy => report == null && error == null;
+}
+
 /// This computer as the core reports it (GetSetup) and the requests that change it: Settings, the
 /// first run and Screens share one copy. Only clients on the core's own computer may change it.
 class SetupController {
@@ -313,6 +323,42 @@ class SetupController {
       libraryChange.value = inWizard ? null : LibraryChange(path, error: e);
       rethrow;
     }
+  }
+
+  /// Files of other programs are on the booth computer, so only its own app can import them.
+  bool get canImport => canConfigureDevices && core.protocolMinor >= 87;
+
+  /// The import goes on when its window closes, and the window shows it again.
+  final songImport = ValueNotifier<SongImport?>(null);
+
+  Future<List<SongSource>> songSources() async =>
+      (await core.request(Request(importSongs: ImportSongs()))).importReport.sources;
+
+  Future<void> importSongs(List<String> paths) async {
+    if (paths.isEmpty || songImport.value?.busy == true) return;
+    final before = show.lib.value.presentations.length;
+    songImport.value = SongImport(before);
+    try {
+      final r = await core.request(Request(importSongs: ImportSongs(paths: paths)), timeout: const Duration(minutes: 30));
+      songImport.value = SongImport(before, report: r.importReport);
+      unawaited(load()); // the backup that the booth made
+    } on CoreError catch (e) {
+      songImport.value = SongImport(before, error: e);
+    }
+  }
+
+  /// What a Bible file holds. Nothing is saved.
+  Future<BibleInfo> readBible(String path) async =>
+      (await core.request(Request(importBible: ImportBible(path: path)), timeout: const Duration(minutes: 2))).bibles.bibles.first;
+
+  Future<void> addBible(String path, BibleInfo info) async {
+    final r = await core.request(Request(importBible: ImportBible(path: path, info: info)), timeout: const Duration(minutes: 2));
+    show.haveBibles(r.bibles.bibles);
+  }
+
+  Future<void> removeBible(String abbreviation) async {
+    final r = await core.request(Request(importBible: ImportBible(remove: abbreviation)));
+    show.haveBibles(r.bibles.bibles);
   }
 
   /// Live and Edit share the initial fetch. Leave a failed fetch visible

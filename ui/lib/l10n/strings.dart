@@ -26314,6 +26314,354 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Open the source code on GitHub in the browser'**
   String get setSourceCode;
+
+  /// No description provided for @songImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import songs'**
+  String get songImport;
+
+  /// No description provided for @songImportTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Import songs. Opens a window to add songs from other programs. Nothing changes until you choose a source.'**
+  String get songImportTip;
+
+  /// No description provided for @songImportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds songs from OpenLP, EasyWorship, FreeShow, OpenSong, OpenLyrics and ChordPro. Songs that you already have are skipped.'**
+  String get songImportHint;
+
+  /// No description provided for @songImportLooking.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for songs on this computer…'**
+  String get songImportLooking;
+
+  /// No description provided for @songImportHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Found on this computer'**
+  String get songImportHere;
+
+  /// No description provided for @songImportFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from {name}'**
+  String songImportFrom(String name);
+
+  /// No description provided for @songImportFromTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from {name}. Adds its songs to the library. The booth saves a backup first, and the screens do not change.'**
+  String songImportFromTip(String name);
+
+  /// No description provided for @songImportElsewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'From another place'**
+  String get songImportElsewhere;
+
+  /// No description provided for @importFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose files'**
+  String get importFiles;
+
+  /// No description provided for @importFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose folder'**
+  String get importFolder;
+
+  /// No description provided for @songImportFilesTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose files. Opens the file window of this computer, then adds the songs in your files. The booth saves a backup first, and the screens do not change.'**
+  String get songImportFilesTip;
+
+  /// No description provided for @songImportFolderTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose folder. Opens the folder window of this computer, then adds all songs in that folder. The booth saves a backup first, and the screens do not change.'**
+  String get songImportFolderTip;
+
+  /// No description provided for @songImporting.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =0{Reading the songs…} =1{1 song added so far…} other{{n} songs added so far…}}'**
+  String songImporting(int n);
+
+  /// No description provided for @songImportCanClose.
+  ///
+  /// In en, this message translates to:
+  /// **'You can close this window. The import continues, and the screens do not change.'**
+  String get songImportCanClose;
+
+  /// No description provided for @songImportDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 song added to the library} other{{n} songs added to the library}}'**
+  String songImportDone(int n);
+
+  /// No description provided for @songImportNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'No songs found'**
+  String get songImportNothing;
+
+  /// No description provided for @songImportNothingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the file or folder where the other program keeps its songs.'**
+  String get songImportNothingHint;
+
+  /// No description provided for @songImportAll.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{You already have this song} other{You already have all {n} songs}}'**
+  String songImportAll(int n);
+
+  /// No description provided for @songImportAlready.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 song was already in the library.} other{{n} songs were already in the library.}}'**
+  String songImportAlready(int n);
+
+  /// No description provided for @songImportUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 file could not be read:} other{{n} files could not be read:}}'**
+  String songImportUnread(int n);
+
+  /// No description provided for @songImportBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'The library from before the import is a backup in Settings > Import and backups.'**
+  String get songImportBackup;
+
+  /// No description provided for @songImportMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Import more songs'**
+  String get songImportMore;
+
+  /// No description provided for @songImportMoreTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Import more songs. Shows the sources again. The songs you added stay in the library.'**
+  String get songImportMoreTip;
+
+  /// No description provided for @songImportStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'The import stopped. The songs added so far stay in the library. Import again to add the rest.'**
+  String get songImportStopped;
+
+  /// No description provided for @setProPresenterReplaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Import songs adds to your library. Import from ProPresenter replaces it.'**
+  String get setProPresenterReplaces;
+
+  /// No description provided for @bibles.
+  ///
+  /// In en, this message translates to:
+  /// **'Bible translations'**
+  String get bibles;
+
+  /// No description provided for @biblesBuiltIn.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 translation comes with this library: {names}} other{{n} translations come with this library: {names}}}'**
+  String biblesBuiltIn(int n, String names);
+
+  /// No description provided for @biblesNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No translation yet. Add one to show Bible verses.'**
+  String get biblesNone;
+
+  /// No description provided for @bibleAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add translation'**
+  String get bibleAdd;
+
+  /// No description provided for @bibleAddTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Add translation. Opens a window to add a Bible from a file. Nothing changes until you save.'**
+  String get bibleAddTip;
+
+  /// No description provided for @bibleAddHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Reads OSIS, Zefania, OpenSong, USFM and JSON files. For USFM, choose the folder with the books.'**
+  String get bibleAddHint;
+
+  /// No description provided for @bibleFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose file'**
+  String get bibleFile;
+
+  /// No description provided for @bibleFileTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose file. Opens the file window of this computer, then shows what the file contains. Nothing changes until you save.'**
+  String get bibleFileTip;
+
+  /// No description provided for @bibleFolderTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose folder. Opens the folder window of this computer, then shows which books the folder contains. Nothing changes until you save.'**
+  String get bibleFolderTip;
+
+  /// No description provided for @bibleReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the Bible…'**
+  String get bibleReading;
+
+  /// No description provided for @bibleSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving the Bible…'**
+  String get bibleSaving;
+
+  /// No description provided for @bibleName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get bibleName;
+
+  /// No description provided for @bibleShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Short name'**
+  String get bibleShort;
+
+  /// No description provided for @bibleShortHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 12 letters and numbers, for example TB2. It can show after the reference on the screens.'**
+  String get bibleShortHint;
+
+  /// No description provided for @bibleLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get bibleLanguage;
+
+  /// No description provided for @bibleOtherLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Other language'**
+  String get bibleOtherLanguage;
+
+  /// No description provided for @bibleCopyright.
+  ///
+  /// In en, this message translates to:
+  /// **'Copyright'**
+  String get bibleCopyright;
+
+  /// No description provided for @bibleBooks.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 book} other{{n} books}}'**
+  String bibleBooks(int n);
+
+  /// No description provided for @bibleSaveTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Add translation. Saves this Bible on the booth computer for your verses. The screens do not change.'**
+  String get bibleSaveTip;
+
+  /// No description provided for @bibleReplaces.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is already in your list. If you save, this file replaces it.'**
+  String bibleReplaces(String name);
+
+  /// No description provided for @bibleExists.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is the short name of a translation that comes with this library. Choose another short name.'**
+  String bibleExists(String name);
+
+  /// No description provided for @bibleUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'myPresenter cannot read a Bible from this. Choose an OSIS, Zefania, OpenSong, USFM or JSON file.'**
+  String get bibleUnreadable;
+
+  /// No description provided for @bibleNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The Bible is not saved. Try again.'**
+  String get bibleNotSaved;
+
+  /// No description provided for @bibleRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove translation'**
+  String get bibleRemove;
+
+  /// No description provided for @bibleRemoveTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}. Asks first, then deletes this translation from the booth computer. Verses in your rundowns stay.'**
+  String bibleRemoveTip(String name);
+
+  /// No description provided for @bibleRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}?'**
+  String bibleRemoveTitle(String name);
+
+  /// No description provided for @bibleRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Verses that are already in your rundowns stay. To use this translation again, add its file again.'**
+  String get bibleRemoveBody;
+
+  /// No description provided for @frLibSongs.
+  ///
+  /// In en, this message translates to:
+  /// **'Import songs from another program'**
+  String get frLibSongs;
+
+  /// No description provided for @frLibSongsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'From OpenLP, EasyWorship, FreeShow, OpenSong, OpenLyrics or ChordPro. You choose the songs in the last step.'**
+  String get frLibSongsBody;
+
+  /// No description provided for @frLibSongsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Found on this computer: {names}. You choose the songs in the last step.'**
+  String frLibSongsFound(String names);
+
+  /// No description provided for @setMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Move from another program'**
+  String get setMove;
+
+  /// No description provided for @findSongImport.
+  ///
+  /// In en, this message translates to:
+  /// **'import songs openlp easyworship freeshow opensong openlyrics chordpro migrate other program'**
+  String get findSongImport;
+
+  /// No description provided for @findBibleImport.
+  ///
+  /// In en, this message translates to:
+  /// **'import bible translation version osis zefania usfm verse'**
+  String get findBibleImport;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

@@ -44,7 +44,7 @@ pub enum Command {
     EditPresentation(pb::EditPresentation),
     EditPlanSong(pb::EditPresentation),
     /// New songs from other programs, added and saved in one step.
-    AddSongs(Vec<pb::Presentation>),
+    AddSongs { songs: Vec<pb::Presentation>, first: bool },
     EditPlaylist(pb::EditPlaylist),
     EditTemplate(pb::EditTemplate),
     EditRundown(pb::EditRundown),
@@ -296,7 +296,7 @@ impl Api {
                 let spelling = net.as_deref().map(|net| library::Spelling { net, bibles: &refs });
                 library.apply_presentation_if(e, spelling.as_ref(), preserves_live)
             }
-            Command::AddSongs(songs) => return Some(Ok((
+            Command::AddSongs { songs, .. } => return Some(Ok((
                 songs.iter().map(|song| library.add(convert::presentation_back(song))).collect(), pb::Done::default(),
             ))),
             Command::EditPlaylist(e) => library.apply_playlist(e),

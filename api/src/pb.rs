@@ -2045,7 +2045,7 @@ pub struct ImportProPresenter {
     #[prost(string, tag = "1")]
     pub folder: ::prost::alloc::string::String,
 }
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+#[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ImportReport {
     #[prost(uint32, tag = "1")]
     pub presentations: u32,
@@ -2058,11 +2058,23 @@ pub struct ImportReport {
     /// 1.87. The names of the first skipped files
     #[prost(string, repeated, tag = "4")]
     pub unread: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// 1.87. The answer to ImportSongs without paths
+    #[prost(message, repeated, tag = "5")]
+    pub sources: ::prost::alloc::vec::Vec<SongSource>,
+}
+/// Songs of another program on this computer.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SongSource {
+    /// its own name, for example OpenLP
+    #[prost(string, tag = "1")]
+    pub program: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub path: ::prost::alloc::string::String,
 }
 /// 1.87. Songs from OpenLyrics, OpenLP, OpenSong, ChordPro, EasyWorship and FreeShow, added to "Song" in one step.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ImportSongs {
-    /// files, or folders with their subfolders
+    /// files, or folders with their subfolders. None: only look which programs on this computer have songs
     #[prost(string, repeated, tag = "1")]
     pub paths: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
@@ -26295,6 +26307,9 @@ impl serde::Serialize for ImportReport {
         if !self.unread.is_empty() {
             len += 1;
         }
+        if !self.sources.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("mypresenter.api.v1.ImportReport", len)?;
         if self.presentations != 0 {
             struct_ser.serialize_field("presentations", &self.presentations)?;
@@ -26307,6 +26322,9 @@ impl serde::Serialize for ImportReport {
         }
         if !self.unread.is_empty() {
             struct_ser.serialize_field("unread", &self.unread)?;
+        }
+        if !self.sources.is_empty() {
+            struct_ser.serialize_field("sources", &self.sources)?;
         }
         struct_ser.end()
     }
@@ -26322,6 +26340,7 @@ impl<'de> serde::Deserialize<'de> for ImportReport {
             "skipped",
             "already",
             "unread",
+            "sources",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -26330,6 +26349,7 @@ impl<'de> serde::Deserialize<'de> for ImportReport {
             Skipped,
             Already,
             Unread,
+            Sources,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -26355,6 +26375,7 @@ impl<'de> serde::Deserialize<'de> for ImportReport {
                             "skipped" => Ok(GeneratedField::Skipped),
                             "already" => Ok(GeneratedField::Already),
                             "unread" => Ok(GeneratedField::Unread),
+                            "sources" => Ok(GeneratedField::Sources),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -26378,6 +26399,7 @@ impl<'de> serde::Deserialize<'de> for ImportReport {
                 let mut skipped__ = None;
                 let mut already__ = None;
                 let mut unread__ = None;
+                let mut sources__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Presentations => {
@@ -26410,6 +26432,12 @@ impl<'de> serde::Deserialize<'de> for ImportReport {
                             }
                             unread__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Sources => {
+                            if sources__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("sources"));
+                            }
+                            sources__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(ImportReport {
@@ -26417,6 +26445,7 @@ impl<'de> serde::Deserialize<'de> for ImportReport {
                     skipped: skipped__.unwrap_or_default(),
                     already: already__.unwrap_or_default(),
                     unread: unread__.unwrap_or_default(),
+                    sources: sources__.unwrap_or_default(),
                 })
             }
         }
@@ -53526,6 +53555,114 @@ impl<'de> serde::Deserialize<'de> for SongSectionIssue {
             }
         }
         deserializer.deserialize_struct("mypresenter.api.v1.SongSectionIssue", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for SongSource {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.program.is_empty() {
+            len += 1;
+        }
+        if !self.path.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("mypresenter.api.v1.SongSource", len)?;
+        if !self.program.is_empty() {
+            struct_ser.serialize_field("program", &self.program)?;
+        }
+        if !self.path.is_empty() {
+            struct_ser.serialize_field("path", &self.path)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for SongSource {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "program",
+            "path",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Program,
+            Path,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl serde::de::Visitor<'_> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "program" => Ok(GeneratedField::Program),
+                            "path" => Ok(GeneratedField::Path),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = SongSource;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct mypresenter.api.v1.SongSource")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<SongSource, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut program__ = None;
+                let mut path__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Program => {
+                            if program__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("program"));
+                            }
+                            program__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Path => {
+                            if path__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("path"));
+                            }
+                            path__ = Some(map_.next_value()?);
+                        }
+                    }
+                }
+                Ok(SongSource {
+                    program: program__.unwrap_or_default(),
+                    path: path__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("mypresenter.api.v1.SongSource", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for SourceText {

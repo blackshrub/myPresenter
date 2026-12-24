@@ -48,6 +48,30 @@ pub fn find(paths: &[PathBuf]) -> Vec<PathBuf> {
     out
 }
 
+/// The programs on this computer that have songs, with the place where they keep them. OpenLP has them in a
+/// folder that Windows hides, so nobody finds it alone.
+pub fn installed() -> Vec<(&'static str, PathBuf)> {
+    let folder = |name: &str| std::env::var_os(name).filter(|v| !v.is_empty()).map(PathBuf::from);
+    installed_in(folder("USERPROFILE").or_else(|| folder("HOME")), folder("APPDATA"), folder("PUBLIC"))
+}
+
+fn installed_in(home: Option<PathBuf>, app_data: Option<PathBuf>, public: Option<PathBuf>) -> Vec<(&'static str, PathBuf)> {
+    let mut places = Vec::new();
+    if let Some(data) = &app_data {
+        places.push(("OpenLP", data.join("openlp/data/songs/songs.sqlite")));
+    }
+    if let Some(public) = &public { places.push(("EasyWorship", public.join("Documents/Softouch/EasyWorship"))); }
+    for home in home.iter() {
+        places.push(("OpenLP", home.join("Library/Application Support/openlp/Data/songs/songs.sqlite")));
+        places.push(("OpenLP", home.join(".local/share/openlp/songs/songs.sqlite")));
+        for documents in ["Documents", "OneDrive/Documents"].map(|d| home.join(d)) {
+            places.push(("FreeShow", documents.join("FreeShow/Shows")));
+            places.push(("OpenSong", documents.join("OpenSong/Songs")));
+        }
+    }
+    places.into_iter().filter(|(_, path)| !find(std::slice::from_ref(path)).is_empty() && path.exists()).collect()
+}
+
 fn extension(path: &Path) -> String {
     path.extension().unwrap_or_default().to_string_lossy().to_lowercase()
 }
@@ -540,5 +564,28 @@ mod tests {
         assert_eq!(names(&song), ["Verse 1", "Verse 1 id", "Bridge"]);
         assert_eq!(sung(&song), "Verse 1, Bridge");
         assert_eq!(song.sections[2].slides, [["God is good"]]);
+    }
+
+    #[test]
+    fn songs_of_the_programs_on_this_computer_are_found() {
+        let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/songs");
+        let home = std::env::temp_dir().join(format!("mp-song-places-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&home);
+        let put = |from: &str, to: &str| {
+            let to = home.join(to);
+            std::fs::create_dir_all(to.parent().unwrap()).unwrap();
+            std::fs::copy(data.join(from), to).unwrap();
+        };
+        let look = || installed_in(Some(home.clone()), Some(home.join("AppData")), Some(home.join("Public")));
+        assert!(look().is_empty());
+        std::fs::create_dir_all(home.join("Documents/OpenSong/Songs")).unwrap();
+        assert!(look().is_empty(), "a program without songs");
+        put("songs.sqlite", "AppData/openlp/data/songs/songs.sqlite");
+        put("Amazing Grace.show", "OneDrive/Documents/FreeShow/Shows/Amazing Grace.show");
+        put("songs.sqlite", "Public/Documents/Softouch/EasyWorship/Default/v6.1/Databases/Data/Songs.db");
+        let found = look();
+        assert_eq!(found.iter().map(|(name, _)| *name).collect::<Vec<_>>(), ["OpenLP", "EasyWorship", "FreeShow"]);
+        assert!(found.iter().all(|(_, path)| path.exists()));
+        std::fs::remove_dir_all(&home).unwrap();
     }
 }

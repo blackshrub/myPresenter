@@ -43,6 +43,7 @@ import '../plan/materials.dart';
 import '../plan/file_sync.dart';
 import '../plan/import.dart';
 import '../settings/fields.dart' show ChoiceMenu, CommitField;
+import '../settings/import.dart' show openSongImport;
 import '../plan/plan.dart' hide isVideo;
 import '../plan/plan.dart' as media_path show isVideo;
 import '../settings/setup.dart';
@@ -5259,6 +5260,11 @@ class _LibraryTabState extends State<_LibraryTab> {
             large: first && canva && plan.core.protocolMinor >= 60, kind: createKind, onPressed: plan.openImport),
           _ => null,
         };
+        // A church moves its songs once, so a library with songs has no button for it (owner, 24 Dec 2026).
+        final fromPrograms = first && manage && category == 'Song' && widget.setup?.canImport == true && widget.view.canChange
+            ? MpButton(tooltip: s.songImportTip, label: s.songImport, icon: MpIcons.arrowDown, kind: ButtonKind.quiet,
+                onPressed: () => openSongImport(context, widget.setup!))
+            : null;
         final pasteList = widget.liveClose == null && !manage && songTarget == null && paste != null && category == 'Song'
             ? MpButton(tooltip: s.pasteSongListTip, label: s.setlistPaste, icon: MpIcons.list, kind: ButtonKind.quiet, expand: true,
                 onPressed: () => draft(AddTextKind.setlist))
@@ -5777,7 +5783,7 @@ class _LibraryTabState extends State<_LibraryTab> {
                     _sourceChoices(t, [create, ?fromCanva, ?fromDrive, ?fromImages, ?fromLaptop])
                   else
                     Wrap(alignment: WrapAlignment.center, spacing: MpSpace.s1, runSpacing: MpSpace.s1,
-                      children: [create, ?fromCanva, ?fromDrive, ?fromImages, ?fromLaptop, ?pasteList]),
+                      children: [create, ?fromPrograms, ?fromCanva, ?fromDrive, ?fromImages, ?fromLaptop, ?pasteList]),
                 ]),
               ))))
             else if (results.isEmpty)

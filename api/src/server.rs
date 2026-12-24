@@ -671,16 +671,22 @@ async fn propose_song(app: &App, mut request: pb::ProposeSong) -> Result<pb::res
 
 /// Songs from other programs. Their wording stays as it is, and long lines break where the screens need it.
 async fn import_songs(app: &App, paths: Vec<String>) -> Result<pb::response::Result, pb::Error> {
+    if paths.is_empty() {
+        let found = tokio::task::spawn_blocking(engine::import::songs::installed).await.unwrap_or_default();
+        let sources = found.into_iter().map(|(program, path)| pb::SongSource { program: program.into(), path: path.to_string_lossy().into_owned() });
+        return Ok(pb::response::Result::ImportReport(pb::ImportReport { sources: sources.collect(), ..Default::default() }));
+    }
     let (library, _) = app.hub.snapshot();
     let (songs, mut report) = tokio::task::spawn_blocking(move || crate::song::import(&library, &paths)).await
         .map_err(|_| error(ErrorCode::Rejected, "Could not read the songs."))?;
-    let mut fitted = Vec::with_capacity(songs.len());
-    // The core takes these once per frame: many at a time, or a large collection waits on frames.
-    for part in songs.chunks(64) {
+    // The library is backed up before the first part. Each part goes to the core at once: a large collection
+    // shows its progress, and a video on the screens keeps moving.
+    for (at, part) in songs.chunks(48).enumerate() {
         let waiting: Vec<_> = part.iter().map(|song| {
             let (app, song) = (app.clone(), song.clone());
             tokio::spawn(async move { to_core_within(&app, Command::ReflowSong(song), CHECK_TIMEOUT).await })
         }).collect();
+        let mut fitted = Vec::with_capacity(part.len());
         for (song, answer) in part.iter().zip(waiting) {
             let done = match answer.await {
                 Ok(Ok(pb::response::Result::SongProposal(s))) => s.presentation,
@@ -688,9 +694,9 @@ async fn import_songs(app: &App, paths: Vec<String>) -> Result<pb::response::Res
             };
             fitted.extend(done.or_else(|| song.presentation.clone()));
         }
+        report.presentations += fitted.len() as u32;
+        to_core_within(app, Command::AddSongs { songs: fitted, first: at == 0 }, PROPRESENTER_TIMEOUT).await?;
     }
-    report.presentations = fitted.len() as u32;
-    if !fitted.is_empty() { to_core_within(app, Command::AddSongs(fitted), PROPRESENTER_TIMEOUT).await?; }
     Ok(pb::response::Result::ImportReport(report))
 }
 
