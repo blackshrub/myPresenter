@@ -102,7 +102,7 @@ Give a speaker a code of four characters or a QR. It opens in the browser of the
 
 A guest who brings a laptop can show it on your screens too, from Chrome or Edge, with a code and no cable.
 
-**[See all 296 features](docs/FEATURES.md)**
+**[See all 296 features with pictures](https://mypresenter.gkbj.org/features/)**, or read [the plain list](docs/FEATURES.md).
 
 ## Download
 
