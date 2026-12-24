@@ -110,6 +110,12 @@ pub fn parse(rtf: &[u8]) -> Rtf {
                         _ if top.dest != Dest::Text => {}
                         "par" | "line" => emit('\n', top, &mut out, &mut first_run),
                         "tab" => emit('\t', top, &mut out, &mut first_run),
+                        "lquote" => emit('\u{2018}', top, &mut out, &mut first_run),
+                        "rquote" => emit('\u{2019}', top, &mut out, &mut first_run),
+                        "ldblquote" => emit('\u{201c}', top, &mut out, &mut first_run),
+                        "rdblquote" => emit('\u{201d}', top, &mut out, &mut first_run),
+                        "endash" => emit('\u{2013}', top, &mut out, &mut first_run),
+                        "emdash" => emit('\u{2014}', top, &mut out, &mut first_run),
                         "uc" => top.uc = param.unwrap_or(1).max(0) as usize,
                         "u" => {
                             let code = param.unwrap_or(0);
@@ -209,7 +215,7 @@ pub fn parse(rtf: &[u8]) -> Rtf {
 }
 
 /// Windows-1252, the code page ProPresenter's RTF uses for \'hh escapes.
-fn cp1252(b: u8) -> char {
+pub(super) fn cp1252(b: u8) -> char {
     const HIGH: [char; 32] = [
         '€', '\u{81}', '‚', 'ƒ', '„', '…', '†', '‡', 'ˆ', '‰', 'Š', '‹', 'Œ', '\u{8d}', 'Ž', '\u{8f}', '\u{90}', '‘', '’', '“', '”', '•', '–', '—', '˜', '™', 'š', '›',
         'œ', '\u{9d}', 'ž', 'Ÿ',

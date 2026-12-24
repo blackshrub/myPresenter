@@ -163,6 +163,8 @@ message Request {
     FontSamples font_samples = 101; // 1.77. Answered with FontSamplePictures
     EditBackground edit_background = 102; // 1.84. Saves or deletes a background the church made, on the screens that show it at once; answers Done (id)
     RenderBackground render_background = 103; // 1.84. Answered with BackgroundPicture
+    ImportSongs import_songs = 104; // 1.87. Only from the core's own computer; answers ImportReport
+    ImportBible import_bible = 105; // 1.87. Only from the core's own computer; answers BibleList
   }
 }
 
@@ -384,6 +386,7 @@ message BibleInfo {
   string language = 3;      // "id", "en", "zh"
   string copyright = 4;
   uint32 books = 5;         // 66, or 27 for a New Testament
+  bool added = 6;           // 1.87. Added on this computer, so it can be removed
 }
 message BibleList {
   repeated BibleInfo bibles = 1;  // empty while the Bibles still load at start
@@ -1085,6 +1088,20 @@ message ImportProPresenter {
 message ImportReport {
   uint32 presentations = 1;
   uint32 skipped = 2;  // files that could not be read
+  uint32 already = 3;  // 1.87. Songs left out because the library has the same words
+  repeated string unread = 4; // 1.87. The names of the first skipped files
+}
+
+// 1.87. Songs from OpenLyrics, OpenLP, OpenSong, ChordPro, EasyWorship and FreeShow, added to "Song" in one step.
+message ImportSongs {
+  repeated string paths = 1; // files, or folders with their subfolders
+}
+
+// 1.87. One change at a time.
+message ImportBible {
+  string path = 1;    // OSIS, Zefania, OpenSong, USFM (a file or a folder) or JSON
+  BibleInfo info = 2; // absent: only read the file and answer what it holds. Present: save it under these names; answers the new list
+  string remove = 3;  // the abbreviation of a Bible that was added here
 }
 
 message GetLooks {}

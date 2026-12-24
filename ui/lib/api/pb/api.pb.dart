@@ -932,6 +932,8 @@ enum Request_Body {
   fontSamples,
   editBackground,
   renderBackground,
+  importSongs,
+  importBible,
   notSet
 }
 
@@ -1004,6 +1006,8 @@ class Request extends $pb.GeneratedMessage {
     FontSamples? fontSamples,
     EditBackground? editBackground,
     RenderBackground? renderBackground,
+    ImportSongs? importSongs,
+    ImportBible? importBible,
   }) {
     final result = Request._();
     if (id != null) result.id = id;
@@ -1080,6 +1084,8 @@ class Request extends $pb.GeneratedMessage {
     if (fontSamples != null) result.fontSamples = fontSamples;
     if (editBackground != null) result.editBackground = editBackground;
     if (renderBackground != null) result.renderBackground = renderBackground;
+    if (importSongs != null) result.importSongs = importSongs;
+    if (importBible != null) result.importBible = importBible;
     return result;
   }
 
@@ -1159,6 +1165,8 @@ class Request extends $pb.GeneratedMessage {
     101: Request_Body.fontSamples,
     102: Request_Body.editBackground,
     103: Request_Body.renderBackground,
+    104: Request_Body.importSongs,
+    105: Request_Body.importBible,
     0: Request_Body.notSet
   };
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
@@ -1232,7 +1240,9 @@ class Request extends $pb.GeneratedMessage {
       100,
       101,
       102,
-      103
+      103,
+      104,
+      105
     ])
     ..a<$fixnum.Int64>(1, _omitFieldNames ? '' : 'id', $pb.PbFieldType.OU6,
         defaultOrMaker: $fixnum.Int64.ZERO)
@@ -1370,6 +1380,10 @@ class Request extends $pb.GeneratedMessage {
         subBuilder: EditBackground.$_createMessage)
     ..aOM<RenderBackground>(103, _omitFieldNames ? '' : 'renderBackground',
         subBuilder: RenderBackground.$_createMessage)
+    ..aOM<ImportSongs>(104, _omitFieldNames ? '' : 'importSongs',
+        subBuilder: ImportSongs.$_createMessage)
+    ..aOM<ImportBible>(105, _omitFieldNames ? '' : 'importBible',
+        subBuilder: ImportBible.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -1458,6 +1472,8 @@ class Request extends $pb.GeneratedMessage {
   @$pb.TagNumber(101)
   @$pb.TagNumber(102)
   @$pb.TagNumber(103)
+  @$pb.TagNumber(104)
+  @$pb.TagNumber(105)
   Request_Body whichBody() => _Request_BodyByTag[$_whichOneof(0)]!;
   @$pb.TagNumber(10)
   @$pb.TagNumber(11)
@@ -1525,6 +1541,8 @@ class Request extends $pb.GeneratedMessage {
   @$pb.TagNumber(101)
   @$pb.TagNumber(102)
   @$pb.TagNumber(103)
+  @$pb.TagNumber(104)
+  @$pb.TagNumber(105)
   void clearBody() => $_clearField($_whichOneof(0));
 
   @$pb.TagNumber(1)
@@ -2261,6 +2279,28 @@ class Request extends $pb.GeneratedMessage {
   void clearRenderBackground() => $_clearField(103);
   @$pb.TagNumber(103)
   RenderBackground ensureRenderBackground() => $_ensure(66);
+
+  @$pb.TagNumber(104)
+  ImportSongs get importSongs => $_getN(67);
+  @$pb.TagNumber(104)
+  set importSongs(ImportSongs value) => $_setField(104, value);
+  @$pb.TagNumber(104)
+  $core.bool hasImportSongs() => $_has(67);
+  @$pb.TagNumber(104)
+  void clearImportSongs() => $_clearField(104);
+  @$pb.TagNumber(104)
+  ImportSongs ensureImportSongs() => $_ensure(67);
+
+  @$pb.TagNumber(105)
+  ImportBible get importBible => $_getN(68);
+  @$pb.TagNumber(105)
+  set importBible(ImportBible value) => $_setField(105, value);
+  @$pb.TagNumber(105)
+  $core.bool hasImportBible() => $_has(68);
+  @$pb.TagNumber(105)
+  void clearImportBible() => $_clearField(105);
+  @$pb.TagNumber(105)
+  ImportBible ensureImportBible() => $_ensure(68);
 }
 
 enum Response_Result {
@@ -5213,6 +5253,7 @@ class BibleInfo extends $pb.GeneratedMessage {
     $core.String? language,
     $core.String? copyright,
     $core.int? books,
+    $core.bool? added,
   }) {
     final result = BibleInfo._();
     if (abbreviation != null) result.abbreviation = abbreviation;
@@ -5220,6 +5261,7 @@ class BibleInfo extends $pb.GeneratedMessage {
     if (language != null) result.language = language;
     if (copyright != null) result.copyright = copyright;
     if (books != null) result.books = books;
+    if (added != null) result.added = added;
     return result;
   }
 
@@ -5242,6 +5284,7 @@ class BibleInfo extends $pb.GeneratedMessage {
     ..aOS(3, _omitFieldNames ? '' : 'language')
     ..aOS(4, _omitFieldNames ? '' : 'copyright')
     ..aI(5, _omitFieldNames ? '' : 'books', fieldType: $pb.PbFieldType.OU3)
+    ..aOB(6, _omitFieldNames ? '' : 'added')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -5308,6 +5351,15 @@ class BibleInfo extends $pb.GeneratedMessage {
   $core.bool hasBooks() => $_has(4);
   @$pb.TagNumber(5)
   void clearBooks() => $_clearField(5);
+
+  @$pb.TagNumber(6)
+  $core.bool get added => $_getBF(5);
+  @$pb.TagNumber(6)
+  set added($core.bool value) => $_setBool(5, value);
+  @$pb.TagNumber(6)
+  $core.bool hasAdded() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearAdded() => $_clearField(6);
 }
 
 class BibleList extends $pb.GeneratedMessage {
@@ -13101,10 +13153,14 @@ class ImportReport extends $pb.GeneratedMessage {
   factory ImportReport({
     $core.int? presentations,
     $core.int? skipped,
+    $core.int? already,
+    $core.Iterable<$core.String>? unread,
   }) {
     final result = ImportReport._();
     if (presentations != null) result.presentations = presentations;
     if (skipped != null) result.skipped = skipped;
+    if (already != null) result.already = already;
+    if (unread != null) result.unread.addAll(unread);
     return result;
   }
 
@@ -13125,6 +13181,8 @@ class ImportReport extends $pb.GeneratedMessage {
     ..aI(1, _omitFieldNames ? '' : 'presentations',
         fieldType: $pb.PbFieldType.OU3)
     ..aI(2, _omitFieldNames ? '' : 'skipped', fieldType: $pb.PbFieldType.OU3)
+    ..aI(3, _omitFieldNames ? '' : 'already', fieldType: $pb.PbFieldType.OU3)
+    ..pPS(4, _omitFieldNames ? '' : 'unread')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -13166,6 +13224,157 @@ class ImportReport extends $pb.GeneratedMessage {
   $core.bool hasSkipped() => $_has(1);
   @$pb.TagNumber(2)
   void clearSkipped() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.int get already => $_getIZ(2);
+  @$pb.TagNumber(3)
+  set already($core.int value) => $_setUnsignedInt32(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasAlready() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearAlready() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $pb.PbList<$core.String> get unread => $_getList(3);
+}
+
+/// 1.87. Songs from OpenLyrics, OpenLP, OpenSong, ChordPro, EasyWorship and FreeShow, added to "Song" in one step.
+class ImportSongs extends $pb.GeneratedMessage {
+  factory ImportSongs({
+    $core.Iterable<$core.String>? paths,
+  }) {
+    final result = ImportSongs._();
+    if (paths != null) result.paths.addAll(paths);
+    return result;
+  }
+
+  ImportSongs._();
+
+  factory ImportSongs.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ImportSongs()..mergeFromBuffer(data, registry);
+  factory ImportSongs.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ImportSongs()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'ImportSongs',
+      package:
+          const $pb.PackageName(_omitMessageNames ? '' : 'mypresenter.api.v1'),
+      createEmptyInstance: ImportSongs.$_createMessage)
+    ..pPS(1, _omitFieldNames ? '' : 'paths')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ImportSongs clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ImportSongs copyWith(void Function(ImportSongs) updates) =>
+      super.copyWith((message) => updates(message as ImportSongs))
+          as ImportSongs;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use ImportSongs() / ImportSongs.new instead')
+  static ImportSongs create() => ImportSongs._();
+  static $pb.GeneratedMessage $_createMessage() => ImportSongs._();
+  @$core.override
+  ImportSongs createEmptyInstance() => ImportSongs._();
+  @$core.pragma('dart2js:noInline')
+  static ImportSongs getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<ImportSongs>(
+          ImportSongs.$_createMessage);
+  static ImportSongs? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $pb.PbList<$core.String> get paths => $_getList(0);
+}
+
+/// 1.87. One change at a time.
+class ImportBible extends $pb.GeneratedMessage {
+  factory ImportBible({
+    $core.String? path,
+    BibleInfo? info,
+    $core.String? remove,
+  }) {
+    final result = ImportBible._();
+    if (path != null) result.path = path;
+    if (info != null) result.info = info;
+    if (remove != null) result.remove = remove;
+    return result;
+  }
+
+  ImportBible._();
+
+  factory ImportBible.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ImportBible()..mergeFromBuffer(data, registry);
+  factory ImportBible.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ImportBible()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'ImportBible',
+      package:
+          const $pb.PackageName(_omitMessageNames ? '' : 'mypresenter.api.v1'),
+      createEmptyInstance: ImportBible.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'path')
+    ..aOM<BibleInfo>(2, _omitFieldNames ? '' : 'info',
+        subBuilder: BibleInfo.$_createMessage)
+    ..aOS(3, _omitFieldNames ? '' : 'remove')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ImportBible clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ImportBible copyWith(void Function(ImportBible) updates) =>
+      super.copyWith((message) => updates(message as ImportBible))
+          as ImportBible;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use ImportBible() / ImportBible.new instead')
+  static ImportBible create() => ImportBible._();
+  static $pb.GeneratedMessage $_createMessage() => ImportBible._();
+  @$core.override
+  ImportBible createEmptyInstance() => ImportBible._();
+  @$core.pragma('dart2js:noInline')
+  static ImportBible getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<ImportBible>(
+          ImportBible.$_createMessage);
+  static ImportBible? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get path => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set path($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasPath() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearPath() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  BibleInfo get info => $_getN(1);
+  @$pb.TagNumber(2)
+  set info(BibleInfo value) => $_setField(2, value);
+  @$pb.TagNumber(2)
+  $core.bool hasInfo() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearInfo() => $_clearField(2);
+  @$pb.TagNumber(2)
+  BibleInfo ensureInfo() => $_ensure(1);
+
+  @$pb.TagNumber(3)
+  $core.String get remove => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set remove($core.String value) => $_setString(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasRemove() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearRemove() => $_clearField(3);
 }
 
 class GetLooks extends $pb.GeneratedMessage {

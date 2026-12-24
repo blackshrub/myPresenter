@@ -14,6 +14,8 @@ const QUIET: Duration = Duration::from_secs(600);
 #[derive(Default)]
 pub struct Bibles {
     all: RwLock<Vec<Arc<Entry>>>,
+    /// Where a Bible that is added in the app goes.
+    folder: std::sync::OnceLock<PathBuf>,
     /// The thread that forgets quiet texts runs.
     watched: AtomicBool,
 }
@@ -38,7 +40,7 @@ pub fn info(file: &Path) -> Result<pb::BibleInfo, String> {
     let head: Head = read(file)?;
     Ok(pb::BibleInfo {
         abbreviation: head.abbreviation, name: head.name, language: head.language,
-        copyright: head.copyright, books: head.books.len() as u32,
+        copyright: head.copyright, books: head.books.len() as u32, added: false,
     })
 }
 
@@ -67,7 +69,7 @@ impl Bibles {
         *self.all.write().expect("Bibles") = bibles.into_iter().map(|b| Arc::new(Entry {
             info: pb::BibleInfo {
                 abbreviation: b.abbreviation.clone(), name: b.name.clone(), language: b.language.clone(),
-                copyright: b.copyright.clone(), books: b.books.len() as u32,
+                copyright: b.copyright.clone(), books: b.books.len() as u32, added: false,
             },
             file: None,
             text: Mutex::new(Some((Arc::new(b), Instant::now()))),
@@ -75,8 +77,56 @@ impl Bibles {
     }
 
     pub(crate) fn set_files(&self, files: Vec<(pb::BibleInfo, PathBuf)>) {
-        *self.all.write().expect("Bibles") = files.into_iter()
-            .map(|(info, file)| Arc::new(Entry { info, file: Some(file), text: Mutex::default() })).collect();
+        let folder = self.folder.get();
+        *self.all.write().expect("Bibles") = files.into_iter().map(|(mut info, file)| {
+            info.added = folder.is_some_and(|f| file.parent() == Some(f));
+            Arc::new(Entry { info, file: Some(file), text: Mutex::default() })
+        }).collect();
+    }
+
+    pub(crate) fn set_folder(&self, folder: PathBuf) { let _ = self.folder.set(folder); }
+
+    /// Reads a Bible file, saves it under the names the operator chose, or removes one that was added here.
+    pub(crate) fn import(&self, request: pb::ImportBible) -> Result<Vec<pb::BibleInfo>, pb::Error> {
+        let refuse = |e: String| error(pb::ErrorCode::Rejected, e);
+        let folder = self.folder.get().ok_or_else(|| refuse("This computer has no folder for Bibles.".into()))?;
+        if !request.remove.is_empty() {
+            let mut all = self.all.write().expect("Bibles");
+            let at = all.iter().position(|b| b.info.added && b.info.abbreviation == request.remove)
+                .ok_or_else(|| error(pb::ErrorCode::NotFound, "BIBLE_NOT_ADDED"))?;
+            std::fs::remove_file(all[at].file.as_deref().expect("an added Bible has a file")).map_err(|e| refuse(e.to_string()))?;
+            all.remove(at);
+            drop(all);
+            return Ok(self.list());
+        }
+        let mut bible = engine::import::bibles::read(Path::new(&request.path)).map_err(|_| refuse("BIBLE_NOT_READ".into()))?;
+        let Some(info) = request.info else {
+            return Ok(vec![pb::BibleInfo {
+                abbreviation: bible.abbreviation, name: bible.name, language: bible.language,
+                copyright: bible.copyright, books: bible.books.len() as u32, added: false,
+            }]);
+        };
+        let short = info.abbreviation.trim();
+        if short.is_empty() || short.chars().count() > 12 || !short.chars().all(|c| c.is_alphanumeric()) || info.name.trim().is_empty() {
+            return Err(error(pb::ErrorCode::BadRequest, "BIBLE_NAMES"));
+        }
+        let taken = |all: &[Arc<Entry>]| all.iter().any(|b| !b.info.added && b.info.abbreviation.eq_ignore_ascii_case(short));
+        if taken(&self.entries()) { return Err(refuse("BIBLE_EXISTS".into())); }
+        (bible.abbreviation, bible.name, bible.copyright) = (short.to_owned(), info.name.trim().to_owned(), info.copyright.trim().to_owned());
+        if bible.language != info.language { bible.speak(&info.language); }
+        let saved = pb::BibleInfo {
+            abbreviation: bible.abbreviation.clone(), name: bible.name.clone(), language: bible.language.clone(),
+            copyright: bible.copyright.clone(), books: bible.books.len() as u32, added: true,
+        };
+        let file = folder.join(format!("{}.json", short.to_lowercase()));
+        let part = file.with_extension("part");
+        std::fs::create_dir_all(folder).and_then(|()| std::fs::write(&part, serde_json::to_vec(&bible).expect("a Bible as JSON")))
+            .and_then(|()| std::fs::rename(&part, &file)).map_err(|e| refuse(e.to_string()))?;
+        let mut all = self.all.write().expect("Bibles");
+        all.retain(|b| !b.info.abbreviation.eq_ignore_ascii_case(short));
+        all.push(Arc::new(Entry { info: saved, file: Some(file), text: Mutex::default() }));
+        drop(all);
+        Ok(self.list())
     }
 
     pub(crate) fn list(&self) -> Vec<pb::BibleInfo> {
@@ -169,5 +219,38 @@ mod tests {
         assert!(!bibles.forget(Duration::ZERO));
         assert!(bibles.scripture_in_memory().is_empty());
         assert_eq!(bibles.scripture().len(), 1);
+    }
+
+    #[test]
+    fn a_bible_from_a_file_is_read_saved_replaced_and_removed() {
+        let dir = std::env::temp_dir().join(format!("mp-bibles-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let file = dir.join("contoh.xml");
+        std::fs::write(&file, r#"<XMLBIBLE biblename="Alkitab Contoh"><INFORMATION><language>IND</language></INFORMATION><BIBLEBOOK bnumber="43"><CHAPTER cnumber="3"><VERS vnumber="16">Kasih</VERS></CHAPTER></BIBLEBOOK></XMLBIBLE>"#).unwrap();
+        let path = file.to_string_lossy().into_owned();
+        let bibles = Arc::new(Bibles::default());
+        let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../data/bibles/KJV.json");
+        assert!(bibles.import(pb::ImportBible { path: path.clone(), ..Default::default() }).is_err(), "no folder");
+        bibles.set_folder(dir.join("own"));
+        bibles.set_files(vec![(info(&data).unwrap(), data)]);
+        let mut found = bibles.import(pb::ImportBible { path: path.clone(), ..Default::default() }).unwrap().remove(0);
+        assert_eq!((found.name.as_str(), found.language.as_str(), found.books), ("Alkitab Contoh", "id", 1));
+        assert_eq!(bibles.list().len(), 1, "a look saves nothing");
+        let save = |info: &pb::BibleInfo| bibles.import(pb::ImportBible { path: path.clone(), info: Some(info.clone()), ..Default::default() });
+        for wrong in ["", "../x", "KJV"] {
+            found.abbreviation = wrong.into();
+            assert!(save(&found).is_err(), "{wrong:?}");
+        }
+        found.abbreviation = "ALC".into();
+        assert_eq!(save(&found).unwrap().len(), 2);
+        assert_eq!(save(&found).unwrap().len(), 2, "the same short name replaces it");
+        assert_eq!(bibles.find("alc").unwrap().books[0].name, "Yohanes");
+        assert!(info(&dir.join("own/alc.json")).is_ok(), "the next start finds it");
+        let remove = |name: &str| bibles.import(pb::ImportBible { remove: name.into(), ..Default::default() });
+        assert!(remove("KJV").is_err(), "a Bible of the program stays");
+        assert_eq!(remove("ALC").unwrap().len(), 1);
+        assert!(!dir.join("own/alc.json").exists());
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 }
