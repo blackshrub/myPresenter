@@ -11,12 +11,13 @@ use objc2::{
     rc::{Retained, autoreleasepool},
 };
 use objc2_app_kit::*;
+use objc2_core_foundation::{CFData, CFRetained};
 use objc2_core_graphics::*;
 use objc2_foundation::{
     NSActivityOptions, NSDate, NSDefaultRunLoopMode, NSNotification, NSNotificationCenter,
     NSNumber, NSOperationQueue, NSPoint, NSProcessInfo, NSRect, NSSize, NSString, ns_string,
 };
-use objc2_quartz_core::CAMetalLayer;
+use objc2_quartz_core::{CAMetalLayer, CATransaction};
 use std::{
     cell::RefCell,
     ptr::NonNull,
@@ -26,6 +27,13 @@ use std::{
     },
     time::Duration,
 };
+
+// The windows of the engine and those of the last pictures (hold) belong to two processes, so only the
+// level orders them. A window that opens after a crash waits under the picture.
+const UNDER: NSWindowLevel = NSMainMenuWindowLevel;
+const PICTURE: NSWindowLevel = NSMainMenuWindowLevel + 1;
+const OUTPUT: NSWindowLevel = NSMainMenuWindowLevel + 2;
+const LABEL: NSWindowLevel = NSMainMenuWindowLevel + 3;
 
 static RUNNING: AtomicBool = AtomicBool::new(false);
 static OPERATOR: AtomicU32 = AtomicU32::new(0);
@@ -66,7 +74,15 @@ struct Desktop {
     routes: Routes,
     outputs: Vec<Destination>,
     labels: Vec<Retained<NSWindow>>,
+    /// Only in the process that shows the last pictures.
+    covers: Vec<Cover>,
     asleep: bool,
+}
+
+struct Cover {
+    window: Retained<NSWindow>,
+    output: u64,
+    screen: u32,
 }
 
 thread_local! {
@@ -86,6 +102,9 @@ fn number(s: &NSScreen) -> Option<u32> {
 }
 
 fn safe(id: u32) -> bool {
+    // tests/last_picture_mac.rs on a Mac with one screen
+    #[cfg(debug_assertions)]
+    if std::env::var_os("MYPRESENTER_TEST_MAIN_SCREEN").is_some() { return id != 0; }
     id != 0
         && id != OPERATOR.load(Ordering::Acquire)
         && !CGDisplayIsMain(id)
@@ -168,6 +187,14 @@ impl Desktop {
 
     fn refresh(&mut self) {
         let screens = self.screens();
+        let asleep = self.asleep;
+        // AppKit moves a window to another screen when its own one goes. That can be the operator's.
+        self.covers.retain(|c| {
+            let stays = !asleep && safe(c.screen)
+                && screens.iter().any(|s| s.number == c.screen && s.rect == c.window.frame());
+            if !stays { c.window.close(); }
+            stays
+        });
         for dst in &self.outputs {
             // Only our exact ID. Never fall back to a display name or a connector.
             let found = screens
@@ -196,6 +223,76 @@ impl Desktop {
     }
 }
 
+/// The screens of the process that shows the last pictures.
+pub(crate) struct Covers;
+
+impl crate::hold::Screens for Covers {
+    fn show(&mut self, header: crate::hold::Header, pixels: Vec<u8>) {
+        DispatchQueue::main().exec_sync(|| {
+            DESKTOP.with_borrow_mut(|d| {
+                if d.cover(header, &pixels).is_none() { d.uncover(None, header.screen); }
+            })
+        });
+    }
+
+    fn hide(&mut self, output: Option<u64>, screen: u32) {
+        DispatchQueue::main().exec_sync(|| DESKTOP.with_borrow_mut(|d| d.uncover(output, screen)));
+    }
+
+    fn shown(&mut self) -> Vec<u32> {
+        let mut shown = vec![];
+        DispatchQueue::main().exec_sync(|| {
+            shown = DESKTOP.with_borrow(|d| d.covers.iter().map(|c| c.screen).collect());
+        });
+        shown
+    }
+}
+
+impl Desktop {
+    /// None: that screen is asleep, gone or the operator's.
+    fn cover(&mut self, header: crate::hold::Header, pixels: &[u8]) -> Option<()> {
+        if self.asleep || !safe(header.screen) { return None; }
+        let screen = NSScreen::screens(main_thread()).iter().find(|s| number(s) == Some(header.screen))?;
+        let (width, height) = (header.width as usize, header.height as usize);
+        let data = CGDataProvider::with_cf_data(Some(&CFData::from_bytes(pixels)))?;
+        // The engine's layer has no colour space, so its numbers reach the screen as they are.
+        let space = screen.colorSpace()?.CGColorSpace()?;
+        // SAFETY: width * height pixels of four bytes, as the header says. The provider owns the copy.
+        let image = unsafe {
+            CGImage::new(width, height, 8, 32, width * 4, Some(&space),
+                CGBitmapInfo(CGImageAlphaInfo::NoneSkipLast.0), Some(&data), std::ptr::null(), false,
+                CGColorRenderingIntent::RenderingIntentDefault)?
+        };
+        let rect = screen.frame();
+        let at = self.covers.iter().position(|c| c.screen == header.screen).unwrap_or_else(|| {
+            let window = window(rect);
+            window.setLevel(PICTURE);
+            window.contentView().expect("content view").setWantsLayer(true);
+            self.covers.push(Cover { window, output: header.output, screen: header.screen });
+            self.covers.len() - 1
+        });
+        let cover = &mut self.covers[at];
+        cover.output = header.output;
+        if cover.window.frame() != rect { cover.window.setFrame_display(rect, true); }
+        let layer = cover.window.contentView()?.layer()?;
+        CATransaction::begin();
+        CATransaction::setDisableActions(true); // no fade
+        // SAFETY: a CGImage is an object that a layer accepts as its contents.
+        unsafe { layer.setContents(Some(&*(CFRetained::as_ptr(&image).as_ptr() as *const objc2::runtime::AnyObject))) };
+        CATransaction::commit();
+        cover.window.orderFrontRegardless();
+        Some(())
+    }
+
+    fn uncover(&mut self, output: Option<u64>, screen: u32) {
+        self.covers.retain(|c| {
+            let stays = c.screen != screen || output.is_some_and(|o| o != c.output);
+            if !stays { c.window.close(); }
+            stays
+        });
+    }
+}
+
 fn window(rect: NSRect) -> Retained<NSWindow> {
     // SAFETY: on AppKit's thread. Retained owns the window even when it closes.
     let w = unsafe {
@@ -213,7 +310,7 @@ fn window(rect: NSRect) -> Retained<NSWindow> {
     w.setIgnoresMouseEvents(true);
     w.setHidesOnDeactivate(false);
     w.setBackgroundColor(Some(&NSColor::blackColor()));
-    w.setLevel(NSMainMenuWindowLevel + 1);
+    w.setLevel(OUTPUT);
     w.setCollectionBehavior(
         NSWindowCollectionBehavior::CanJoinAllSpaces
             | NSWindowCollectionBehavior::Stationary
@@ -244,6 +341,7 @@ pub fn open(wanted: &[(String, u32, u32)]) -> Outputs {
                     NSSize::new(*width as f64, *height as f64),
                 );
                 let w = window(rect);
+                if crate::COVERED.load(Ordering::Relaxed) { w.setLevel(UNDER); }
                 let layer = CAMetalLayer::new();
                 let view = w.contentView().expect("content view");
                 view.setLayer(Some(&layer));
@@ -273,6 +371,18 @@ pub fn open(wanted: &[(String, u32, u32)]) -> Outputs {
 }
 
 impl Window {
+    /// Brings a window that opened under the last picture ([`crate::COVERED`]) to the front.
+    pub fn raise(&self) {
+        let shared = self.shared.clone();
+        DispatchQueue::main().exec_async(move || {
+            DESKTOP.with_borrow(|d| {
+                if let Some(dst) = d.outputs.iter().find(|dst| Arc::ptr_eq(&dst.shared, &shared)) {
+                    dst.window.setLevel(OUTPUT);
+                }
+            })
+        });
+    }
+
     /// Do not uncover a stale picture on return from sleep, or show a window AppKit relocated.
     pub fn reveal(&self) {
         let shared = self.shared.clone();
@@ -328,7 +438,7 @@ pub fn identify(secs: u32) {
                     r.origin.y + (r.size.height - size.height) / 2.,
                 );
                 let w = window(NSRect::new(point, size));
-                w.setLevel(NSMainMenuWindowLevel + 2);
+                w.setLevel(LABEL);
                 let label = NSTextField::labelWithString(
                     &NSString::from_str(&(i + 1).to_string()),
                     main_thread(),

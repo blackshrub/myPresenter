@@ -80,7 +80,7 @@
 - **Correct lyrics on air.** Send the fix to the screens or save it without showing it. The corrected slide is marked New version.
 - **The picture stays until the next is ready.** If the next picture or video is not ready, the screens keep the one they have.
 - **Recovery after a crash.** If the engine stops or freezes, it starts again and shows the last slide, at most once in 60 seconds.
-- **The last picture stays through a crash.** If the engine stops suddenly on Windows, the screens keep the last picture until the slide is back. *(In the next version.)*
+- **The last picture stays through a crash.** If the engine stops suddenly, the screens keep the last picture until the slide is back. *(In the next version.)*
 - **The operator window can fail alone.** The screens stay on air while the operator window starts again.
 - **Resume the service.** For 12 hours after an unexpected stop, the app cues the last slide, checked against the current rundown.
 - **No command sent twice.** After a lost connection the app waits for the booth’s position and does not repeat the command.

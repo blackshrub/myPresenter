@@ -275,7 +275,10 @@ impl Updates {
             // silently and opens the app after a successful swap or rollback.
             Ok(m) => {
                 match m.wait_exit_then_apply_updates(asset, true, true, Vec::<String>::new()) {
-                    Ok(()) => std::process::exit(0),
+                    Ok(()) => {
+                        crate::hold::end();
+                        std::process::exit(0)
+                    }
                     Err(e) => e.to_string(),
                 }
             }

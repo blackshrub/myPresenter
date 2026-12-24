@@ -1,5 +1,5 @@
-//! Keeps the last picture of each display output with the starter program (display::hold), so the
-//! screens show it when the engine stops and until it is back.
+//! Keeps the last picture of each display output with another program (display::hold), so the screens
+//! show it when the engine stops and until it is back.
 
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, OnceLock, mpsc};
@@ -7,28 +7,53 @@ use std::time::{Duration, Instant};
 
 struct Keep {
     keeper: Arc<display::hold::Keeper>,
-    queue: mpsc::Sender<(isize, [u8; 3], Arc<renderer::Kept>)>,
+    queue: mpsc::Sender<Picture>,
     /// Copies that the GPU or the sending thread still has.
     busy: Arc<AtomicUsize>,
     /// One output a frame: three copies at once make a frame twice as long.
     copied: AtomicBool,
 }
 
+struct Picture {
+    output: isize,
+    screen: u32,
+    behind: [u8; 3],
+    kept: Arc<renderer::Kept>,
+}
+
 static KEEP: OnceLock<Keep> = OnceLock::new();
 
 /// `holder`: --hold from the starter. `covered`: it shows a picture now, because the engine crashed.
+#[cfg(windows)]
 pub fn start(holder: &str, covered: bool) {
-    let Some(keeper) = display::hold::Keeper::new(holder).map(Arc::new) else { return };
-    let (queue, pictures) = mpsc::channel::<(isize, [u8; 3], Arc<renderer::Kept>)>();
+    if let Some(keeper) = display::hold::Keeper::new(holder) { run(keeper, covered); }
+}
+
+/// On a Mac a second process of the engine keeps them. It is still there after a crash.
+#[cfg(target_os = "macos")]
+pub fn start(data: &std::path::Path) {
+    let (keeper, covered) = display::hold::Keeper::beside(&data.join("pictures.sock"));
+    run(keeper, covered);
+}
+
+/// The engine quits on purpose: the screens go dark with it. On Windows the starter does this.
+pub fn end() {
+    if let Some(k) = KEEP.get() { k.keeper.end(); }
+}
+
+#[cfg_attr(not(any(windows, target_os = "macos")), allow(dead_code))]
+fn run(keeper: display::hold::Keeper, covered: bool) {
+    let keeper = Arc::new(keeper);
+    let (queue, pictures) = mpsc::channel::<Picture>();
     let busy = Arc::new(AtomicUsize::new(0));
     let (to, left) = (keeper.clone(), busy.clone());
     let sender = std::thread::Builder::new().name("last pictures".into()).spawn(move || {
-        for (output, behind, kept) in pictures {
+        for Picture { output, screen, behind, kept } in pictures {
             kept.read(|rows| {
                 let line = renderer::padded_row(kept.width) as usize;
                 match behind {
-                    [0, 0, 0] => to.keep(output, kept.width, kept.height, rows, line),
-                    colour => to.keep(output, kept.width, kept.height, &over(rows, colour), line),
+                    [0, 0, 0] => to.keep(output, screen, kept.width, kept.height, rows, line),
+                    colour => to.keep(output, screen, kept.width, kept.height, &over(rows, colour), line),
                 }
             });
             left.fetch_sub(1, Ordering::Release);
@@ -59,6 +84,7 @@ pub fn poll(r: &renderer::Renderer) {
 /// One output window. Dropping it says that the output closed, so nothing stays on its monitor.
 pub struct Held {
     output: isize,
+    screen: u32,
     due: Due,
     /// Opened under the last picture; comes to the front with its first finished picture.
     under: Option<Instant>,
@@ -70,9 +96,10 @@ const COVER_AT_MOST: Duration = Duration::from_secs(5);
 impl Held {
     pub fn new(window: &display::Window) -> Option<Held> {
         let keep = KEEP.get()?;
-        keep.keeper.opened(window.id());
+        let (output, screen) = (window.id(), window.screen());
+        keep.keeper.opened(output, screen);
         let under = display::COVERED.load(Ordering::Relaxed).then(Instant::now);
-        Some(Held { output: window.id(), due: Due::default(), under })
+        Some(Held { output, screen, due: Due::default(), under })
     }
 
     /// After the output was presented, or left as it is.
@@ -82,12 +109,20 @@ impl Held {
             self.under = None;
             display::COVERED.store(false, Ordering::Relaxed);
         }
-        if !self.due.tick(now, f) { return; }
         let Some(k) = KEEP.get() else { return };
+        let screen = window.screen();
+        if screen != self.screen {
+            // A Mac's window left its screen: the monitor went, or the operator window is there now.
+            k.keeper.forget(self.output, self.screen);
+            k.keeper.opened(self.output, screen);
+            self.screen = screen;
+            self.due.again();
+        }
+        if !self.due.tick(now, f) { return; }
         if k.copied.swap(true, Ordering::Relaxed) { return self.due.again(); }
         k.busy.fetch_add(1, Ordering::AcqRel);
         let (output, behind, queue) = (self.output, f.behind, k.queue.clone());
-        if !r.keep(out, move |kept| { let _ = queue.send((output, behind, kept)); }) {
+        if !r.keep(out, move |kept| { let _ = queue.send(Picture { output, screen, behind, kept }); }) {
             k.busy.fetch_sub(1, Ordering::AcqRel);
             self.due.again();
         }
@@ -96,7 +131,7 @@ impl Held {
 
 impl Drop for Held {
     fn drop(&mut self) {
-        if let Some(k) = KEEP.get() { k.keeper.forget(self.output); }
+        if let Some(k) = KEEP.get() { k.keeper.forget(self.output, self.screen); }
     }
 }
 

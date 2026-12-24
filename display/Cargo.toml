@@ -25,12 +25,20 @@ block2 = "0.6"
 dispatch2 = "0.3"
 objc2 = "0.6"
 objc2-app-kit = { version = "0.3", default-features = false, features = [
-    "std", "NSApplication", "NSColor", "NSFont", "NSGraphics", "NSRunningApplication",
+    "std", "NSApplication", "NSColor", "NSColorSpace", "NSFont", "NSGraphics", "NSRunningApplication",
     "NSControl", "NSEvent", "NSResponder", "NSScreen", "NSTextField", "NSView", "NSWindow",
-    "NSWorkspace", "objc2-quartz-core", "objc2-core-foundation",
+    "NSWorkspace", "objc2-quartz-core", "objc2-core-foundation", "objc2-core-graphics",
 ] }
+objc2-core-foundation = { version = "0.3", default-features = false, features = ["std", "CFData"] }
 objc2-foundation = { version = "0.3", default-features = false, features = [
     "std", "NSArray", "NSEnumerator", "NSDate", "NSOperation", "NSRunLoop", "NSDictionary", "NSGeometry", "NSNotification", "NSString", "NSValue", "NSProcessInfo", "block2",
 ] }
-objc2-quartz-core = { version = "0.3", default-features = false, features = ["std", "CAMetalLayer", "CALayer", "objc2-core-foundation"] }
-objc2-core-graphics = { version = "0.3", default-features = false, features = ["std", "libc", "CGDirectDisplay", "CGDisplayConfiguration", "CGError"] }
+objc2-quartz-core = { version = "0.3", default-features = false, features = ["std", "CAMetalLayer", "CALayer", "CATransaction", "objc2-core-foundation"] }
+objc2-core-graphics = { version = "0.3", default-features = false, features = ["std", "libc", "CGDirectDisplay", "CGDisplayConfiguration", "CGError", "CGColorSpace", "CGDataProvider", "CGImage"] }
+
+[target.'cfg(target_os = "macos")'.dev-dependencies]
+objc2-core-graphics = { version = "0.3", default-features = false, features = ["CGWindow"] }
+
+[[test]]
+name = "last_picture_mac"
+harness = false

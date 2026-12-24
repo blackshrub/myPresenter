@@ -14,6 +14,18 @@
 #include <mutex>
 #include <thread>
 #include <vector>
+#ifdef __APPLE__
+#include <CoreFoundation/CoreFoundation.h>
+#endif
+
+/// A text that the caller releases. The real driver gives a CFString on a Mac.
+static const char *text(const char *words) {
+#ifdef __APPLE__
+    return reinterpret_cast<const char *>(CFStringCreateWithCString(nullptr, words, kCFStringEncodingUTF8));
+#else
+    return strdup(words);
+#endif
+}
 
 static bool same(REFIID a, REFIID b) { return memcmp(&a, &b, sizeof a) == 0; }
 
@@ -42,7 +54,7 @@ static const Kind KINDS[] = {
 struct Mode : Counted<IDeckLinkDisplayMode> {
     const Kind &k;
     explicit Mode(const Kind &k) : k(k) {}
-    HRESULT GetName(const char **name) override { *name = strdup(k.name); return S_OK; }
+    HRESULT GetName(const char **name) override { *name = text(k.name); return S_OK; }
     BMDDisplayMode GetDisplayMode() override { return k.id; }
     long GetWidth() override { return k.width; }
     long GetHeight() override { return k.height; }
@@ -248,7 +260,7 @@ struct Attributes : Counted<IDeckLinkProfileAttributes> {
     HRESULT GetFloat(BMDDeckLinkAttributeID, double *) override { return E_INVALIDARG; }
     HRESULT GetString(BMDDeckLinkAttributeID what, const char **value) override {
         if (what != BMDDeckLinkDeviceHandle) return E_INVALIDARG;
-        *value = strdup("81:0");
+        *value = text("81:0");
         return S_OK;
     }
 };
@@ -261,8 +273,8 @@ struct Card : Counted<IDeckLink> {
              : same(kind, IID_IDeckLinkProfileAttributes) ? static_cast<void *>(new Attributes(h)) : nullptr;
         return *out ? S_OK : E_NOINTERFACE;
     }
-    HRESULT GetModelName(const char **name) override { *name = strdup("model"); return S_OK; }
-    HRESULT GetDisplayName(const char **name) override { *name = strdup(h.name); return S_OK; }
+    HRESULT GetModelName(const char **name) override { *name = text("model"); return S_OK; }
+    HRESULT GetDisplayName(const char **name) override { *name = text(h.name); return S_OK; }
 };
 
 struct Cards : Counted<IDeckLinkIterator> {

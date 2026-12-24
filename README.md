@@ -61,7 +61,7 @@ The red frame is on air and the green frame comes next. F1 clears everything, fr
 
 ![The Live screen: a rundown on the left, the slides of a song in the middle, and the three outputs on the right](docs/readme/live.webp)
 
-**Something goes wrong?** Press F9 and choose what you see, such as a black screen or no sound. The app checks the outputs for the cause and offers the fix. If the engine itself crashes, it starts again and puts the last slide back. In the next version for Windows, the last picture stays on the screens until then.
+**Something goes wrong?** Press F9 and choose what you see, such as a black screen or no sound. The app checks the outputs for the cause and offers the fix. If the engine itself crashes, it starts again and puts the last slide back. In the next version, the last picture stays on the screens until then.
 
 ![The emergency page with six problems to choose from](docs/readme/emergency.webp)
 

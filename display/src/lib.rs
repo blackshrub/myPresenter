@@ -100,14 +100,24 @@ impl Window {
         return self.layer as isize;
     }
 
+    /// The screen that a Mac's window covers now, 0 while it covers none. Windows needs no number: the
+    /// starter finds the window itself.
+    pub fn screen(&self) -> u32 {
+        #[cfg(target_os = "macos")]
+        return self.shared.monitor.lock().expect("monitor").as_ref().and_then(|m| m.device.parse().ok()).unwrap_or(0);
+        #[cfg(not(target_os = "macos"))]
+        return 0;
+    }
+
     /// Brings a window that opened under the last picture ([`COVERED`]) to the front.
+    #[cfg(not(target_os = "macos"))]
     pub fn raise(&self) {
         #[cfg(windows)]
         win::raise(self.hwnd);
     }
 }
 
-/// After a crash the starter still shows the last picture ([`hold`]). Windows opened while this is set
+/// After a crash the screens still show the last picture ([`hold`]). Windows opened while this is set
 /// go under it, so the screens do not turn black before the new engine has drawn.
 pub static COVERED: AtomicBool = AtomicBool::new(false);
 

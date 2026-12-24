@@ -66,12 +66,12 @@ fn engine() {
     let keeper = Keeper::new(&holder).expect("the starter's window");
     println!("engine: {}", window.id());
     for line in std::io::stdin().lines() {
-        let picture = |c: [u8; 4]| keeper.keep(window.id(), 64, 36, &c.repeat(64 * 36), 256);
+        let picture = |c: [u8; 4]| keeper.keep(window.id(), 0, 64, 36, &c.repeat(64 * 36), 256);
         match line.unwrap().as_str() {
             "red" => picture(RED),
             "blue" => picture(BLUE),
             "raise" => window.raise(),
-            "close" => keeper.forget(window.id()),
+            "close" => keeper.forget(window.id(), 0),
             "crash" => std::process::abort(),
             other => panic!("{other}"),
         }

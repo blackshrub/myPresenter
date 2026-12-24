@@ -899,6 +899,10 @@ fn main() {
         unsafe { libc::umask(0o077) };
     }
     #[cfg(target_os = "macos")]
+    if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new(display::hold::ASIDE)) {
+        return display::hold::aside();
+    }
+    #[cfg(target_os = "macos")]
     if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("--sync")) {
         if let Err(e) = core::backup::macos::run() {
             fail(&format!("myPresenter Sync: {e}"));
@@ -986,7 +990,10 @@ fn run() {
         settings.audio.ndi = true;
     }
     // After a crash the supervisor's windows show the last picture, and ours open under them.
+    #[cfg(windows)]
     if let Some(holder) = opt("--hold") { core::hold::start(&holder, flag("--covered")); }
+    #[cfg(target_os = "macos")]
+    if flag("--desktop") && flag("--displays") { core::hold::start(&core::settings::data_dir()); }
     // The supervisor asks this process to quit by closing its standard input.
     if flag("--supervised") {
         #[cfg(windows)]
@@ -3384,6 +3391,7 @@ fn run() {
     drop(draft_output);
     let _ = draft_worker.join();
     targets.iter_mut().filter_map(|t| t.sdi.take()).for_each(core::sdi::SdiOut::close);
+    core::hold::end();
     if frames_done > TimingHistory::CAPACITY {
         println!("frame timing percentiles cover the last {} frames", TimingHistory::CAPACITY);
     }

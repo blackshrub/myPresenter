@@ -39,8 +39,8 @@ The aim: a church can move to myPresenter in an afternoon, with the equipment th
 - [x] The newest wgpu, with a check that says when a newer one is out.
 - [x] Search that keeps the songs of every word ready.
 - [x] The last picture stays on the screens when the engine crashes, on Windows. A small window of the starter program lies under each output and keeps that picture until the engine is back. Tested with a crash in Wine, not yet on a real projector.
-- [ ] The same on the Mac, where the operator app starts the engine.
-- [ ] Try the DXGI swapchain that wgpu 31 offers for Vulkan on Windows, and compare the frame times on a booth.
+- [x] The same on the Mac. The engine starts a small second process for it, because the operator app can close while the show goes on. Tested with real windows on a Mac (`display/tests/last_picture_mac.rs`), not yet on a real projector.
+- [ ] Compare the frame times of the DXGI swapchain that wgpu 31 offers for Vulkan on Windows. No build is needed: start the engine with `WGPU_VULKAN_SWAPCHAIN_KIND=dxgi-hwnd`. It needs a Windows computer with a GPU.
 
 ## What we leave out
 

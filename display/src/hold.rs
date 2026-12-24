@@ -1,101 +1,143 @@
-//! The last picture of each output window, kept by the starter program. It lies directly under the
+//! The last picture of each output window, kept by another program. It lies directly under the
 //! engine's window, so the screens show it at the moment that the engine stops, and until the engine
-//! is back. Windows only: on a Mac the operator app starts the engine (docs/roadmap.md).
+//! is back.
 //!
-//! The engine sends a picture with WM_COPYDATA: [`Header`], then rows of RGBA. The starter paints it
-//! with GDI, so it needs no graphics device of its own and survives a driver that fails.
+//! The engine sends [`Header`], then rows of RGBA. On Windows the starter program receives them with
+//! WM_COPYDATA and paints them with GDI, so it needs no graphics device of its own and survives a driver
+//! that fails. On a Mac the engine starts a small process of its own for them ([`socket`]).
+
+use std::collections::HashSet;
+use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 /// The parts of a message that both programs agree on.
 #[derive(Clone, Copy, Debug, PartialEq)]
-struct Header {
-    output: u64,
-    width: u32,
-    height: u32,
+pub(crate) struct Header {
+    pub output: u64,
+    /// [`crate::Window::screen`]: Windows asks the output window itself, so it is 0 there.
+    pub screen: u32,
+    pub width: u32,
+    pub height: u32,
 }
 
-const HEADER: usize = 16;
-#[cfg(any(windows, test))]
+const HEADER: usize = 20;
+#[cfg(any(windows, target_os = "macos", test))]
 const LARGEST: u32 = 16384;
 
 impl Header {
     fn bytes(self) -> [u8; HEADER] {
         let mut b = [0; HEADER];
         b[..8].copy_from_slice(&self.output.to_le_bytes());
-        b[8..12].copy_from_slice(&self.width.to_le_bytes());
-        b[12..].copy_from_slice(&self.height.to_le_bytes());
+        for (at, n) in [self.screen, self.width, self.height].into_iter().enumerate() {
+            b[8 + at * 4..12 + at * 4].copy_from_slice(&n.to_le_bytes());
+        }
         b
     }
 
-    /// The header and its pixels; None for a message that is not one of ours. No pixels: the output closed.
+    /// None for a message that is not one of ours.
+    #[cfg(any(windows, target_os = "macos", test))]
+    fn parse(head: &[u8; HEADER]) -> Option<Header> {
+        let n = |at: usize| u32::from_le_bytes([head[at], head[at + 1], head[at + 2], head[at + 3]]);
+        let output = u64::from(n(0)) | u64::from(n(4)) << 32;
+        let header = Header { output, screen: n(8), width: n(12), height: n(16) };
+        (header.width <= LARGEST && header.height <= LARGEST).then_some(header)
+    }
+
+    /// Bytes of the picture that follows. None: the output closed.
+    #[cfg(any(windows, target_os = "macos", test))]
+    fn pixels(self) -> usize {
+        self.width as usize * self.height as usize * 4
+    }
+
     #[cfg(any(windows, test))]
     fn read(message: &[u8]) -> Option<(Header, &[u8])> {
-        let (head, pixels) = message.split_at_checked(HEADER)?;
-        let header = Header {
-            output: u64::from_le_bytes(head[..8].try_into().ok()?),
-            width: u32::from_le_bytes(head[8..12].try_into().ok()?),
-            height: u32::from_le_bytes(head[12..].try_into().ok()?),
-        };
-        (header.width <= LARGEST && header.height <= LARGEST
-            && pixels.len() == header.width as usize * header.height as usize * 4)
-            .then_some((header, pixels))
+        let (head, pixels) = message.split_first_chunk()?;
+        let header = Header::parse(head)?;
+        (pixels.len() == header.pixels()).then_some((header, pixels))
     }
 }
 
 /// A message: the header, then the rows without the padding that a GPU copy has.
-fn message(output: isize, width: u32, height: u32, rows: &[u8], row_bytes: usize) -> Vec<u8> {
+fn message(output: isize, screen: u32, width: u32, height: u32, rows: &[u8], row_bytes: usize) -> Vec<u8> {
     let line = width as usize * 4;
     let mut m = Vec::with_capacity(HEADER + line * height as usize);
-    m.extend(Header { output: output as u64, width, height }.bytes());
+    m.extend(Header { output: output as u64, screen, width, height }.bytes());
     for row in rows.chunks(row_bytes.max(1)).take(height as usize) { m.extend(&row[..line]); }
     m
 }
 
-/// The engine's side: sends pictures to the starter.
+/// Output 0: the engine quits on purpose, so no picture stays.
+fn closed(output: isize, screen: u32) -> Vec<u8> {
+    message(output, screen, 0, 0, &[], 1)
+}
+
+/// The engine's side: sends pictures to the program that keeps them.
 pub struct Keeper {
-    holder: isize,
-    /// Outputs that closed. A picture still on its way must not bring them back.
-    gone: std::sync::Mutex<std::collections::HashSet<isize>>,
+    link: imp::Link,
+    /// Outputs that closed, or left that screen. A picture still on its way must not bring them back.
+    gone: Mutex<HashSet<(isize, u32)>>,
+    ended: AtomicBool,
 }
 
 impl Keeper {
+    fn with(link: imp::Link) -> Self {
+        Keeper { link, gone: Default::default(), ended: AtomicBool::new(false) }
+    }
+
     /// `holder`: what [`Holder::address`] gave the engine as an argument.
+    #[cfg(windows)]
     pub fn new(holder: &str) -> Option<Self> {
-        let holder = holder.parse().ok().filter(|&h| cfg!(windows) && h != 0)?;
-        Some(Keeper { holder, gone: Default::default() })
+        holder.parse().ok().filter(|&h| h != 0).map(|h| Self::with(imp::Link(h)))
     }
 
-    /// Keeps this picture for an output window ([`crate::Window::id`]). Call it from a thread of its own.
-    pub fn keep(&self, output: isize, width: u32, height: u32, rows: &[u8], row_bytes: usize) {
-        let m = message(output, width, height, rows, row_bytes);
+    /// Finds or starts the process that keeps the pictures, reached through a socket at `path`. True: it
+    /// shows a picture now, because the engine before this one crashed.
+    #[cfg(unix)]
+    pub fn beside(path: &std::path::Path) -> (Self, bool) {
+        let (link, covered) = imp::Link::new(path);
+        (Self::with(link), covered)
+    }
+
+    /// Keeps this picture for an output window ([`crate::Window::id`]) on a screen
+    /// ([`crate::Window::screen`]). Call it from a thread of its own.
+    pub fn keep(&self, output: isize, screen: u32, width: u32, height: u32, rows: &[u8], row_bytes: usize) {
+        let m = message(output, screen, width, height, rows, row_bytes);
+        #[cfg(unix)]
+        self.link.ready();
         let gone = self.gone.lock().expect("closed outputs");
-        if !gone.contains(&output) { imp::send(self.holder, &m); }
+        if !gone.contains(&(output, screen)) && !self.ended.load(Ordering::Relaxed) { self.link.send(&m); }
     }
 
-    /// The output closes on purpose: nothing stays on its monitor.
-    pub fn forget(&self, output: isize) {
+    /// The output closes on purpose, or leaves that screen: nothing stays there.
+    pub fn forget(&self, output: isize, screen: u32) {
         let mut gone = self.gone.lock().expect("closed outputs");
-        gone.insert(output);
-        imp::send(self.holder, &message(output, 0, 0, &[], 1));
+        gone.insert((output, screen));
+        self.link.send(&closed(output, screen));
     }
 
     /// A new window can get the number of one that closed.
-    pub fn opened(&self, output: isize) {
-        self.gone.lock().expect("closed outputs").remove(&output);
+    pub fn opened(&self, output: isize, screen: u32) {
+        self.gone.lock().expect("closed outputs").remove(&(output, screen));
+    }
+
+    /// The engine quits on purpose: the screens go dark with it.
+    pub fn end(&self) {
+        let _gone = self.gone.lock().expect("closed outputs");
+        self.ended.store(true, Ordering::Relaxed);
+        self.link.send(&closed(0, 0));
     }
 }
 
+#[cfg(windows)]
 pub use imp::Holder;
 
-#[cfg(not(windows))]
-mod imp {
-    pub struct Holder;
-    impl Holder {
-        pub fn start() -> Option<Holder> { None }
-        pub fn address(&self) -> String { String::new() }
-        pub fn accept(&self, _on: bool) {}
-    }
-    pub fn send(_holder: isize, _message: &[u8]) {}
-}
+#[cfg(unix)]
+#[path = "hold/socket.rs"]
+mod imp;
+#[cfg(target_os = "macos")]
+pub(crate) use imp::Screens;
+#[cfg(target_os = "macos")]
+pub use imp::{ASIDE, aside};
 
 #[cfg(windows)]
 mod imp {
@@ -127,16 +169,21 @@ mod imp {
         s.encode_utf16().chain(Some(0)).collect()
     }
 
-    pub fn send(holder: isize, message: &[u8]) {
-        let data = COPYDATASTRUCT {
-            dwData: PICTURE,
-            cbData: message.len() as u32,
-            lpData: message.as_ptr() as *mut _,
-        };
-        // SAFETY: the call returns after the receiver has read the message, or after the time limit.
-        unsafe {
-            SendMessageTimeoutW(holder as HWND, WM_COPYDATA, 0, &data as *const _ as LPARAM,
-                SMTO_ABORTIFHUNG, 1000, null_mut());
+    /// The starter's window.
+    pub struct Link(pub isize);
+
+    impl Link {
+        pub fn send(&self, message: &[u8]) {
+            let data = COPYDATASTRUCT {
+                dwData: PICTURE,
+                cbData: message.len() as u32,
+                lpData: message.as_ptr() as *mut _,
+            };
+            // SAFETY: the call returns after the receiver has read the message, or after the time limit.
+            unsafe {
+                SendMessageTimeoutW(self.0 as HWND, WM_COPYDATA, 0, &data as *const _ as LPARAM,
+                    SMTO_ABORTIFHUNG, 1000, null_mut());
+            }
         }
     }
 
@@ -261,7 +308,7 @@ mod imp {
             let open = !pixels.is_empty() && ACCEPT.get() && is_output(output) && IsWindowVisible(output) != 0
                 && GetWindowRect(output, &mut r) != 0;
             if !open {
-                hide(|c| c.output == output);
+                hide(|c| c.output == output || output.is_null());
                 return;
             }
             let rect = [r.left, r.top, r.right - r.left, r.bottom - r.top];
@@ -381,19 +428,18 @@ mod tests {
     #[test]
     fn a_message_carries_the_rows_without_padding() {
         let rows = [1, 2, 3, 4, 5, 6, 7, 8, 0, 0, 0, 0, 9, 10, 11, 12, 13, 14, 15, 16, 0, 0, 0, 0];
-        let m = message(-7, 2, 2, &rows, 12);
+        let m = message(-7, 5, 2, 2, &rows, 12);
         let (header, pixels) = Header::read(&m).expect("a picture");
-        assert_eq!(header, Header { output: -7isize as u64, width: 2, height: 2 });
+        assert_eq!(header, Header { output: -7isize as u64, screen: 5, width: 2, height: 2 });
         assert_eq!(pixels, (1..=16).collect::<Vec<u8>>());
-        let closed = message(-7, 0, 0, &[], 1);
-        assert_eq!(Header::read(&closed).expect("closed").1, &[] as &[u8]);
+        assert_eq!(Header::read(&closed(-7, 5)).expect("closed").1, &[] as &[u8]);
     }
 
     #[test]
     fn a_message_with_a_wrong_size_is_refused() {
-        let m = message(7, 2, 2, &[0; 16], 8);
+        let m = message(7, 0, 2, 2, &[0; 16], 8);
         assert!(Header::read(&m[..m.len() - 1]).is_none());
         assert!(Header::read(&m[..10]).is_none());
-        assert!(Header::read(&Header { output: 7, width: u32::MAX, height: 0 }.bytes()).is_none());
+        assert!(Header::read(&Header { output: 7, screen: 0, width: u32::MAX, height: 0 }.bytes()).is_none());
     }
 }
