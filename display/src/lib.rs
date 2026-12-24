@@ -176,6 +176,9 @@ mod win {
         SetTextColor, TRANSPARENT,
     };
     use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
+    use windows_sys::Win32::System::Power::{
+        ES_CONTINUOUS, ES_DISPLAY_REQUIRED, ES_SYSTEM_REQUIRED, SetThreadExecutionState,
+    };
     use windows_sys::Win32::System::Threading::GetCurrentThreadId;
     use windows_sys::Win32::UI::HiDpi::{
         DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2, SetThreadDpiAwarenessContext,
@@ -289,6 +292,14 @@ mod win {
         }
     }
 
+    /// Without keys or mouse Windows turns the displays off, also in the middle of a sermon. While an output is on a
+    /// monitor, the thread of the windows asks it to wait. The request ends when that thread ends.
+    fn keep_awake(shown: bool) -> u32 {
+        let wait = if shown { ES_DISPLAY_REQUIRED | ES_SYSTEM_REQUIRED } else { 0 };
+        // SAFETY: a plain call that takes flags and returns the flags from before.
+        unsafe { SetThreadExecutionState(ES_CONTINUOUS | wait) }
+    }
+
     pub fn open(wanted: &[(String, u32, u32)]) -> Outputs {
         let wanted = wanted.to_vec();
         let (tx, rx) = std::sync::mpsc::channel();
@@ -366,6 +377,10 @@ mod win {
                     })
                 })
                 .collect();
+            let shown = |made: &[(HWND, String, Arc<Shared>)]| {
+                made.iter().any(|(.., s)| s.monitor.lock().expect("monitor").is_some())
+            };
+            keep_awake(shown(&made));
             if tx.send((GetCurrentThreadId(), windows)).is_err() {
                 return;
             }
@@ -395,12 +410,21 @@ mod win {
                         *shared.monitor.lock().expect("monitor") = m;
                         shared.changed.store(true, Ordering::Relaxed);
                     }
+                    keep_awake(shown(&made));
                 }
             }
             for (hwnd, ..) in made {
                 DestroyWindow(hwnd);
             }
         }
+    }
+
+    #[test]
+    fn displays_wait_only_while_an_output_is_shown() {
+        keep_awake(true);
+        // Windows keeps the display part only in a session with a desktop, which a build over SSH does not have.
+        assert_eq!(keep_awake(false) | ES_DISPLAY_REQUIRED, ES_CONTINUOUS | ES_DISPLAY_REQUIRED | ES_SYSTEM_REQUIRED);
+        assert_eq!(keep_awake(false), ES_CONTINUOUS);
     }
 
     /// Draws the window's number, white on black (the number is in its user data).
