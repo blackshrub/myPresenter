@@ -23,9 +23,11 @@ class LibraryChange {
 
 /// Songs from other programs, on their way into the library.
 class SongImport {
-  const SongImport(this.before, {this.report, this.error});
+  const SongImport(this.before, {this.all = 0, this.report, this.error});
   /// How many the library had. The booth adds the songs in parts, so the difference is the progress.
   final int before;
+  /// How many songs the other program has; 0 when the files were chosen by hand.
+  final int all;
   final ImportReport? report;
   final CoreError? error;
   bool get busy => report == null && error == null;
@@ -334,10 +336,10 @@ class SetupController {
   Future<List<SongSource>> songSources() async =>
       (await core.request(Request(importSongs: ImportSongs()))).importReport.sources;
 
-  Future<void> importSongs(List<String> paths) async {
+  Future<void> importSongs(List<String> paths, {int all = 0}) async {
     if (paths.isEmpty || songImport.value?.busy == true) return;
     final before = show.lib.value.presentations.length;
-    songImport.value = SongImport(before);
+    songImport.value = SongImport(before, all: all);
     try {
       final r = await core.request(Request(importSongs: ImportSongs(paths: paths)), timeout: const Duration(minutes: 30));
       songImport.value = SongImport(before, report: r.importReport);

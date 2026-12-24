@@ -11,7 +11,9 @@ myPresenter membaca lagu dari OpenLP, EasyWorship, FreeShow dan OpenSong. Berkas
 3. Pilih **Impor lagu**.
 4. Pilih program di bawah **Ditemukan di komputer ini**.
 
-Jika program Anda tidak ada di daftar, pilih **Pilih berkas** atau **Pilih folder**.
+Jika program Anda tidak ada di daftar, pilih **Pilih berkas** atau **Pilih folder**. **Tempat program lain menyimpan lagu** menunjukkan folder yang benar.
+
+Impor mempertahankan judul, bait, urutannya, pemenggalan baris, dan nomor lagu CCLI.
 
 Booth menyimpan cadangan sebelum menambahkan lagu pertama. Layar tidak berubah, juga saat ibadah berlangsung. Anda boleh menutup jendelanya selama impor berjalan.
 

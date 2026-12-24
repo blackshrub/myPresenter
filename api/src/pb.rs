@@ -2070,6 +2070,12 @@ pub struct SongSource {
     pub program: ::prost::alloc::string::String,
     #[prost(string, tag = "2")]
     pub path: ::prost::alloc::string::String,
+    /// that this library does not have
+    #[prost(uint32, tag = "3")]
+    pub songs: u32,
+    /// of the first of them, so that a person recognises the library
+    #[prost(string, repeated, tag = "4")]
+    pub titles: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
 /// 1.87. Songs from OpenLyrics, OpenLP, OpenSong, ChordPro, EasyWorship and FreeShow, added to "Song" in one step.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -53571,12 +53577,24 @@ impl serde::Serialize for SongSource {
         if !self.path.is_empty() {
             len += 1;
         }
+        if self.songs != 0 {
+            len += 1;
+        }
+        if !self.titles.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("mypresenter.api.v1.SongSource", len)?;
         if !self.program.is_empty() {
             struct_ser.serialize_field("program", &self.program)?;
         }
         if !self.path.is_empty() {
             struct_ser.serialize_field("path", &self.path)?;
+        }
+        if self.songs != 0 {
+            struct_ser.serialize_field("songs", &self.songs)?;
+        }
+        if !self.titles.is_empty() {
+            struct_ser.serialize_field("titles", &self.titles)?;
         }
         struct_ser.end()
     }
@@ -53590,12 +53608,16 @@ impl<'de> serde::Deserialize<'de> for SongSource {
         const FIELDS: &[&str] = &[
             "program",
             "path",
+            "songs",
+            "titles",
         ];
 
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
             Program,
             Path,
+            Songs,
+            Titles,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -53619,6 +53641,8 @@ impl<'de> serde::Deserialize<'de> for SongSource {
                         match value {
                             "program" => Ok(GeneratedField::Program),
                             "path" => Ok(GeneratedField::Path),
+                            "songs" => Ok(GeneratedField::Songs),
+                            "titles" => Ok(GeneratedField::Titles),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -53640,6 +53664,8 @@ impl<'de> serde::Deserialize<'de> for SongSource {
             {
                 let mut program__ = None;
                 let mut path__ = None;
+                let mut songs__ = None;
+                let mut titles__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Program => {
@@ -53654,11 +53680,27 @@ impl<'de> serde::Deserialize<'de> for SongSource {
                             }
                             path__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Songs => {
+                            if songs__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("songs"));
+                            }
+                            songs__ =
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::Titles => {
+                            if titles__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("titles"));
+                            }
+                            titles__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(SongSource {
                     program: program__.unwrap_or_default(),
                     path: path__.unwrap_or_default(),
+                    songs: songs__.unwrap_or_default(),
+                    titles: titles__.unwrap_or_default(),
                 })
             }
         }

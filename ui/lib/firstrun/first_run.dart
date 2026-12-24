@@ -140,13 +140,18 @@ class _FirstRunSheetState extends State<FirstRunSheet> {
 
   /// The programs on this computer that have songs.
   var _programs = const <String>[];
+  bool _choseLibrary = false;
 
   @override
   void initState() {
     super.initState();
     if (setup.canImport) {
       setup.songSources().then((found) {
-        if (mounted) setState(() => _programs = [for (final f in found) f.program]);
+        if (!mounted) return;
+        setState(() {
+          _programs = [for (final f in found) '${f.program} (${S.of(context).songImportCount(f.songs)})'];
+          if (found.isNotEmpty && _library == _Library.empty && !_choseLibrary) _library = _Library.songs;
+        });
       }, onError: (Object _) {});
     }
   }
@@ -736,7 +741,7 @@ class _FirstRunSheetState extends State<FirstRunSheet> {
           title: s.frLibEmpty,
           body: s.frLibEmptyBody,
           chosen: _library == _Library.empty,
-          onPressed: () => setState(() => _library = _Library.empty),
+          onPressed: () => setState(() { _library = _Library.empty; _choseLibrary = true; }),
         ),
         if (_info.testLibraryAvailable) _Choice(
           title: s.frLibTest,

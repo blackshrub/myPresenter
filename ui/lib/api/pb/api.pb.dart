@@ -13250,10 +13250,14 @@ class SongSource extends $pb.GeneratedMessage {
   factory SongSource({
     $core.String? program,
     $core.String? path,
+    $core.int? songs,
+    $core.Iterable<$core.String>? titles,
   }) {
     final result = SongSource._();
     if (program != null) result.program = program;
     if (path != null) result.path = path;
+    if (songs != null) result.songs = songs;
+    if (titles != null) result.titles.addAll(titles);
     return result;
   }
 
@@ -13273,6 +13277,8 @@ class SongSource extends $pb.GeneratedMessage {
       createEmptyInstance: SongSource.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'program')
     ..aOS(2, _omitFieldNames ? '' : 'path')
+    ..aI(3, _omitFieldNames ? '' : 'songs', fieldType: $pb.PbFieldType.OU3)
+    ..pPS(4, _omitFieldNames ? '' : 'titles')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -13312,6 +13318,18 @@ class SongSource extends $pb.GeneratedMessage {
   $core.bool hasPath() => $_has(1);
   @$pb.TagNumber(2)
   void clearPath() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.int get songs => $_getIZ(2);
+  @$pb.TagNumber(3)
+  set songs($core.int value) => $_setUnsignedInt32(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasSongs() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearSongs() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $pb.PbList<$core.String> get titles => $_getList(3);
 }
 
 /// 1.87. Songs from OpenLyrics, OpenLP, OpenSong, ChordPro, EasyWorship and FreeShow, added to "Song" in one step.

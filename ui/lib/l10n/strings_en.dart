@@ -15262,7 +15262,7 @@ class SEn extends S {
 
   @override
   String get songImportHint =>
-      'Adds songs from OpenLP, EasyWorship, FreeShow, OpenSong, OpenLyrics and ChordPro. Songs that you already have are skipped.';
+      'Adds the songs of your other program to this library. Songs that you already have are skipped.';
 
   @override
   String get songImportLooking => 'Looking for songs on this computer…';
@@ -15271,8 +15271,14 @@ class SEn extends S {
   String get songImportHere => 'Found on this computer';
 
   @override
-  String songImportFrom(String name) {
-    return 'Import from $name';
+  String songImportFrom(String name, num n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Import $n songs from $name',
+      one: 'Import 1 song from $name',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -15377,20 +15383,14 @@ class SEn extends S {
       'The import stopped. The songs added so far stay in the library. Import again to add the rest.';
 
   @override
-  String get setProPresenterReplaces => 'Import songs adds to your library. Import from ProPresenter replaces it.';
+  String get setProPresenterReplaces => 'Replaces your whole library.';
 
   @override
   String get bibles => 'Bible translations';
 
   @override
-  String biblesBuiltIn(int n, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      n,
-      locale: localeName,
-      other: '$n translations come with this library: $names',
-      one: '1 translation comes with this library: $names',
-    );
-    return '$_temp0';
+  String biblesBuiltIn(String names) {
+    return 'Included with the app: $names';
   }
 
   @override
@@ -15404,8 +15404,7 @@ class SEn extends S {
       'Add translation. Opens a window to add a Bible from a file. Nothing changes until you save.';
 
   @override
-  String get bibleAddHint =>
-      'Reads OSIS, Zefania, OpenSong, USFM and JSON files. For USFM, choose the folder with the books.';
+  String get bibleAddHint => 'Choose the file of a Bible that your church may use.';
 
   @override
   String get bibleFile => 'Choose file';
@@ -15460,7 +15459,7 @@ class SEn extends S {
 
   @override
   String bibleExists(String name) {
-    return '$name is the short name of a translation that comes with this library. Choose another short name.';
+    return '$name is taken. Choose another short name of up to 12 letters and numbers, for example TB2.';
   }
 
   @override
@@ -15492,11 +15491,11 @@ class SEn extends S {
 
   @override
   String get frLibSongsBody =>
-      'From OpenLP, EasyWorship, FreeShow, OpenSong, OpenLyrics or ChordPro. You choose the songs in the last step.';
+      'From OpenLP, EasyWorship, FreeShow, OpenSong, OpenLyrics or ChordPro. You import them in the last step.';
 
   @override
   String frLibSongsFound(String names) {
-    return 'Found on this computer: $names. You choose the songs in the last step.';
+    return 'Found on this computer: $names. You import them in the last step.';
   }
 
   @override
@@ -15508,4 +15507,91 @@ class SEn extends S {
 
   @override
   String get findBibleImport => 'import bible translation version osis zefania usfm verse';
+
+  @override
+  String songImportCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n songs', one: '1 song');
+    return '$_temp0';
+  }
+
+  @override
+  String songImportTitles(String titles) {
+    return '$titles and more';
+  }
+
+  @override
+  String get songImportWhat => 'Where other programs keep their songs';
+
+  @override
+  String get songImportWhatOpenLP => 'The file songs.sqlite in %APPDATA%\\openlp\\data\\songs';
+
+  @override
+  String get songImportWhatEasyWorship => 'The folder Public Documents\\Softouch\\EasyWorship';
+
+  @override
+  String get songImportWhatFreeShow => 'The folder Documents\\FreeShow\\Shows';
+
+  @override
+  String get songImportWhatOpenSong => 'The folder Documents\\OpenSong\\Songs';
+
+  @override
+  String get songImportWhatFiles => 'The song files, or the folder with all of them';
+
+  @override
+  String songImportOf(int n, int all) {
+    return '$n of $all songs';
+  }
+
+  @override
+  String get songImportUnreadHelp =>
+      'These files are damaged or contain no lyrics. Export the songs again from your other program, or paste the lyrics with Create song.';
+
+  @override
+  String get setMoveSongs => 'Songs from another program';
+
+  @override
+  String get setMoveSongsHint =>
+      'Adds songs from OpenLP, EasyWorship, FreeShow, OpenSong, OpenLyrics and ChordPro. Your library stays.';
+
+  @override
+  String get bibleFormats =>
+      'Files that end in .xml, .usfm, .sfm or .json work: OSIS, Zefania, OpenSong and USFM. If each book has its own file, choose the folder.';
+
+  @override
+  String bibleSomeBooks(int n) {
+    return 'Only $n of 66 books';
+  }
+
+  @override
+  String get bibleOther => 'Choose another file';
+
+  @override
+  String get bibleOtherTip =>
+      'Choose another file. Returns to the first step, where you choose the file. Nothing is saved.';
+
+  @override
+  String get bibleNotRemoved => 'The translation is still there. Try again.';
+
+  @override
+  String songImportDoneUnread(int n, int files) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n songs added',
+      one: '1 song added',
+      zero: 'No songs added',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      files,
+      locale: localeName,
+      other: '$files files could not be read',
+      one: '1 file could not be read',
+    );
+    return '$_temp0, $_temp1. Open Import songs again to see which.';
+  }
+
+  @override
+  String songImportNoneNew(String name) {
+    return '$name: all its songs are already in the library.';
+  }
 }

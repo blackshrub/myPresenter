@@ -1096,6 +1096,8 @@ message ImportReport {
 message SongSource {
   string program = 1; // its own name, for example OpenLP
   string path = 2;
+  uint32 songs = 3;           // that this library does not have
+  repeated string titles = 4; // of the first of them, so that a person recognises the library
 }
 
 // 1.87. Songs from OpenLyrics, OpenLP, OpenSong, ChordPro, EasyWorship and FreeShow, added to "Song" in one step.

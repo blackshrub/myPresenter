@@ -26330,7 +26330,7 @@ abstract class S {
   /// No description provided for @songImportHint.
   ///
   /// In en, this message translates to:
-  /// **'Adds songs from OpenLP, EasyWorship, FreeShow, OpenSong, OpenLyrics and ChordPro. Songs that you already have are skipped.'**
+  /// **'Adds the songs of your other program to this library. Songs that you already have are skipped.'**
   String get songImportHint;
 
   /// No description provided for @songImportLooking.
@@ -26348,8 +26348,8 @@ abstract class S {
   /// No description provided for @songImportFrom.
   ///
   /// In en, this message translates to:
-  /// **'Import from {name}'**
-  String songImportFrom(String name);
+  /// **'{n, plural, =1{Import 1 song from {name}} other{Import {n} songs from {name}}}'**
+  String songImportFrom(String name, num n);
 
   /// No description provided for @songImportFromTip.
   ///
@@ -26462,7 +26462,7 @@ abstract class S {
   /// No description provided for @setProPresenterReplaces.
   ///
   /// In en, this message translates to:
-  /// **'Import songs adds to your library. Import from ProPresenter replaces it.'**
+  /// **'Replaces your whole library.'**
   String get setProPresenterReplaces;
 
   /// No description provided for @bibles.
@@ -26474,8 +26474,8 @@ abstract class S {
   /// No description provided for @biblesBuiltIn.
   ///
   /// In en, this message translates to:
-  /// **'{n, plural, =1{1 translation comes with this library: {names}} other{{n} translations come with this library: {names}}}'**
-  String biblesBuiltIn(int n, String names);
+  /// **'Included with the app: {names}'**
+  String biblesBuiltIn(String names);
 
   /// No description provided for @biblesNone.
   ///
@@ -26498,7 +26498,7 @@ abstract class S {
   /// No description provided for @bibleAddHint.
   ///
   /// In en, this message translates to:
-  /// **'Reads OSIS, Zefania, OpenSong, USFM and JSON files. For USFM, choose the folder with the books.'**
+  /// **'Choose the file of a Bible that your church may use.'**
   String get bibleAddHint;
 
   /// No description provided for @bibleFile.
@@ -26588,7 +26588,7 @@ abstract class S {
   /// No description provided for @bibleExists.
   ///
   /// In en, this message translates to:
-  /// **'{name} is the short name of a translation that comes with this library. Choose another short name.'**
+  /// **'{name} is taken. Choose another short name of up to 12 letters and numbers, for example TB2.'**
   String bibleExists(String name);
 
   /// No description provided for @bibleUnreadable.
@@ -26636,13 +26636,13 @@ abstract class S {
   /// No description provided for @frLibSongsBody.
   ///
   /// In en, this message translates to:
-  /// **'From OpenLP, EasyWorship, FreeShow, OpenSong, OpenLyrics or ChordPro. You choose the songs in the last step.'**
+  /// **'From OpenLP, EasyWorship, FreeShow, OpenSong, OpenLyrics or ChordPro. You import them in the last step.'**
   String get frLibSongsBody;
 
   /// No description provided for @frLibSongsFound.
   ///
   /// In en, this message translates to:
-  /// **'Found on this computer: {names}. You choose the songs in the last step.'**
+  /// **'Found on this computer: {names}. You import them in the last step.'**
   String frLibSongsFound(String names);
 
   /// No description provided for @setMove.
@@ -26662,6 +26662,120 @@ abstract class S {
   /// In en, this message translates to:
   /// **'import bible translation version osis zefania usfm verse'**
   String get findBibleImport;
+
+  /// No description provided for @songImportCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 song} other{{n} songs}}'**
+  String songImportCount(int n);
+
+  /// No description provided for @songImportTitles.
+  ///
+  /// In en, this message translates to:
+  /// **'{titles} and more'**
+  String songImportTitles(String titles);
+
+  /// No description provided for @songImportWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'Where other programs keep their songs'**
+  String get songImportWhat;
+
+  /// No description provided for @songImportWhatOpenLP.
+  ///
+  /// In en, this message translates to:
+  /// **'The file songs.sqlite in %APPDATA%\\openlp\\data\\songs'**
+  String get songImportWhatOpenLP;
+
+  /// No description provided for @songImportWhatEasyWorship.
+  ///
+  /// In en, this message translates to:
+  /// **'The folder Public Documents\\Softouch\\EasyWorship'**
+  String get songImportWhatEasyWorship;
+
+  /// No description provided for @songImportWhatFreeShow.
+  ///
+  /// In en, this message translates to:
+  /// **'The folder Documents\\FreeShow\\Shows'**
+  String get songImportWhatFreeShow;
+
+  /// No description provided for @songImportWhatOpenSong.
+  ///
+  /// In en, this message translates to:
+  /// **'The folder Documents\\OpenSong\\Songs'**
+  String get songImportWhatOpenSong;
+
+  /// No description provided for @songImportWhatFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'The song files, or the folder with all of them'**
+  String get songImportWhatFiles;
+
+  /// No description provided for @songImportOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} of {all} songs'**
+  String songImportOf(int n, int all);
+
+  /// No description provided for @songImportUnreadHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'These files are damaged or contain no lyrics. Export the songs again from your other program, or paste the lyrics with Create song.'**
+  String get songImportUnreadHelp;
+
+  /// No description provided for @setMoveSongs.
+  ///
+  /// In en, this message translates to:
+  /// **'Songs from another program'**
+  String get setMoveSongs;
+
+  /// No description provided for @setMoveSongsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds songs from OpenLP, EasyWorship, FreeShow, OpenSong, OpenLyrics and ChordPro. Your library stays.'**
+  String get setMoveSongsHint;
+
+  /// No description provided for @bibleFormats.
+  ///
+  /// In en, this message translates to:
+  /// **'Files that end in .xml, .usfm, .sfm or .json work: OSIS, Zefania, OpenSong and USFM. If each book has its own file, choose the folder.'**
+  String get bibleFormats;
+
+  /// No description provided for @bibleSomeBooks.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {n} of 66 books'**
+  String bibleSomeBooks(int n);
+
+  /// No description provided for @bibleOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another file'**
+  String get bibleOther;
+
+  /// No description provided for @bibleOtherTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another file. Returns to the first step, where you choose the file. Nothing is saved.'**
+  String get bibleOtherTip;
+
+  /// No description provided for @bibleNotRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'The translation is still there. Try again.'**
+  String get bibleNotRemoved;
+
+  /// No description provided for @songImportDoneUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =0{No songs added} =1{1 song added} other{{n} songs added}}, {files, plural, =1{1 file could not be read} other{{files} files could not be read}}. Open Import songs again to see which.'**
+  String songImportDoneUnread(int n, int files);
+
+  /// No description provided for @songImportNoneNew.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: all its songs are already in the library.'**
+  String songImportNoneNew(String name);
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

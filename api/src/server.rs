@@ -671,12 +671,11 @@ async fn propose_song(app: &App, mut request: pb::ProposeSong) -> Result<pb::res
 
 /// Songs from other programs. Their wording stays as it is, and long lines break where the screens need it.
 async fn import_songs(app: &App, paths: Vec<String>) -> Result<pb::response::Result, pb::Error> {
-    if paths.is_empty() {
-        let found = tokio::task::spawn_blocking(engine::import::songs::installed).await.unwrap_or_default();
-        let sources = found.into_iter().map(|(program, path)| pb::SongSource { program: program.into(), path: path.to_string_lossy().into_owned() });
-        return Ok(pb::response::Result::ImportReport(pb::ImportReport { sources: sources.collect(), ..Default::default() }));
-    }
     let (library, _) = app.hub.snapshot();
+    if paths.is_empty() {
+        let sources = tokio::task::spawn_blocking(move || crate::song::sources(&library)).await.unwrap_or_default();
+        return Ok(pb::response::Result::ImportReport(pb::ImportReport { sources, ..Default::default() }));
+    }
     let (songs, mut report) = tokio::task::spawn_blocking(move || crate::song::import(&library, &paths)).await
         .map_err(|_| error(ErrorCode::Rejected, "Could not read the songs."))?;
     // The library is backed up before the first part. Each part goes to the core at once: a large collection
