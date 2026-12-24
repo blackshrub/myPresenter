@@ -26806,6 +26806,198 @@ abstract class S {
   /// In en, this message translates to:
   /// **'{name}: all its songs are already in the library.'**
   String songImportNoneNew(String name);
+
+  /// No description provided for @setCameras.
+  ///
+  /// In en, this message translates to:
+  /// **'Cameras'**
+  String get setCameras;
+
+  /// No description provided for @findCameras.
+  ///
+  /// In en, this message translates to:
+  /// **'camera video capture HDMI USB NDI webcam'**
+  String get findCameras;
+
+  /// No description provided for @camLead.
+  ///
+  /// In en, this message translates to:
+  /// **'A camera or an NDI source can play behind the lyrics. A camera on this page is also in the background library.'**
+  String get camLead;
+
+  /// No description provided for @camAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a camera'**
+  String get camAddTitle;
+
+  /// No description provided for @camAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get camAdd;
+
+  /// No description provided for @camAddTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Add. Puts this camera in the background library. The screens do not change.'**
+  String get camAddTip;
+
+  /// No description provided for @camOnNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'NDI source on the network'**
+  String get camOnNetwork;
+
+  /// No description provided for @camOnComputer.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected to this computer'**
+  String get camOnComputer;
+
+  /// No description provided for @camLooking.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for cameras'**
+  String get camLooking;
+
+  /// No description provided for @camNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No camera found. Connect a camera or a capture device to this computer, or start an NDI source on the network. It appears here by itself.'**
+  String get camNone;
+
+  /// No description provided for @camNoMore.
+  ///
+  /// In en, this message translates to:
+  /// **'No other camera found. A new one appears here by itself.'**
+  String get camNoMore;
+
+  /// No description provided for @camNoNdi.
+  ///
+  /// In en, this message translates to:
+  /// **'NDI is not available on this computer. Only the cameras of this computer are in the list.'**
+  String get camNoNdi;
+
+  /// No description provided for @camName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name of the camera'**
+  String get camName;
+
+  /// No description provided for @camNameNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a name of up to 80 characters.'**
+  String get camNameNeeded;
+
+  /// No description provided for @camSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get camSource;
+
+  /// No description provided for @camSourceTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Source. Chooses the camera or the NDI source for this name. The screens that show it change immediately.'**
+  String get camSourceTip;
+
+  /// No description provided for @camRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove camera'**
+  String get camRemove;
+
+  /// No description provided for @camRemoveTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove camera. Removes it from the background library. Songs that use it show their automatic background. Add the same camera again to restore it.'**
+  String get camRemoveTip;
+
+  /// No description provided for @camRemoveLiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} from the screens?'**
+  String camRemoveLiveTitle(String name);
+
+  /// No description provided for @camRemoveLiveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This camera is behind the lyrics now. The lyrics stay, and the automatic background of the song takes its place.'**
+  String get camRemoveLiveBody;
+
+  /// No description provided for @camWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the picture'**
+  String get camWaiting;
+
+  /// No description provided for @camNoPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'No picture'**
+  String get camNoPicture;
+
+  /// No description provided for @camShows.
+  ///
+  /// In en, this message translates to:
+  /// **'Sends {size} at {rate} frames per second'**
+  String camShows(String size, String rate);
+
+  /// No description provided for @camCheckSource.
+  ///
+  /// In en, this message translates to:
+  /// **'No picture. Make sure that the NDI source runs on the network.'**
+  String get camCheckSource;
+
+  /// No description provided for @camCheckCable.
+  ///
+  /// In en, this message translates to:
+  /// **'No picture. Check the cable, and close other programs that use this camera.'**
+  String get camCheckCable;
+
+  /// No description provided for @camGone.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed camera'**
+  String get camGone;
+
+  /// No description provided for @camGoneNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'This camera is no longer in Settings. The song uses the automatic background.'**
+  String get camGoneNotice;
+
+  /// No description provided for @camFindSilent.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera without a picture · {name}. The song shows its automatic background.'**
+  String camFindSilent(String name);
+
+  /// No description provided for @camFindGone.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera of this background is not in Settings. The song shows its automatic background.'**
+  String get camFindGone;
+
+  /// No description provided for @healthCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'No picture from {name}'**
+  String healthCamera(String name);
+
+  /// No description provided for @healthCameraEffect.
+  ///
+  /// In en, this message translates to:
+  /// **'The screens keep the last picture of the camera, or show the automatic background of the song.'**
+  String get healthCameraEffect;
+
+  /// No description provided for @healthCameraSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Make sure that the camera is on.\nCheck its cable or its network.\nOpen Settings, Cameras to see the picture.'**
+  String get healthCameraSteps;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

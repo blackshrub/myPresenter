@@ -312,7 +312,8 @@ enum Probe {
 
 impl Findings {
     /// Adds a finding once per `key`.
-    fn add(&mut self, key: String, f: pb::CheckFinding) {
+    fn add(&mut self, key: String, mut f: pb::CheckFinding) {
+        if f.kind == CheckKind::CameraSilent as i32 { f.text = crate::cameras::name(&f.text).unwrap_or_default(); }
         if self.seen.insert(key) {
             self.items.push(f);
         }

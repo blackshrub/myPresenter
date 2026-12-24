@@ -155,8 +155,8 @@ class SetupCore extends FakeCore {
   List<T> asked<T>(T? Function(Request) pick) => [for (final r in requests) ?pick(r)];
 }
 
-Future<(ShowController, SetupCore)> setupLoaded(WidgetTester tester, {bool firstRun = false}) async {
-  final core = SetupCore(firstRun: firstRun);
+Future<(ShowController, SetupCore)> setupLoaded(WidgetTester tester, {bool firstRun = false, SetupCore? core}) async {
+  core ??= SetupCore(firstRun: firstRun);
   final show = ShowController(core)..onSnapshot(snapshot());
   await tester.pump();
   return (show, core);

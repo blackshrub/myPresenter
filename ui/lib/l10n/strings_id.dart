@@ -15481,4 +15481,114 @@ class SId extends S {
   String songImportNoneNew(String name) {
     return '$name: semua lagunya sudah ada di pustaka.';
   }
+
+  @override
+  String get setCameras => 'Kamera';
+
+  @override
+  String get findCameras => 'kamera video capture HDMI USB NDI webcam';
+
+  @override
+  String get camLead =>
+      'Kamera atau sumber NDI bisa tampil di belakang lirik. Kamera di halaman ini juga ada di pustaka latar.';
+
+  @override
+  String get camAddTitle => 'Tambah kamera';
+
+  @override
+  String get camAdd => 'Tambah';
+
+  @override
+  String get camAddTip => 'Tambah. Memasukkan kamera ini ke pustaka latar. Layar tidak berubah.';
+
+  @override
+  String get camOnNetwork => 'Sumber NDI di jaringan';
+
+  @override
+  String get camOnComputer => 'Tersambung ke komputer ini';
+
+  @override
+  String get camLooking => 'Mencari kamera';
+
+  @override
+  String get camNone =>
+      'Belum ada kamera. Sambungkan kamera atau alat capture ke komputer ini, atau nyalakan sumber NDI di jaringan. Kamera itu muncul sendiri di sini.';
+
+  @override
+  String get camNoMore => 'Tidak ada kamera lain. Kamera baru muncul sendiri di sini.';
+
+  @override
+  String get camNoNdi => 'NDI tidak tersedia di komputer ini. Daftar ini hanya berisi kamera di komputer ini.';
+
+  @override
+  String get camName => 'Nama kamera';
+
+  @override
+  String get camNameNeeded => 'Ketik nama, paling banyak 80 huruf.';
+
+  @override
+  String get camSource => 'Sumber';
+
+  @override
+  String get camSourceTip =>
+      'Sumber. Memilih kamera atau sumber NDI untuk nama ini. Layar yang menampilkannya langsung berubah.';
+
+  @override
+  String get camRemove => 'Hapus kamera';
+
+  @override
+  String get camRemoveTip =>
+      'Hapus kamera. Menghapusnya dari pustaka latar. Lagu yang memakainya menampilkan latar otomatis. Tambahkan kamera yang sama untuk mengembalikannya.';
+
+  @override
+  String camRemoveLiveTitle(String name) {
+    return 'Hapus $name dari layar?';
+  }
+
+  @override
+  String get camRemoveLiveBody =>
+      'Kamera ini sekarang ada di belakang lirik. Liriknya tetap tampil, dan latar otomatis lagu menggantikan kamera.';
+
+  @override
+  String get camWaiting => 'Menunggu gambar';
+
+  @override
+  String get camNoPicture => 'Tidak ada gambar';
+
+  @override
+  String camShows(String size, String rate) {
+    return 'Mengirim $size, $rate frame per detik';
+  }
+
+  @override
+  String get camCheckSource => 'Tidak ada gambar. Pastikan sumber NDI itu menyala di jaringan.';
+
+  @override
+  String get camCheckCable => 'Tidak ada gambar. Periksa kabelnya, lalu tutup program lain yang memakai kamera ini.';
+
+  @override
+  String get camGone => 'Kamera yang sudah dihapus';
+
+  @override
+  String get camGoneNotice => 'Kamera ini sudah tidak ada di Pengaturan. Lagu ini memakai latar otomatis.';
+
+  @override
+  String camFindSilent(String name) {
+    return 'Kamera tanpa gambar · $name. Lagu ini menampilkan latar otomatisnya.';
+  }
+
+  @override
+  String get camFindGone => 'Kamera untuk latar ini tidak ada di Pengaturan. Lagu ini menampilkan latar otomatisnya.';
+
+  @override
+  String healthCamera(String name) {
+    return 'Tidak ada gambar dari $name';
+  }
+
+  @override
+  String get healthCameraEffect => 'Layar menahan gambar terakhir kamera, atau menampilkan latar otomatis lagu.';
+
+  @override
+  String get healthCameraSteps =>
+      'Pastikan kameranya menyala.\nPeriksa kabel atau jaringannya.\nBuka Pengaturan, Kamera untuk melihat gambarnya.';
 }

@@ -576,7 +576,7 @@ impl Settings {
         let cameras = match &s.cameras {
             None => self.cameras.clone(),
             Some(c) if c.list.len() > crate::cameras::MOST => return Err(format!("cameras: at most {}", crate::cameras::MOST)),
-            Some(c) => c.list.iter().map(|c| {
+            Some(c0) => c0.list.iter().map(|c| {
                 let (name, source) = (c.name.trim(), c.source.trim());
                 if name.is_empty() || name.chars().count() > 80 || name.chars().any(char::is_control) {
                     return Err("cameras: a camera needs a name of up to 80 characters".to_owned());
@@ -585,10 +585,10 @@ impl Settings {
                 if !named || source.len() > 1000 || source.chars().any(char::is_control) {
                     return Err(format!("cameras: choose a source for \"{name}\""));
                 }
-                let plain = |id: &str| id.len() <= 80 && id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-');
-                if !plain(&c.id) { return Err("cameras: invalid id".to_owned()); }
+                let id = if c.id.is_empty() { crate::cameras::new_id(source, &c0.list) } else { c.id.clone() };
+                if !api::convert::made(&format!("{}{id}", crate::cameras::CAMERA)) { return Err("cameras: invalid id".to_owned()); }
                 Ok(crate::cameras::Camera {
-                    id: if c.id.is_empty() { api::new_id() } else { c.id.clone() }, name: name.to_owned(), source: source.to_owned(),
+                    id, name: name.to_owned(), source: source.to_owned(),
                 })
             }).collect::<Result<Vec<_>, _>>()?,
         };

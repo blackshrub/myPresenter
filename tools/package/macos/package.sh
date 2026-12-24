@@ -41,7 +41,7 @@ else
 fi
 tools/package/macos/bundle.sh "$staging/input"
 # Use a private vpk copy so neither a global tool nor its default .NET
-# entitlements are required. The Rust helper needs no JIT or dylib exceptions.
+# entitlements are required. The Rust helper needs no JIT or dylib exceptions, only the camera.
 runtime="$MAC_BUILD_DIR/runtime/dotnet"
 vpk="$MAC_BUILD_DIR/vpk"
 cp ui/macos/Runner/Release.entitlements "$vpk/vendor/Velopack.entitlements"
@@ -67,7 +67,8 @@ for binary in "$app" "$contents/Helpers/mypresenter-core" "$contents/MacOS/Updat
     codesign -dv --verbose=4 "$binary" 2>&1 | grep '^Timestamp=' >/dev/null
   fi
   codesign -d --entitlements - "$binary" > "$staging/entitlements" 2>/dev/null
-  if grep -q 'com.apple.' "$staging/entitlements"; then echo "Unexpected entitlement $binary" >&2; exit 1; fi
+  if grep 'com\.apple\.' "$staging/entitlements" | grep -v 'com\.apple\.security\.device\.camera'; then echo "Unexpected entitlement $binary" >&2; exit 1; fi
+  [[ $binary == */UpdateMac ]] || grep -q 'com\.apple\.security\.device\.camera' "$staging/entitlements" || { echo "No camera entitlement $binary" >&2; exit 1; }
 done
 if [[ $MAC_DISTRIBUTION != 0 ]]; then
   xcrun stapler validate "$app"

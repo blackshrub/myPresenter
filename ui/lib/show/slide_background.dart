@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../api/pb/api.pb.dart' show BackgroundChoice, ContentKind, LookInfo, MediaAsset, MediaPoster, PresentationItem,
     RenderOutput, Request, Slide, SongCue, SongPage, SongPlanRequest;
+import '../backgrounds/camera.dart';
 import '../backgrounds/catalog.dart';
 import '../backgrounds/preview.dart' show BackgroundStill;
 import '../editors/draw.dart' show modelColor;
@@ -149,7 +150,7 @@ class SlideBackgrounds {
         }
         // The booth also names the scene that the song brings by itself. The tile already shows that one.
         final onAir = index == current ? air.background ?? '' : '';
-        if (onAir.isEmpty || onAir.startsWith(recipePath) && file() == null) return planned();
+        if (onAir.isEmpty || inLibrary(onAir) && file() == null) return planned();
         final now = file(onAir: onAir)!;
         return _file(screen.id, now, compose, waiting: now == file() ? null : planned());
       };
@@ -171,6 +172,7 @@ class SlideBackgrounds {
         errorBuilder: (_, _, _) => compose(null));
     }
     final own = churchBackground(path, church);
+    if (own != null && isCamera(path)) return compose(CameraPicture(key: ValueKey(path), core: posters.core, path: path, words: false));
     return compose(own == null ? null : BackgroundStill(core: posters.core, path: path, version: '${own.recipe.hashCode}', width: 320));
   }
 
@@ -179,7 +181,7 @@ class SlideBackgrounds {
     Widget image(MediaPoster? poster) => poster == null ? posters.unavailable(path) ? compose(null) : waiting ?? compose(null) :
         posterImage(poster, fit: BoxFit.cover, fallback: compose(null),
             frameBuilder: (_, child, frame, _) => frame == null ? waiting ?? compose(null) : compose(child));
-    if (path.startsWith(recipePath)) return _made(path, compose);
+    if (inLibrary(path)) return _made(path, compose);
     return WithLibraryPoster(cache: posters, media: MediaAsset(path: path),
       builder: (_, poster) => image(poster));
   }

@@ -22,6 +22,7 @@ import '../platform/backup.dart';
 import '../platform/windows.dart' show pickPicture;
 import '../show/media_preview.dart' show loadPoster, mediaFileName, posterImage;
 import 'backup.dart';
+import 'cameras.dart';
 import 'booth_access.dart';
 import 'fields.dart';
 import 'import.dart';
@@ -57,6 +58,7 @@ class SettingsSheet extends StatefulWidget {
       if (setup.core.protocolMinor >= 64) (null, 'appearance', s.setAppearance),
       (s.setGroupComputer, 'audio', s.audio),
       (null, 'outputs', s.setOutputs),
+      if (hasCameras(setup)) (null, 'cameras', s.setCameras),
       if (info?.settings.hasStudio() ?? false) (null, 'studio', s.setStudio),
       if (_canAccessBooth(setup)) (null, 'remote', s.boothAccess),
       (null, 'backups', s.setLibrary),
@@ -246,6 +248,7 @@ class _SettingsSheetState extends State<SettingsSheet> {
                   'appearance' => MpIcons.eye,
                   'audio' => MpIcons.song,
                   'outputs' => MpIcons.monitor,
+                  'cameras' => MpIcons.camera,
                   'studio' => MpIcons.broadcast,
                   'remote' => MpIcons.remote,
                   'localApi' => MpIcons.lock,
@@ -403,6 +406,10 @@ class _SettingsSheetState extends State<SettingsSheet> {
       'auto' => _auto(context, info, st, common),
       'updates' => _updates(context, info, st, common),
       'studio' => _studio(context, st.studio, common),
+      'cameras' => SheetPage(title: s.setCameras, children: [
+        ...common,
+        CamerasPanel(setup: setup, cameras: st.cameras.list, onChange: _change),
+      ]),
       _ => _general(context, info, st, common),
     };
   }

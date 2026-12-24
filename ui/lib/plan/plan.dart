@@ -15,7 +15,7 @@ import 'materials.dart';
 export '../state/show.dart' show itemLabel;
 
 /// One thing to fix before the service, from the core's check or the spelling suggestions.
-enum FindingKind { wrap, textFloor, safeArea, ledMask, contrast, media, mediaDecode, mediaRange, mediaReview, countdownStart, font, mayDiffer, spelling, pronoun, scripture, notInLibrary, empty, stageScreen, planPlacementMissing, waitingForFile, unplacedFile, missingSong, laptopNoCode, unchecked, musicDownloading, musicFailed }
+enum FindingKind { wrap, textFloor, safeArea, ledMask, contrast, media, mediaDecode, mediaRange, mediaReview, countdownStart, font, mayDiffer, spelling, pronoun, scripture, notInLibrary, empty, stageScreen, planPlacementMissing, waitingForFile, unplacedFile, missingSong, laptopNoCode, unchecked, musicDownloading, musicFailed, camera }
 
 @immutable
 class Finding {
@@ -88,6 +88,7 @@ class Finding {
     CheckKind.CHECK_KIND_LYRICS_UNCHECKED: FindingKind.unchecked,
     CheckKind.CHECK_KIND_MUSIC_DOWNLOADING: FindingKind.musicDownloading,
     CheckKind.CHECK_KIND_MUSIC_FAILED: FindingKind.musicFailed,
+    CheckKind.CHECK_KIND_CAMERA_SILENT: FindingKind.camera,
   };
 
   static Finding? fromCore(CheckFinding f, {int? item}) {

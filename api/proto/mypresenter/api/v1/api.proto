@@ -706,7 +706,7 @@ enum CheckKind {
   CHECK_KIND_LYRICS_UNCHECKED = 13; // 1.72. the song was added without the online lyric check (text: its name)
   CHECK_KIND_MUSIC_DOWNLOADING = 14; // 1.76. a segment's YouTube songs are still downloading (value: songs here, limit: songs of links)
   CHECK_KIND_MUSIC_FAILED = 15;      // 1.76. a YouTube song did not download; the booth tries again (text: its title, else its link)
-  CHECK_KIND_CAMERA_SILENT = 16;     // 1.88. a camera behind the lyrics sends no picture (text: its background path)
+  CHECK_KIND_CAMERA_SILENT = 16;     // 1.88. a camera behind the lyrics sends no picture (text: its name, empty when it is not in the settings)
 }
 
 // A speaker's deck into a library. The path is on the core's computer: Plan runs there.

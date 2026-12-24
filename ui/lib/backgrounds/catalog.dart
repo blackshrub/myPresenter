@@ -11,6 +11,11 @@ typedef Json = Map<String, dynamic>;
 
 /// A background path that names a recipe, ready in the catalogue or made by the church (crate `background`).
 const recipePath = 'latar:';
+/// A camera of the settings: a background that the booth takes from an NDI source or a device.
+const cameraPath = 'camera:';
+bool isCamera(String path) => path.startsWith(cameraPath);
+/// Chosen from the library, not a file.
+bool inLibrary(String path) => path.startsWith(recipePath) || isCamera(path);
 const maxLayers = 8, maxFilters = 6, maxPictures = 3;
 
 /// The catalogue holds every name in both languages: [Indonesian, English].
@@ -54,12 +59,12 @@ class BackgroundCatalog {
 
 /// The words of a field: the background in use, also a file or one that was deleted.
 String backgroundLabel(S s, String path, Iterable<BackgroundChoice> church) => backgroundName(s, path, church) ??
-    (path.startsWith(recipePath) ? s.bgGone : path.split(RegExp(r'[\\/]')).last);
+    (isCamera(path) ? s.camGone : path.startsWith(recipePath) ? s.bgGone : path.split(RegExp(r'[\\/]')).last);
 
 String backgroundId(String path) => path.startsWith(recipePath) ? path.substring(recipePath.length) : '';
 
 BackgroundChoice? churchBackground(String path, Iterable<BackgroundChoice> church) =>
-    path.startsWith(recipePath) ? church.where((b) => b.path == path).firstOrNull : null;
+    inLibrary(path) ? church.where((b) => b.path == path).firstOrNull : null;
 
 /// What the person calls this background. Null: a file, or one that was deleted.
 String? backgroundName(S s, String path, Iterable<BackgroundChoice> church) {
@@ -139,8 +144,8 @@ List<BackgroundGroup> backgroundGroups(S s, BackgroundCatalog c, Iterable<Backgr
         : start.year == day.year || days < 270 ? operatorDay(start) : operatorDate(start);
   }
   return [
-    if (church.isNotEmpty)
-      (key: '@church', name: s.bgChurch, when: null, items: [for (final b in church) (path: b.path, name: b.name)]),
+    for (final (key, name, items) in [('@camera', s.setCameras, church.where((b) => isCamera(b.path))), ('@church', s.bgChurch, church.where((b) => !isCamera(b.path)))])
+      if (items.isNotEmpty) (key: key, name: name, when: null, items: [for (final b in items) (path: b.path, name: b.name)]),
     for (final e in churchYear(c.seasons.keys, now))
       if (by[e.key] case final items?) (key: e.key, name: named(c.seasons[e.key]!, s), when: when(e.start, e.now), items: items),
     for (final g in c.groups.values)

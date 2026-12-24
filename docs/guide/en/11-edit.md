@@ -158,7 +158,7 @@ The background is now on this card for the audience screen. The rundown stays op
 
 Only the background is special for this card. The text and the layout continue to follow the preset, also after you change the preset.
 
-The groups on the left follow the church year. The season of today comes first. You can also search by name, theme or color, for example, `cross`, `stained glass` or `blue`.
+A [camera](24-camera.md) can also be the background. The groups on the left follow the church year. The season of today comes first. You can also search by name, theme or color, for example, `cross`, `stained glass` or `blue`.
 
 **Automatic** uses the background from the song or preset. **Black** hides the background. **File…** opens your pictures and videos.
 

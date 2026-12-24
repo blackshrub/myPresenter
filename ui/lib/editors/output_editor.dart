@@ -2077,7 +2077,7 @@ class _OutputEditorState extends State<_OutputEditor> {
       },
     );
     final bg = row.design;
-    final made = bg.backgroundPath.startsWith(recipePath);
+    final made = inLibrary(bg.backgroundPath);
     final selected = !row.background ? '@off' : bg.backgroundColor.isNotEmpty ? '@color' : made || bg.backgroundPath.isEmpty ? bg.backgroundPath : '@asset';
     String? backgroundOf(String path) => path.isEmpty ? null : _assets?.where((a) => a.path == path).firstOrNull?.name ??
         backgroundLabel(s, path, setup.looks.value?.backgrounds ?? const []);
