@@ -56,7 +56,7 @@ export function renderTrial({lang, pages, origin, app, brand}) {
   <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="theme-color" content="#0b0c10">
   <link rel="canonical" href="${origin}${path}">
-  ${['id','en','x-default'].map(code => `<link rel="alternate" hreflang="${code}" href="${origin}${pages[code === 'en' ? 'en' : 'id'][2]}">`).join('\n  ')}
+  ${['id','en','x-default'].map(code => `<link rel="alternate" hreflang="${code}" href="${origin}${pages[code === 'id' ? 'id' : 'en'][2]}">`).join('\n  ')}
   <meta property="og:title" content="${title}">
   <meta property="og:description" content="${description}">
   <meta property="og:image" content="${origin}/assets/social-${lang}.jpg">

@@ -34,6 +34,7 @@ const paths = {
   copy: '<rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a3 3 0 0 0-3-3H5a3 3 0 0 0-3 3v7a3 3 0 0 0 3 3"/>',
   clock: '<circle cx="12" cy="12" r="9.5"/><path d="M12 6.5V12l4 2.5"/>',
   list: '<path d="M9 5h12M9 12h12M9 19h9"/><path d="m2 4 1 1 2-2m-3 9 1 1 2-2m-3 8 1 1 2-2"/>',
+  search: '<circle cx="10.5" cy="10.5" r="7.25"/><path d="m16 16 5 5"/>',
   zoom: '<circle cx="10.5" cy="10.5" r="7.25"/><path d="m16 16 5 5M7 10.5h7m-3.5-3.5v7"/>'
 };
 

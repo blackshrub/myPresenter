@@ -8,7 +8,7 @@
 <p align="center"><strong>Free presentation software for church services, with an engine that draws every screen itself.</strong></p>
 
 <p align="center">
-  <a href="https://mypresenter.gkbj.org/en/download/">Download for Windows and Mac</a> ·
+  <a href="https://mypresenter.gkbj.org/download/">Download for Windows and Mac</a> ·
   <a href="docs/FEATURES.md">All features</a> ·
   <a href="docs/guide/en/00-how-it-works.md">Guide</a> ·
   <a href="#run-it-from-source">Run from source</a> ·
@@ -108,8 +108,8 @@ A guest who brings a laptop can show it on your screens too, from Chrome or Edge
 
 | System | What you get |
 | --- | --- |
-| Windows 10 or 11, x64 | [Installer](https://mypresenter.gkbj.org/en/download/) with updates that install only when you restart the app |
-| macOS 13 or later | [One package](https://mypresenter.gkbj.org/en/download/) for Apple silicon and Intel |
+| Windows 10 or 11, x64 | [Installer](https://mypresenter.gkbj.org/download/) with updates that install only when you restart the app |
+| macOS 13 or later | [One package](https://mypresenter.gkbj.org/download/) for Apple silicon and Intel |
 | Browser | A second operator can work in Chrome or Edge, connected to the booth computer |
 | myPlan | [Google Play](https://play.google.com/store/apps/details?id=org.gkbj.myplan), [App Store](https://apps.apple.com/app/id6847911756) or [the browser](https://plan.gkbj.org/) |
 | myPresenter Remote | Opens in the browser of the phone from a code or a QR |

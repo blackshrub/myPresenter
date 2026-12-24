@@ -1,4 +1,5 @@
-"""Server-side stable promotion. Invoked by publish.sh after the GitHub run checks."""
+"""Server-side stable promotion. Invoked by publish.sh after the GitHub run checks.
+With --site it publishes new pages of the marketing site around the release that is live."""
 import base64
 import concurrent.futures
 import ctypes
@@ -134,10 +135,27 @@ def prepare(artifact, web, previous, output, repo):
     shutil.copytree(web, output / 'presenter')
     require(web_hashes(output / 'presenter') == proof['web_sha256'], 'Staged Web bytes changed')
     compress(output / 'presenter')
-    for tree in [public, output / 'presenter']:
+    readable(public, output / 'presenter')
+
+
+def readable(*trees):
+    for tree in trees:
         for path in [tree, *tree.rglob('*')]:
             if path.stat().st_nlink == 1 or path.is_dir():
                 path.chmod(0o755 if path.is_dir() else 0o644)
+
+
+def prepare_site(live, output, repo):
+    """New pages, and the same downloads and update feed as the live site."""
+    public, download = output / 'public', live / 'download'
+    subprocess.run(['node', repo / 'marketing/build.mjs', public, download / 'release.json'], check=True)
+    for path in download.iterdir():
+        if path.name != 'index.html':
+            require(not path.is_symlink() and path.is_file(), 'Unexpected public download')
+            os.link(path, public / 'download' / path.name)
+    lost = {p.relative_to(live) for p in live.rglob('*.html')} - {p.relative_to(public) for p in public.rglob('*.html')}
+    require(not lost, f'Pages would disappear: {sorted(map(str, lost))}')
+    readable(public)
 
 
 def exchange(a, b):
@@ -190,5 +208,18 @@ def publish(artifact, web):
     print(f"Published {proof['version']} at https://mypresenter.gkbj.org/download/; rollback in {output}")
 
 
+def publish_site():
+    live = Path('/srv/gkbj-group/mypresenter/site/public')
+    repo = Path(__file__).resolve().parents[2]
+    git = lambda *args: subprocess.check_output(['git', '-C', repo, *args], text=True).strip()
+    require(git('rev-parse', 'HEAD') == git('rev-parse', 'origin/main') and
+            not git('status', '--porcelain', '--', 'marketing', 'ui/assets/formats', 'tools/package'),
+            'Publish the pages from a clean checkout of main')
+    output = Path(tempfile.mkdtemp(dir=live.parent, prefix='.switch-'))
+    prepare_site(live, output, repo)
+    exchange(output / 'public', live)
+    print(f'Published the pages; the previous ones are in {output}')
+
+
 if __name__ == '__main__':
-    publish(*map(Path, sys.argv[1:]))
+    publish_site() if sys.argv[1:] == ['--site'] else publish(*map(Path, sys.argv[1:]))

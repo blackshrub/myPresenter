@@ -59,8 +59,8 @@ export function renderDownload({ lang, pages, origin, app, brand, downloads }) {
   <meta name="description" content="${description}">
   <meta name="theme-color" content="#08090d">
   <link rel="canonical" href="${origin}${pages[lang][3]}">
-  <link rel="alternate" hreflang="id" href="${origin}/download/">
-  <link rel="alternate" hreflang="en" href="${origin}/en/download/">
+  <link rel="alternate" hreflang="id" href="${origin}${pages.id[3]}">
+  <link rel="alternate" hreflang="en" href="${origin}${pages.en[3]}">
   <link rel="icon" type="image/svg+xml" href="/assets/icon.svg">
   <meta property="og:title" content="${title}">
   <meta property="og:image" content="${origin}/assets/social-${lang}.jpg">
@@ -93,7 +93,7 @@ export function renderDownload({ lang, pages, origin, app, brand, downloads }) {
       </details>
     </div>
     <nav class="web" aria-label="myPresenter">
-      <a href="${pages[lang][0]}#booth">${icon('back')} ${t('Jelajahi fitur','Explore features')}</a>
+      <a href="${t('/id/fitur/','/features/')}">${t('Lihat semua fitur','See all features')} ${icon('arrow')}</a>
       <a href="${app}">${t('Buka myPresenter Web','Open myPresenter Web')} ${icon('launch')}</a>
     </nav>
   </main>
