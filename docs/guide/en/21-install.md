@@ -73,7 +73,7 @@ The gear opens **Settings**. The shortcut is Command and comma on Mac or Ctrl an
 - **General** has the language and the action for a click on a slide.
 - **Shortcuts** has the keys for **Live** and **Edit**.
 - **Appearance** changes the operator window. The screens stay the same.
-- **Import and backups** has the cloud backup controls.
+- **Import and backups** has the cloud backup controls and the [import of songs and Bibles](23-bring-songs.md).
 
 ## Update between services
 

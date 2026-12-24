@@ -13155,12 +13155,14 @@ class ImportReport extends $pb.GeneratedMessage {
     $core.int? skipped,
     $core.int? already,
     $core.Iterable<$core.String>? unread,
+    $core.Iterable<SongSource>? sources,
   }) {
     final result = ImportReport._();
     if (presentations != null) result.presentations = presentations;
     if (skipped != null) result.skipped = skipped;
     if (already != null) result.already = already;
     if (unread != null) result.unread.addAll(unread);
+    if (sources != null) result.sources.addAll(sources);
     return result;
   }
 
@@ -13183,6 +13185,8 @@ class ImportReport extends $pb.GeneratedMessage {
     ..aI(2, _omitFieldNames ? '' : 'skipped', fieldType: $pb.PbFieldType.OU3)
     ..aI(3, _omitFieldNames ? '' : 'already', fieldType: $pb.PbFieldType.OU3)
     ..pPS(4, _omitFieldNames ? '' : 'unread')
+    ..pPM<SongSource>(5, _omitFieldNames ? '' : 'sources',
+        subBuilder: SongSource.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -13236,6 +13240,78 @@ class ImportReport extends $pb.GeneratedMessage {
 
   @$pb.TagNumber(4)
   $pb.PbList<$core.String> get unread => $_getList(3);
+
+  @$pb.TagNumber(5)
+  $pb.PbList<SongSource> get sources => $_getList(4);
+}
+
+/// Songs of another program on this computer.
+class SongSource extends $pb.GeneratedMessage {
+  factory SongSource({
+    $core.String? program,
+    $core.String? path,
+  }) {
+    final result = SongSource._();
+    if (program != null) result.program = program;
+    if (path != null) result.path = path;
+    return result;
+  }
+
+  SongSource._();
+
+  factory SongSource.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SongSource()..mergeFromBuffer(data, registry);
+  factory SongSource.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SongSource()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'SongSource',
+      package:
+          const $pb.PackageName(_omitMessageNames ? '' : 'mypresenter.api.v1'),
+      createEmptyInstance: SongSource.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'program')
+    ..aOS(2, _omitFieldNames ? '' : 'path')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SongSource clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SongSource copyWith(void Function(SongSource) updates) =>
+      super.copyWith((message) => updates(message as SongSource)) as SongSource;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use SongSource() / SongSource.new instead')
+  static SongSource create() => SongSource._();
+  static $pb.GeneratedMessage $_createMessage() => SongSource._();
+  @$core.override
+  SongSource createEmptyInstance() => SongSource._();
+  @$core.pragma('dart2js:noInline')
+  static SongSource getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<SongSource>(SongSource.$_createMessage);
+  static SongSource? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get program => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set program($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasProgram() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearProgram() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get path => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set path($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasPath() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearPath() => $_clearField(2);
 }
 
 /// 1.87. Songs from OpenLyrics, OpenLP, OpenSong, ChordPro, EasyWorship and FreeShow, added to "Song" in one step.

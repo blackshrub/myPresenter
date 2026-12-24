@@ -76,7 +76,7 @@ Future<List<String>> _choose(String title, String filter, {bool multiple = false
   if (Platform.isMacOS) {
     final extensions = filter.split('\u0000')[1].split(';').map((glob) => glob.substring(2)).toList();
     return await const MethodChannel('mypresenter/desktop').invokeListMethod<String>('choose', {
-      'title': title, 'extensions': extensions, 'multiple': multiple,
+      'title': title, if (!extensions.contains('*')) 'extensions': extensions, 'multiple': multiple,
     }) ?? const [];
   }
   if (!Platform.isWindows) return const [];
@@ -92,6 +92,8 @@ Future<String?> pickMedia(String title) => pickDeckFile(title, filter: _mediaFil
 Future<List<String>> pickSlidePictures(String title) =>
     _choose(title, 'PNG, JPEG\u0000*.png;*.jpg;*.jpeg\u0000', multiple: true);
 Future<List<String>> pickMediaFiles(String title) => _choose(title, _mediaFilter, multiple: true);
+/// Songs and Bibles of other programs. OpenSong files have no extension.
+Future<List<String>> pickAnyFiles(String title) => _choose(title, '*.*\u0000*.*\u0000', multiple: true);
 Future<String?> pickMediaDuringShow(String title) => pickMedia(title);
 Future<String?> pickVideo(String title) =>
     pickDeckFile(title, filter: 'Video\u0000*.mp4;*.mov;*.m4v;*.wmv;*.avi;*.mkv;*.webm;*.mpg;*.mpeg\u0000');

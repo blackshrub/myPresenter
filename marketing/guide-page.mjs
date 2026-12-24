@@ -9,7 +9,7 @@ const folder = new URL('../docs/guide/', import.meta.url)
 const topics = [
   [['Mulai', 'Get started'], [
     ['21-install', 'install', 'pasang'], ['01-start', 'first-look', 'mulai'], ['00-how-it-works', 'how-it-works', 'cara-kerja'],
-    ['18-from-propresenter', 'from-propresenter', 'pindah-dari-propresenter']]],
+    ['23-bring-songs', 'import-songs-and-bibles', 'impor-lagu-dan-alkitab'], ['18-from-propresenter', 'from-propresenter', 'pindah-dari-propresenter']]],
   [['Menyiapkan ibadah', 'Prepare the service'], [
     ['09-plan', 'rundown', 'rundown', 'prepare'], ['13-paste-lyrics', 'make-a-song-from-lyrics', 'buat-lagu-dari-lirik', 'songs'], ['11-edit', 'edit-lyrics', 'ubah-lirik'],
     ['12-spelling', 'spelling', 'ejaan'], ['20-loops', 'slide-timing-and-countdown', 'waktu-slide-dan-hitung-mundur'], ['10-check', 'check-before-the-service', 'periksa-sebelum-ibadah']]],
@@ -25,6 +25,7 @@ const topics = [
 // What a page is about, for search results and the index, where its first sentences are already steps.
 const about = {
   '21-install': ['Pasang myPresenter di Windows 10, Windows 11, atau macOS 13 ke atas, sambungkan proyektor, berlatih sebelum ibadah, dan perbarui aplikasinya.', 'Install myPresenter on Windows 10, Windows 11 or macOS 13 and later, connect a projector, practise before a service, and update the app.'],
+  '23-bring-songs': ['Pindahkan lagu dari OpenLP, EasyWorship, FreeShow, OpenSong, OpenLyrics, atau ChordPro, dan tambahkan terjemahan Alkitab dari berkas.', 'Move your songs from OpenLP, EasyWorship, FreeShow, OpenSong, OpenLyrics or ChordPro, and add a Bible translation from a file.'],
   '00-how-it-works': ['Pengertian acara, segmen, kartu, dan slide, dan cara myPresenter menayangkannya di layar jemaat, panggung, dan siaran.', 'What events, segments, cards and slides are, and how myPresenter shows them on the audience, stage and broadcast screens.'],
   '09-plan': ['Susun rundown ibadah: buat dari template, lalu tambah lagu, ayat, PowerPoint, PDF, Canva, gambar, dan video, dan ubah urutannya.', 'Make a rundown from a template, then add songs, Bible verses, PowerPoint, PDF, Canva, pictures and video, and change their order.'],
   '13-paste-lyrics': ['Tempel lirik, dan myPresenter membaginya menjadi bait, reff, dan slide.', 'Paste the lyrics, and myPresenter divides them into verses, choruses and slides.'],

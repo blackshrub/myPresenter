@@ -2777,13 +2777,15 @@ class ShowController {
     if (bibles.value.isNotEmpty) return;
     try {
       final r = await core.request(Request(listBibles: ListBibles()));
-      bibles.value = r.bibles.bibles;
-      if (bibles.value.isNotEmpty && !bibles.value.any((b) => b.abbreviation == bible.value)) {
-        bible.value = bibles.value.first.abbreviation;
-      }
+      haveBibles(r.bibles.bibles);
     } on CoreError {
       // not connected or still loading: the search asks again when it opens
     }
+  }
+
+  void haveBibles(List<BibleInfo> list) {
+    bibles.value = list;
+    if (list.isNotEmpty && !list.any((b) => b.abbreviation == bible.value)) bible.value = list.first.abbreviation;
   }
 
   Future<Scripture> lookupScripture(String reference) async => (await core.request(

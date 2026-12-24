@@ -126,4 +126,73 @@ void main() {
     expect(font.slides, [1, 2, 3, 4, 5, 6, 7, 8]);
     expect(findings.any((f) => f.kind == FindingKind.mayDiffer && f.text == 'speaker-unknown.pptx'), isTrue);
   }, skip: noCore != null, timeout: const Timeout(Duration(minutes: 4)));
+
+  testWidgets('Import songs and a Bible: saved with a backup, and a slide on air stays smooth', (tester) async {
+    final core = await runCore(store: '');
+    late final ShowController show;
+    final client = CoreClient(
+      Uri.parse('ws://127.0.0.1:${core.port}/api'),
+      onSnapshot: (s) => show.onSnapshot(s),
+      onEvent: (e) => show.onEvent(e),
+      onTelemetry: (t) => show.onTelemetry(t),
+    );
+    show = ShowController(client);
+    await client.start();
+    addTearDown(client.close);
+    Future<void> until(String what, bool Function() ok, {int ms = 5000}) async {
+      final sw = Stopwatch()..start();
+      while (!ok()) {
+        if (sw.elapsedMilliseconds > ms) fail('timed out waiting for $what');
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+    }
+
+    await until('the empty library', () => show.ready.value, ms: 15000);
+    final folder = Directory('${core.dir.path}/songs')..createSync();
+    void song(int n) => File('${folder.path}/Song $n').writeAsStringSync(
+        '<song><title>Song $n</title><lyrics>[V1]\n Amazing grace, how sweet the sound number $n\n'
+        ' That saved a wretch like me\n[C]\n I once was lost, but now am found $n\n Was blind, but now I see</lyrics></song>');
+    Future<ImportReport> songs() async => (await client.request(
+        Request(importSongs: ImportSongs(paths: [folder.path])), timeout: const Duration(minutes: 2))).importReport;
+    song(0);
+    expect((await songs()).presentations, 1);
+    await until('the first song', () => show.lib.value.presentations.length == 1);
+    final onAir = show.lib.value.presentations.keys.single;
+    await client.live(LiveCommand(goSlide: GoSlide(presentationId: onAir, index: 0)));
+    await until('a slide on air', () => show.air.value.presentationId == onAir);
+
+    const many = 400;
+    for (var n = 1; n <= many; n++) { song(n); }
+    File('${folder.path}/Broken.xml').writeAsStringSync('<song><lyrics>');
+    final seen = <int>{};
+    void count() => seen.add(show.lib.value.presentations.length);
+    show.lib.addListener(count);
+    final time = Stopwatch()..start();
+    final r = await songs();
+    time.stop();
+    show.lib.removeListener(count);
+    await until('all songs', () => show.lib.value.presentations.length == many + 1);
+    final booth = (await client.request(Request(getHealth: GetHealth()))).health.booth;
+    stdout.writeln('import: $many songs in ${time.elapsedMilliseconds} ms, ${booth.missed} of ${booth.frames} frames missed, '
+        'work p99 ${booth.workP99Us} us, ${seen.length} steps shown');
+    expect(seen.length, greaterThan(3), reason: 'the window can count the songs');
+    expect((r.presentations, r.already), (many, 1));
+    expect(show.air.value.presentationId, onAir);
+    expect(show.lib.value.presentations.values.every((p) => p.library == 'Song' && p.slides > 0), isTrue);
+    expect((await songs()).presentations, 0, reason: 'a second import adds nothing');
+    await until('the backup', () => Directory('${core.dir.path}/backups').existsSync() &&
+        Directory('${core.dir.path}/backups').listSync().any((f) => f.path.endsWith('.db')));
+
+    final file = File('${core.dir.path}/bible.xml')..writeAsStringSync('<bible n="Contoh"><b n="John"><c n="3">'
+        '<v n="16">For God so loved the world</v></c></b></bible>');
+    final found = (await client.request(Request(importBible: ImportBible(path: file.path)))).bibles.bibles.single;
+    expect(found.books, 1);
+    final own = BibleInfo(abbreviation: 'CTH', name: 'Contoh', language: 'en');
+    final list = (await client.request(Request(importBible: ImportBible(path: file.path, info: own)))).bibles.bibles;
+    expect(list.singleWhere((b) => b.added).abbreviation, 'CTH');
+    final verse = (await client.request(Request(lookupScripture: LookupScripture(bible: 'CTH', reference: 'John 3:16')))).scripture;
+    expect(verse.verses.single.text, 'For God so loved the world');
+    final left = (await client.request(Request(importBible: ImportBible(remove: 'CTH')))).bibles.bibles;
+    expect(left.any((b) => b.added), isFalse);
+  }, skip: noCore != null);
 }

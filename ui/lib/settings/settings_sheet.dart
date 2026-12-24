@@ -24,6 +24,7 @@ import '../show/media_preview.dart' show loadPoster, mediaFileName, posterImage;
 import 'backup.dart';
 import 'booth_access.dart';
 import 'fields.dart';
+import 'import.dart';
 import 'setup.dart';
 
 /// Settings (docs/ui/setup-and-settings.md): an overlay page with a left navigation, opened with the
@@ -332,18 +333,12 @@ class _SettingsSheetState extends State<SettingsSheet> {
           if (!busy && !_canReplace && setup.error.value == null && change?.error == null)
             if (setup.core.link.value == Link.lost) MpBanner(text: s.setCoreLost)
             else Notice(setup.core.link.value == Link.connecting ? s.coreConnecting : s.coreSlow, icon: MpIcons.clock),
-          MpButton(tooltip: s.setImportTip, label: s.frLibImport, icon: MpIcons.arrowDown, busy: busy && restoring == null,
-            onPressed: !_canReplace || info.propresenter.isEmpty && backupPort == null ? null
-                : () => _library(s.setImportTitle(info.propresenterPresentations), chooseFolder: info.propresenter.isEmpty)),
-          Para(info.propresenter.isNotEmpty ? s.frLibFound(info.propresenter, info.propresenterPresentations)
-              : backupPort == null ? s.frLibNotFound : s.frLibChoose, hint: true),
           if (busy) Semantics(liveRegion: true, child: Notice(
             restoring == null ? s.setImporting : s.setRestoring, icon: MpIcons.reset)),
           if (change?.error case final e?) MpBanner(text: e.code == ErrorCode.ERROR_CODE_CORE_UNAVAILABLE
               ? s.setLibraryUnconfirmed : e.message),
           if (change?.count case final n?) Semantics(liveRegion: true, child: Notice(
             restoring == null ? s.setImported(n) : s.setRestored(n), icon: MpIcons.check, boxed: true)),
-          Container(height: 1, color: t.c.strokeSubtle),
           _withDetails(Row(children: [
             Expanded(child: Semantics(header: true, child: Text(s.setBackupList, style: t.subtitle))),
             MpButton(key: _backupButton, autofocus: widget.section == 'backupFolder',
@@ -378,6 +373,23 @@ class _SettingsSheetState extends State<SettingsSheet> {
           if (info.backups.length > 4)
             MpButton(tooltip: _moreBackups ? s.setFewerBackupsTip : s.setAllBackupsTip, label: _moreBackups ? s.setFewerBackups : s.setAllBackups, kind: ButtonKind.ghost,
               onPressed: () => setState(() => _moreBackups = !_moreBackups)),
+          Container(height: 1, color: t.c.strokeSubtle),
+          if (setup.canImport) ...[
+            BibleShelf(setup),
+            Container(height: 1, color: t.c.strokeSubtle),
+          ],
+          // A church moves once. What it uses again stays above (owner, 24 Dec 2026).
+          Semantics(header: true, child: Text(s.setMove, style: t.subtitle)),
+          Wrap(spacing: MpSpace.s1, runSpacing: MpSpace.s1, children: [
+            if (setup.canImport) MpButton(tooltip: s.songImportTip, label: s.songImport, icon: MpIcons.arrowDown,
+              onPressed: () => openSongImport(context, setup)),
+            MpButton(tooltip: s.setImportTip, label: s.frLibImport, icon: MpIcons.arrowDown, busy: busy && restoring == null,
+              onPressed: !_canReplace || info.propresenter.isEmpty && backupPort == null ? null
+                  : () => _library(s.setImportTitle(info.propresenterPresentations), chooseFolder: info.propresenter.isEmpty)),
+          ]),
+          if (setup.canImport) Para(s.setProPresenterReplaces, hint: true),
+          Para(info.propresenter.isNotEmpty ? s.frLibFound(info.propresenter, info.propresenterPresentations)
+              : backupPort == null ? s.frLibNotFound : s.frLibChoose, hint: true),
         ],
       ),
       'auto' => _auto(context, info, st, common),

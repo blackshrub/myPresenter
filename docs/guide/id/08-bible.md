@@ -1,6 +1,6 @@
 # Menayangkan ayat Alkitab
 
-Alkitab sudah ada di myPresenter. Terjemahan yang tersedia antara lain TB, BIMK, NIV dan ESV.
+Alkitab sudah ada di myPresenter. Terjemahan yang tersedia antara lain TB, BIMK, NIV dan ESV. Anda bisa [menambahkan terjemahan](23-bring-songs.md) dari berkas.
 
 ## Mencari bacaan
 

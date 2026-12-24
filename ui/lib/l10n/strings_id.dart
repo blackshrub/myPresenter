@@ -15165,4 +15165,235 @@ class SId extends S {
 
   @override
   String get setSourceCode => 'Buka kode sumber di GitHub dengan browser';
+
+  @override
+  String get songImport => 'Impor lagu';
+
+  @override
+  String get songImportTip =>
+      'Impor lagu. Membuka jendela untuk menambahkan lagu dari program lain. Tidak ada yang berubah sampai Anda memilih sumbernya.';
+
+  @override
+  String get songImportHint =>
+      'Menambahkan lagu dari OpenLP, EasyWorship, FreeShow, OpenSong, OpenLyrics, dan ChordPro. Lagu yang sudah ada dilewati.';
+
+  @override
+  String get songImportLooking => 'Mencari lagu di komputer ini…';
+
+  @override
+  String get songImportHere => 'Ditemukan di komputer ini';
+
+  @override
+  String songImportFrom(String name) {
+    return 'Impor dari $name';
+  }
+
+  @override
+  String songImportFromTip(String name) {
+    return 'Impor dari $name. Menambahkan lagunya ke pustaka. Booth menyimpan cadangan lebih dulu, dan layar tidak berubah.';
+  }
+
+  @override
+  String get songImportElsewhere => 'Dari tempat lain';
+
+  @override
+  String get importFiles => 'Pilih berkas';
+
+  @override
+  String get importFolder => 'Pilih folder';
+
+  @override
+  String get songImportFilesTip =>
+      'Pilih berkas. Membuka jendela berkas komputer ini, lalu menambahkan lagu di dalamnya. Booth menyimpan cadangan lebih dulu, dan layar tidak berubah.';
+
+  @override
+  String get songImportFolderTip =>
+      'Pilih folder. Membuka jendela folder komputer ini, lalu menambahkan semua lagu di folder itu. Booth menyimpan cadangan lebih dulu, dan layar tidak berubah.';
+
+  @override
+  String songImporting(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n lagu sudah ditambahkan…',
+      zero: 'Membaca lagu…',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get songImportCanClose => 'Anda boleh menutup jendela ini. Impor tetap berjalan, dan layar tidak berubah.';
+
+  @override
+  String songImportDone(int n) {
+    return '$n lagu ditambahkan ke pustaka';
+  }
+
+  @override
+  String get songImportNothing => 'Tidak ada lagu yang ditemukan';
+
+  @override
+  String get songImportNothingHint => 'Pilih berkas atau folder tempat program lain menyimpan lagunya.';
+
+  @override
+  String songImportAll(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Semua $n lagu sudah ada di pustaka',
+      one: 'Lagu ini sudah ada di pustaka',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String songImportAlready(int n) {
+    return '$n lagu sudah ada di pustaka.';
+  }
+
+  @override
+  String songImportUnread(int n) {
+    return '$n berkas tidak dapat dibaca:';
+  }
+
+  @override
+  String get songImportBackup => 'Pustaka sebelum impor tersimpan sebagai cadangan di Pengaturan > Impor dan cadangan.';
+
+  @override
+  String get songImportMore => 'Impor lagu lagi';
+
+  @override
+  String get songImportMoreTip =>
+      'Impor lagu lagi. Menampilkan sumbernya lagi. Lagu yang sudah ditambahkan tetap ada di pustaka.';
+
+  @override
+  String get songImportStopped =>
+      'Impor terhenti. Lagu yang sudah ditambahkan tetap ada di pustaka. Impor lagi untuk menambahkan sisanya.';
+
+  @override
+  String get setProPresenterReplaces =>
+      'Impor lagu menambah isi pustaka. Impor dari ProPresenter mengganti seluruhnya.';
+
+  @override
+  String get bibles => 'Terjemahan Alkitab';
+
+  @override
+  String biblesBuiltIn(int n, String names) {
+    return '$n terjemahan bawaan pustaka ini: $names';
+  }
+
+  @override
+  String get biblesNone => 'Belum ada terjemahan. Tambahkan satu untuk menayangkan ayat Alkitab.';
+
+  @override
+  String get bibleAdd => 'Tambah terjemahan';
+
+  @override
+  String get bibleAddTip =>
+      'Tambah terjemahan. Membuka jendela untuk menambahkan Alkitab dari berkas. Tidak ada yang berubah sampai Anda menyimpan.';
+
+  @override
+  String get bibleAddHint =>
+      'Membaca berkas OSIS, Zefania, OpenSong, USFM, dan JSON. Untuk USFM, pilih folder yang berisi kitab-kitabnya.';
+
+  @override
+  String get bibleFile => 'Pilih berkas';
+
+  @override
+  String get bibleFileTip =>
+      'Pilih berkas. Membuka jendela berkas komputer ini, lalu menampilkan isinya. Tidak ada yang berubah sampai Anda menyimpan.';
+
+  @override
+  String get bibleFolderTip =>
+      'Pilih folder. Membuka jendela folder komputer ini, lalu menampilkan kitab yang ada di dalamnya. Tidak ada yang berubah sampai Anda menyimpan.';
+
+  @override
+  String get bibleReading => 'Membaca Alkitab…';
+
+  @override
+  String get bibleSaving => 'Menyimpan Alkitab…';
+
+  @override
+  String get bibleName => 'Nama';
+
+  @override
+  String get bibleShort => 'Singkatan';
+
+  @override
+  String get bibleShortHint =>
+      'Paling banyak 12 huruf dan angka, misalnya TB2. Bisa tampil setelah nama ayat di layar.';
+
+  @override
+  String get bibleLanguage => 'Bahasa';
+
+  @override
+  String get bibleOtherLanguage => 'Bahasa lain';
+
+  @override
+  String get bibleCopyright => 'Hak cipta';
+
+  @override
+  String bibleBooks(int n) {
+    return '$n kitab';
+  }
+
+  @override
+  String get bibleSaveTip =>
+      'Tambah terjemahan. Menyimpan Alkitab ini di komputer booth untuk ayat Anda. Layar tidak berubah.';
+
+  @override
+  String bibleReplaces(String name) {
+    return '$name sudah ada di daftar Anda. Kalau disimpan, berkas ini menggantikannya.';
+  }
+
+  @override
+  String bibleExists(String name) {
+    return '$name adalah singkatan terjemahan bawaan pustaka ini. Pakai singkatan lain.';
+  }
+
+  @override
+  String get bibleUnreadable =>
+      'myPresenter tidak menemukan Alkitab di sini. Pilih berkas OSIS, Zefania, OpenSong, USFM, atau JSON.';
+
+  @override
+  String get bibleNotSaved => 'Alkitab belum tersimpan. Coba lagi.';
+
+  @override
+  String get bibleRemove => 'Hapus terjemahan';
+
+  @override
+  String bibleRemoveTip(String name) {
+    return 'Hapus $name. Bertanya dulu, lalu menghapus terjemahan ini dari komputer booth. Ayat di rundown Anda tetap ada.';
+  }
+
+  @override
+  String bibleRemoveTitle(String name) {
+    return 'Hapus $name?';
+  }
+
+  @override
+  String get bibleRemoveBody =>
+      'Ayat yang sudah ada di rundown tetap ada. Untuk memakai terjemahan ini lagi, tambahkan lagi berkasnya.';
+
+  @override
+  String get frLibSongs => 'Impor lagu dari program lain';
+
+  @override
+  String get frLibSongsBody =>
+      'Dari OpenLP, EasyWorship, FreeShow, OpenSong, OpenLyrics, atau ChordPro. Anda memilih lagunya di langkah terakhir.';
+
+  @override
+  String frLibSongsFound(String names) {
+    return 'Ditemukan di komputer ini: $names. Anda memilih lagunya di langkah terakhir.';
+  }
+
+  @override
+  String get setMove => 'Pindah dari program lain';
+
+  @override
+  String get findSongImport =>
+      'impor lagu openlp easyworship freeshow opensong openlyrics chordpro pindah program lain';
+
+  @override
+  String get findBibleImport => 'impor alkitab terjemahan versi osis zefania usfm ayat';
 }

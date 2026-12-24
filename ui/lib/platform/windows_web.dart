@@ -54,6 +54,7 @@ Future<String?> pickPicture(String title) async => null;
 Future<String?> pickMedia(String title) async => null;
 Future<List<String>> pickSlidePictures(String title) async => const [];
 Future<List<String>> pickMediaFiles(String title) async => const [];
+Future<List<String>> pickAnyFiles(String title) async => const [];
 Future<String?> pickMediaDuringShow(String title) async => null;
 Future<String?> pickDeckFile(String title, {String filter = ''}) async => null;
 Future<String?> pickVideo(String title) async => null;

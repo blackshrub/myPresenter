@@ -18,8 +18,8 @@ pub enum Save {
     PresetHistory(String, api::Reply),
     Air(Option<String>),
     Presentation(Arc<Presentation>),
-    /// New songs from other programs, in one transaction.
-    Presentations(Vec<Arc<Presentation>>),
+    /// New songs from other programs, in one transaction. True: back up the library before.
+    Presentations(Vec<Arc<Presentation>>, bool),
     Removed(String),
     /// A top-level playlist of the library, whole.
     Playlist(PlaylistNode),
@@ -84,7 +84,7 @@ impl Save {
         match self {
             Save::Air(_) => "air".into(),
             Save::Presentation(p) => format!("p:{}", p.id),
-            Save::Presentations(_) => "songs".into(),
+            Save::Presentations(..) => "songs".into(),
             Save::Removed(id) => format!("p:{id}"),
             Save::Playlist(n) => format!("l:{}", n.id),
             Save::Confirm(save, ..) => save.key(),
@@ -123,8 +123,8 @@ pub fn save_for(command: &api::Command, docs: &api::Library, id: &str) -> Option
             Some(p) => Save::Presentation(p.doc.clone()),
             None => Save::Removed(e.id.clone()),
         }),
-        api::Command::AddSongs(songs) => Some(Save::Presentations(
-            songs.iter().filter_map(|s| docs.presentation(&s.id).map(|p| p.doc.clone())).collect(),
+        api::Command::AddSongs { songs, first } => Some(Save::Presentations(
+            songs.iter().filter_map(|s| docs.presentation(&s.id).map(|p| p.doc.clone())).collect(), *first,
         )),
         api::Command::Prepared(p) | api::Command::ApplyLyricFit(p) => docs
             .presentation(&p.id)
@@ -234,7 +234,9 @@ pub fn spawn_booth(
                              keep: usize| {
                     let saved = match s {
                         Save::Presentation(p) => store.save_presentation(p),
-                        Save::Presentations(docs) => store.save_presentations(docs.iter().map(AsRef::as_ref)),
+                        Save::Presentations(docs, backup) => if *backup {
+                            engine::store::backup::rotate(store, backups, keep, now()).map(|_| ())
+                        } else { Ok(()) }.and_then(|()| store.save_presentations(docs.iter().map(AsRef::as_ref))),
                         Save::Removed(id) => store.delete_presentation(id),
                         Save::Playlist(n) => store.save_playlist(Tree::Library, n),
                         Save::Template(t) => store.save_plan(Plan::Template(t)),
@@ -303,6 +305,7 @@ pub fn spawn_booth(
                     if matches!(
                         s,
                         Save::Confirm(..)
+                            | Save::Presentations(..)
                             | Save::DetachTemplate(..)
                             | Save::RenameLook { .. }
                             | Save::RenameStageLayout { .. }
@@ -351,6 +354,31 @@ pub fn spawn_booth(
 mod tests {
     use super::*;
     use engine::model as m;
+
+    // Songs from another program arrive a few at a time. The library is backed up once, before the first.
+    #[test]
+    fn imported_songs_all_land_after_one_backup() {
+        let dir = std::env::temp_dir().join(format!("mp-persist-songs-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let (path, backups) = (dir.join("library.sqlite"), dir.join("backups"));
+        let song = |id: &str, name: &str| Arc::new(m::Presentation { id: id.into(), name: name.into(), ..Default::default() });
+        let mut store = SqliteStore::open(&path).unwrap();
+        store.save_presentation(&song("old", "Old")).unwrap();
+        let (tx, thread) = spawn(store, backups.clone(), 3);
+        tx.send(Save::Presentations(vec![song("a", "A"), song("b", "B")], true)).unwrap();
+        tx.send(Save::Presentations(vec![song("c", "C")], false)).unwrap();
+        tx.send(Save::Presentation(song("a", "A corrected"))).unwrap();
+        drop(tx);
+        thread.join().unwrap();
+        let library = SqliteStore::open(&path).unwrap().load().unwrap();
+        let mut names: Vec<_> = library.presentations.iter().map(|p| p.name.as_str()).collect();
+        names.sort_unstable();
+        assert_eq!(names, ["A corrected", "B", "C", "Old"]);
+        let kept = engine::store::backup::list(&backups);
+        assert_eq!(kept.len(), 1);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 
     // An edit sent to the store thread is on disk after the thread is joined: the core exits right
     // after an operator's last keystroke without losing it.

@@ -37,6 +37,7 @@ import '../plan/file_sync.dart';
 import '../plan/plan.dart' show Finding, FindingKind;
 import '../firstrun/first_run.dart';
 import '../screens/screens_screen.dart';
+import '../settings/import.dart';
 import '../settings/settings_sheet.dart';
 import '../settings/setup.dart';
 import '../state/rundown.dart' show segmentsOf;
@@ -1101,6 +1102,10 @@ class _ShowScreenState extends State<ShowScreen> {
             final segment = _ev.activePlan?.segments.where((g) => g.id == _ev.selectedSegmentId).firstOrNull;
             if (mounted && segment != null) _ev.openSegmentMedia(segment);
           })), destination: MpIcons.segmentMedia, keywords: s.findSegmentMedia),
+        if (widget.setup.canImport) ...[
+          PaletteAction(s.songImport, () => openSongImport(context, widget.setup), destination: MpIcons.song, keywords: s.findSongImport),
+          PaletteAction(s.bibleAdd, () => openBibleImport(context, widget.setup), destination: MpIcons.book, keywords: s.findBibleImport),
+        ],
         if (widget.setup.canConfigureDevices)
           PaletteAction(s.outputs, () => openEdit(() => _ev.show_(EditKind.outputs)),
             shortcut: true, destination: MpIcons.monitor, keywords: '${s.findOutputs} ${s.findSettings}'),

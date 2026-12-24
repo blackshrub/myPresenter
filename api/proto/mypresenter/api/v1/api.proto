@@ -1090,11 +1090,17 @@ message ImportReport {
   uint32 skipped = 2;  // files that could not be read
   uint32 already = 3;  // 1.87. Songs left out because the library has the same words
   repeated string unread = 4; // 1.87. The names of the first skipped files
+  repeated SongSource sources = 5; // 1.87. The answer to ImportSongs without paths
+}
+// Songs of another program on this computer.
+message SongSource {
+  string program = 1; // its own name, for example OpenLP
+  string path = 2;
 }
 
 // 1.87. Songs from OpenLyrics, OpenLP, OpenSong, ChordPro, EasyWorship and FreeShow, added to "Song" in one step.
 message ImportSongs {
-  repeated string paths = 1; // files, or folders with their subfolders
+  repeated string paths = 1; // files, or folders with their subfolders. None: only look which programs on this computer have songs
 }
 
 // 1.87. One change at a time.

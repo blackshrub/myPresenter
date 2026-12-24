@@ -1,6 +1,6 @@
 # Put a Bible verse on the screen
 
-The Bible is in myPresenter. The available translations include TB, BIMK, NIV and ESV.
+The Bible is in myPresenter. The available translations include TB, BIMK, NIV and ESV. You can [add a translation](23-bring-songs.md) from a file.
 
 ## Find the passage
 

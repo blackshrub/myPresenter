@@ -36,6 +36,7 @@ import 'preset_elements_test.dart' show presetElements;
 import 'lyric_entrance_test.dart' show lyricMotion, songDynamics, scrollingLyrics;
 import 'lyric_styles_test.dart' show lyricStyles;
 import 'font_picker_test.dart' show fontPicker;
+import 'import_test.dart' show importBible, importSongs;
 import 'support.dart';
 
 class _Recorder extends FakeCore {
@@ -142,6 +143,11 @@ final _alsoSent = {
   'Request.fontSamples': {
     for (final f in ['fonts', 'text', 'bold', 'italic', 'height', 'maxWidth']) 'FontSamples.$f',
   },
+  'Request.importSongs': {'ImportSongs.paths'},
+  'Request.importBible': {
+    for (final f in ['path', 'info', 'remove']) 'ImportBible.$f',
+    for (final f in ['abbreviation', 'name', 'language', 'copyright']) 'BibleInfo.$f',
+  },
   'Request.inspectMusicLink': {
     'InspectMusicLink.url', 'SegmentMedia.musicShuffle', 'SegmentMedia.musicCrossfadeMs', 'SegmentMedia.musicTitles',
   },
@@ -156,6 +162,8 @@ const _internal = <String, String>{
       'Show::carousel still reads the shared animation of an older look.',
   'LookInfo.aroundOpacity': 'Belongs to that shared animation. The editor sends TextMotion.aroundOpacity.',
   'SongDirection.motion': 'Show::direct_song reads the corresponding saved entrance when that repeat plays.',
+  'BibleInfo.books': 'Bibles::import counts the books of the file. The app only shows the number.',
+  'BibleInfo.added': 'Bibles::set_files says which translations can be removed. The app only shows it.',
   // Standby keeps the same slide for the operator's Next (22 Dec 2026), but not for a slide timer.
   'core/src/cue.rs.Advance': 'Cue::tick_ready and predict_step send it when a slide timer ends. No client can send it.',
 };
@@ -342,6 +350,7 @@ Future<void> _background(WidgetTester tester, _Recorder core) async {
 
 // Associate new Rust variants with the wire scenarios that exercise them.
 const _commands = <String, String>{
+  'api/src/lib.rs.AddSongs': 'Request.importSongs',
   'core/src/cue.rs.Standby': 'LiveCommand.standby',
   'api/src/lib.rs.EditBackground': 'Request.editBackground',
   'api/src/lib.rs.RenderBackground': 'Request.editBackground',
@@ -1000,6 +1009,8 @@ final _scenarios = <String, Future<void> Function(WidgetTester, _Recorder)>{
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 10));
   },
+  'Request.importSongs': importSongs,
+  'Request.importBible': importBible,
   'LiveCommand.standby': (tester, core) async {
     window(tester, const Size(1920, 1032));
     core.protocolMinor = 74;

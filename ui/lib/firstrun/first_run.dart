@@ -11,6 +11,7 @@ import '../platform/backup.dart';
 import '../platform/window_frame.dart' show macDesktop;
 import '../settings/backup.dart';
 import '../settings/fields.dart';
+import '../settings/import.dart' show openSongImport;
 import '../settings/settings_sheet.dart' show audioChannelField, deviceFor, chooseDevice, deviceChoices, deviceKey, networkListen;
 import '../settings/setup.dart';
 import '../show/output_status.dart' show screenLabel;
@@ -37,7 +38,7 @@ Map<String, Role> _roomRoles(List<DisplayInfo> displays, _Room room) {
 
 enum _Page { start, outputs, audio, summary }
 
-enum _Library { import, test, empty, keep }
+enum _Library { import, test, empty, songs, keep }
 
 /// What a display does, as the first run's display step offers it.
 String roleName(S s, Role r) => switch (r) {
@@ -135,6 +136,19 @@ class _FirstRunSheetState extends State<FirstRunSheet> {
     _practice?.remove();
     _practice?.dispose();
     _practice = null;
+  }
+
+  /// The programs on this computer that have songs.
+  var _programs = const <String>[];
+
+  @override
+  void initState() {
+    super.initState();
+    if (setup.canImport) {
+      setup.songSources().then((found) {
+        if (mounted) setState(() => _programs = [for (final f in found) f.program]);
+      }, onError: (Object _) {});
+    }
   }
 
   @override
@@ -260,6 +274,7 @@ class _FirstRunSheetState extends State<FirstRunSheet> {
       _saved = ok;
       _saveError = ok ? null : setup.error.value;
     });
+    if (ok && _library == _Library.songs) openSongImport(context, setup);
     if (ok && _import && _imported == null && !_importing) {
       setState(() => _importing = true);
       try {
@@ -711,6 +726,12 @@ class _FirstRunSheetState extends State<FirstRunSheet> {
             });
           },
         ),
+        if (setup.canImport) _Choice(
+          title: s.frLibSongs,
+          body: _programs.isEmpty ? s.frLibSongsBody : s.frLibSongsFound(_programs.join(', ')),
+          chosen: _library == _Library.songs,
+          onPressed: () => setState(() => _library = _Library.songs),
+        ),
         _Choice(
           title: s.frLibEmpty,
           body: s.frLibEmptyBody,
@@ -769,7 +790,7 @@ class _FirstRunSheetState extends State<FirstRunSheet> {
           ] else ...[
             line(true, _repeat ? s.frCheckKept : s.frCheckEmpty),
             if (outputs.isEmpty)
-              line(true, _library == _Library.empty ? s.frLocalSummary : s.frCheckNoOutputs)
+              line(true, _library == _Library.empty || _library == _Library.songs ? s.frLocalSummary : s.frCheckNoOutputs)
             else
               line(true, s.frCheckOutputs(outputs.length, outputs.map((o) => screenLabel(s, o.name)).join(', '))),
           ],
@@ -802,7 +823,7 @@ class _FirstRunSheetState extends State<FirstRunSheet> {
             ),
           ),
           const SizedBox(height: MpSpace.s2),
-          if (_library == _Library.empty) ...[
+          if (_library == _Library.empty || _library == _Library.songs) ...[
             Para(s.frFirstService),
             if (!serviceOn(setup.show.air.value)) _practiceLink(s),
           ] else Para(s.frFinishHint, hint: true),

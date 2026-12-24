@@ -73,7 +73,7 @@ Ikon roda gigi membuka **Pengaturan**. Pintasannya Command dan koma di Mac atau 
 - **Umum** memuat bahasa dan tindakan saat Anda mengeklik slide.
 - **Pintasan** memuat tombol untuk **Live** dan **Edit**.
 - **Tampilan** mengubah jendela operator. Tayangan tetap sama.
-- **Impor dan cadangan** memuat pengaturan cadangan cloud.
+- **Impor dan cadangan** memuat pengaturan cadangan cloud dan [impor lagu dan Alkitab](23-bring-songs.md).
 
 ## Memperbarui aplikasi di luar jam ibadah
 

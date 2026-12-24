@@ -163,9 +163,12 @@ class FakeCore implements Core {
 
   /// Answers requests the fake does not know (suggestions, a song proposal) when set.
   Response? Function(Request)? answer;
+  /// The same for an answer that takes its time.
+  Future<Response>? Function(Request)? later;
 
   @override
   Future<Response> request(Request r, {Duration timeout = const Duration(seconds: 5)}) async {
+    if (later?.call(r) case final res?) return res;
     if (answer?.call(r) case final res?) return res;
     if (r.hasGetPresentation()) {
       final p = docs[r.getPresentation.id];
