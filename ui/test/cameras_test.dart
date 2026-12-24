@@ -69,6 +69,7 @@ Future<void> _press(WidgetTester tester, Finder f) async {
 Future<void> _open(WidgetTester tester) async {
   await ctrl(tester, LogicalKeyboardKey.comma);
   await settle(tester);
+  await tapIn(tester, 'More connections');
   await tapIn(tester, 'Cameras');
   await settle(tester);
 }

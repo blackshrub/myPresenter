@@ -78,6 +78,7 @@ void main() {
     await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
     await tester.sendKeyEvent(LogicalKeyboardKey.comma);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await press(find.text('More connections'));
     await press(find.descendant(of: find.byType(Sheet), matching: find.text('Cameras')));
     await until('the size of the picture', () => find.textContaining('1280 × 720').evaluate().isNotEmpty);
     await until('the picture', () => picture(find.byType(Sheet)).evaluate().isNotEmpty);

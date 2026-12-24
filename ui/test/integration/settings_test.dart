@@ -181,6 +181,7 @@ void main() {
     await screenshot(tester, 'settings');
 
     // Remote control: New token replaces the shown token and the one in the file
+    await tapText(tester, 'More connections');
     await tapText(tester, 'Local API');
     expect(find.text('Show'), findsNothing);
     expect(find.text('Replace token'), findsNothing);

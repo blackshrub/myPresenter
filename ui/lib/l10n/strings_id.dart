@@ -15503,7 +15503,7 @@ class SId extends S {
 
   @override
   String get ctlDeviceTip =>
-      'Alat MIDI. Memilih alat yang mengganti slide. Pilih “Tidak ada” jika tidak memakai alat. Layar tidak berubah sekarang.';
+      'Alat MIDI. Memilih alat yang mengganti slide. Pilih “Tidak ada” jika tidak memakai alat. Pilihan ini tidak mengubah layar.';
 
   @override
   String get ctlNoMidi => 'MIDI bisa dipakai di komputer booth dengan Windows atau macOS.';
@@ -15516,7 +15516,7 @@ class SId extends S {
       'Alat ini tidak tersambung. Periksa kabelnya. Tombolnya berfungsi lagi setelah alat tersambung.';
 
   @override
-  String get ctlPress => 'Tekan tombol atau injak pedalnya. Namanya muncul di sini.';
+  String get ctlPress => 'Tekan tombol di alat MIDI. Namanya muncul di sini.';
 
   @override
   String get ctlHeld =>
@@ -15529,7 +15529,7 @@ class SId extends S {
 
   @override
   String ctlProgram(String n) {
-    return 'Program $n';
+    return 'Program change $n';
   }
 
   @override
@@ -15545,14 +15545,14 @@ class SId extends S {
 
   @override
   String get ctlActionTip =>
-      'Fungsi tombol ini. Memilih tindakan untuk tombol ini. Tombolnya berfungsi setelah halaman ini ditutup. Layar tidak berubah sekarang.';
+      'Fungsi tombol ini. Memilih tindakan untuk tombol ini. Tombolnya berfungsi setelah halaman ini ditutup. Pilihan ini tidak mengubah layar.';
 
   @override
-  String get ctlRemove => 'Hapus tombol ini';
+  String get ctlRemove => 'Hapus fungsi ini';
 
   @override
   String get ctlRemoveTip =>
-      'Hapus tombol ini. Menghapus fungsi tombol ini. Tekan tombolnya di alat untuk memilih fungsinya lagi.';
+      'Hapus fungsi ini. Tombol di alat itu lalu tidak berfungsi. Tekan lagi tombolnya untuk memilih fungsi baru.';
 
   @override
   String get ctlNextCard => 'Kartu berikutnya';
@@ -15573,16 +15573,13 @@ class SId extends S {
 
   @override
   String get ctlOscLead =>
-      'Program lain dan tablet di jaringan bisa mengganti slide dengan pesan OSC, misalnya QLab atau TouchOSC. Semua perangkat di jaringan ini jadi bisa mengubah layar.';
+      'Program lain dan tablet di jaringan bisa mengganti slide dengan pesan OSC, misalnya QLab atau TouchOSC. Jika ini aktif, semua perangkat di jaringan ini bisa mengubah layar.';
 
   @override
   String get ctlOscOn => 'Terima pesan OSC';
 
   @override
   String get ctlOscPort => 'Port UDP';
-
-  @override
-  String get ctlOscSend => 'Kirim /mypresenter/next ke komputer ini untuk menampilkan slide berikutnya.';
 
   @override
   String get ctlOscTaken =>
@@ -15600,25 +15597,40 @@ class SId extends S {
   }
 
   @override
-  String ctlOscSendTo(String address, String port) {
-    return 'Kirim /mypresenter/next ke $address, port $port, untuk menampilkan slide berikutnya.';
-  }
+  String get ctlOscNone => 'Belum ada';
 
   @override
-  String get ctlOscNone => 'Belum ada pesan yang diterima.';
-
-  @override
-  String ctlOscLast(String text) {
-    return 'Pesan terakhir: $text';
-  }
+  String get ctlOscLast => 'Pesan terakhir';
 
   @override
   String ctlOscUnknown(String text) {
-    return 'Pesan terakhir: $text. myPresenter tidak mengenal pesan ini.';
+    return 'myPresenter tidak mengenal pesan terakhir: $text';
   }
 
   @override
   String get ctlOscGuide => 'Semua pesan OSC';
+
+  @override
+  String get ctlPick => 'Pilih alat Anda';
+
+  @override
+  String ctlNotes(String a, String b) {
+    return 'Nada $a sampai $b';
+  }
+
+  @override
+  String ctlPrograms(String a, String b) {
+    return 'Program change $a sampai $b';
+  }
+
+  @override
+  String get ctlOscAddress => 'Alamat komputer ini';
+
+  @override
+  String get ctlOscNoNetwork => 'Komputer ini tidak tersambung ke jaringan.';
+
+  @override
+  String get setMore => 'Koneksi lain';
 
   @override
   String get setCameras => 'Kamera';

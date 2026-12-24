@@ -94,6 +94,9 @@ void main() {
     await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
     await tester.sendKeyEvent(LogicalKeyboardKey.comma);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    final more = find.text(env['MYPRESENTER_LANG'] == 'id' ? 'Koneksi lain' : 'More connections');
+    await until('Settings', () => more.hitTestable().evaluate().isNotEmpty);
+    await tester.tap(more);
     final entry = find.descendant(of: find.byType(Sheet), matching: find.textContaining(RegExp('^MIDI (and|dan) OSC')));
     await until('Settings', () => entry.hitTestable().evaluate().isNotEmpty);
     await tester.tap(entry.hitTestable().first);
@@ -103,7 +106,7 @@ void main() {
     await shot('saved');
     for (var i = 0; i < 40; i++) { await tester.pump(const Duration(milliseconds: 20)); }
     osc('previous');
-    await until('the message', () => key(r': /mypresenter/previous$').evaluate().isNotEmpty);
+    await until('the message', () => key(r'^/mypresenter/previous \(').evaluate().isNotEmpty);
     pedal([0x90, 39, 100]);
     await until('the slide of a key in the row', () => key(r'^Slide 4$').evaluate().isNotEmpty);
     await shot('row');

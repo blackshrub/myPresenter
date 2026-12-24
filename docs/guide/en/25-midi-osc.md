@@ -6,12 +6,13 @@ A MIDI pedal, pad or keyboard can change the slides. Other programs and tablets 
 
 1. Connect the device to the booth computer.
 2. Open **Settings**.
-3. Select **MIDI and OSC**.
-4. Select your device in **MIDI device**.
-5. Press a key on the device.
-6. Select what the key does.
-7. For each other key, do steps 5 and 6 again.
-8. Close **Settings**.
+3. Select **More connections**.
+4. Select **MIDI and OSC**.
+5. Select your device in **MIDI device**.
+6. Press a key on the device.
+7. Select what the key does.
+8. For each other key, do steps 6 and 7 again.
+9. Close **Settings**.
 
 While the page **MIDI and OSC** is open, the keys of the device and OSC messages do not change the screens.
 
@@ -32,10 +33,11 @@ A slide that you cue with a right-click is for the **Next** button only. A MIDI 
 ## Receive OSC messages
 
 1. Open **Settings**.
-2. Select **MIDI and OSC**.
-3. Enable **Receive OSC messages**.
-4. In the other program, type the address and the port from this page.
-5. Send a message from the other program.
+2. Select **More connections**.
+3. Select **MIDI and OSC**.
+4. Enable **Receive OSC messages**.
+5. In the other program, type the address and the port from this page.
+6. Send a message from the other program.
 
 The page shows the last message that it received.
 

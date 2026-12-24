@@ -38,6 +38,7 @@ Finder _button(String name) => _in(find.byWidgetPredicate((w) => w is MpButton &
 Future<void> _open(WidgetTester tester) async {
   await ctrl(tester, LogicalKeyboardKey.comma);
   await settle(tester);
+  await tapIn(tester, 'More connections');
   await tapIn(tester, 'MIDI and OSC');
   await settle(tester);
 }
@@ -82,6 +83,7 @@ Future<List<Request>> controllerKeys(WidgetTester tester) async {
   await _choose(tester, _menu('What this key does · Sustain pedal (control 64)'), 'Next Chorus');
   expect([for (final k in core.saved.keys) (k.input, k.action)], [('cc:64', 'section/C'), ('note:36', 'slides')]);
 
+  expect(_in(find.text('Notes 36 to 67')), findsOneWidget);
   // A key inside that row already has its slide.
   core.press('note:38');
   await tester.pump(const Duration(milliseconds: 300));
@@ -103,8 +105,8 @@ Future<List<Request>> controllerKeys(WidgetTester tester) async {
   expect(core.saved.oscPort, 9100, reason: 'a port that the system keeps');
   await type(tester, 'UDP port', '9100');
   await settle(tester);
-  expect(_in(find.textContaining('to 192.0.2.7, port 9100')), findsOneWidget);
-  for (final (message, shown) in [('/next', 'Last message: /next. myPresenter does not know this message.'), ('/mypresenter/next', 'Last message: /mypresenter/next')]) {
+  expect(_in(find.text('192.0.2.7')), findsOneWidget);
+  for (final (message, shown) in [('/next', 'myPresenter does not know the last message: /next'), ('/mypresenter/next', '/mypresenter/next (Next slide)')]) {
     core.message = message;
     await tester.pump(const Duration(milliseconds: 300));
     await settle(tester);
@@ -129,8 +131,8 @@ Future<List<Request>> controllerKeys(WidgetTester tester) async {
   expect(asked(), before, reason: 'a closed page asks for nothing');
   await _open(tester);
   expect(_in(find.text('Next Chorus')), findsOneWidget);
-  await tester.ensureVisible(_button('Remove this key · Sustain pedal (control 64)'));
-  await tester.tap(_button('Remove this key · Sustain pedal (control 64)'));
+  await tester.ensureVisible(_button('Remove this action · Sustain pedal (control 64)'));
+  await tester.tap(_button('Remove this action · Sustain pedal (control 64)'));
   await settle(tester);
   expect(core.saved.keys.single.input, 'note:36');
   final sent = [...core.requests];
@@ -140,6 +142,25 @@ Future<List<Request>> controllerKeys(WidgetTester tester) async {
 
 void main() {
   setUpAll(loadFonts);
+
+  testWidgets('Settings: connections that few churches use stand behind one row', (tester) async {
+    window(tester, const Size(1920, 1032));
+    final (show, _) = await setupLoaded(tester, core: ControllerCore());
+    await tester.pumpWidget(app(show));
+    await settle(tester);
+    await ctrl(tester, LogicalKeyboardKey.comma);
+    await settle(tester);
+    final rare = [find.text('MIDI and OSC'), find.text('Local API')];
+    for (final open in [false, true, false]) {
+      for (final page in rare) { expect(page, open ? findsOneWidget : findsNothing); }
+      await tapIn(tester, 'More connections');
+      await settle(tester);
+    }
+    await tapIn(tester, 'MIDI and OSC');
+    await settle(tester);
+    expect(find.byType(ControllersPanel), findsOneWidget);
+    await done(tester);
+  });
 
   testWidgets('MIDI and OSC: a pedal gets its keys by pressing them, and OSC a port', (tester) async {
     final sent = await controllerKeys(tester);
