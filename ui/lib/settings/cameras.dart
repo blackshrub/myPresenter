@@ -89,7 +89,7 @@ class _CamerasPanelState extends State<CamerasPanel> {
 
   Future<void> _remove(Camera camera) async {
     final s = S.of(context);
-    if (widget.setup.show.air.value.background == '$cameraPath${camera.id}' && !await confirm(Overlay.of(context),
+    if (CameraPicture.onAir(widget.setup.core, '$cameraPath${camera.id}') && !await confirm(Overlay.of(context),
         title: s.camRemoveLiveTitle(camera.name), body: s.camRemoveLiveBody, keep: s.editCancel, act: s.camRemove, destructive: true)) {
       return;
     }
@@ -126,6 +126,7 @@ class _CamerasPanelState extends State<CamerasPanel> {
 
   Widget _row(S s, MpTheme t, Camera camera) {
     final state = _now?.states.where((v) => v.id == camera.id).firstOrNull;
+    final starting = state == null && (_misses[_key(camera)] ?? 0) < _patience;
     final ndi = camera.source.startsWith('ndi:'), source = camera.source.substring(camera.source.indexOf(':') + 1);
     final others = [for (final f in _now?.found ?? const <FoundCamera>[]) if (f.source != camera.source) (f.source, f.name)];
     final details = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -143,15 +144,16 @@ class _CamerasPanelState extends State<CamerasPanel> {
         onSelect: (v) => unawaited(_change((list) { for (final c in list) { if (c.id == camera.id) c.source = v; } }))),
       const SizedBox(height: MpSpace.s1),
       Semantics(liveRegion: true, child: Row(children: [
-        MpIcon(state == null ? MpIcons.clock : MpIcons.check, color: state == null ? t.c.text3 : t.c.text1),
+        MpIcon(state != null ? MpIcons.check : starting ? MpIcons.clock : MpIcons.warn,
+          color: state != null ? t.c.text1 : starting ? t.c.text3 : t.c.warn),
         const SizedBox(width: MpSpace.s1),
-        Expanded(child: Text(state == null ? (_misses[_key(camera)] ?? 0) < _patience ? s.camWaiting : ndi ? s.camCheckSource : s.camCheckCable
+        Expanded(child: Text(state == null ? starting ? s.camWaiting : ndi ? s.camCheckSource : s.camCheckCable
           : s.camShows('${state.width} × ${state.height}', '${state.fps.round()}'), style: t.caption)),
       ])),
     ]);
     return ConstrainedBox(constraints: const BoxConstraints(maxWidth: 640), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
       SizedBox(width: 192, child: ClipRRect(borderRadius: BorderRadius.circular(MpRadius.card), child: AspectRatio(aspectRatio: 16 / 9,
-        child: CameraPicture(key: ValueKey(camera.source), core: widget.setup.core, path: '$cameraPath${camera.id}')))),
+        child: CameraPicture(key: ValueKey(camera.source), core: widget.setup.core, path: '$cameraPath${camera.id}', words: false)))),
       const SizedBox(width: MpSpace.s3),
       Expanded(child: details),
     ]));
