@@ -131,6 +131,16 @@ impl Keeper {
 #[cfg(windows)]
 pub use imp::Holder;
 
+/// Only the Windows starter keeps the pictures itself. Elsewhere it has nothing to hold.
+#[cfg(not(windows))]
+pub struct Holder;
+#[cfg(not(windows))]
+impl Holder {
+    pub fn start() -> Option<Holder> { None }
+    pub fn address(&self) -> String { String::new() }
+    pub fn accept(&self, _on: bool) {}
+}
+
 #[cfg(unix)]
 #[path = "hold/socket.rs"]
 mod imp;
