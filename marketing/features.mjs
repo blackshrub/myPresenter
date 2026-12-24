@@ -203,6 +203,8 @@ const outputs = [
     'Identify displays', 'Show a number on each display before you assign roles.'],
   ['NDI output with transparency', 'NDI dengan latar transparan', 'Kirim Broadcast sebagai sumber NDI dengan kanal alfa, siap diletakkan di atas gambar kamera.',
     'NDI with transparency', 'Send Broadcast as an NDI source with an alpha channel, ready to lay over the cameras.'],
+  ['Lyrics on green for a switcher', 'Lirik di atas hijau untuk switcher', 'Hubungkan HDMI ke switcher seperti ATEM Mini. Lirik tampil di atas hijau atau hitam tanpa latar, dan switcher mengganti warnanya dengan gambar kamera.',
+    'Lyrics on green for a switcher', 'Connect HDMI to a switcher such as an ATEM Mini. The lyrics show on green or black without a background, and the switcher puts the camera in place of the colour.'],
   ['OMT output', 'Output OMT', 'Pilih OMT sebagai ganti NDI untuk layar tanpa transparansi, sampai 3840 × 2160.',
     'OMT output', 'Choose OMT in place of NDI for a screen without transparency, up to 3840 × 2160.'],
   ['Frame rates', 'Laju frame', 'Jalankan semua layar pada 29,97, 30, 59,94, atau 60 fps dari satu jam yang sama.',
