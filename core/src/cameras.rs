@@ -82,6 +82,14 @@ fn id(path: &str) -> &str {
     path.strip_prefix(CAMERA).unwrap_or_default()
 }
 
+/// The id of a new camera follows from its source: a camera that is removed and added again is the same background
+/// for the songs that use it.
+pub fn new_id(source: &str, taken: &[api::pb::Camera]) -> String {
+    use sha2::Digest;
+    let id: String = sha2::Sha256::digest(source).iter().take(8).map(|b| format!("{b:02x}")).collect();
+    if taken.iter().any(|c| c.id == id) { api::new_id() } else { id }
+}
+
 /// Takes the list of the settings. A camera with another source changes where it is on a screen now.
 pub fn set(list: &[Camera]) {
     let mut all = cameras();

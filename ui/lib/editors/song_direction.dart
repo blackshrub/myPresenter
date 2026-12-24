@@ -76,13 +76,13 @@ void setSongBackground(LookInfo look, String id, String value, {String slide = '
     row.background = value != 'off';
     if (row.hasDesign()) row.design..clearBackgroundPath()..backgroundColor.clear();
     if (value == _solid) row.ensureDesign().backgroundColor.addAll([.08, .15, .25, 1]);
-    if (value.isNotEmpty && value != 'off' && value != _solid && !value.startsWith(recipePath)) {
+    if (value.isNotEmpty && value != 'off' && value != _solid && !inLibrary(value)) {
       row.ensureDesign().backgroundPath = value;
     }
   }
   final scope = (slide.isEmpty ? _MotionLevel.card : _MotionLevel.slide, id);
   _SongOptions(look, null, slide, 0).change(look, scope, (d) {
-    d.scene = value.startsWith(recipePath) || slide.isNotEmpty && value == 'off' ? value : '';
+    d.scene = inLibrary(value) || slide.isNotEmpty && value == 'off' ? value : '';
   });
 }
 
@@ -96,7 +96,7 @@ Widget songBackgroundMenu(S s, SetupController setup, {required LookInfo? look, 
   final path = row?.design.backgroundPath ?? '';
   final selected = slide.isNotEmpty ? local : row?.background == false ? 'off' :
       row?.design.backgroundColor.isNotEmpty == true ? _solid :
-      path.startsWith(recipePath) ? path : path.isNotEmpty ? _file : local;
+      inLibrary(path) ? path : path.isNotEmpty ? _file : local;
   return BackgroundField(key: key, setup: setup, label: s.background, summary: label, selected: selected, notice: notice, alert: alert,
     icon: direct ? MpIcons.image : null, flush: !direct, tooltip: s.songDraftTip, card: card,
     rules: [
@@ -140,8 +140,8 @@ Widget defaultBackgroundField(S s, SetupController setup, String path, ValueChan
   final occurrence = order.take(page + 1).where((v) => v.slide.id == slide.id).length;
   final result = songBackgroundChoice(look, defaults, screen.id, slide.id, occurrence);
   final choice = result.scene, scene = choice?.scene ?? '';
-  if (setup.looks.value != null && BackgroundCatalog.now != null && scene.startsWith(recipePath) && backgroundName(s, scene, church) == null) {
-    return (label: s.bgGone, notice: s.bgGoneNotice, gone: true);
+  if (setup.looks.value != null && BackgroundCatalog.now != null && inLibrary(scene) && backgroundName(s, scene, church) == null) {
+    return (label: isCamera(scene) ? s.camGone : s.bgGone, notice: isCamera(scene) ? s.camGoneNotice : s.bgGoneNotice, gone: true);
   }
   return (label: switch (scene) {
       '' => s.songAuto, 'off' => s.edOff, final scene => backgroundLabel(s, scene, church) },

@@ -1,0 +1,114 @@
+import 'dart:async';
+import 'dart:typed_data';
+
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/widgets.dart';
+
+import '../api/client.dart';
+import '../api/pb/api.pb.dart' hide Image;
+import '../design/icons.dart';
+import '../design/theme.dart';
+import '../l10n/strings.dart';
+import '../state/show.dart' show Core;
+
+/// One request a second for each camera on view, whoever shows it.
+class _Feed extends ChangeNotifier {
+  _Feed(this.core, this.path) { _ask(); }
+  static final _open = <(Core, String), _Feed>{};
+  final Core core;
+  final String path;
+  Uint8List? jpeg;
+  bool silent = false;
+  int _users = 0, _empty = 0;
+  Timer? _next;
+
+  static _Feed join(Core core, String path) {
+    final feed = _open.putIfAbsent((core, path), () => _Feed(core, path));
+    feed._users++;
+    return feed;
+  }
+  void leave() {
+    if (--_users > 0) return;
+    _open.remove((core, path));
+    _next?.cancel();
+    dispose();
+  }
+
+  Future<void> _ask() async {
+    try {
+      final picture = (await core.request(Request(renderBackground: RenderBackground(session: 'camera', path: path, width: 480)),
+        timeout: const Duration(seconds: 8))).backgroundPicture;
+      if (_users == 0) return;
+      if (picture.jpeg.isNotEmpty) {
+        jpeg = Uint8List.fromList(picture.jpeg);
+        silent = false;
+      } else {
+        silent = ++_empty > 20; // about five seconds
+      }
+    } on CoreError catch (e) {
+      if (_users == 0 || e.code == ErrorCode.ERROR_CODE_UNAUTHORIZED) return; // a browser: the icon and the name stay
+      silent = jpeg == null;
+    }
+    notifyListeners();
+    _next = Timer(Duration(milliseconds: jpeg == null ? 250 : 1000), _ask);
+  }
+}
+
+/// What a camera of the settings sends now. Until then its place says what it waits for.
+class CameraPicture extends StatefulWidget {
+  const CameraPicture({super.key, required this.core, required this.path, this.words = true});
+  final Core core;
+  final String path;
+  /// False on a small tile, where the icon says enough.
+  final bool words;
+
+  @override
+  State<CameraPicture> createState() => _CameraPictureState();
+}
+
+class _CameraPictureState extends State<CameraPicture> {
+  _Feed? _feed;
+
+  void _changed() { if (mounted) setState(() {}); }
+
+  void _join(bool on) {
+    if (on == (_feed != null) && (_feed == null || _feed!.core == widget.core && _feed!.path == widget.path)) return;
+    _leave();
+    if (on) _feed = _Feed.join(widget.core, widget.path)..addListener(_changed);
+  }
+
+  void _leave() {
+    _feed?..removeListener(_changed)..leave();
+    _feed = null;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // A page behind another one asks for nothing.
+    _join(TickerMode.valuesOf(context).enabled);
+  }
+
+  @override
+  void didUpdateWidget(CameraPicture old) {
+    super.didUpdateWidget(old);
+    _join(_feed != null);
+  }
+
+  @override
+  void dispose() {
+    _leave();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = MpTheme.of(context), s = S.of(context), feed = _feed;
+    if (feed?.jpeg case final jpeg?) return Image.memory(jpeg, fit: BoxFit.cover, gaplessPlayback: true, excludeFromSemantics: true);
+    return ColoredBox(color: t.c.bgBase, child: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+      MpIcon(MpIcons.camera, color: t.c.text3),
+      if (widget.words) Padding(padding: const EdgeInsets.fromLTRB(MpSpace.s1, MpSpace.s0, MpSpace.s1, 0),
+        child: Text(feed?.silent == true ? s.camNoPicture : kIsWeb ? '' : s.camWaiting, style: t.caption, textAlign: TextAlign.center)),
+    ])));
+  }
+}

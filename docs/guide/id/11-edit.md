@@ -156,7 +156,7 @@ Latar langsung tersimpan di kartu ini untuk layar jemaat. Rundown tetap terbuka.
 
 Hanya latarnya yang khusus untuk kartu ini. Teks dan tata letak tetap mengikuti preset, juga setelah presetnya diubah.
 
-Kelompok di sisi kiri mengikuti kalender gereja. Masa yang sedang berjalan ada di urutan pertama. Anda juga bisa mencari nama, tema, atau warna latar, misalnya `salib`, `kaca patri`, atau `biru`.
+[Kamera](24-camera.md) juga bisa menjadi latar. Kelompok di sisi kiri mengikuti kalender gereja. Masa yang sedang berjalan ada di urutan pertama. Anda juga bisa mencari nama, tema, atau warna latar, misalnya `salib`, `kaca patri`, atau `biru`.
 
 **Otomatis** mengikuti latar lagu atau preset. **Hitam** menyembunyikan latar. **File…** membuka koleksi gambar dan video Anda.
 

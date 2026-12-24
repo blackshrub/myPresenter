@@ -9,6 +9,7 @@ import '../api/pb/api.pb.dart' hide Image;
 import '../design/theme.dart';
 import '../settings/setup.dart';
 import '../state/show.dart' show Core;
+import 'camera.dart';
 import 'catalog.dart';
 
 Future<ui.Image> _decode(List<int> jpeg) async {
@@ -286,6 +287,7 @@ Widget appPicture(String file, {Key? key, BoxFit fit = BoxFit.cover, Widget miss
 
 /// The picture of a saved path: from the app for a ready background, from the booth for one of the church.
 Widget backgroundPicture(SetupController setup, String path) {
+  if (isCamera(path)) return CameraPicture(key: ValueKey(path), core: setup.core, path: path);
   final church = setup.looks.value?.backgrounds ?? const <BackgroundChoice>[];
   final own = churchBackground(path, church), ready = readyPicture(path);
   if (own != null) return BackgroundStill(core: setup.core, path: path, version: '${own.recipe.hashCode}', width: 320);

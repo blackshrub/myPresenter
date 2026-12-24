@@ -2,7 +2,8 @@
 # Builds the FFmpeg the Windows installer ships, on this server: LGPL shared libraries for x64 with every
 # decoder, demuxer, parser and protocol FFmpeg has itself, as the Mac build has them (macos/dependencies.sh).
 # Added: dav1d (AV1), soxr (the audio resampler), zlib, bzip2 and NVIDIA's decoder (hevc_cuvid).
-# Left out: encoders, filters, devices and every muxer but MOV (core/src/import/canva.rs); nothing calls them.
+# Of the devices only DirectShow, for a camera or a capture stick behind the lyrics (core/src/cameras.rs).
+# Left out: encoders, filters, the other devices and every muxer but MOV (core/src/import/canva.rs); nothing calls them.
 #   ffmpeg-windows.sh         build once; the archive must match ffmpeg-windows.sha256. Prints its path.
 #   ffmpeg-windows.sh --pin   build again and write ffmpeg-windows.sha256, after a change here
 # The same script gives the same bytes on every run. vm-build.sh sends the archive to the Windows VM.
@@ -79,13 +80,13 @@ make -C nv-codec-headers-13.0.19.1 PREFIX="$root" install
 (cd "FFmpeg-$commit" && ./configure --prefix=/ffmpeg --enable-cross-compile --cross-prefix=$cross- --arch=x86_64 --target-os=mingw32 \
   --pkg-config=pkg-config --pkg-config-flags=--static --extra-ldflags=-Wl,--no-insert-timestamp,--build-id=none \
   --enable-shared --disable-static --disable-doc --disable-debug --disable-programs --enable-ffprobe \
-  --disable-avdevice --disable-avfilter --disable-encoders --disable-muxers --enable-muxer=mov \
+  --disable-indevs --enable-indev=dshow --disable-outdevs --disable-avfilter --disable-encoders --disable-muxers --enable-muxer=mov \
   --disable-autodetect --enable-w32threads --enable-schannel --enable-zlib --enable-bzlib \
   --enable-libdav1d --enable-libsoxr --enable-ffnvcodec --enable-cuda --enable-cuvid || { tail -50 ffbuild/config.log; exit 1; }
 for part in LIBDAV1D_DECODER HEVC_CUVID_DECODER H264_DECODER HEVC_DECODER VP8_DECODER VP9_DECODER PRORES_DECODER HAP_DECODER \
   MPEG4_DECODER MPEG2VIDEO_DECODER MJPEG_DECODER WMV3_DECODER VC1_DECODER AAC_DECODER MP3FLOAT_DECODER OPUS_DECODER VORBIS_DECODER \
   FLAC_DECODER ALAC_DECODER WMAV2_DECODER PCM_S24BE_DECODER MOV_DEMUXER MATROSKA_DEMUXER AVI_DEMUXER ASF_DEMUXER MPEGPS_DEMUXER \
-  MPEGTS_DEMUXER OGG_DEMUXER AIFF_DEMUXER WAV_DEMUXER FLAC_DEMUXER MP3_DEMUXER AAC_DEMUXER FILE_PROTOCOL MOV_MUXER; do
+  MPEGTS_DEMUXER OGG_DEMUXER AIFF_DEMUXER WAV_DEMUXER FLAC_DEMUXER MP3_DEMUXER AAC_DEMUXER FILE_PROTOCOL MOV_MUXER DSHOW_INDEV RAWVIDEO_DECODER; do
   grep -qx "#define CONFIG_$part 1" config_components.h || { echo "FFmpeg was configured without $part" >&2; exit 1; }
 done
 grep -qx '#define CONFIG_LIBSOXR 1' config.h && grep -qx '#define FFMPEG_LICENSE "LGPL version 2.1 or later"' config.h
@@ -106,7 +107,7 @@ sed -n '1,/\*\//p' "$root/include/ffnvcodec/dynlink_loader.h" > "$out/licenses/n
 cp "$here/ffmpeg-windows.sh" "$out/build.sh"
 for dll in "$out"/bin/*.dll; do # nothing but Windows' own libraries and each other
   $cross-objdump -p "$dll" | awk '/DLL Name:/ {print $3}' | while read -r need; do
-    [[ -f $out/bin/$need || ${need,,} =~ ^(api-ms-win-.*|kernel32|user32|advapi32|bcrypt|secur32|crypt32|ncrypt|ws2_32|ole32|shell32|psapi)(\.dll)?$ ]] ||
+    [[ -f $out/bin/$need || ${need,,} =~ ^(api-ms-win-.*|kernel32|user32|advapi32|bcrypt|secur32|crypt32|ncrypt|ws2_32|ole32|oleaut32|shlwapi|shell32|psapi)(\.dll)?$ ]] ||
       { echo "${dll##*/} needs $need" >&2; exit 1; }
   done
 done

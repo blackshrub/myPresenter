@@ -31,6 +31,7 @@ import 'package:mypresenter_ui/state/show.dart' show ShowController;
 import 'package:mypresenter_ui/settings/fields.dart' show FieldRow;
 
 import 'segment_music_test.dart' show segmentMusic;
+import 'cameras_test.dart' show cameraBehindLyrics;
 import 'designed_elements_test.dart' show designedElements;
 import 'preset_elements_test.dart' show presetElements;
 import 'lyric_entrance_test.dart' show lyricMotion, songDynamics, scrollingLyrics;
@@ -145,6 +146,7 @@ final _alsoSent = {
     for (final f in ['fonts', 'text', 'bold', 'italic', 'height', 'maxWidth']) 'FontSamples.$f',
   },
   'OutputScreen.key': {for (final c in ['OFF', 'BLACK', 'GREEN']) 'OutputScreen.key.KEY_COLOR_$c'},
+  'Settings.cameras': {'Request.findCameras', 'CameraSettings.list', for (final f in ['id', 'name', 'source']) 'Camera.$f'},
   'Request.importSongs': {'ImportSongs.paths'},
   'Request.importBible': {
     for (final f in ['path', 'info', 'remove']) 'ImportBible.$f',
@@ -360,6 +362,7 @@ const _commands = <String, String>{
   'api/src/lib.rs.DisconnectLaptop': 'Request.disconnectLaptop',
   'api/src/lib.rs.InspectMusicLink': 'Request.inspectMusicLink',
   'api/src/lib.rs.FontSamples': 'Request.fontSamples',
+  'api/src/lib.rs.FindCameras': 'Settings.cameras',
 };
 
 Future<void> _deleteDocument(WidgetTester t, _Recorder core, String type, {bool indonesian = false}) async {
@@ -983,6 +986,7 @@ final _scenarios = <String, Future<void> Function(WidgetTester, _Recorder)>{
   'Shape.style': (t, c) async => c.requests.addAll(await presetElements(t)),
   'ScreenDesign.translationAbove': (t, c) async => c.requests.addAll(await lyricStyles(t)),
   'TextBox.group': (t, c) async => c.requests.addAll(await designedElements(t)),
+  'Settings.cameras': (t, c) async => c.requests.addAll(await cameraBehindLyrics(t)),
   'Request.inspectMusicLink': (t, c) => segmentMusic(t, c, c.requests),
   'Request.fontSamples': (t, c) async => c.requests.addAll(await fontPicker(t)),
   'EditRundown.delete': (t, c) => _deleteDocument(t, c, 'rundown'),

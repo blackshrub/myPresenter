@@ -37,7 +37,7 @@ Everything the program loads comes with the installer; nothing else has to be in
 | --- | --- |
 | Engine, supervisor | `mypresenter.exe`, `mypresenter-start.exe` |
 | Operator window | `mypresenter_ui.exe`, `flutter_windows.dll`, its plugin DLLs, `data\` |
-| Video and sound decoding | Five FFmpeg 8.1.4 LGPL DLLs (`avcodec-62.dll` and the rest), built by `tools/package/ffmpeg-windows.sh` |
+| Video and sound decoding | Six FFmpeg 8.1.4 LGPL DLLs (`avcodec-62.dll` and the rest), built by `tools/package/ffmpeg-windows.sh` |
 | NDI | `Processing.NDI.Lib.x64.dll` from the NDI 6 runtime, with NDI's notices and licence terms in `licenses\` |
 | PDF import | `pdfium.dll` |
 | Visual C++ runtime | `msvcp140.dll`, `vcruntime140.dll`, `vcruntime140_1.dll` beside the programs, which Microsoft allows; no administrator needed |
@@ -382,8 +382,9 @@ the packages are made with `--delta None`.
 `tools/package/ffmpeg-windows.sh` builds the FFmpeg of the Windows installer on
 this server, from the same commit as before (n8.1.4-18-g22b33bc196). It has all
 decoders, demuxers, parsers and protocols that are part of FFmpeg. It adds
-dav1d, soxr, zlib, bzip2 and NVIDIA's decoder. It has no encoders, filters or
-devices, because the app calls none. The five DLLs are 21.7 MB. The BtbN build
+dav1d, soxr, zlib, bzip2 and NVIDIA's decoder. Of the devices it has DirectShow
+only, for a camera behind the lyrics. It has no encoders or filters, because the
+app calls none. The six DLLs are 21.8 MB. The BtbN build
 in 0.4.20 and before was 168 MB.
 
 `vm-build.sh` runs the script when the archive is not in

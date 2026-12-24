@@ -1709,7 +1709,7 @@ The background is now on this card for the audience screen. The rundown stays op
 
 Only the background is special for this card. The text and the layout continue to follow the preset, also after you change the preset.
 
-The groups on the left follow the church year. The season of today comes first. You can also search by name, theme or color, for example, `cross`, `stained glass` or `blue`.
+A [camera](24-camera.md) can also be the background. The groups on the left follow the church year. The season of today comes first. You can also search by name, theme or color, for example, `cross`, `stained glass` or `blue`.
 
 **Automatic** uses the background from the song or preset. **Black** hides the background. **File…** opens your pictures and videos.
 
@@ -2598,6 +2598,52 @@ The verses in your rundowns stay.
 **Import from ProPresenter** replaces the library. **Import songs** adds to it. If you use both, start with ProPresenter.
 
 See [Coming from ProPresenter](18-from-propresenter.md) for the differences.
+'''),
+  GuidePage('en', '24-camera', r'''# Show a camera behind the lyrics
+
+A camera or an NDI source can be the background of a song. The lyrics stay above the picture.
+
+## Before you start
+
+- To use a camera with HDMI, connect it to the booth computer through a capture device.
+- To use an NDI source, connect it to the same network as the booth computer.
+
+## Add a camera
+
+1. Open **Settings**.
+2. Select **Cameras**.
+3. Below **Add a camera**, select **Add** for your camera.
+4. Type a short name, for example, “Pulpit”.
+
+The page shows the picture of the camera. A camera that starts later appears on this page by itself. The screens do not change.
+
+On a Mac, the system asks for permission the first time. Select “Allow”.
+
+## Use the camera in a song
+
+1. In **Edit**, select the song card in the rundown.
+2. Select **Background** below the preview.
+3. Select **Cameras** on the left.
+4. Select your camera.
+
+The camera is now behind the lyrics of this card. **Undo** restores the previous background.
+
+## If there is no picture
+
+- If the camera stops, the screens keep its last picture. The picture continues when the camera returns.
+- If the camera sent no picture yet, the song shows its automatic background after 4 seconds.
+- The lyrics continue in both cases. [Readiness](10-check.md) shows the name of the camera.
+- If another program uses the camera, close that program.
+
+myPresenter does not play the sound of a camera.
+
+## Remove a camera
+
+1. Open **Settings**.
+2. Select **Cameras**.
+3. Select the trash can next to the camera.
+
+Songs with this camera then show their automatic background. If you add the same camera again, these songs show it again.
 '''),
   GuidePage('id', '00-how-it-works', r'''# Cara myPresenter bekerja
 
@@ -4301,7 +4347,7 @@ Latar langsung tersimpan di kartu ini untuk layar jemaat. Rundown tetap terbuka.
 
 Hanya latarnya yang khusus untuk kartu ini. Teks dan tata letak tetap mengikuti preset, juga setelah presetnya diubah.
 
-Kelompok di sisi kiri mengikuti kalender gereja. Masa yang sedang berjalan ada di urutan pertama. Anda juga bisa mencari nama, tema, atau warna latar, misalnya `salib`, `kaca patri`, atau `biru`.
+[Kamera](24-camera.md) juga bisa menjadi latar. Kelompok di sisi kiri mengikuti kalender gereja. Masa yang sedang berjalan ada di urutan pertama. Anda juga bisa mencari nama, tema, atau warna latar, misalnya `salib`, `kaca patri`, atau `biru`.
 
 **Otomatis** mengikuti latar lagu atau preset. **Hitam** menyembunyikan latar. **File…** membuka koleksi gambar dan video Anda.
 
@@ -5190,5 +5236,51 @@ Ayat di rundown Anda tetap ada.
 **Impor dari ProPresenter** mengganti isi pustaka. **Impor lagu** menambah isinya. Jika Anda memakai keduanya, mulai dengan ProPresenter.
 
 Lihat [Pindah dari ProPresenter](18-from-propresenter.md) untuk perbedaannya.
+'''),
+  GuidePage('id', '24-camera', r'''# Menampilkan kamera di belakang lirik
+
+Kamera atau sumber NDI bisa menjadi latar lagu. Lirik tetap tampil di atas gambarnya.
+
+## Sebelum mulai
+
+- Untuk kamera dengan HDMI, sambungkan kamera ke komputer booth lewat alat capture.
+- Untuk sumber NDI, sambungkan sumber itu ke jaringan yang sama dengan komputer booth.
+
+## Menambah kamera
+
+1. Buka **Pengaturan**.
+2. Pilih **Kamera**.
+3. Di bawah **Tambah kamera**, pilih **Tambah** pada kamera Anda.
+4. Ketik nama yang pendek, misalnya “Mimbar”.
+
+Halaman ini menampilkan gambar kamera. Kamera yang baru menyala muncul sendiri di halaman ini. Layar tidak berubah.
+
+Di Mac, sistem meminta izin pada kali pertama. Pilih “Izinkan”.
+
+## Memakai kamera di lagu
+
+1. Di **Edit**, pilih kartu lagu di rundown.
+2. Pilih **Latar** di bawah pratinjau.
+3. Pilih **Kamera** di sebelah kiri.
+4. Pilih kamera Anda.
+
+Kamera sekarang tampil di belakang lirik kartu ini. **Urungkan** mengembalikan latar sebelumnya.
+
+## Jika tidak ada gambar
+
+- Jika kamera berhenti, layar menahan gambar terakhirnya. Gambar berlanjut saat kamera kembali.
+- Jika kamera belum pernah mengirim gambar, lagu menampilkan latar otomatisnya setelah 4 detik.
+- Lirik tetap berjalan dalam kedua keadaan itu. [Kesiapan](10-check.md) menampilkan nama kameranya.
+- Jika program lain memakai kamera itu, tutup program tersebut.
+
+myPresenter tidak memutar suara kamera.
+
+## Menghapus kamera
+
+1. Buka **Pengaturan**.
+2. Pilih **Kamera**.
+3. Pilih gambar tempat sampah di samping kamera.
+
+Lagu dengan kamera ini lalu menampilkan latar otomatisnya. Jika Anda menambahkan kamera yang sama, lagu itu menampilkannya lagi.
 '''),
 ];

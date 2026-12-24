@@ -47,6 +47,7 @@ String findingText(S s, Finding f, {String itemName = ''}) {
       FindingKind.media => s.segMissingFile(file),
       FindingKind.musicDownloading => s.segMusicDownloading(f.value.round(), f.limit.round()),
       FindingKind.musicFailed => s.segMusicFailed(f.text),
+      FindingKind.camera => f.text.isEmpty ? s.camFindGone : s.camFindSilent(f.text),
       _ => s.clipFindDecode(file),
     }}';
   }
@@ -87,6 +88,7 @@ String findingText(S s, Finding f, {String itemName = ''}) {
     FindingKind.unchecked => s.planFindUnchecked,
     FindingKind.musicDownloading => s.segMusicDownloading(f.value.round(), f.limit.round()),
     FindingKind.musicFailed => s.segMusicFailed(f.text),
+    FindingKind.camera => '$screen${f.text.isEmpty ? s.camFindGone : s.camFindSilent(f.text)}',
   };
 }
 

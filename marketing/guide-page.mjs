@@ -19,12 +19,13 @@ const topics = [
     ['05-messages', 'stage-messages', 'pesan-stage'], ['06-timers', 'stage-timer', 'timer-stage'], ['07-audio', 'background-music', 'musik-pengiring']]],
   [['Layar dan siaran', 'Screens and stream'], [
     ['04-looks-and-stage', 'display-presets', 'preset-tampilan', 'screens'], ['19-auto-look', 'automatic-display-preset', 'preset-otomatis'],
-    ['22-obs', 'lyrics-in-obs-and-vmix', 'lirik-di-obs-dan-vmix'], ['14-previews', 'on-air-pane', 'panel-tayang']]],
+    ['22-obs', 'lyrics-in-obs-and-vmix', 'lirik-di-obs-dan-vmix'], ['24-camera', 'camera-behind-lyrics', 'kamera-di-belakang-lirik'], ['14-previews', 'on-air-pane', 'panel-tayang']]],
   [['Jika ada masalah', 'When you need help'], [
     ['15-problems', 'problems', 'masalah', 'safety'], ['16-help', 'help-and-emergency', 'bantuan-dan-darurat'], ['17-keys', 'keyboard-shortcuts', 'tombol']]]
 ]
 // What a page is about, for search results and the index, where its first sentences are already steps.
 const about = {
+  '24-camera': ['Tampilkan kamera, alat capture HDMI, atau sumber NDI di belakang lirik, dan ketahui apa yang tampil jika gambarnya berhenti.', 'Show a camera, an HDMI capture device or an NDI source behind the lyrics, and know what the screens show when its picture stops.'],
   '21-install': ['Pasang myPresenter di Windows 10, Windows 11, atau macOS 13 ke atas, sambungkan proyektor, berlatih sebelum ibadah, dan perbarui aplikasinya.', 'Install myPresenter on Windows 10, Windows 11 or macOS 13 and later, connect a projector, practise before a service, and update the app.'],
   '23-bring-songs': ['Pindahkan lagu dari OpenLP, EasyWorship, FreeShow, OpenSong, OpenLyrics, atau ChordPro, dan tambahkan terjemahan Alkitab dari berkas.', 'Move your songs from OpenLP, EasyWorship, FreeShow, OpenSong, OpenLyrics or ChordPro, and add a Bible translation from a file.'],
   '00-how-it-works': ['Pengertian acara, segmen, kartu, dan slide, dan cara myPresenter menayangkannya di layar jemaat, panggung, dan siaran.', 'What events, segments, cards and slides are, and how myPresenter shows them on the audience, stage and broadcast screens.'],

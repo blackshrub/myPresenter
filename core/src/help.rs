@@ -60,6 +60,7 @@ pub const GUIDE: &[(&str, &str)] = pages!(
     "en/21-install.md",
     "en/22-obs.md",
     "en/23-bring-songs.md",
+    "en/24-camera.md",
     "id/00-how-it-works.md",
     "id/01-start.md",
     "id/02-going-live.md",
@@ -84,6 +85,7 @@ pub const GUIDE: &[(&str, &str)] = pages!(
     "id/21-install.md",
     "id/22-obs.md",
     "id/23-bring-songs.md",
+    "id/24-camera.md",
 );
 
 /// The whole system prompt: instructions, the app's vocabulary, the guide. Built once.

@@ -48,10 +48,10 @@ pub fn edited(list: &[Made], edit: pb::EditBackground) -> Result<(Vec<Made>, Str
 
 /// What the maker shows: one moving preview, and stills that wait here for their pattern.
 #[derive(Default)]
-pub struct Maker { preview: Option<Preview>, coming: Vec<Coming>, camera: Option<Camera> }
+pub struct Maker { preview: Option<Preview>, coming: Vec<Coming>, cameras: Vec<Camera> }
 
-/// A view of the camera that the library shows now.
-struct Camera { path: String, media: MediaId, out: Output, size: (u32, u32) }
+/// A view of a camera that the library or Settings shows now.
+struct Camera { path: String, media: MediaId, out: Output, size: (u32, u32), asked: Instant }
 
 struct Coming { recipe: Arc<Recipe>, media: MediaId, asked: Instant }
 
@@ -86,18 +86,22 @@ impl Maker {
         let w = ask.width.clamp(160, 1920) / 16 * 16;
         let size = (w, w / 16 * 9);
         let words = words(lyric, &ask.words, w);
+        self.close_cameras(r, Duration::from_secs(4));
         if ask.recipe.is_empty() && cameras::is_camera(&ask.path) {
-            if self.camera.as_ref().is_some_and(|c| c.path != ask.path || c.size != size) { self.close_camera(r); }
-            if self.camera.is_none() {
-                let view = cameras::view(&ask.path).map_err(|e| error(ErrorCode::NotFound, e))?;
-                self.camera = Some(Camera { path: ask.path.clone(), media: r.add_video(view).0, out: r.offscreen_output(size.0, size.1), size });
-            }
-            let c = self.camera.as_mut().expect("just opened");
+            let at = match self.cameras.iter().position(|c| c.path == ask.path && c.size == size) {
+                Some(at) => at,
+                None => {
+                    let view = cameras::view(&ask.path).map_err(|e| error(ErrorCode::NotFound, e))?;
+                    self.cameras.push(Camera { path: ask.path.clone(), media: r.add_video(view).0, out: r.offscreen_output(size.0, size.1), size, asked: Instant::now() });
+                    self.cameras.len() - 1
+                }
+            };
             r.update(self.preview.as_ref().map_or(0., |p| p.clock));
+            let c = &mut self.cameras[at];
+            c.asked = Instant::now();
             if !r.video_ready(c.media) { return Ok(pb::BackgroundPicture { pending: true, ..Default::default() }); }
             return Ok(pb::BackgroundPicture { jpeg: frame(r, &mut c.out, size, Fill::Media(c.media), words.as_ref())?, ..Default::default() });
         }
-        self.close_camera(r);
         let recipe = if ask.recipe.is_empty() {
             let path = convert::renew(&ask.path);
             let id = path.strip_prefix(background::PATH).unwrap_or_default();
@@ -155,12 +159,17 @@ impl Maker {
         Ok(pb::BackgroundPicture { jpeg, pending, hard_to_read: p.hard, ..Default::default() })
     }
 
-    fn close_camera(&mut self, r: &mut Renderer) {
-        if let Some(c) = self.camera.take() { r.unload(c.media); }
+    /// A view that nobody asked for in this time closes.
+    fn close_cameras(&mut self, r: &mut Renderer, unused: Duration) {
+        self.cameras.retain(|c| {
+            let keep = c.asked.elapsed() < unused;
+            if !keep { r.unload(c.media); }
+            keep
+        });
     }
 
     pub fn close(&mut self, r: &mut Renderer) {
-        self.close_camera(r);
+        self.close_cameras(r, Duration::ZERO);
         if let Some(p) = self.preview.take() { r.unload(p.media); }
         for c in self.coming.drain(..) { r.unload(c.media); }
     }

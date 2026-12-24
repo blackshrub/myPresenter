@@ -24,6 +24,8 @@
 	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>$(PRODUCT_COPYRIGHT)</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Show a camera or a capture device behind the lyrics.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Connect myPresenter to the booth, displays and broadcast receivers on your network.</string>
 	<key>NSMainNibFile</key>

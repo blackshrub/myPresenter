@@ -230,7 +230,7 @@ class _BackgroundBrowserState extends State<BackgroundBrowser> {
     if (c == null) return const SizedBox.shrink();
     final church = churchBackgrounds(widget.setup), can = canMakeBackgrounds(widget.setup);
     // A booth from before 1.84 knows only the backgrounds that it lists itself.
-    final all = [for (final g in backgroundGroups(s, c, church, art: drawsArt(widget.setup))) if (can || g.key == '@church') g];
+    final all = [for (final g in backgroundGroups(s, c, church, art: drawsArt(widget.setup))) if (can || g.key.startsWith('@')) g];
     final find = widget.find ?? _find.text;
     // The last one of the church can be gone, and its group with it.
     final only = all.any((g) => g.key == _group) ? _group : '';
@@ -328,11 +328,11 @@ class _BackgroundBrowserState extends State<BackgroundBrowser> {
       if (all.isNotEmpty) ...[
         if (widget.rules.isNotEmpty) heading(s.bgLibrary),
         row(s.bgAll, !finding && only.isEmpty, () => _pick('')),
-        for (final g in all) if (g.key == '@church') group(g),
+        for (final g in all) if (g.key.startsWith('@')) group(g),
         heading(s.bgChurchYear),
         for (final g in all) if (seasons.containsKey(g.key)) group(g),
         heading(s.bgThemes),
-        for (final g in all) if (!seasons.containsKey(g.key) && g.key != '@church') group(g),
+        for (final g in all) if (!seasons.containsKey(g.key) && !g.key.startsWith('@')) group(g),
       ],
     ]));
   }
@@ -361,7 +361,7 @@ class _BackgroundBrowserState extends State<BackgroundBrowser> {
                 _hover?.cancel();
                 if (_picker) { widget.onSelect!(path); } else { _choose(path); }
               },
-              edit: !can || widget.onSelect == null ? null : (label: own ? s.bgEdit : s.bgMakeFrom, tip: own ? s.bgEditTip : s.bgMakeFromTip,
+              edit: !can || widget.onSelect == null || g.key == '@camera' ? null : (label: own ? s.bgEdit : s.bgMakeFrom, tip: own ? s.bgEditTip : s.bgMakeFromTip,
                 onPressed: _make));
           },
         )),
@@ -392,12 +392,12 @@ class _BackgroundBrowserState extends State<BackgroundBrowser> {
     final peek = _picker ? '' : _peek, seen = peek.isEmpty ? path : peek;
     final own = churchBackground(path, church), ready = c.ready[backgroundId(path)];
     final used = _picker ? const <String>[] : {for (final card in widget.songs?.cards ?? const []) if (card.path == path) card.name as String}.toList();
-    final group = ready == null ? s.bgChurch : named(c.seasons[ready['group']] ?? c.groups[ready['group']]!, s);
+    final group = isCamera(path) ? s.setCameras : ready == null ? s.bgChurch : named(c.seasons[ready['group']] ?? c.groups[ready['group']]!, s);
     return SingleChildScrollView(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       ClipRRect(borderRadius: BorderRadius.circular(MpRadius.card), child: AspectRatio(aspectRatio: 16 / 9,
         child: !can ? backgroundPicture(widget.setup, seen) : Stack(fit: StackFit.expand, children: [
           BackgroundMotion(core: widget.setup.core, path: seen, scene: seen,
-            words: backgroundWords(s)[_part], card: widget.card?.lyrics?.elementAtOrNull(_part), part: _part, width: 640, paused: _still || t.reducedMotion, still: backgroundPicture(widget.setup, seen),
+            words: backgroundWords(s)[_part], card: widget.card?.lyrics?.elementAtOrNull(_part), part: _part, width: 640, paused: (_still || t.reducedMotion) && !isCamera(seen), still: backgroundPicture(widget.setup, seen),
             onAir: (on) => setState(() { _onAir = on ? seen : ''; if (!on) _live = ''; })),
           Positioned(top: MpSpace.s1, left: MpSpace.s1, right: MpSpace.s1, child: PeekLabel(peek.isEmpty || peek == path ? null : backgroundLabel(s, peek, church))),
         ]))),
@@ -407,7 +407,7 @@ class _BackgroundBrowserState extends State<BackgroundBrowser> {
           Expanded(child: Segmented<int>(values: [(0, s.bgVerse), (1, s.bgChorus), (2, s.bgBridge)], selected: _part, label: (_) => s.bgPartTip,
             onSelect: (v) => setState(() => _part = v))),
           const SizedBox(width: MpSpace.s1),
-          MpButton(icon: _still || t.reducedMotion ? MpIcons.play : MpIcons.pause, kind: ButtonKind.ghost, semanticLabel: _still ? s.bgPlay : s.bgPause,
+          if (!isCamera(path)) MpButton(icon: _still || t.reducedMotion ? MpIcons.play : MpIcons.pause, kind: ButtonKind.ghost, semanticLabel: _still ? s.bgPlay : s.bgPause,
             tooltip: _still ? s.bgPlayTip : s.bgPauseTip, onPressed: t.reducedMotion ? null : () => setState(() => _still = !_still)),
         ]),
       ],
@@ -424,7 +424,7 @@ class _BackgroundBrowserState extends State<BackgroundBrowser> {
         rowDetail: (id) { final card = songs.cards.firstWhere((v) => v.id == id); return card.path == path ? '${card.detail} · ${s.bgUsedHere}' : card.detail; },
         tooltip: s.bgUseInSongTip, searchHint: s.bgFindSong, onSelect: (card) => songs.use(card, path))
       else Text(s.bgLibraryHint, style: t.body),
-      if (can && !_picker) ...[
+      if (can && !_picker && !isCamera(path)) ...[
         const SizedBox(height: MpSpace.s1),
         Wrap(spacing: MpSpace.s1, runSpacing: MpSpace.s1, children: [
           MpButton(label: own != null ? s.bgEdit : s.bgMakeFrom, icon: MpIcons.pencil, tooltip: own != null ? s.bgEditTip : s.bgMakeFromTip,

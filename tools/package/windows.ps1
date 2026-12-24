@@ -490,7 +490,7 @@ function New-PresenterAppFolder {
   Copy-Item "assets\fonts\OFL.txt" "$app\licenses\NotoSans.txt"
   # The fonts myPresenter brings ship inside the Flutter assets; the core reads them from there.
   Get-ChildItem "ui\assets\fonts\curated\OFL-*.txt" | ForEach-Object { Copy-Item $_.FullName "$app\licenses\$($_.Name.Substring(4))" }
-  $missing = 'mypresenter.exe', 'mypresenter-start.exe', 'mypresenter_ui.exe', 'flutter_windows.dll', 'data\app.so', 'avcodec-62.dll', 'avformat-62.dll', 'avutil-60.dll', 'swresample-6.dll', 'swscale-9.dll', 'licenses\FFmpeg-CONFIGURE.txt', 'vcruntime140.dll', 'Processing.NDI.Lib.x64.dll', 'pdfium.dll', 'turbojpeg.dll', 'licenses\libjpeg-turbo\LICENSE.md', 'yt-dlp.exe', 'qjs.exe', 'bibles\KJV.json', 'spelling\house.json', 'data\flutter_assets\assets\fonts\curated\fonts.json' | Where-Object { -not (Test-Path "$app\$_") }
+  $missing = 'mypresenter.exe', 'mypresenter-start.exe', 'mypresenter_ui.exe', 'flutter_windows.dll', 'data\app.so', 'avcodec-62.dll', 'avdevice-62.dll', 'avformat-62.dll', 'avutil-60.dll', 'swresample-6.dll', 'swscale-9.dll', 'licenses\FFmpeg-CONFIGURE.txt', 'vcruntime140.dll', 'Processing.NDI.Lib.x64.dll', 'pdfium.dll', 'turbojpeg.dll', 'licenses\libjpeg-turbo\LICENSE.md', 'yt-dlp.exe', 'qjs.exe', 'bibles\KJV.json', 'spelling\house.json', 'data\flutter_assets\assets\fonts\curated\fonts.json' | Where-Object { -not (Test-Path "$app\$_") }
   if ($missing) { throw "missing in the app folder: $missing" }
   $files = Get-ChildItem $app -Recurse -File
   $mb = { param($match) '{0:N1} MB' -f (($files | Where-Object $match | Measure-Object Length -Sum).Sum / 1MB) }

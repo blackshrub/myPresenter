@@ -33,7 +33,7 @@ if [[ ${MAC_DISTRIBUTION:-0} == 1 && ${CHANNEL:-} == stable ]]; then
     { echo 'Unrecognized macOS update key' >&2; exit 1; }
 fi
 install_name_tool -add_rpath @executable_path/../Frameworks "$core"
-for name in avcodec.62 avformat.62 avutil.60 swresample.6 swscale.9; do
+for name in avcodec.62 avdevice.62 avformat.62 avutil.60 swresample.6 swscale.9; do
   lipo -create "$FFMPEG_DIR/lib/lib$name.dylib" "$FFMPEG_INTEL/lib/lib$name.dylib" \
     -output "$lib/lib$name.dylib"
 done
@@ -102,12 +102,14 @@ for binary in "$lib"/*.dylib "$core" "$c/MacOS/myPresenter" "$lib/App.framework/
     done < <(otool -arch "$arch" -L "$binary" | tail -n +2 | awk '{print $1}')
   done
 done
-for nested in "$lib"/*.dylib "$lib"/*.framework "$core" "$c/Helpers/qjs"; do
+for nested in "$lib"/*.dylib "$lib"/*.framework "$c/Helpers/qjs"; do
   codesign "${sign[@]}" "$nested"
 done
+# The core opens a camera behind the lyrics (core/src/cameras.rs). macOS asks in the name of the app, so both carry the right.
+codesign "${sign[@]}" --entitlements ui/macos/Runner/Release.entitlements "$core"
 # yt-dlp is a PyInstaller program: it unpacks Python's libraries, which carry yt-dlp's signature, not ours.
 codesign "${sign[@]}" --entitlements tools/package/macos/yt-dlp.entitlements "$c/Helpers/yt-dlp"
-codesign "${sign[@]}" "$app"
+codesign "${sign[@]}" --entitlements ui/macos/Runner/Release.entitlements "$app"
 codesign --verify --strict --deep --verbose=2 "$app"
 [[ -s "$c/Resources/data/bibles/KJV.json" && -s "$c/Resources/data/spelling/house.json" ]]
 version=$(plutil -extract CFBundleShortVersionString raw "$c/Info.plist")

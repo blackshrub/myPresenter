@@ -1194,6 +1194,7 @@ class _ShowScreenState extends State<ShowScreen> {
                 'shortcuts' => '${s.findKeys} ${s.setJumpLetters} ${keyName(Keys.modeTab)} ${keyName(Keys.mode)}',
                 'appearance' => '${s.setText} ${s.setMotion} ${s.setContrast}',
                 'audio' => '${s.setDevice} ${s.setTestTone} ${s.setChannels} ${s.setGain} ${s.setDelay} ${s.setNdiAudio} ${s.findAudio}',
+                'cameras' => s.findCameras,
                 'studio' => '${s.setStudioVmix} ${s.setStudioObs} ${s.setStudioPort}',
                 'backups' => '${s.setRestore} ${s.setBackupFolder} ${s.moveRoutine} ${s.moveSync} ProPresenter',
                 'remote' => 'myPlan',

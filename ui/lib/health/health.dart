@@ -439,6 +439,9 @@ HealthText healthText(S s, String locale, HealthFinding f) {
     HealthCheck.HEALTH_CHECK_DECODER => HealthText(
       s.healthDecodeError(v.number(a)), s.healthDecodeEffect, steps: lines(s.healthDecodeSteps),
     ),
+    HealthCheck.HEALTH_CHECK_CAMERA => HealthText(
+      s.healthCamera(subject), s.healthCameraEffect, steps: lines(s.healthCameraSteps),
+    ),
     HealthCheck.HEALTH_CHECK_RENDER_STALLED => HealthText(
       s.healthRenderStalled, s.healthRenderStalledEffect, steps: lines(s.healthRenderStalledSteps),
     ),

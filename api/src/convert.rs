@@ -686,9 +686,9 @@ pub fn renew(path: &str) -> String {
     background::current(path).unwrap_or_else(|| path.to_owned())
 }
 
-/// Names a background made of layers, the church's or a ready one.
+/// Names a background made of layers, the church's or a ready one, or a camera of the settings.
 pub fn made(path: &str) -> bool {
-    path.strip_prefix(background::PATH).is_some_and(|id| !id.is_empty() && id.len() <= 80
+    path.strip_prefix(background::PATH).or_else(|| path.strip_prefix(engine::model::CAMERA)).is_some_and(|id| !id.is_empty() && id.len() <= 80
         && id.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-'))
 }
 

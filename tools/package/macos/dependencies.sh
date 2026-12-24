@@ -95,6 +95,7 @@ build_ffmpeg() (
     --enable-shared --disable-static --disable-programs --disable-doc \
     --disable-debug --disable-autodetect --enable-zlib --enable-bzlib \
     --enable-iconv --extra-libs=-liconv --enable-videotoolbox --enable-audiotoolbox \
+    --disable-indevs --enable-avfoundation --enable-indev=avfoundation --disable-outdevs \
     --extra-cflags="-arch $arch -mmacosx-version-min=$MACOSX_DEPLOYMENT_TARGET" \
     --extra-ldflags="-arch $arch -mmacosx-version-min=$MACOSX_DEPLOYMENT_TARGET"
   make -j"${CARGO_BUILD_JOBS:-4}"

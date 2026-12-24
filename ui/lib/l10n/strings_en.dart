@@ -15610,4 +15610,116 @@ class SEn extends S {
   String songImportNoneNew(String name) {
     return '$name: all its songs are already in the library.';
   }
+
+  @override
+  String get setCameras => 'Cameras';
+
+  @override
+  String get findCameras => 'camera video capture HDMI USB NDI webcam';
+
+  @override
+  String get camLead =>
+      'A camera or an NDI source can play behind the lyrics. A camera on this page is also in the background library.';
+
+  @override
+  String get camAddTitle => 'Add a camera';
+
+  @override
+  String get camAdd => 'Add';
+
+  @override
+  String get camAddTip => 'Add. Puts this camera in the background library. The screens do not change.';
+
+  @override
+  String get camOnNetwork => 'NDI source on the network';
+
+  @override
+  String get camOnComputer => 'Connected to this computer';
+
+  @override
+  String get camLooking => 'Looking for cameras';
+
+  @override
+  String get camNone =>
+      'No camera found. Connect a camera or a capture device to this computer, or start an NDI source on the network. It appears here by itself.';
+
+  @override
+  String get camNoMore => 'No other camera found. A new one appears here by itself.';
+
+  @override
+  String get camNoNdi => 'NDI is not available on this computer. Only the cameras of this computer are in the list.';
+
+  @override
+  String get camName => 'Name of the camera';
+
+  @override
+  String get camNameNeeded => 'Type a name of up to 80 characters.';
+
+  @override
+  String get camSource => 'Source';
+
+  @override
+  String get camSourceTip =>
+      'Source. Chooses the camera or the NDI source for this name. The screens that show it change immediately.';
+
+  @override
+  String get camRemove => 'Remove camera';
+
+  @override
+  String get camRemoveTip =>
+      'Remove camera. Removes it from the background library. Songs that use it show their automatic background. Add the same camera again to restore it.';
+
+  @override
+  String camRemoveLiveTitle(String name) {
+    return 'Remove $name from the screens?';
+  }
+
+  @override
+  String get camRemoveLiveBody =>
+      'This camera is behind the lyrics now. The lyrics stay, and the automatic background of the song takes its place.';
+
+  @override
+  String get camWaiting => 'Waiting for the picture';
+
+  @override
+  String get camNoPicture => 'No picture';
+
+  @override
+  String camShows(String size, String rate) {
+    return 'Sends $size at $rate frames per second';
+  }
+
+  @override
+  String get camCheckSource => 'No picture. Make sure that the NDI source runs on the network.';
+
+  @override
+  String get camCheckCable => 'No picture. Check the cable, and close other programs that use this camera.';
+
+  @override
+  String get camGone => 'Removed camera';
+
+  @override
+  String get camGoneNotice => 'This camera is no longer in Settings. The song uses the automatic background.';
+
+  @override
+  String camFindSilent(String name) {
+    return 'Camera without a picture · $name. The song shows its automatic background.';
+  }
+
+  @override
+  String get camFindGone =>
+      'The camera of this background is not in Settings. The song shows its automatic background.';
+
+  @override
+  String healthCamera(String name) {
+    return 'No picture from $name';
+  }
+
+  @override
+  String get healthCameraEffect =>
+      'The screens keep the last picture of the camera, or show the automatic background of the song.';
+
+  @override
+  String get healthCameraSteps =>
+      'Make sure that the camera is on.\nCheck its cable or its network.\nOpen Settings, Cameras to see the picture.';
 }
