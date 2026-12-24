@@ -287,7 +287,7 @@ void main() {
     show.lib.value.screens.firstWhere((out) => out.id == 'scr').alpha = true;
     await key(t, LogicalKeyboardKey.f12);
     await tap(t, find.descendant(of: find.byType(Storyboard), matching: find.text('Lagu Pembuka')).first);
-    expect(find.textContaining('Audience is transparent.'), findsOneWidget);
+    expect(find.textContaining('Audience shows lyrics without a background.'), findsOneWidget);
     await tap(t, find.text('Output settings'));
     expect(find.text('Alpha'), findsWidgets);
     expect(find.text('Premultiplied'), findsOneWidget);
