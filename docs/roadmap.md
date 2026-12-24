@@ -19,9 +19,9 @@ The aim: a church can move to myPresenter in an afternoon, with the equipment th
 
 ## 3. Other equipment starts the slides
 
-- [ ] MIDI in: a note or a program change chooses a slide, a section, next, previous or clear.
-- [ ] OSC in, with the same actions.
-- [ ] A Bitfocus Companion module over the existing API, which also covers Stream Deck.
+- [x] MIDI in: a note or a program change chooses a slide, a section, next, previous or clear.
+- [x] OSC in, with the same actions.
+- [x] A Bitfocus Companion module over the existing API, which also covers Stream Deck.
 
 ## 4. SDI
 
