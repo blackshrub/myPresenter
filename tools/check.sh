@@ -1,7 +1,7 @@
 #!/bin/bash
 # Every check before a push, on our own server: GitHub runs none (owner, 17 Dec 2026).
 #   tools/check.sh                       everything
-#   tools/check.sh ui gateway            some parts: release gateway ui rust myplan remote booth
+#   tools/check.sh ui gateway            some parts: release gateway ui rust myplan remote booth companion
 #   tools/check.sh android               both phone apps on Android, when the change needs it
 #   tools/check.sh qa                    common tasks on the Web build with a real core, when a change touches a flow
 # Logs: target/check/*.log. Timing tests of the core run after the builds, alone, in their own network.
@@ -9,8 +9,8 @@ set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 root=$PWD logs=$PWD/target/check
 mkdir -p "$logs"
-parts=${*:-release gateway ui rust myplan remote booth}
-for p in $parts; do [[ " release gateway ui rust myplan remote booth android qa " == *" $p "* ]] || { echo "unknown part: $p" >&2; exit 2; }; done
+parts=${*:-release gateway ui rust myplan remote booth companion}
+for p in $parts; do [[ " release gateway ui rust myplan remote booth companion android qa " == *" $p "* ]] || { echo "unknown part: $p" >&2; exit 2; }; done
 want() { [[ " $parts " == *" $1 "* ]]; }
 
 if want rust || want myplan; then
@@ -106,6 +106,17 @@ booth() {
     tools/own-network.sh tools/booth-tests.sh -j 4
 }
 
+# The module for Bitfocus Companion against a real core, and its package. Companion lists only modules with MIT
+# source, so the build tool refuses GPL without its own option; a package that people install themselves may be GPL.
+companion() {
+  (cd apps/companion && pnpm install --frozen-lockfile && pnpm types) || return 1
+  cargo build --locked --offline -j 16 --manifest-path core/Cargo.toml --bin mypresenter || return 1
+  # An address that is not loopback: only then the core asks for the token.
+  (cd apps/companion && MYPRESENTER_CORE=$CARGO_TARGET_DIR/debug/mypresenter MYPRESENTER_LAN=192.0.2.1 \
+    ../../tools/own-network.sh sh -c 'ip addr add 192.0.2.1/32 dev lo; exec node --test --test-timeout=60000 tests/*.test.ts') || return 1
+  (cd apps/companion && pnpm run package)
+}
+
 android() { bash tools/check-android.sh; }
 
 # the steps and times of common tasks (tools/qa/tasks.mjs), on the Web build the server ships
@@ -131,6 +142,7 @@ touch "$logs/quiet"
 want rust && finish rust
 if want myplan; then run myplan; finish myplan; fi # it builds and starts the same core
 if want booth; then run booth; finish booth; fi # so does this one
+if want companion; then run companion; finish companion; fi # and this one
 if want android; then run android; finish android; fi
 if want qa; then run qa; finish qa; fi # after myplan: both start a core
 if ((${#failed[@]})); then echo "NOT ready to push: ${failed[*]}"; exit 1; fi
