@@ -126,7 +126,7 @@ function render(lang, standalone) {
     '@type':'SoftwareApplication',name,url:new URL(url,origin).href,description:text,isAccessibleForFree:true
   }))
   const clips = demos(t)
-  const faq = questions(t, { trial: pages[lang][2], download, compare: comparePages[lang], guide: guideHome[lang], repository })
+  const faq = questions(t, { trial: pages[lang][2], download, version: downloads?.version, compare: comparePages[lang], guide: guideHome[lang], repository })
   const views = [
     ['audience', 'screen', 'Audience',
       t('Jemaat melihat lirik dalam tampilan layar penuh', 'The congregation sees full-screen lyrics')],
@@ -567,8 +567,8 @@ for (const [lang,paths] of Object.entries(pages)) {
       : render(lang, index === 1))
   })
   mkdirSync(join(out, featurePages[lang]), {recursive:true})
-  writeFileSync(join(out, featurePages[lang], 'index.html'), renderFeatures({ lang, pages, origin, app, plan, brand, download: pages[lang][3] }))
-  const site = { lang, pages, origin, brand, download: pages[lang][3] }
+  writeFileSync(join(out, featurePages[lang], 'index.html'), renderFeatures({ lang, pages, origin, app, plan, brand, download: pages[lang][3], version: downloads?.version }))
+  const site = { lang, pages, origin, brand, download: pages[lang][3], version: downloads?.version }
   for (const page of [comparePage(site), ...guidePages(site)]) {
     mkdirSync(join(out, page.path), {recursive:true})
     writeFileSync(join(out, page.path, 'index.html'), page.html)

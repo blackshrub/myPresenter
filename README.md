@@ -75,11 +75,13 @@ The red frame is on air and the green frame comes next. F1 clears everything, fr
 
 ![The layout editor with the Audience, Stage and Broadcast pictures of the same slide side by side](docs/readme/screens.webp)
 
-**Find a verse while you are live.** Press Ctrl+K, type `isaiah 60:1`, and add it to the service. The King James Version and the Chinese Union Version are included, and you can import others that you have the right to use.
+**Find a verse while you are live.** Press Ctrl+K, type `isaiah 60:1`, and add it to the service. The King James Version and the Chinese Union Version are included. From the next version you add other translations from a file in Settings, if your church may use them.
 
 ![Search with a Bible reference and its verse](docs/readme/scripture.webp)
 
-**Bring what you have.** PowerPoint, PDF and Canva files become slides. ProPresenter 7 libraries can be imported.
+**Bring what you have.** PowerPoint, PDF and Canva files become slides. A ProPresenter 7 library comes in with its songs, presentations, looks and playlists. The next version also reads the songs of OpenLP, EasyWorship, FreeShow, OpenSong, OpenLyrics and ChordPro, and finds those programs on the computer by itself.
+
+**A large library stays fast.** In the next version, a search through the lyrics of 10,720 songs takes 0.2 ms in our test, so the results keep up with your typing.
 
 ## myPlan: the service is ready before Sunday
 
@@ -108,7 +110,7 @@ Give a speaker a code of four characters or a QR. They open it in the app for [A
 
 A guest who brings a laptop can show it on your screens too, from Chrome or Edge, with a code and no cable.
 
-**[See all 296 features with pictures](https://mypresenter.gkbj.org/features/)**, or read [the plain list](docs/FEATURES.md).
+**[See all 299 features with pictures](https://mypresenter.gkbj.org/features/)**, or read [the plain list](docs/FEATURES.md).
 
 ## A high-performance engine of our own
 
@@ -159,7 +161,7 @@ The Windows installer has no paid signing certificate yet, so Windows can show "
 - It does not stream or record. OBS or vMix does that, and myPresenter gives them a transparent picture over NDI.
 - It has no SDI output, MIDI, OSC, Stream Deck plugin or CCLI report.
 - Morph and 3D effects from PowerPoint are simplified.
-- myPlan signs people in with an Indonesian phone number for now, after an administrator of the church has given them access.
+- The myPlan that we run is for our own church, and signs people in with an Indonesian phone number. Its code is open, so another church can connect its own sign-in.
 - The speaker's laptop was tested on simulated networks, and not yet on many real Wi-Fi networks.
 
 ## Compared with ProPresenter, EasyWorship, FreeShow and OpenLP
@@ -183,7 +185,7 @@ Checked on 24 December 2026. "Not listed" means that we did not find it in the f
 
 ## Common questions
 
-**Can I move from ProPresenter?** Yes. The app imports the songs, presentations, looks and playlists of a ProPresenter 7 library, and F1 to F6 still clear the screens. [What stays the same and what is different](https://mypresenter.gkbj.org/guide/from-propresenter/).
+**Can I move from ProPresenter, EasyWorship, OpenLP or FreeShow?** Yes. The app imports the songs, presentations, looks and playlists of a ProPresenter 7 library, and F1 to F6 still clear the screens. [What stays the same and what is different](https://mypresenter.gkbj.org/guide/from-propresenter/). The next version imports the songs of the other three, and also reads OpenSong, OpenLyrics and ChordPro. [How to bring your songs](https://mypresenter.gkbj.org/guide/import-songs-and-bibles/).
 
 **Can speakers move the slides from their own phone?** Yes, with [myPresenter Remote](#mypresenter-remote-the-speaker-holds-the-slides), on Android, iPhone or in the browser. Each speaker moves only their own slides, on their turn.
 

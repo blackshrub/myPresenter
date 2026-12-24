@@ -1,6 +1,6 @@
 # Everything myPresenter does
 
-296 features in 14 chapters, in the order of the work: prepare, run, stay safe, then the content, the people and the engine. This page is written by `node marketing/readme.mjs` from `marketing/features.mjs`.
+299 features in 14 chapters, in the order of the work: prepare, run, stay safe, then the content, the people and the engine. This page is written by `node marketing/readme.mjs` from `marketing/features.mjs`.
 
 [Prepare the service](#prepare-the-service) · [Run it live](#run-it-live) · [Safety and recovery](#safety-and-recovery) · [Three screens](#three-screens) · [Songs and lyrics](#songs-and-lyrics) · [Moving backgrounds](#moving-backgrounds) · [Bible and liturgy](#bible-and-liturgy) · [Design and type](#design-and-type) · [Slides and video](#slides-and-video) · [Music and sound](#music-and-sound) · [Remote and guest speakers](#remote-and-guest-speakers) · [Planning and remote](#planning-and-remote) · [Install, update, back up](#install-update-back-up) · [Engine](#engine)
 
@@ -23,6 +23,7 @@
 - **Planned durations.** Give each card a length and see the estimated finish time.
 - **Archive.** Past rundowns move to an archive, out of the working list.
 - **Search everything.** Press Ctrl+K to find songs, lyric lines, Bible verses, cards, settings, help pages and actions.
+- **Instant search in a large library.** Results appear while you type. In our test with 10,720 songs, one search through the lyrics took 0.2 milliseconds. *(In the next version.)*
 - **The last rundown opens again.** Start the app and find the rundown you had open, unless another one is active at the booth.
 - **Text cards.** Type free text as a card with its own background and layout, and keep it in the Library.
 - **Segments that know their content.** A sermon segment offers presentations first. An announcement segment offers pictures and videos.
@@ -208,6 +209,7 @@
 
 - **11 translations on the computer.** Indonesian, English and Chinese translations are on the booth computer and open without internet.
 - **References as you say them.** Type “1 Kor 13” or “Mzm 23; 24:1”, the Indonesian short names, and get the verses.
+- **Bible translation from a file.** Add a translation that your church may use, from an OSIS, Zefania, OpenSong, USFM or JSON file. *(In the next version.)*
 - **Search the Bible by words.** Find a verse by a few of its words.
 - **Fits every screen.** The app counts the slides a passage needs on every screen, or you choose the word where a slide breaks.
 - **Verse width and font per screen.** Set the text width and font of one scripture card on one screen.
@@ -266,6 +268,7 @@
 - **Replace a file in place.** Swap the PDF or PPTX of a card, or only a page range, and keep the title, note and preset.
 - **Browse by cover.** Pick a presentation from its cover, filter by slide text, and check each slide large.
 - **ProPresenter library.** Import songs, presentations, looks and playlists from ProPresenter 7.
+- **Songs from other programs.** Move your songs from OpenLP, EasyWorship, FreeShow, OpenSong, OpenLyrics and ChordPro. The app finds the programs on the computer and skips songs that you already have. *(In the next version.)*
 
 ### Pictures and video
 

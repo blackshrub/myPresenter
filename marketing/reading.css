@@ -70,3 +70,4 @@ article .turn a { display:block; padding:1rem 1.15rem; border:1px solid var(--li
   .versus tbody th { padding-left:0 }
   .proof dl { grid-template-columns:repeat(2,minmax(0,1fr)) }
   .topics,.choice,.turn { grid-template-columns:minmax(0,1fr) } .turn .next { grid-column:auto; text-align:left } }
+.soon { color:var(--accent); font-weight:560; margin-bottom:1.25rem }
