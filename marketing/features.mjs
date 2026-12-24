@@ -43,6 +43,8 @@ const structure = [
     'Archive', 'Past rundowns move to an archive, out of the working list.'],
   ['Search everything', 'Cari semuanya', 'Tekan Ctrl+K untuk menemukan lagu, baris lirik, ayat, kartu, pengaturan, panduan, dan tindakan.',
     'Search everything', 'Press Ctrl+K to find songs, lyric lines, Bible verses, cards, settings, help pages and actions.'],
+  ['Instant search in a large library', 'Pencarian langsung di pustaka besar', 'Hasil muncul saat Anda mengetik. Dalam uji kami dengan 10.720 lagu, satu pencarian lirik selesai dalam 0,2 milidetik.',
+    'Instant search in a large library', 'Results appear while you type. In our test with 10,720 songs, one search through the lyrics took 0.2 milliseconds.'],
   ['Last rundown opens again', 'Rundown terakhir terbuka lagi', 'Saat aplikasi dibuka, rundown terakhir Anda kembali, kecuali ada rundown lain yang sedang dipakai di booth.',
     'The last rundown opens again', 'Start the app and find the rundown you had open, unless another one is active at the booth.'],
   ['Text cards', 'Kartu teks', 'Tulis teks bebas sebagai kartu, dengan latar dan tata letak sendiri, lalu simpan di Pustaka.',
@@ -323,6 +325,8 @@ const bible = [
     '11 translations on the computer', 'Indonesian, English and Chinese translations are on the booth computer and open without internet.'],
   ['References as you say them', 'Tulis ayat seperti Anda menyebutnya', 'Ketik “1 Kor 13” atau “Mzm 23; 24:1”, dan ayatnya muncul.',
     'References as you say them', 'Type “1 Kor 13” or “Mzm 23; 24:1”, the Indonesian short names, and get the verses.'],
+  ['Bible translation from a file', 'Terjemahan Alkitab dari berkas', 'Tambahkan terjemahan yang boleh dipakai gereja Anda, dari berkas OSIS, Zefania, OpenSong, USFM, atau JSON.',
+    'Bible translation from a file', 'Add a translation that your church may use, from an OSIS, Zefania, OpenSong, USFM or JSON file.'],
   ['Search the Bible by words', 'Cari ayat dari katanya', 'Temukan ayat dari beberapa kata yang Anda ingat.',
     'Search the Bible by words', 'Find a verse by a few of its words.'],
   ['Fit to all screens', 'Pas di semua layar', 'Aplikasi menghitung jumlah slide yang diperlukan di setiap layar, atau Anda memilih kata tempat slide berganti.',
@@ -456,7 +460,9 @@ const files = [
   ['Browse by cover', 'Cari dari sampulnya', 'Pilih presentasi dari sampulnya, saring dengan teks slide, dan periksa setiap slide dalam ukuran besar.',
     'Browse by cover', 'Pick a presentation from its cover, filter by slide text, and check each slide large.'],
   ['ProPresenter library', 'Pustaka ProPresenter', 'Impor lagu, presentasi, tampilan, dan playlist dari ProPresenter 7.',
-    'ProPresenter library', 'Import songs, presentations, looks and playlists from ProPresenter 7.']
+    'ProPresenter library', 'Import songs, presentations, looks and playlists from ProPresenter 7.'],
+  ['Songs from other programs', 'Lagu dari aplikasi lain', 'Pindahkan lagu dari OpenLP, EasyWorship, FreeShow, OpenSong, OpenLyrics, dan ChordPro. Aplikasi menemukan program yang terpasang di komputer dan melewati lagu yang sudah ada.',
+    'Songs from other programs', 'Move your songs from OpenLP, EasyWorship, FreeShow, OpenSong, OpenLyrics and ChordPro. The app finds the programs on the computer and skips songs that you already have.']
 ]
 
 const video = [

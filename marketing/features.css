@@ -77,6 +77,7 @@ nav a[aria-current] { background:#1d2130; color:var(--fg); font-weight:560 }
 .group dl { columns:2; column-gap:clamp(1.5rem,3.5vw,3.5rem) }
 .group dl > div { break-inside:avoid; padding-block:.95rem 0 }
 .group dt { font-weight:600; line-height:1.35 }
+.group dt small { font-size:.8125rem; font-weight:500; color:var(--accent); white-space:nowrap; margin-left:.35rem }
 .group dd { margin-top:.2rem; font-size:.9375rem; color:var(--dim); line-height:1.5 }
 
 .charts { display:grid; grid-template-columns:1fr 1fr; gap:.9rem }

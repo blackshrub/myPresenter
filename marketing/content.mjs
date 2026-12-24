@@ -1,4 +1,5 @@
 import { remoteLinks } from './features-page.mjs'
+import { since } from './upcoming.mjs'
 // One source for the links under the stage and the matching import instructions.
 export function formats(t) {
   return [
@@ -245,7 +246,7 @@ export function specs(t) {
   ]
 }
 
-export function questions(t, { trial, download, compare, guide, repository }) {
+export function questions(t, { trial, download, version, compare, guide, repository }) {
   const install = download
     ? t(`<a href="${download}">Unduh myPresenter</a> untuk Windows atau Mac.`,
       `<a href="${download}">Download myPresenter</a> for Windows or Mac.`)
@@ -255,8 +256,8 @@ export function questions(t, { trial, download, compare, guide, repository }) {
       t(`Ya. Aplikasinya gratis untuk Windows dan Mac, tanpa langganan dan tanpa batas jumlah komputer. <a href="${repository}">Kode sumbernya ada di GitHub</a> dengan lisensi GPL-3.0. GKBJ Taman Kencana, gereja di Jakarta, membuatnya untuk ibadahnya sendiri.`,
         `Yes. The app is free for Windows and Mac, without a subscription and on as many computers as you need. <a href="${repository}">Its source code is on GitHub</a> under the GPL-3.0 licence. GKBJ Taman Kencana, a church in Jakarta, makes it for its own services.`)],
     [t('Bisakah myPresenter menggantikan ProPresenter atau EasyWorship?', 'Is myPresenter an alternative to ProPresenter or EasyWorship?'),
-      t(`Bisa, untuk lirik, ayat, slide khotbah, dan video di layar jemaat, panggung, dan siaran. myPresenter juga <a href="${guide}pindah-dari-propresenter/">mengimpor pustaka ProPresenter 7</a>. Semuanya gratis. <a href="${compare}">Lihat apa yang kami kerjakan lebih baik</a>, juga dibandingkan dengan FreeShow dan OpenLP.`,
-        `Yes, for lyrics, Scripture, sermon slides and video on the room, stage and stream screens. myPresenter also <a href="${guide}from-propresenter/">imports a ProPresenter 7 library</a>. All of it is free. <a href="${compare}">See what we do better</a>, also compared with FreeShow and OpenLP.`)],
+      t(`Bisa, untuk lirik, ayat, slide khotbah, dan video di layar jemaat, panggung, dan siaran. myPresenter juga <a href="${guide}pindah-dari-propresenter/">mengimpor pustaka ProPresenter 7</a>${since('Songs from other programs', version, ', dan', '. Versi berikutnya juga membaca')} <a href="${guide}impor-lagu-dan-alkitab/">lagu dari EasyWorship, OpenLP, dan FreeShow</a>. Semuanya gratis. <a href="${compare}">Lihat apa yang kami kerjakan lebih baik</a>, juga dibandingkan dengan FreeShow dan OpenLP.`,
+        `Yes, for lyrics, Scripture, sermon slides and video on the room, stage and stream screens. myPresenter also <a href="${guide}from-propresenter/">imports a ProPresenter 7 library</a>${since('Songs from other programs', version, ', and', '. The next version also reads')} <a href="${guide}import-songs-and-bibles/">the songs of EasyWorship, OpenLP and FreeShow</a>. All of it is free. <a href="${compare}">See what we do better</a>, also compared with FreeShow and OpenLP.`)],
     [t('Bisakah pembicara memindahkan slide dari ponselnya?', 'Can speakers move the slides from their own phone?'),
       t(`Bisa, dengan myPresenter Remote. Pembicara membuka kode 4 karakter di aplikasi Android atau iPhone, atau langsung di browser, tanpa akun. Remote bekerja lewat internet dan hanya memindahkan slide pembicara itu, saat gilirannya. ${remoteLinks('id')}.`,
         `Yes, with myPresenter Remote. The speaker opens a 4-character code in the app for Android or iPhone, or straight in the browser, without an account. Remote works over the internet and moves only the slides of that speaker, on their turn. ${remoteLinks('en')}.`)],

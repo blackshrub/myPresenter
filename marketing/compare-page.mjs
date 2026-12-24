@@ -3,6 +3,7 @@
 import { icon } from './icons.mjs'
 import { comparePages, featurePages, guideHome, repository } from './features-page.mjs'
 import { frame } from './reading.mjs'
+import { since } from './upcoming.mjs'
 
 export const checked = '2026-12-24'
 const products = ['myPresenter', 'FreeShow', 'OpenLP', 'ProPresenter', 'EasyWorship']
@@ -55,6 +56,7 @@ const sources = [['FreeShow', 'https://freeshow.app/docs/'], [['kode FreeShow', 
 
 export function comparePage(site) {
   const { lang, origin, download, pages } = site, t = (id, en) => lang === 'id' ? id : en, pick = pair => pair[lang === 'id' ? 0 : 1]
+  const songs = (now, soon) => since('Songs from other programs', site.version, now, soon)
   const title = t('Alternatif gratis untuk ProPresenter dan EasyWorship', 'Free alternative to ProPresenter and EasyWorship')
   const heading = t('myPresenter dibandingkan dengan ProPresenter, EasyWorship, FreeShow, dan OpenLP', 'myPresenter vs ProPresenter, EasyWorship, FreeShow and OpenLP')
   const description = t('myPresenter gratis dan open source: mesin Rust berperforma tinggi, 204 latar bergerak, dan remote pembicara di Android dan iPhone. Bandingkan dengan empat aplikasi lain.',
@@ -80,10 +82,10 @@ export function comparePage(site) {
     <tbody>${table.map(([id, en, ...cells]) => `<tr><th scope="row">${t(id, en)}</th>${cells.map(c => `<td>${pick(c)}</td>`).join('')}</tr>`).join('\n    ')}</tbody>
   </table></div>
   <section class="choice" aria-label="${t('Sebelum pindah', 'Before you move')}">
-    <div><h3>${t('Pindah dari ProPresenter', 'Moving from ProPresenter')}</h3><p>${t(`myPresenter mengimpor lagu, presentasi, tampilan, dan playlist dari ProPresenter 7, dan F1 sampai F6 tetap mengosongkan layar. <a href="${guideHome.id}pindah-dari-propresenter/">Lihat apa yang sama dan apa yang berbeda</a>.`,
-      `myPresenter imports songs, presentations, looks and playlists from ProPresenter 7, and F1 to F6 still clear the screens. <a href="${guideHome.en}from-propresenter/">See what stays the same and what is different</a>.`)}</p></div>
-    <div><h3>${t('Yang belum ada', 'What is not there yet')}</h3><p>${t(`Output SDI, MIDI, laporan CCLI otomatis, dan versi Linux. Masuk ke myPlan untuk saat ini memakai nomor ponsel Indonesia. <a href="${repository}/issues/new/choose">Beri tahu kami</a> apa yang diperlukan booth Anda.`,
-      `SDI output, MIDI, automatic CCLI reports and a Linux version. For now, myPlan signs people in with an Indonesian phone number. <a href="${repository}/issues/new/choose">Tell us</a> what your booth needs.`)}</p></div>
+    <div><h3>${t('Pindah dalam satu kali impor', 'Move with one import')}</h3><p>${t(`Dari ProPresenter 7 masuk lagu, presentasi, tampilan, dan playlist, dan F1 sampai F6 tetap mengosongkan layar. <a href="${guideHome.id}pindah-dari-propresenter/">Lihat apa yang sama dan apa yang berbeda</a>. ${songs('Lagu dari OpenLP, EasyWorship, FreeShow, OpenSong, OpenLyrics, dan ChordPro juga masuk', 'Versi berikutnya juga membaca lagu dari OpenLP, EasyWorship, FreeShow, OpenSong, OpenLyrics, dan ChordPro')}: <a href="${guideHome.id}impor-lagu-dan-alkitab/">begini caranya</a>.`,
+      `From ProPresenter 7 you get your songs, presentations, looks and playlists, and F1 to F6 still clear the screens. <a href="${guideHome.en}from-propresenter/">See what stays the same and what is different</a>. ${songs('The songs of OpenLP, EasyWorship, FreeShow, OpenSong, OpenLyrics and ChordPro come in too', 'The next version also reads the songs of OpenLP, EasyWorship, FreeShow, OpenSong, OpenLyrics and ChordPro')}: <a href="${guideHome.en}import-songs-and-bibles/">see how</a>.`)}</p></div>
+    <div><h3>${t('Yang belum ada', 'What is not there yet')}</h3><p>${t(`Output SDI, MIDI, laporan CCLI otomatis, dan versi Linux. myPlan yang kami jalankan khusus untuk jemaat kami. Kodenya terbuka, jadi gereja lain bisa menyambungkan sistem masuknya sendiri. <a href="${repository}/issues/new/choose">Beri tahu kami</a> apa yang diperlukan booth Anda.`,
+      `SDI output, MIDI, automatic CCLI reports and a Linux version. The myPlan that we run is for our own church. Its code is open, so another church can connect its own sign-in. <a href="${repository}/issues/new/choose">Tell us</a> what your booth needs.`)}</p></div>
   </section>
   <section class="source" aria-labelledby="try"><h2 id="try">${t('Coba myPresenter', 'Try myPresenter')}</h2>
     <p class="lead">${t('Simulasi ibadah berjalan di browser tanpa akun. Aplikasinya gratis untuk Windows 10 atau 11 dan macOS 13 ke atas.', 'The sample service runs in your browser without an account. The app is free for Windows 10 or 11 and macOS 13 or later.')}</p>

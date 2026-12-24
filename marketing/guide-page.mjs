@@ -3,6 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { icon } from './icons.mjs'
 import { guideHome, repository } from './features-page.mjs'
 import { attr, frame } from './reading.mjs'
+import { upcoming } from './upcoming.mjs'
 
 const folder = new URL('../docs/guide/', import.meta.url)
 // Each file with its address in English and Indonesian, and a picture from assets/features when one shows the subject.
@@ -97,7 +98,8 @@ export function guidePages(site) {
     <h1>${attr(title)}</h1></div>
   <div class="reading wrap">
     <nav class="contents" aria-label="${t('Semua halaman panduan', 'All guide pages')}">${topics.map(([name, rows]) => `<b>${pick(name)}</b><ul>${rows.map(r => `<li><a href="${path(r, lang)}"${r === row ? ' aria-current="page"' : ''}>${attr(texts.get(r).title)}</a></li>`).join('')}</ul>`).join('')}</nav>
-    <article>
+    <article>${upcoming(row[0], site.version) ? `
+      <p class="soon">${t('Bagian ini tersedia di versi berikutnya.', 'This comes with the next version of myPresenter.')}</p>` : ''}
 ${html(blocks.slice(0, 1), lang)}
 ${shot ? `<a class="picture" href="${shot}" target="_blank" rel="noopener"><img src="${shot}" width="1920" height="${row[3] === 'safety' ? 933 : 1147}" alt="${attr(title)}" decoding="async"><span>${icon('zoom')}<span class="sr">${t('Buka ukuran asli', 'Open full size')}</span></span></a>` : ''}
 ${html(blocks.slice(1), lang)}

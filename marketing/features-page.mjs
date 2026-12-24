@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { icon } from './icons.mjs'
 import { beforeAfter, charts, number, rangeText } from './charts.mjs'
 import { chapters, featureCount } from './features.mjs'
+import { upcoming } from './upcoming.mjs'
 
 export const featurePages = { id: '/id/fitur/', en: '/features/' }
 export const guideHome = { id: '/id/panduan/', en: '/guide/' }
@@ -75,7 +76,7 @@ function chart(name, lang) {
         <figcaption>${c.source[lang]}</figcaption></figure>`
 }
 
-export function renderFeatures({ lang, pages, origin, app, plan, brand, download }) {
+export function renderFeatures({ lang, pages, origin, app, plan, brand, download, version }) {
   const t = (id, en) => lang === 'id' ? id : en, other = t('en', 'id'), pick = pair => pair[lang === 'id' ? 0 : 1]
   const url = origin + featurePages[lang], title = t('Semua fitur myPresenter', 'All myPresenter features')
   const description = t(`${featureCount} fitur untuk operator, pembicara, dan tim teknis: lirik, ayat, latar bergerak, tiga layar, remote pembicara, dan myPlan.`,
@@ -106,7 +107,7 @@ export function renderFeatures({ lang, pages, origin, app, plan, brand, download
       <div class="show">${picture(c)}${extra[c.id] ?? ''}</div>
       <button type="button" class="button more" aria-expanded="false" aria-controls="${c.id}-list">${t(`Lihat ${count(c)} fitur`, `See ${count(c)} features`)} ${icon('down')}</button>
       <div class="lists" id="${c.id}-list">${c.sections.map(([name, rows]) => `<div class="group">${c.sections.length > 1 ? `<h3>${esc(pick(name))}</h3>` : ''}
-        <dl>${rows.map(r => `<div><dt>${esc(r[lang === 'id' ? 1 : 3])}</dt><dd>${esc(r[lang === 'id' ? 2 : 4])}</dd></div>`).join('\n        ')}</dl></div>`).join('')}</div>
+        <dl>${rows.map(r => `<div><dt>${esc(r[lang === 'id' ? 1 : 3])}${upcoming(r[0], version) ? ` <small>${t('Versi berikutnya', 'Next version')}</small>` : ''}</dt><dd>${esc(r[lang === 'id' ? 2 : 4])}</dd></div>`).join('\n        ')}</dl></div>`).join('')}</div>
     </section>`
   const doors = [['live', 'screen', t('Saya operator', 'I run the slides'), t('Kendali Live dan tombol darurat', 'Live control and the emergency keys')],
     ['speakers', 'slides', t('Saya pendeta atau pembicara', 'I preach or speak'), t('Slide dari ponsel atau laptop sendiri', 'Slides from your own phone or laptop')],
