@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { icon } from './icons.mjs'
 import { readDownloads, renderDownload } from './download.mjs'
-import { comparePages, featurePages, guideHome, renderFeatures, repository } from './features-page.mjs'
+import { comparePages, featurePages, guideHome, remoteStores, renderFeatures, repository } from './features-page.mjs'
 import { featureCount } from './features.mjs'
 import { remotePage } from './remote.mjs'
 import { renderTrial } from './trial.mjs'
@@ -86,7 +86,7 @@ function render(lang, standalone) {
   const downloadLink = download ? `<a class="button primary get-app" href="${download}">${icon('download')} ${getApp}</a>` : ''
   const top = t('Kembali ke atas', 'Back to top')
   const nav = [
-    [featurePages[lang], t('Fitur', 'Features')], ['myplan', 'myPlan'], ['fitur', 'Demo'],
+    [featurePages[lang], t('Fitur', 'Features')], ['myplan', 'myPlan'], ['remote', 'Remote'], ['fitur', 'Demo'],
     ['siaran', t('Siaran','Broadcast')], ['engine', 'Engine'],
     [guideHome[lang], t('Panduan', 'Guide')], ['panduan', 'FAQ'], [repository, 'GitHub']
   ]
@@ -140,8 +140,8 @@ function render(lang, standalone) {
   const workspaces = boothViews(t)
   const engine = [
     [t('Satu acuan waktu', 'One frame clock'),
-      t('Core Rust menyelaraskan pergantian slide, video, dan audio. Pengiriman NDI berjalan di thread terpisah agar kompresi tidak menahan frame berikutnya.',
-        'The Rust core coordinates slide changes, video and audio. A separate thread handles NDI so compression stays out of the frame loop.')],
+      t('Mesin yang kami tulis dengan Rust menggambar setiap layar di kartu grafis dan menyelaraskan pergantian slide, video, dan audio. Pengiriman NDI berjalan di thread terpisah agar kompresi tidak menahan frame berikutnya.',
+        'The engine that we wrote in Rust draws every screen on the graphics card and coordinates slide changes, video and audio. A separate thread handles NDI so compression stays out of the frame loop.')],
     [t('Akselerasi video', 'Hardware video decoding'),
       t('Di Mac, Metal dan VideoToolbox menangani tampilan dan video. Di Windows, myPresenter dapat memakai Vulkan Video atau NVIDIA NVDEC sesuai codec, GPU, dan driver.',
         'On Mac, myPresenter uses Metal for rendering and VideoToolbox for video. On Windows, it can use Vulkan Video or NVIDIA NVDEC depending on the codec, GPU and driver.')],
@@ -153,6 +153,11 @@ function render(lang, standalone) {
     t('Mulai dari templat. Cari lagu dari judul atau potongan lirik di katalog yang sudah disinkronkan.', 'Start from a template. Find a song by title or lyrics in the synced catalogue.'),
     t('Tambahkan tautan Canva atau Google Drive, unggah PPTX, dan tulis catatan untuk operator.', 'Add a Canva or Google Drive link, upload a PPTX and leave notes for the operator.'),
     t('Saat booth terhubung lagi, periksa <a href="#perencanaan">status kiriman</a> tiap file dan pilih materi yang dipakai di kartu.', 'When the booth reconnects, check each file’s <a href="#perencanaan">delivery status</a> and choose the material to use on the card.')
+  ]
+  const remoteItems = [
+    t('Bekerja lewat internet. Ponselnya boleh memakai data seluler, tanpa Wi-Fi booth.', 'It works over the internet. The phone can use mobile data, without the Wi-Fi of the booth.'),
+    t('Kirim slide dari rumah, lalu berlatih dengan catatan pribadi dan timer.', 'Send the slides from home, then rehearse with private notes and a timer.'),
+    t('Tombol slide muncul hanya saat gilirannya. Ponsel memberi tahu dua kartu sebelumnya.', 'The slide buttons appear only on their turn. The phone gives notice two cards before.')
   ]
   const appLink = `<a class="button ${download ? 'outline' : 'primary'} launch-app" href="${app}">${start} ${icon('launch')}</a>`
   const planLink = `<a class="button dark" href="${plan}">${t('Buka myPlan Web', 'Open myPlan Web')} ${icon('launch')}</a>`
@@ -305,7 +310,7 @@ function render(lang, standalone) {
         <p>${t('Susun rundown dari ponsel atau laptop, bahkan saat komputer booth belum menyala. myPlan menyimpan perubahan dan mengirimkannya saat myPresenter kembali terhubung.',
             'Build the rundown from a phone or laptop, even when the booth computer is off. myPlan saves your changes and sends them when myPresenter reconnects.')}</p>
         <ul>${lines(planItems.map(x=>`<li>${icon('check')}<span>${x}</span></li>`))}</ul>
-        <div class="actions">${planLink}<a href="#pembicara" class="plan-more">${t('Akses pembicara','Speaker access')} ${icon('down')}</a></div>
+        <div class="actions">${planLink}<a href="#remote" class="plan-more">myPresenter Remote ${icon('down')}</a></div>
         <p class="availability"><a href="https://play.google.com/store/apps/details?id=org.gkbj.myplan">${t('myPlan untuk Android','myPlan for Android')}</a> · <a href="https://apps.apple.com/app/id6847911756">${t('untuk iPhone dan iPad','for iPhone and iPad')}</a></p>
       </div>
       <div class="devices">
@@ -318,6 +323,21 @@ function render(lang, standalone) {
           <span>${icon('zoom')}</span>
         </a>
       </div>
+    </div>
+  </section>
+
+  <section id="remote" class="section remote-app">
+    <div class="wrap remote-grid">
+      <div>
+        <p class="plan-brand"><img src="${svg('icon')}" width="34" height="34" alt="">myPresenter Remote</p>
+        <h2>${t('Pembicara memegang slidenya sendiri', 'Speakers hold their own slides')}</h2>
+        <p>${t('Aplikasi untuk Android dan iPhone, yang juga terbuka langsung di browser. Pembicara memasukkan kode 4 karakter, tanpa akun.',
+            'An app for Android and iPhone that also opens straight in the browser. The speaker enters a 4-character code and needs no account.')}</p>
+        <ul>${lines(remoteItems.map(x=>`<li>${icon('check')}<span>${x}</span></li>`))}</ul>
+        <div class="actions"><a class="button outline" href="${remoteStores.android}">Google Play ${icon('launch')}</a><a class="button outline" href="${remoteStores.ios}">App Store ${icon('launch')}</a></div>
+        <p class="availability">${t('Untuk browser, buka tautan atau QR undangan dari operator.', 'For the browser, open the invitation link or QR from the operator. The App Store does not offer Remote in every country yet.')}</p>
+      </div>
+      <img width="1920" height="1152" src="/assets/features/speakers-${lang}.webp" loading="lazy" alt="${t('Tiga layar myPresenter Remote: menunggu giliran, tombol slide muncul, lalu slide berikutnya', 'Three screens of myPresenter Remote: waiting for the turn, the slide buttons, and the next slide')}">
     </div>
   </section>
 
@@ -392,7 +412,7 @@ function render(lang, standalone) {
       </div>
       <div class="internals">
         <p class="eyebrow">myPresenter Engine</p>
-        <h2>${t('Render cepat.<br>Beban terjaga.', 'Fast rendering.<br>Less work per frame.')}</h2>
+        <h2>${t('Mesin sendiri.<br>Performa tinggi.', 'Our own engine.<br>High performance.')}</h2>
         ${deflist(engine)}
         <a class="text-link" href="#performa">${t('Lihat hasil uji', 'See benchmarks')} ${icon('down')}</a>
       </div>
@@ -411,8 +431,8 @@ function render(lang, standalone) {
           <dd><strong>${number}<span>${unit}</span></strong>${note}</dd>
         </div>`))}
       </dl>
-      <p class="lab-note">${t('Uji internal di Linux, Desember 2026. Hasil pada komputer, jaringan, dan layar Anda dapat berbeda.',
-        'Internal Linux tests, December 2026. Results on your computer, network and displays may vary.')}</p>
+      <p class="lab-note">${t('Uji internal, Desember 2026, di Linux. Pergantian slide diuji di PC Windows. Hasil pada komputer, jaringan, dan layar Anda dapat berbeda.',
+        'Internal tests, December 2026, on Linux. The slide changes ran on a Windows PC. Results on your computer, network and displays may vary.')}</p>
       <details id="pengujian" class="method">
         <summary>${icon('pulse')} ${t('Metode dan hasil pengujian', 'Test conditions and results')} ${icon('plus')}</summary>
         ${comparison(t)}

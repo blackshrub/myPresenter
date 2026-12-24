@@ -24,6 +24,8 @@
 
 myPresenter shows song lyrics, Bible verses, sermon slides and video during a worship service, on Windows and macOS. One press of Space changes three screens, and each gets its own picture: large lyrics over a moving background for the room, the current and next words for the musicians, and a transparent lower third that OBS or vMix puts over the camera.
 
+Its engine is our own: high-performance Rust that draws every screen on the graphics card. [In 1,551 slide changes at 60 fps it skipped no frame](#a-high-performance-engine-of-our-own).
+
 myPresenter is made by GKBJ Taman Kencana, a church in Jakarta, for its own booth. It works in English and Indonesian. It is free, without a subscription, under the GPL-3.0 licence.
 
 ## Three apps for one service
@@ -34,7 +36,7 @@ myPresenter is made by GKBJ Taman Kencana, a church in Jakarta, for its own boot
 | --- | --- | --- |
 | [**myPlan**](#myplan-the-service-is-ready-before-sunday) | The person who plans the service | Builds the rundown at home, with songs, readings and files |
 | **myPresenter** | The operator in the booth | Shows it on every screen, and draws the pictures itself |
-| [**myPresenter Remote**](#mypresenter-remote-the-speaker-holds-the-slides) | The speaker | Moves their own slides from their own phone, on their turn |
+| [**myPresenter Remote**](#mypresenter-remote-the-speaker-holds-the-slides) | The speaker | Moves their own slides on their turn, from the app for Android or iPhone or from the browser of any phone |
 
 ## Backgrounds that the app draws
 
@@ -96,7 +98,9 @@ Get it for [Android](https://play.google.com/store/apps/details?id=org.gkbj.mypl
 
 ![Three phones: the speaker waits for their turn, gets the slide buttons, and goes to the next slide](docs/readme/remote.webp)
 
-Give a speaker a code of four characters or a QR. It opens in the browser of their phone, without an account and with nothing to install.
+Give a speaker a code of four characters or a QR. They open it in the app for [Android](https://play.google.com/store/apps/details?id=org.gkbj.presenter.remote) or [iPhone and iPad](https://apps.apple.com/id/app/mypresenter-remote/id6848158462), or straight in the browser of their phone. They need no account. (The App Store does not offer Remote in every country yet. The browser works in all of them.)
+
+- It works over the internet, so the phone can use mobile data. It does not need the Wi-Fi of the booth.
 
 - Send or replace the slides from home, and rehearse with private notes and a timer.
 - The phone tells the speaker two cards before their turn. The slide buttons work only while their own card is on air, so nobody changes a screen by accident.
@@ -106,17 +110,16 @@ A guest who brings a laptop can show it on your screens too, from Chrome or Edge
 
 **[See all 296 features with pictures](https://mypresenter.gkbj.org/features/)**, or read [the plain list](docs/FEATURES.md).
 
-## Download
+## A high-performance engine of our own
 
-| System | What you get |
+We wrote the engine in Rust for live screens. It draws every screen on the graphics card through Vulkan, DirectX 12 or Metal, and does not draw a screen again when nothing changed. NDI runs on its own threads, so a slow receiver does not hold up a picture. The engine is a separate program: when the operator window crashes, the screens stay on and the window comes back.
+
+| Tested in December 2026 | Result |
 | --- | --- |
-| Windows 10 or 11, x64 | [Installer](https://mypresenter.gkbj.org/download/) with updates that install only when you restart the app |
-| macOS 13 or later | [One package](https://mypresenter.gkbj.org/download/) for Apple silicon and Intel |
-| Browser | A second operator can work in Chrome or Edge, connected to the booth computer |
-| myPlan | [Google Play](https://play.google.com/store/apps/details?id=org.gkbj.myplan), [App Store](https://apps.apple.com/app/id6847911756) or [the browser](https://plan.gkbj.org/) |
-| myPresenter Remote | Opens in the browser of the phone from a code or a QR |
-
-The Windows installer has no paid signing certificate yet, so Windows can show "Unknown publisher". There is no Linux package: the engine builds and runs on Linux, and we test it there, but it plays no sound on that system.
+| 1,551 slide changes at 60 fps on a Windows PC | **0 frames skipped** |
+| Drawing a moving background in 1080p (NVIDIA Tesla T4, Linux) | **2.5 ms** median, 6 ms at most. One frame at 60 fps lasts 16.7 ms |
+| Two hours with three 1080p NDI screens (NVIDIA Tesla T4, Linux) | **29 of 215,756** frames skipped |
+| Operator window after a sudden stop, on a Windows PC | Back in **3.3 seconds**, and the show went on |
 
 ## Measured
 
@@ -137,7 +140,19 @@ The Windows installer has no paid signing certificate yet, so Windows can show "
   <img src="docs/readme/charts/size-light.svg" alt="Size since version 0.4.21: installed 460 to 315 MB, installer 238 to 176 MB, engine memory 198 to 134 MB">
 </picture>
 
-The longest run on a Windows booth computer took eight hours, with OBS, vMix and four NDI receivers open. The engine missed 6,037 of 1,729,343 frames (0.35 %), and a receiver once waited 659 ms for a new picture. We want that number lower.
+The longest run on a Windows booth computer took eight hours, with OBS, vMix and four NDI receivers open. The engine drew 99.65 % of 1,729,343 frames on time. The longest wait at a receiver was 659 ms, once.
+
+## Download
+
+| System | What you get |
+| --- | --- |
+| Windows 10 or 11, x64 | [Installer](https://mypresenter.gkbj.org/download/) with updates that install only when you restart the app |
+| macOS 13 or later | [One package](https://mypresenter.gkbj.org/download/) for Apple silicon and Intel |
+| Browser | A second operator can work in Chrome or Edge, connected to the booth computer |
+| myPlan | [Google Play](https://play.google.com/store/apps/details?id=org.gkbj.myplan), [App Store](https://apps.apple.com/app/id6847911756) or [the browser](https://plan.gkbj.org/) |
+| myPresenter Remote | [Google Play](https://play.google.com/store/apps/details?id=org.gkbj.presenter.remote), [App Store](https://apps.apple.com/id/app/mypresenter-remote/id6848158462), or the browser of any phone |
+
+The Windows installer has no paid signing certificate yet, so Windows can show "Unknown publisher". There is no Linux package: the engine builds and runs on Linux, and we test it there, but it plays no sound on that system.
 
 ## What it does not do
 
@@ -147,23 +162,30 @@ The longest run on a Windows booth computer took eight hours, with OBS, vMix and
 - myPlan signs people in with an Indonesian phone number for now, after an administrator of the church has given them access.
 - The speaker's laptop was tested on simulated networks, and not yet on many real Wi-Fi networks.
 
-If you need SDI, MIDI or a Linux booth today, look at [FreeShow](https://github.com/ChurchApps/FreeShow), which is free software too.
-
 ## Compared with ProPresenter, EasyWorship, FreeShow and OpenLP
+
+myPresenter is free with every feature, on as many computers as you need. Five years of ProPresenter cost $1,445 for each seat, and five years of EasyWorship start at $1,050.
 
 | | myPresenter | FreeShow | OpenLP | ProPresenter | EasyWorship |
 | --- | --- | --- | --- | --- | --- |
-| Price | Free | Free | Free | $289 a year for each seat | From $210 a year |
+| Price | **Free, with every feature** | Free | Free | $289 a year for each seat | From $210 a year, by attendance |
+| Remote for speakers | **Android, iPhone and browser. Each speaker holds their own slides, from any network** | A remote for the whole presentation and a simple slide controller, on the booth network | One remote for the whole service | One remote app for the whole presentation | One remote app for the whole service |
+| Engine that draws the screens | **Our own, in Rust, on the graphics card** | Chromium, through Electron | Python with Qt | Not listed | Not listed |
+| Moving backgrounds included | **204, drawn live, and all can be changed** | 23 effects and an editor | Not listed | 1,000 free media files | 52,100 backgrounds and media, in the Premium plan from $330 a year |
+| Check of the whole rundown before the service | **Text, contrast, files, fonts and verses** | Not listed | Not listed | Not listed | Not listed |
+| Planning from home | **myPlan, free on Android, iPhone and in a browser** | Through Planning Center or ChurchApps | Not listed | Through Planning Center or its Cloud | Planning, in beta |
+| NDI output | Yes, with transparency | Yes, with transparency | No | Yes | Yes, with an alpha channel |
 | Source code | Open, GPL-3.0 | Open, GPL-3.0 | Open, GPL-3.0 or later | Closed | Closed |
 | Runs on | Windows, macOS | Windows, macOS, Linux | Windows, macOS, Linux, FreeBSD | Windows, macOS | Windows, macOS |
-| NDI output | Yes, with transparency | Yes, with transparency | No | Yes | Yes, with an alpha channel |
-| SDI and MIDI | Neither | Both | Not listed | Both | MIDI, and ATEM with key and fill |
+| SDI and MIDI | Not yet | Both | Not listed | Both | MIDI, and ATEM with key and fill |
 
-Checked on 24 December 2026. [The full comparison](https://mypresenter.gkbj.org/compare/) has the sources, and says when another app fits a church better.
+Checked on 24 December 2026. "Not listed" means that we did not find it in the feature list of that app. [What we do better, with the sources](https://mypresenter.gkbj.org/compare/).
 
 ## Common questions
 
 **Can I move from ProPresenter?** Yes. The app imports the songs, presentations, looks and playlists of a ProPresenter 7 library, and F1 to F6 still clear the screens. [What stays the same and what is different](https://mypresenter.gkbj.org/guide/from-propresenter/).
+
+**Can speakers move the slides from their own phone?** Yes, with [myPresenter Remote](#mypresenter-remote-the-speaker-holds-the-slides), on Android, iPhone or in the browser. Each speaker moves only their own slides, on their turn.
 
 **How do I put lyrics over the camera in OBS or vMix?** Add an NDI output with a transparent background in myPresenter, and add that NDI source in OBS or vMix. [The steps](https://mypresenter.gkbj.org/guide/lyrics-in-obs-and-vmix/).
 

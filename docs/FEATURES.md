@@ -2,7 +2,7 @@
 
 296 features in 14 chapters, in the order of the work: prepare, run, stay safe, then the content, the people and the engine. This page is written by `node marketing/readme.mjs` from `marketing/features.mjs`.
 
-[Prepare the service](#prepare-the-service) · [Run it live](#run-it-live) · [Safety and recovery](#safety-and-recovery) · [Three screens](#three-screens) · [Songs and lyrics](#songs-and-lyrics) · [Moving backgrounds](#moving-backgrounds) · [Bible and liturgy](#bible-and-liturgy) · [Design and type](#design-and-type) · [Slides and video](#slides-and-video) · [Music and sound](#music-and-sound) · [Guest speakers](#guest-speakers) · [Planning and remote](#planning-and-remote) · [Install, update, back up](#install-update-back-up) · [Engine](#engine)
+[Prepare the service](#prepare-the-service) · [Run it live](#run-it-live) · [Safety and recovery](#safety-and-recovery) · [Three screens](#three-screens) · [Songs and lyrics](#songs-and-lyrics) · [Moving backgrounds](#moving-backgrounds) · [Bible and liturgy](#bible-and-liturgy) · [Design and type](#design-and-type) · [Slides and video](#slides-and-video) · [Music and sound](#music-and-sound) · [Remote and guest speakers](#remote-and-guest-speakers) · [Planning and remote](#planning-and-remote) · [Install, update, back up](#install-update-back-up) · [Engine](#engine)
 
 ## Prepare the service
 
@@ -292,18 +292,18 @@
 - **Sound over NDI.** Send the sound with an NDI output, or switch it off when the mixer has it already.
 - **Test sound.** Play a test sound from setup or from the audio settings.
 
-## Guest speakers
+## Remote and guest speakers
 
-- **The speaker’s laptop without a cable.** Show a guest’s laptop with sound through Chrome or Edge and a 4-digit code. Nothing to install.
-- **Direct path first.** The picture goes straight over the local network when it can, and through a relay when it cannot.
-- **The laptop drops, the picture stays.** The screens keep the last picture and the laptop connects again by itself.
-- **Never on air by surprise.** The laptop shows only when the operator selects its picture. The page tells the speaker when it is on air.
-- **myPresenter Remote.** Give each speaker a 4-character code or a QR. They open it in the phone’s browser, without an account.
+- **myPresenter Remote.** Give each speaker a 4-character code or a QR. They open it in the app for Android or iPhone, or in a browser, without an account.
 - **Send slides from home.** The speaker uploads or replaces material before the service, also when the booth computer is off.
 - **Rehearse.** The speaker practises on the phone with private notes and a duration.
 - **Control only on their turn.** The phone moves slides only while the speaker’s own card is on air.
 - **Get ready.** The phone tells the speaker two cards before their turn and vibrates once.
 - **Speaker view.** See the current and next slide, the timer and where the service is.
+- **The speaker’s laptop without a cable.** Show a guest’s laptop with sound through Chrome or Edge and a 4-digit code. Nothing to install.
+- **Direct path first.** The picture goes straight over the local network when it can, and through a relay when it cannot.
+- **The laptop drops, the picture stays.** The screens keep the last picture and the laptop connects again by itself.
+- **Never on air by surprise.** The laptop shows only when the operator selects its picture. The page tells the speaker when it is on air.
 
 ## Planning and remote
 
