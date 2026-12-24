@@ -1,16 +1,20 @@
 {
-  "name": "mypresenter-companion",
+  "name": "gkbj-mypresenter",
   "version": "1.0.0",
   "private": true,
-  "license": "GPL-3.0-only",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bitfocus/companion-module-gkbj-mypresenter.git"
+  },
   "type": "module",
   "main": "src/main.ts",
-  "packageManager": "pnpm@12.23.0",
+  "packageManager": "yarn@4.18.1",
   "scripts": {
     "types": "tsc",
     "test": "node --test tests/*.test.ts",
-    "package": "companion-module-build --ignore-license-rules true",
-    "build": "pnpm types && pnpm test && pnpm package"
+    "package": "companion-module-build",
+    "build": "yarn types && yarn test && yarn package"
   },
   "dependencies": {
     "@companion-module/base": "2.2.2"

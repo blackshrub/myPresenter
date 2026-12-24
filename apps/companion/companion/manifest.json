@@ -1,13 +1,13 @@
 {
   "$schema": "../node_modules/@companion-module/base/assets/manifest.schema.json",
   "type": "connection",
-  "id": "mypresenter",
-  "name": "myPresenter",
+  "id": "gkbj-mypresenter",
+  "name": "GKBJ myPresenter",
   "shortname": "myPresenter",
   "description": "Change slides and screens in myPresenter, the church presentation app",
   "version": "0.0.0",
-  "license": "GPL-3.0-only",
-  "repository": "git+https://github.com/blackshrub/myPresenter.git",
+  "license": "MIT",
+  "repository": "git+https://github.com/bitfocus/companion-module-gkbj-mypresenter.git",
   "bugs": "https://github.com/blackshrub/myPresenter/issues",
   "maintainers": [{ "name": "blackshrub", "github": "blackshrub" }],
   "legacyIds": [],
@@ -17,7 +17,7 @@
     "apiVersion": "0.0.0",
     "entrypoint": "../src/main.ts"
   },
-  "manufacturer": "myPresenter",
+  "manufacturer": "GKBJ",
   "products": ["myPresenter"],
   "keywords": ["presentation", "lyrics", "church", "slides", "worship"]
 }

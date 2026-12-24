@@ -188,11 +188,18 @@ type Preset = NonNullable<Presets[string]>;
 type Down = Extract<Preset, { type: 'simple' }>['steps'][number]['down'];
 type Lights = Extract<Preset, { type: 'simple' }>['feedbacks'];
 
+/** One size for nearly all words, so a row of buttons looks even. Only a text that does not fit gets a smaller one. */
+function textSize(text: string): 'auto' | number {
+  const longest = Math.max(...text.split(/\s/).map((word) => word.length));
+  if (longest <= 8 && text.length <= 24) return 14;
+  return longest <= 10 && text.length <= 30 ? 12 : 'auto';
+}
+
 /** Buttons that are ready to use. `label` is the connection's name in Companion, for its variables. */
 export function presets(booth: Booth | undefined, label: string): [CompanionPresetSection<Types>[], Presets] {
   const all: Presets = {};
-  const button = (id: string, name: string, text: string, down: Down, feedbacks: Lights = [], bgcolor = BLACK) => {
-    all[id] = { type: 'simple', name, style: { text, size: 'auto', color: WHITE, bgcolor, show_topbar: false }, steps: [{ down, up: [] }], feedbacks };
+  const button = (id: string, name: string, text: string, down: Down, feedbacks: Lights = [], bgcolor = BLACK, size: 'auto' | number = textSize(text)) => {
+    all[id] = { type: 'simple', name, style: { text, size, color: WHITE, bgcolor, show_topbar: false }, steps: [{ down, up: [] }], feedbacks };
     return id;
   };
   const group = (id: string, name: string, presets: string[]) => ({ id, name, type: 'simple' as const, presets });
@@ -201,12 +208,12 @@ export function presets(booth: Booth | undefined, label: string): [CompanionPres
     button('next', 'Next slide', 'Next', [{ actionId: 'next', options: {} }], [], GREEN),
     button('previous_card', 'Previous card', 'Previous\ncard', [{ actionId: 'previous_card', options: {} }]),
     button('next_card', 'Next card', 'Next\ncard', [{ actionId: 'next_card', options: {} }]),
-    button('on_screens', 'What is on the screens', `$(${label}:title)\n$(${label}:slide)/$(${label}:slides)`, []),
-    button('up_next', 'The next slide', `$(${label}:next_title)\n$(${label}:next_slide)`, []),
+    button('on_screens', 'What is on the screens', `$(${label}:title)\n$(${label}:slide)/$(${label}:slides)`, [], [], BLACK, 'auto'),
+    button('up_next', 'The next slide', `$(${label}:next_title)\n$(${label}:next_slide)`, [], [], BLACK, 'auto'),
   ];
   const parts = SECTIONS.map((name) => button(`section_${name.toLowerCase()}`, `Next ${name}`, name, [{ actionId: 'section', options: { section: name } }]));
   const numbers = Array.from({ length: 16 }, (_, i) => i + 1).map((number) => button(`slide_${number}`, `Slide ${number}`, String(number),
-    [{ actionId: 'slide', options: { number } }], [{ feedbackId: 'slide', options: { number }, style: { bgcolor: RED, color: WHITE } }]));
+    [{ actionId: 'slide', options: { number } }], [{ feedbackId: 'slide', options: { number }, style: { bgcolor: RED, color: WHITE } }], BLACK, 44));
   const amber = { bgcolor: AMBER, color: WHITE };
   const clear = [
     button('standby', 'Logo or black screen', 'Logo or\nblack', [{ actionId: 'standby', options: { mode: 'toggle' } }], [{ feedbackId: 'standby', options: {}, style: amber }]),
@@ -226,7 +233,7 @@ export function presets(booth: Booth | undefined, label: string): [CompanionPres
   ];
   const stage = [
     ...[5, 10, 20, 30].map((minutes) => button(`timer_${minutes}`, `Start a Stage timer of ${minutes} minutes`, `Timer\n${minutes} min`, [{ actionId: 'timer_start', options: { minutes } }])),
-    button('timer_left', 'Time left on the Stage timer. Press to pause or continue', `$(${label}:stage_timer)`, [{ actionId: 'timer_pause', options: {} }], lights),
+    button('timer_left', 'Time left on the Stage timer. Press to pause or continue', `Time left\n$(${label}:stage_timer)`, [{ actionId: 'timer_pause', options: {} }], lights, BLACK, 14),
     button('timer_end', 'End the Stage timer', 'End\ntimer', [{ actionId: 'timer_end', options: {} }]),
     button('message', 'Show a Stage message', '5 minutes\nleft', [{ actionId: 'stage_message', options: { text: '5 minutes left' } }],
       [{ feedbackId: 'stage_message', options: {}, style: { bgcolor: GREEN, color: WHITE } }]),

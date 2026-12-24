@@ -109,15 +109,16 @@ booth() {
     tools/own-network.sh tools/booth-tests.sh -j 4
 }
 
-# The module for Bitfocus Companion against a real core, and its package. Companion lists only modules with MIT
-# source, so the build tool refuses GPL without its own option; a package that people install themselves may be GPL.
+# The module for Bitfocus Companion against a real core, and its package. Bitfocus lists only modules with MIT source and
+# a yarn.lock, so this folder has its own licence and its own package manager.
 companion() {
-  (cd apps/companion && pnpm install --frozen-lockfile && pnpm types) || return 1
+  export COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+  (cd apps/companion && corepack yarn install --immutable && corepack yarn types && corepack yarn companion-module-check) || return 1
   cargo build --locked --offline -j 16 --manifest-path core/Cargo.toml --bin mypresenter || return 1
   # An address that is not loopback: only then the core asks for the token.
   (cd apps/companion && MYPRESENTER_CORE=$CARGO_TARGET_DIR/debug/mypresenter MYPRESENTER_LAN=192.0.2.1 \
     ../../tools/own-network.sh sh -c 'ip addr add 192.0.2.1/32 dev lo; exec node --test --test-timeout=60000 tests/*.test.ts') || return 1
-  (cd apps/companion && pnpm run package)
+  (cd apps/companion && corepack yarn package)
 }
 
 android() { bash tools/check-android.sh; }

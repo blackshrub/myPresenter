@@ -25,6 +25,7 @@ The aim: a church can move to myPresenter in an afternoon, with the equipment th
 - [x] MIDI in: a note or a program change chooses a slide, a section, next, previous or clear.
 - [x] OSC in, with the same actions.
 - [x] A Bitfocus Companion module over the existing API, which also covers Stream Deck.
+- [ ] The Companion module in the list of modules inside Companion. It is under MIT, passes the check of Bitfocus and runs in Companion 5.1.5. Bitfocus still has to make its repository and review it. Until then people import the file from the release page.
 
 ## 4. SDI
 

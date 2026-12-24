@@ -1,4 +1,0 @@
-nodeLinker: hoisted
-verifyDepsBeforeRun: false
-allowBuilds:
-  esbuild: false # it only tests its own binary

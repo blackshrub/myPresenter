@@ -245,6 +245,6 @@ Report a security problem [in private](SECURITY.md).
 
 ## Licence
 
-myPresenter is free software under the [GNU GPL, version 3 only](LICENSE), with [three added permissions](LICENSE-EXCEPTION.md) for the NDI library and the app stores. The names, logos, fonts, dictionaries and Bible texts have their own terms, listed in [NOTICE](NOTICE).
+myPresenter is free software under the [GNU GPL, version 3 only](LICENSE), with [three added permissions](LICENSE-EXCEPTION.md) for the NDI library and the app stores. The names, logos, fonts, dictionaries and Bible texts have their own terms, listed in [NOTICE](NOTICE). The Companion module in [apps/companion](apps/companion) is under the MIT licence, which Bitfocus asks for.
 
 NDI® is a registered trademark of Vizrt NDI AB.
