@@ -2499,7 +2499,7 @@ myPresenter sends the Broadcast screen over NDI with a transparent background. O
 1. In **Edit**, open **Outputs**.
 2. Select **Add output**.
 3. In **Name**, type “Broadcast”.
-4. In **Destination**, select **NDI**.
+4. In **Destination**, select “NDI”.
 5. Open **Advanced settings**.
 6. In **Alpha**, select **Straight**.
 7. Select **Apply**.
@@ -5091,7 +5091,7 @@ myPresenter mengirim layar Broadcast lewat NDI dengan latar transparan. OBS atau
 1. Di **Edit**, buka **Output**.
 2. Pilih **Tambah output**.
 3. Di **Nama**, ketik “Broadcast”.
-4. Di **Tujuan**, pilih **NDI**.
+4. Di **Tujuan**, pilih “NDI”.
 5. Buka **Pengaturan lanjutan**.
 6. Di **Alpha**, pilih **Straight**.
 7. Pilih **Terapkan**.

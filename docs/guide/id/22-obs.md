@@ -12,7 +12,7 @@ myPresenter mengirim layar Broadcast lewat NDI dengan latar transparan. OBS atau
 1. Di **Edit**, buka **Output**.
 2. Pilih **Tambah output**.
 3. Di **Nama**, ketik “Broadcast”.
-4. Di **Tujuan**, pilih **NDI**.
+4. Di **Tujuan**, pilih “NDI”.
 5. Buka **Pengaturan lanjutan**.
 6. Di **Alpha**, pilih **Straight**.
 7. Pilih **Terapkan**.
