@@ -32,6 +32,7 @@ import 'package:mypresenter_ui/settings/fields.dart' show FieldRow;
 
 import 'segment_music_test.dart' show segmentMusic;
 import 'cameras_test.dart' show cameraBehindLyrics;
+import 'controllers_test.dart' show controllerKeys;
 import 'designed_elements_test.dart' show designedElements;
 import 'preset_elements_test.dart' show presetElements;
 import 'lyric_entrance_test.dart' show lyricMotion, songDynamics, scrollingLyrics;
@@ -146,6 +147,10 @@ final _alsoSent = {
     for (final f in ['fonts', 'text', 'bold', 'italic', 'height', 'maxWidth']) 'FontSamples.$f',
   },
   'OutputScreen.key': {for (final c in ['OFF', 'BLACK', 'GREEN']) 'OutputScreen.key.KEY_COLOR_$c'},
+  'Settings.controllers': {
+    'Request.findControllers', 'FindControllers.learn', 'ControllerKey.input', 'ControllerKey.action',
+    for (final f in ['midiDevice', 'keys', 'oscPort']) 'ControllerSettings.$f',
+  },
   'Settings.cameras': {'Request.findCameras', 'CameraSettings.list', for (final f in ['id', 'name', 'source']) 'Camera.$f'},
   'Request.importSongs': {'ImportSongs.paths'},
   'Request.importBible': {
@@ -168,6 +173,11 @@ const _internal = <String, String>{
   'SongDirection.motion': 'Show::direct_song reads the corresponding saved entrance when that repeat plays.',
   'BibleInfo.books': 'Bibles::import counts the books of the file. The app only shows the number.',
   'BibleInfo.added': 'Bibles::set_files says which translations can be removed. The app only shows it.',
+  // MIDI keys and OSC messages carry no ids. The operator window knows the slide and sends goSlide.
+  'LiveCommand.goSection': 'core::controllers::command sends it for a MIDI key or an OSC message.',
+  'LiveCommand.goNumber': 'core::controllers::command sends it for a MIDI key or an OSC message.',
+  'core/src/cue.rs.GoSection': 'LiveCommand.goSection, from core::controllers.',
+  'core/src/cue.rs.GoNumber': 'LiveCommand.goNumber, from core::controllers.',
   // Standby keeps the same slide for the operator's Next (22 Dec 2026), but not for a slide timer.
   'core/src/cue.rs.Advance': 'Cue::tick_ready and predict_step send it when a slide timer ends. No client can send it.',
 };
@@ -363,6 +373,7 @@ const _commands = <String, String>{
   'api/src/lib.rs.InspectMusicLink': 'Request.inspectMusicLink',
   'api/src/lib.rs.FontSamples': 'Request.fontSamples',
   'api/src/lib.rs.FindCameras': 'Settings.cameras',
+  'api/src/lib.rs.FindControllers': 'Settings.controllers',
 };
 
 Future<void> _deleteDocument(WidgetTester t, _Recorder core, String type, {bool indonesian = false}) async {
@@ -986,6 +997,7 @@ final _scenarios = <String, Future<void> Function(WidgetTester, _Recorder)>{
   'Shape.style': (t, c) async => c.requests.addAll(await presetElements(t)),
   'ScreenDesign.translationAbove': (t, c) async => c.requests.addAll(await lyricStyles(t)),
   'TextBox.group': (t, c) async => c.requests.addAll(await designedElements(t)),
+  'Settings.controllers': (t, c) async => c.requests.addAll(await controllerKeys(t)),
   'Settings.cameras': (t, c) async => c.requests.addAll(await cameraBehindLyrics(t)),
   'Request.inspectMusicLink': (t, c) => segmentMusic(t, c, c.requests),
   'Request.fontSamples': (t, c) async => c.requests.addAll(await fontPicker(t)),

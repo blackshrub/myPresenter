@@ -2645,6 +2645,60 @@ myPresenter does not play the sound of a camera.
 
 Songs with this camera then show their automatic background. If you add the same camera again, these songs show it again.
 '''),
+  GuidePage('en', '25-midi-osc', r'''# Change slides with MIDI or OSC
+
+A MIDI pedal, pad or keyboard can change the slides. Other programs and tablets can do this with OSC messages.
+
+## Connect a MIDI device
+
+1. Connect the device to the booth computer.
+2. Open **Settings**.
+3. Select **MIDI and OSC**.
+4. Select your device in **MIDI device**.
+5. Press a key on the device.
+6. Select what the key does.
+7. For each other key, do steps 5 and 6 again.
+8. Close **Settings**.
+
+While the page **MIDI and OSC** is open, the keys do not change the screens.
+
+If the device loses its connection, its keys work again when you connect it.
+
+## What a key can do
+
+- **Next slide** and **Previous slide** follow the rundown.
+- **Next card** and **Previous card** go to another card in the rundown.
+- “Next Verse”, “Next Chorus” and the other parts go to that part of the song on the screens.
+- **Slide 1, and slides 2, 3, 4 on the keys after it** gives each slide its own key. For example, if you select it for note 36, note 38 shows slide 3.
+- **Clear slide** and **Clear all** clear the screens.
+
+A slide that you cue with a right-click is for the **Next** button only. A MIDI key or an OSC message does not use it.
+
+## Receive OSC messages
+
+1. Open **Settings**.
+2. Select **MIDI and OSC**.
+3. Enable **Receive OSC messages**.
+4. In the other program, type the network address of the booth computer.
+5. In the other program, type the number from **UDP port**.
+
+Every device on this network can then change the slides. OSC is only for a network that you trust.
+
+Windows can ask one time if myPresenter can use the network. Select “Allow”.
+
+## OSC messages
+
+- `/mypresenter/next` shows the next slide.
+- `/mypresenter/previous` shows the previous slide.
+- `/mypresenter/next-card` goes to the next card.
+- `/mypresenter/previous-card` goes to the previous card.
+- `/mypresenter/slide/3` shows slide 3 of the song on the screens.
+- `/mypresenter/section/Chorus` goes to the next chorus of this song.
+- `/mypresenter/clear-text` clears the slide.
+- `/mypresenter/clear-all` clears everything.
+
+A button that sends 1 when you press it and 0 when you release it changes the slide one time.
+'''),
   GuidePage('id', '00-how-it-works', r'''# Cara myPresenter bekerja
 
 Baca halaman ini sebelum memakai myPresenter untuk pertama kali.
@@ -5282,5 +5336,59 @@ myPresenter tidak memutar suara kamera.
 3. Pilih gambar tempat sampah di samping kamera.
 
 Lagu dengan kamera ini lalu menampilkan latar otomatisnya. Jika Anda menambahkan kamera yang sama, lagu itu menampilkannya lagi.
+'''),
+  GuidePage('id', '25-midi-osc', r'''# Mengganti slide dengan MIDI atau OSC
+
+Pedal, pad, atau keyboard MIDI bisa mengganti slide. Program lain dan tablet bisa melakukannya dengan pesan OSC.
+
+## Menyambungkan alat MIDI
+
+1. Sambungkan alat ke komputer booth.
+2. Buka **Pengaturan**.
+3. Pilih **MIDI dan OSC**.
+4. Pilih alat Anda di **Alat MIDI**.
+5. Tekan satu tombol di alat itu.
+6. Pilih fungsi tombolnya.
+7. Ulangi langkah 5 dan 6 untuk tombol lainnya.
+8. Tutup **Pengaturan**.
+
+Selama halaman **MIDI dan OSC** terbuka, tombolnya tidak mengubah layar.
+
+Jika sambungan alat terputus, tombolnya bekerja lagi setelah alat disambungkan.
+
+## Fungsi yang bisa dipilih
+
+- **Slide berikutnya** dan **Slide sebelumnya** mengikuti rundown.
+- **Kartu berikutnya** dan **Kartu sebelumnya** pindah ke kartu lain di rundown.
+- “Verse berikutnya”, “Chorus berikutnya”, dan bagian lain pindah ke bagian itu di lagu yang sedang tampil.
+- **Slide 1, lalu slide 2, 3, 4 di tombol berikutnya** memberi setiap slide satu tombol. Misalnya, jika Anda memilihnya untuk nada 36, nada 38 menampilkan slide 3.
+- **Kosongkan slide** dan **Kosongkan semua** mengosongkan layar.
+
+Slide yang Anda siapkan dengan klik kanan hanya berlaku untuk tombol **Lanjut**. Tombol MIDI dan pesan OSC tidak memakainya.
+
+## Menerima pesan OSC
+
+1. Buka **Pengaturan**.
+2. Pilih **MIDI dan OSC**.
+3. Aktifkan **Terima pesan OSC**.
+4. Di program lain itu, ketik alamat jaringan komputer booth.
+5. Di program lain itu, ketik angka dari **Port UDP**.
+
+Semua perangkat di jaringan ini lalu bisa mengganti slide. OSC hanya untuk jaringan yang Anda percaya.
+
+Windows bisa bertanya satu kali apakah myPresenter boleh memakai jaringan. Pilih “Izinkan”.
+
+## Pesan OSC
+
+- `/mypresenter/next` menampilkan slide berikutnya.
+- `/mypresenter/previous` menampilkan slide sebelumnya.
+- `/mypresenter/next-card` pindah ke kartu berikutnya.
+- `/mypresenter/previous-card` pindah ke kartu sebelumnya.
+- `/mypresenter/slide/3` menampilkan slide 3 dari lagu yang sedang tampil.
+- `/mypresenter/section/Chorus` pindah ke chorus berikutnya di lagu itu.
+- `/mypresenter/clear-text` mengosongkan slide.
+- `/mypresenter/clear-all` mengosongkan semua.
+
+Tombol yang mengirim 1 saat ditekan dan 0 saat dilepas mengganti slide satu kali.
 '''),
 ];

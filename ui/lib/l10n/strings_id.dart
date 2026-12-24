@@ -15483,6 +15483,111 @@ class SId extends S {
   }
 
   @override
+  String get setControllers => 'MIDI dan OSC';
+
+  @override
+  String get findControllers => 'pedal kaki pad keyboard pengendali tombol nada program change Ableton QLab TouchOSC';
+
+  @override
+  String get ctlMidi => 'MIDI';
+
+  @override
+  String get ctlLead =>
+      'Pedal, pad, atau keyboard MIDI bisa mengganti slide. Sambungkan ke komputer ini, lalu pilih di sini.';
+
+  @override
+  String get ctlLooking => 'Mencari alat MIDI';
+
+  @override
+  String get ctlDevice => 'Alat MIDI';
+
+  @override
+  String get ctlDeviceTip =>
+      'Alat MIDI. Memilih alat yang mengganti slide. Pilih Tidak ada untuk menghentikannya. Layar tidak berubah sekarang.';
+
+  @override
+  String get ctlNoMidi => 'MIDI bisa dipakai di komputer booth dengan Windows atau macOS.';
+
+  @override
+  String get ctlNoDevice => 'Belum ada alat MIDI. Alat yang baru disambungkan akan muncul sendiri di sini.';
+
+  @override
+  String get ctlLost => 'Alat ini tidak tersambung. Periksa kabelnya. Tombolnya bekerja lagi setelah alat tersambung.';
+
+  @override
+  String get ctlPress => 'Tekan satu tombol di alat itu. Tombolnya muncul di bawah, lalu Anda pilih fungsinya.';
+
+  @override
+  String get ctlHeld => 'Selama halaman ini terbuka, tombolnya tidak mengubah layar.';
+
+  @override
+  String ctlNote(String n) {
+    return 'Nada $n';
+  }
+
+  @override
+  String ctlProgram(String n) {
+    return 'Program $n';
+  }
+
+  @override
+  String ctlControl(String n) {
+    return 'Kontrol $n';
+  }
+
+  @override
+  String get ctlChoose => 'Pilih fungsinya';
+
+  @override
+  String get ctlAction => 'Fungsi tombol ini';
+
+  @override
+  String get ctlActionTip =>
+      'Fungsi tombol ini. Memilih tindakan untuk tombol ini. Tombolnya bekerja setelah halaman ini ditutup. Layar tidak berubah sekarang.';
+
+  @override
+  String get ctlRemove => 'Hapus tombol ini';
+
+  @override
+  String get ctlRemoveTip =>
+      'Hapus tombol ini. Tombol itu lalu tidak berfungsi. Tekan lagi di alatnya untuk menambahkannya kembali.';
+
+  @override
+  String get ctlNextCard => 'Kartu berikutnya';
+
+  @override
+  String get ctlPreviousCard => 'Kartu sebelumnya';
+
+  @override
+  String get ctlSlides => 'Slide 1, lalu slide 2, 3, 4 di tombol berikutnya';
+
+  @override
+  String ctlSection(String name) {
+    return '$name berikutnya';
+  }
+
+  @override
+  String get ctlOsc => 'OSC';
+
+  @override
+  String get ctlOscLead =>
+      'Program lain dan tablet di jaringan bisa mengganti slide dengan pesan OSC, misalnya QLab atau TouchOSC.';
+
+  @override
+  String get ctlOscOn => 'Terima pesan OSC';
+
+  @override
+  String get ctlOscPort => 'Port UDP';
+
+  @override
+  String get ctlOscSend =>
+      'Kirim /mypresenter/next ke komputer ini untuk slide berikutnya. Semua pesannya ada di Bantuan. Semua perangkat di jaringan ini bisa mengirimnya.';
+
+  @override
+  String get ctlOscTaken =>
+      'Program lain di komputer ini memakai port ini. Pilih port lain di sini dan di program yang mengirim.';
+
+  @override
   String get setCameras => 'Kamera';
 
   @override

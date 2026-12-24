@@ -26807,6 +26807,186 @@ abstract class S {
   /// **'{name}: all its songs are already in the library.'**
   String songImportNoneNew(String name);
 
+  /// No description provided for @setControllers.
+  ///
+  /// In en, this message translates to:
+  /// **'MIDI and OSC'**
+  String get setControllers;
+
+  /// No description provided for @findControllers.
+  ///
+  /// In en, this message translates to:
+  /// **'pedal foot switch pad keyboard controller remote program change note Ableton QLab TouchOSC'**
+  String get findControllers;
+
+  /// No description provided for @ctlMidi.
+  ///
+  /// In en, this message translates to:
+  /// **'MIDI'**
+  String get ctlMidi;
+
+  /// No description provided for @ctlLead.
+  ///
+  /// In en, this message translates to:
+  /// **'A MIDI pedal, pad or keyboard can change the slides. Connect it to this computer, then select it here.'**
+  String get ctlLead;
+
+  /// No description provided for @ctlLooking.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for MIDI devices'**
+  String get ctlLooking;
+
+  /// No description provided for @ctlDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'MIDI device'**
+  String get ctlDevice;
+
+  /// No description provided for @ctlDeviceTip.
+  ///
+  /// In en, this message translates to:
+  /// **'MIDI device. Selects the device that changes the slides. None stops it. The screens do not change now.'**
+  String get ctlDeviceTip;
+
+  /// No description provided for @ctlNoMidi.
+  ///
+  /// In en, this message translates to:
+  /// **'MIDI works on a booth computer with Windows or macOS.'**
+  String get ctlNoMidi;
+
+  /// No description provided for @ctlNoDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'No MIDI device found. When you connect one, it appears here by itself.'**
+  String get ctlNoDevice;
+
+  /// No description provided for @ctlLost.
+  ///
+  /// In en, this message translates to:
+  /// **'This device is not connected. Check the cable. Its keys work again when you connect it.'**
+  String get ctlLost;
+
+  /// No description provided for @ctlPress.
+  ///
+  /// In en, this message translates to:
+  /// **'Press a key on the device. It appears below, and you choose what it does.'**
+  String get ctlPress;
+
+  /// No description provided for @ctlHeld.
+  ///
+  /// In en, this message translates to:
+  /// **'While this page is open, the keys do not change the screens.'**
+  String get ctlHeld;
+
+  /// No description provided for @ctlNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note {n}'**
+  String ctlNote(String n);
+
+  /// No description provided for @ctlProgram.
+  ///
+  /// In en, this message translates to:
+  /// **'Program {n}'**
+  String ctlProgram(String n);
+
+  /// No description provided for @ctlControl.
+  ///
+  /// In en, this message translates to:
+  /// **'Control {n}'**
+  String ctlControl(String n);
+
+  /// No description provided for @ctlChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what it does'**
+  String get ctlChoose;
+
+  /// No description provided for @ctlAction.
+  ///
+  /// In en, this message translates to:
+  /// **'What this key does'**
+  String get ctlAction;
+
+  /// No description provided for @ctlActionTip.
+  ///
+  /// In en, this message translates to:
+  /// **'What this key does. Selects the action of this key. It works after you close this page. The screens do not change now.'**
+  String get ctlActionTip;
+
+  /// No description provided for @ctlRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this key'**
+  String get ctlRemove;
+
+  /// No description provided for @ctlRemoveTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this key. The key then does nothing. Press it on the device to add it again.'**
+  String get ctlRemoveTip;
+
+  /// No description provided for @ctlNextCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Next card'**
+  String get ctlNextCard;
+
+  /// No description provided for @ctlPreviousCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous card'**
+  String get ctlPreviousCard;
+
+  /// No description provided for @ctlSlides.
+  ///
+  /// In en, this message translates to:
+  /// **'Slide 1, and slides 2, 3, 4 on the keys after it'**
+  String get ctlSlides;
+
+  /// No description provided for @ctlSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Next {name}'**
+  String ctlSection(String name);
+
+  /// No description provided for @ctlOsc.
+  ///
+  /// In en, this message translates to:
+  /// **'OSC'**
+  String get ctlOsc;
+
+  /// No description provided for @ctlOscLead.
+  ///
+  /// In en, this message translates to:
+  /// **'Other programs and tablets on the network can change the slides with OSC messages, for example QLab or TouchOSC.'**
+  String get ctlOscLead;
+
+  /// No description provided for @ctlOscOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive OSC messages'**
+  String get ctlOscOn;
+
+  /// No description provided for @ctlOscPort.
+  ///
+  /// In en, this message translates to:
+  /// **'UDP port'**
+  String get ctlOscPort;
+
+  /// No description provided for @ctlOscSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send /mypresenter/next to this computer for the next slide. Help lists all messages. Every device on this network can send them.'**
+  String get ctlOscSend;
+
+  /// No description provided for @ctlOscTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Another program on this computer uses this port. Choose another port here and in the program that sends.'**
+  String get ctlOscTaken;
+
   /// No description provided for @setCameras.
   ///
   /// In en, this message translates to:
