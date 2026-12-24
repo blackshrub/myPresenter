@@ -6704,8 +6704,8 @@
   "boothHidePasscodeTip": "Hide. Hides the passcode. The passcode does not change.",
   "boothMoreHistoryTip": "Show all sessions. Lists every remote session in the history. Nothing changes.",
   "boothLessHistoryTip": "Show recent sessions. Lists only the six newest sessions. Nothing changes.",
-  "ndiCopyTip": "Copy link. Copies the NDI website address to the clipboard. Nothing else changes.",
-  "ndiCopiedTip": "Link copied. Copies the NDI website address to the clipboard again. Nothing else changes.",
+  "siteCopyTip": "Copy link. Copies the website address to the clipboard. Nothing else changes.",
+  "siteCopiedTip": "Link copied. Copies the website address to the clipboard again. Nothing else changes.",
   "lockUnlockTip": "Lets you edit during the service. Select Lock again to stop editing.",
   "setDiscardTip": "Discard changes. Drops the changes that wait for Apply. You cannot get them back.",
   "setApplyTip": "Apply. Saves the waiting changes and applies them to the booth now. Audio and connections can change during a service.",
@@ -7044,5 +7044,7 @@
   "bgHard": "Lyrics are hard to read",
   "bgClear": "Make lyrics clear",
   "bgClearTip": "Make lyrics clear. Darkens the background behind the lyrics just enough. Ctrl+Z reverses this.",
-  "bgShadeTip": "Shade behind the lyrics. A small value shows more of the picture. A large value makes the lyrics easier to read."
+  "bgShadeTip": "Shade behind the lyrics. A small value shows more of the picture. A large value makes the lyrics easier to read.",
+  "setLicense": "Free software under the GNU GPL-3.0 licence.",
+  "setSourceCode": "Open the source code on GitHub in the browser"
 }

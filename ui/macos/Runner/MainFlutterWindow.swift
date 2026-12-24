@@ -93,8 +93,8 @@ class MainFlutterWindow: NSWindow {
     desktop?.setMethodCallHandler { [weak self] call, result in
       guard let self else { return result(nil) }
       switch call.method {
-      case "ndiWebsite":
-        result(NSWorkspace.shared.open(URL(string: "https://ndi.video/")!))
+      case "website":
+        result(NSWorkspace.shared.open(URL(string: call.arguments as! String)!))
       case "sync":
         DispatchQueue.global(qos: .utility).async {
           let available = Self.syncAvailable()

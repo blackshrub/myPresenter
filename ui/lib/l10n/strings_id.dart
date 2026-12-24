@@ -14106,11 +14106,11 @@ class SId extends S {
   String get boothLessHistoryTip => 'Lihat sesi terbaru. Hanya menampilkan enam sesi terbaru. Tidak ada yang berubah.';
 
   @override
-  String get ndiCopyTip => 'Salin tautan. Menyalin alamat situs NDI ke papan klip. Hal lain tidak berubah.';
+  String get siteCopyTip => 'Salin tautan. Menyalin alamat situs ke papan klip. Hal lain tidak berubah.';
 
   @override
-  String get ndiCopiedTip =>
-      'Tautan disalin. Menyalin alamat situs NDI ke papan klip sekali lagi. Hal lain tidak berubah.';
+  String get siteCopiedTip =>
+      'Tautan disalin. Menyalin alamat situs ke papan klip sekali lagi. Hal lain tidak berubah.';
 
   @override
   String get lockUnlockTip =>
@@ -15159,4 +15159,10 @@ class SId extends S {
   @override
   String get bgShadeTip =>
       'Peredup di belakang lirik. Nilai kecil menampilkan lebih banyak gambar. Nilai besar membuat lirik lebih mudah dibaca.';
+
+  @override
+  String get setLicense => 'Perangkat lunak bebas berlisensi GNU GPL-3.0.';
+
+  @override
+  String get setSourceCode => 'Buka kode sumber di GitHub dengan browser';
 }

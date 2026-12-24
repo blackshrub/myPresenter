@@ -10,15 +10,15 @@ bool get browserInputPending => false;
 void saveBrowserLanguage(String language) {}
 void bindBrowserFieldNames(String? Function() name) {}
 
-Future<bool> openNdiSite() async {
+Future<bool> openSite(String address) async {
   if (Platform.isMacOS) {
-    return await const MethodChannel('mypresenter/desktop').invokeMethod<bool>('ndiWebsite') ?? false;
+    return await const MethodChannel('mypresenter/desktop').invokeMethod<bool>('website', address) ?? false;
   }
   if (!Platform.isWindows) return false;
   final open = DynamicLibrary.open('shell32.dll').lookupFunction<
       IntPtr Function(IntPtr, Pointer<Utf16>, Pointer<Utf16>, Pointer<Utf16>, Pointer<Utf16>, Int32),
       int Function(int, Pointer<Utf16>, Pointer<Utf16>, Pointer<Utf16>, Pointer<Utf16>, int)>('ShellExecuteW');
-  return using((arena) => open(0, nullptr, 'https://ndi.video/'.toNativeUtf16(allocator: arena), nullptr, nullptr, 1) > 32);
+  return using((arena) => open(0, nullptr, address.toNativeUtf16(allocator: arena), nullptr, nullptr, 1) > 32);
 }
 
 typedef _SpiC = Int32 Function(Uint32 action, Uint32 param, Pointer<Int32> value, Uint32 winIni);
