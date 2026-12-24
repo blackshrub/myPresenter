@@ -15490,7 +15490,7 @@ class SId extends S {
 
   @override
   String get camLead =>
-      'Kamera atau sumber NDI bisa tampil di belakang lirik. Kamera di halaman ini juga ada di pustaka latar.';
+      'Tambahkan kamera di sini. Setelah itu kamera ada di pustaka latar, di kelompok Kamera, dan bisa tampil di belakang lirik.';
 
   @override
   String get camAddTitle => 'Tambah kamera';
@@ -15502,7 +15502,7 @@ class SId extends S {
   String get camAddTip => 'Tambah. Memasukkan kamera ini ke pustaka latar. Layar tidak berubah.';
 
   @override
-  String get camOnNetwork => 'Sumber NDI di jaringan';
+  String get camOnNetwork => 'Di jaringan (NDI)';
 
   @override
   String get camOnComputer => 'Tersambung ke komputer ini';
@@ -15512,13 +15512,21 @@ class SId extends S {
 
   @override
   String get camNone =>
-      'Belum ada kamera. Sambungkan kamera atau alat capture ke komputer ini, atau nyalakan sumber NDI di jaringan. Kamera itu muncul sendiri di sini.';
+      'Belum ada kamera. Sambungkan kamera atau alat capture ke komputer ini, atau nyalakan sumber NDI di jaringan. Kamera itu akan muncul sendiri di sini.';
 
   @override
-  String get camNoMore => 'Tidak ada kamera lain. Kamera baru muncul sendiri di sini.';
+  String get camNoneHere =>
+      'Belum ada kamera. Sambungkan kamera atau alat capture ke komputer ini. Kamera itu akan muncul sendiri di sini.';
 
   @override
-  String get camNoNdi => 'NDI tidak tersedia di komputer ini. Daftar ini hanya berisi kamera di komputer ini.';
+  String get camNoMore => 'Tidak ada kamera lain. Kamera yang baru disambungkan akan muncul sendiri di sini.';
+
+  @override
+  String get camNoNdi =>
+      'Untuk memakai kamera di jaringan, pasang NDI Tools di komputer ini, lalu buka lagi myPresenter.';
+
+  @override
+  String get camNameLabel => 'Nama';
 
   @override
   String get camName => 'Nama kamera';
@@ -15542,12 +15550,12 @@ class SId extends S {
 
   @override
   String camRemoveLiveTitle(String name) {
-    return 'Hapus $name dari layar?';
+    return 'Hapus kamera $name?';
   }
 
   @override
   String get camRemoveLiveBody =>
-      'Kamera ini sekarang ada di belakang lirik. Liriknya tetap tampil, dan latar otomatis lagu menggantikan kamera.';
+      'Kamera ini sekarang ada di belakang lirik. Liriknya tetap tampil, dan latar otomatis lagu menggantikan kamera. Lagu lain yang memakai kamera ini juga menampilkan latar otomatisnya.';
 
   @override
   String get camWaiting => 'Menunggu gambar';
@@ -15557,7 +15565,7 @@ class SId extends S {
 
   @override
   String camShows(String size, String rate) {
-    return 'Mengirim $size, $rate frame per detik';
+    return 'Gambar masuk · $size · $rate frame per detik';
   }
 
   @override
@@ -15571,6 +15579,18 @@ class SId extends S {
 
   @override
   String get camGoneNotice => 'Kamera ini sudah tidak ada di Pengaturan. Lagu ini memakai latar otomatis.';
+
+  @override
+  String get camManage => 'Atur kamera';
+
+  @override
+  String get camManageTip =>
+      'Atur kamera. Menutup jendela ini dan membuka halaman Kamera di Pengaturan. Layar tidak berubah.';
+
+  @override
+  String camNamed(String name) {
+    return 'Kamera · $name';
+  }
 
   @override
   String camFindSilent(String name) {

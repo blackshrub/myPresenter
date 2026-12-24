@@ -15619,7 +15619,7 @@ class SEn extends S {
 
   @override
   String get camLead =>
-      'A camera or an NDI source can play behind the lyrics. A camera on this page is also in the background library.';
+      'Add a camera here. You then find it in the background library, in the group Cameras, and it plays behind the lyrics.';
 
   @override
   String get camAddTitle => 'Add a camera';
@@ -15631,7 +15631,7 @@ class SEn extends S {
   String get camAddTip => 'Add. Puts this camera in the background library. The screens do not change.';
 
   @override
-  String get camOnNetwork => 'NDI source on the network';
+  String get camOnNetwork => 'On the network (NDI)';
 
   @override
   String get camOnComputer => 'Connected to this computer';
@@ -15644,10 +15644,18 @@ class SEn extends S {
       'No camera found. Connect a camera or a capture device to this computer, or start an NDI source on the network. It appears here by itself.';
 
   @override
-  String get camNoMore => 'No other camera found. A new one appears here by itself.';
+  String get camNoneHere =>
+      'No camera found. Connect a camera or a capture device to this computer. It appears here by itself.';
 
   @override
-  String get camNoNdi => 'NDI is not available on this computer. Only the cameras of this computer are in the list.';
+  String get camNoMore => 'No other camera found. When you connect one, it appears here by itself.';
+
+  @override
+  String get camNoNdi =>
+      'To use cameras on the network, install NDI Tools on this computer, and start myPresenter again.';
+
+  @override
+  String get camNameLabel => 'Name';
 
   @override
   String get camName => 'Name of the camera';
@@ -15671,12 +15679,12 @@ class SEn extends S {
 
   @override
   String camRemoveLiveTitle(String name) {
-    return 'Remove $name from the screens?';
+    return 'Remove the camera $name?';
   }
 
   @override
   String get camRemoveLiveBody =>
-      'This camera is behind the lyrics now. The lyrics stay, and the automatic background of the song takes its place.';
+      'This camera is behind the lyrics now. The lyrics stay, and the automatic background of the song takes its place. Other songs that use this camera also show their automatic background.';
 
   @override
   String get camWaiting => 'Waiting for the picture';
@@ -15686,7 +15694,7 @@ class SEn extends S {
 
   @override
   String camShows(String size, String rate) {
-    return 'Sends $size at $rate frames per second';
+    return 'Picture received · $size · $rate frames per second';
   }
 
   @override
@@ -15700,6 +15708,18 @@ class SEn extends S {
 
   @override
   String get camGoneNotice => 'This camera is no longer in Settings. The song uses the automatic background.';
+
+  @override
+  String get camManage => 'Manage cameras';
+
+  @override
+  String get camManageTip =>
+      'Manage cameras. Closes this window and opens the page Cameras of Settings. The screens do not change.';
+
+  @override
+  String camNamed(String name) {
+    return 'Camera · $name';
+  }
 
   @override
   String camFindSilent(String name) {

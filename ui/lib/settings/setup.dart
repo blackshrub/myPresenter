@@ -103,6 +103,9 @@ class SetupController {
   /// The first-run setup is open (a new computer, or "Set up this computer again").
   final firstRun = ValueNotifier<bool>(false);
 
+  /// Opens a page of Settings, for a window that lies over the workspace. Set by the workspace.
+  void Function(String page)? openSettings;
+
   var _offered = false;
   Timer? _updatePoll;
   int _pollSeconds = 2;

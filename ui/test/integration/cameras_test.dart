@@ -14,6 +14,7 @@ import 'package:mypresenter_ui/api/client.dart';
 import 'package:mypresenter_ui/api/pb/api.pb.dart' hide Align, Image;
 import 'package:mypresenter_ui/backgrounds/browser.dart' show BackgroundField, BackgroundTile;
 import 'package:mypresenter_ui/backgrounds/camera.dart' show CameraPicture;
+import 'package:mypresenter_ui/design/icons.dart' show MpIcon;
 import 'package:mypresenter_ui/settings/fields.dart' show Sheet;
 import 'package:mypresenter_ui/state/show.dart';
 
@@ -78,7 +79,7 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.comma);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
     await press(find.descendant(of: find.byType(Sheet), matching: find.text('Cameras')));
-    await until('the size of the picture', () => find.textContaining('Sends 1280 × 720').evaluate().isNotEmpty);
+    await until('the size of the picture', () => find.textContaining('1280 × 720').evaluate().isNotEmpty);
     await until('the picture', () => picture(find.byType(Sheet)).evaluate().isNotEmpty);
     await until('the advice for the other camera', () => find.textContaining('Check the cable').evaluate().isNotEmpty);
     await shot('settings');
@@ -128,6 +129,10 @@ void main() {
     var light = 0;
     for (var i = 0; i < automatic.length; i += 4) { if (automatic[i] + automatic[i + 1] + automatic[i + 2] > 24) light++; }
     expect(light / (automatic.length / 4), greaterThan(.3), reason: 'an automatic background, not black');
+    // The slides of the operator show the same background, without a sign of the camera behind the words.
+    await until('the automatic background on the slides', () => find.byType(CameraPicture).evaluate().isNotEmpty &&
+        find.descendant(of: find.byType(CameraPicture), matching: find.byType(Image)).evaluate().isNotEmpty);
+    expect(find.descendant(of: find.byType(CameraPicture), matching: find.byType(MpIcon)), findsNothing);
     await shot('silent');
   }, skip: noCore != null, timeout: const Timeout(Duration(minutes: 2)));
 }
