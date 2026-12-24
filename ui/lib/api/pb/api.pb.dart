@@ -11517,11 +11517,13 @@ class ControllerSettings extends $pb.GeneratedMessage {
     $core.String? midiDevice,
     $core.Iterable<ControllerKey>? keys,
     $core.int? oscPort,
+    $core.bool? osc,
   }) {
     final result = ControllerSettings._();
     if (midiDevice != null) result.midiDevice = midiDevice;
     if (keys != null) result.keys.addAll(keys);
     if (oscPort != null) result.oscPort = oscPort;
+    if (osc != null) result.osc = osc;
     return result;
   }
 
@@ -11543,6 +11545,7 @@ class ControllerSettings extends $pb.GeneratedMessage {
     ..pPM<ControllerKey>(2, _omitFieldNames ? '' : 'keys',
         subBuilder: ControllerKey.$_createMessage)
     ..aI(3, _omitFieldNames ? '' : 'oscPort', fieldType: $pb.PbFieldType.OU3)
+    ..aOB(4, _omitFieldNames ? '' : 'osc')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -11587,6 +11590,15 @@ class ControllerSettings extends $pb.GeneratedMessage {
   $core.bool hasOscPort() => $_has(2);
   @$pb.TagNumber(3)
   void clearOscPort() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.bool get osc => $_getBF(3);
+  @$pb.TagNumber(4)
+  set osc($core.bool value) => $_setBool(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasOsc() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearOsc() => $_clearField(4);
 }
 
 class ControllerKey extends $pb.GeneratedMessage {
@@ -11650,7 +11662,7 @@ class ControllerKey extends $pb.GeneratedMessage {
   void clearInput() => $_clearField(1);
 
   /// "next", "previous", "next-card", "previous-card", "clear-all", "clear-text", "section/<name or letter>", "slide/<number>",
-  /// or "slides": this key is slide 1, and the ones after it are slides 2, 3 and so on.
+  /// or "slides": this key is slide 1, and the 31 after it are slides 2, 3 and so on.
   @$pb.TagNumber(2)
   $core.String get action => $_getSZ(1);
   @$pb.TagNumber(2)
@@ -11726,6 +11738,10 @@ class ControllerList extends $pb.GeneratedMessage {
     $core.String? lastInput,
     $core.int? count,
     $core.String? oscError,
+    $core.String? lastMessage,
+    $core.bool? messageKnown,
+    $core.String? address,
+    $core.String? lastAction,
   }) {
     final result = ControllerList._();
     if (midiAvailable != null) result.midiAvailable = midiAvailable;
@@ -11733,6 +11749,10 @@ class ControllerList extends $pb.GeneratedMessage {
     if (lastInput != null) result.lastInput = lastInput;
     if (count != null) result.count = count;
     if (oscError != null) result.oscError = oscError;
+    if (lastMessage != null) result.lastMessage = lastMessage;
+    if (messageKnown != null) result.messageKnown = messageKnown;
+    if (address != null) result.address = address;
+    if (lastAction != null) result.lastAction = lastAction;
     return result;
   }
 
@@ -11755,6 +11775,10 @@ class ControllerList extends $pb.GeneratedMessage {
     ..aOS(3, _omitFieldNames ? '' : 'lastInput')
     ..aI(4, _omitFieldNames ? '' : 'count', fieldType: $pb.PbFieldType.OU3)
     ..aOS(5, _omitFieldNames ? '' : 'oscError')
+    ..aOS(6, _omitFieldNames ? '' : 'lastMessage')
+    ..aOB(7, _omitFieldNames ? '' : 'messageKnown')
+    ..aOS(8, _omitFieldNames ? '' : 'address')
+    ..aOS(9, _omitFieldNames ? '' : 'lastAction')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -11817,6 +11841,42 @@ class ControllerList extends $pb.GeneratedMessage {
   $core.bool hasOscError() => $_has(4);
   @$pb.TagNumber(5)
   void clearOscError() => $_clearField(5);
+
+  @$pb.TagNumber(6)
+  $core.String get lastMessage => $_getSZ(5);
+  @$pb.TagNumber(6)
+  set lastMessage($core.String value) => $_setString(5, value);
+  @$pb.TagNumber(6)
+  $core.bool hasLastMessage() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearLastMessage() => $_clearField(6);
+
+  @$pb.TagNumber(7)
+  $core.bool get messageKnown => $_getBF(6);
+  @$pb.TagNumber(7)
+  set messageKnown($core.bool value) => $_setBool(6, value);
+  @$pb.TagNumber(7)
+  $core.bool hasMessageKnown() => $_has(6);
+  @$pb.TagNumber(7)
+  void clearMessageKnown() => $_clearField(7);
+
+  @$pb.TagNumber(8)
+  $core.String get address => $_getSZ(7);
+  @$pb.TagNumber(8)
+  set address($core.String value) => $_setString(7, value);
+  @$pb.TagNumber(8)
+  $core.bool hasAddress() => $_has(7);
+  @$pb.TagNumber(8)
+  void clearAddress() => $_clearField(8);
+
+  @$pb.TagNumber(9)
+  $core.String get lastAction => $_getSZ(8);
+  @$pb.TagNumber(9)
+  set lastAction($core.String value) => $_setString(8, value);
+  @$pb.TagNumber(9)
+  $core.bool hasLastAction() => $_has(8);
+  @$pb.TagNumber(9)
+  void clearLastAction() => $_clearField(9);
 }
 
 /// 1.88. Cameras behind the lyrics. Each one is a background, "camera:<id>", and LookList.backgrounds names it.

@@ -947,16 +947,17 @@ message Settings {
 message ControllerSettings {
   string midi_device = 1;           // its name in ControllerList; empty: off
   repeated ControllerKey keys = 2;
-  uint32 osc_port = 3;              // UDP; 0: off. An action is the address "/mypresenter/<action>"
+  uint32 osc_port = 3;              // UDP; 0: the usual one, 9000. An action is the address "/mypresenter/<action>"
+  bool osc = 4;                     // listen on that port
 }
 message ControllerKey {
   string input = 1;   // "note:60", "program:5" or "cc:64", on any channel
   // "next", "previous", "next-card", "previous-card", "clear-all", "clear-text", "section/<name or letter>", "slide/<number>",
-  // or "slides": this key is slide 1, and the ones after it are slides 2, 3 and so on.
+  // or "slides": this key is slide 1, and the 31 after it are slides 2, 3 and so on.
   string action = 2;
 }
 message FindControllers {
-  bool learn = 1;     // for three seconds the keys do nothing: they only show as last_input. Ask again while the page is open
+  bool learn = 1;     // for three seconds keys and OSC messages do nothing: they only show here. Ask again while the page is open
 }
 message ControllerList {
   bool midi_available = 1;     // false: this computer has no MIDI for myPresenter
@@ -964,6 +965,10 @@ message ControllerList {
   string last_input = 3;       // as ControllerKey.input; empty: none yet
   uint32 count = 4;            // goes up by one with every key, so the same key twice is seen
   string osc_error = 5;        // why the port does not listen; empty: it does, or it is off
+  string last_message = 6;     // the address of the last OSC message; empty: none yet
+  bool message_known = 7;      // it is one of ours
+  string address = 8;          // this computer on the network, for the program that sends; empty: not known
+  string last_action = 9;      // what last_input does now, also as a part of a row of slides; empty: nothing
 }
 // 1.88. Cameras behind the lyrics. Each one is a background, "camera:<id>", and LookList.backgrounds names it.
 message CameraSettings {

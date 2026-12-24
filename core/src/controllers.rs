@@ -5,6 +5,8 @@
 //! One action is one word, the same for a MIDI key, for OSC (`/mypresenter/<action>`) and in the settings:
 //! next, previous, next-card, previous-card, clear-all, clear-text, section/C, slide/3. A MIDI key can also carry
 //! `slides`: this key is slide 1, and the ones after it are slides 2, 3 and so on.
+//!
+//! While the page of the settings is open, keys and messages only show there and change nothing.
 
 use std::net::UdpSocket;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -15,16 +17,23 @@ use api::pb::{self, live_command::Cmd};
 
 /// More than any pedal or pad has keys.
 pub const MOST: usize = 128;
+/// The keys of one row of slides. A keyboard above it is free for other things.
+const ROW: u8 = 32;
 
 /// The controllers in the settings (settings.json).
-#[derive(serde::Serialize, serde::Deserialize, Clone, Debug, Default, PartialEq)]
+#[derive(serde::Serialize, serde::Deserialize, Clone, Debug, PartialEq)]
 #[serde(default)]
 pub struct Controllers {
     /// The name of the MIDI device. Empty: none.
     pub midi: String,
     pub keys: Vec<Key>,
-    /// The UDP port for OSC. 0: off.
+    /// Whether OSC messages arrive, on this UDP port.
+    pub osc: bool,
     pub osc_port: u16,
+}
+
+impl Default for Controllers {
+    fn default() -> Self { Self { midi: String::new(), keys: Vec::new(), osc: false, osc_port: 9000 } }
 }
 
 #[derive(serde::Serialize, serde::Deserialize, Clone, Debug, Default, PartialEq)]
@@ -112,16 +121,16 @@ pub fn valid(key: &Key) -> bool {
 }
 
 /// What a key does. Its own action comes before a row of slides that starts below it.
-fn action(keys: &[Key], pressed: Input) -> Option<Cmd> {
+fn action(keys: &[Key], pressed: Input) -> Option<String> {
     let own = pressed.to_string();
-    if let Some(key) = keys.iter().find(|k| k.input == own && k.action != "slides") { return command(&key.action); }
+    if let Some(key) = keys.iter().find(|k| k.input == own && k.action != "slides") { return Some(key.action.clone()); }
     let first = |key: &Key| match (key.input.parse(), pressed) {
         (Ok(Input::Note(a)), Input::Note(b)) | (Ok(Input::Program(a)), Input::Program(b))
-            | (Ok(Input::Control(a)), Input::Control(b)) if a <= b => Some(u32::from(b - a) + 1),
+            | (Ok(Input::Control(a)), Input::Control(b)) if a <= b && b - a < ROW => Some(b - a + 1),
         _ => None,
     };
     // The nearest row below: two rows can stand on one keyboard.
-    keys.iter().filter(|k| k.action == "slides").filter_map(first).min().map(Cmd::GoNumber)
+    keys.iter().filter(|k| k.action == "slides").filter_map(first).min().map(|n| format!("slide/{n}"))
 }
 
 /// The commands in one OSC packet. Buttons of OSC apps send 1 when pressed and 0 when released: 0 does nothing.
@@ -172,10 +181,16 @@ struct State {
     /// The last key and how many there were, for the page that learns keys.
     last: String,
     count: u32,
-    /// While the page learns, a key does nothing else.
+    /// The address of the last OSC message, and whether it is one of ours.
+    message: (String, bool),
+    /// While the page learns, keys and messages do nothing else.
     learning: Option<Instant>,
     /// The devices, and when they were looked for: a learning page asks several times a second.
     devices: Option<(Instant, Option<Vec<String>>)>,
+}
+
+impl State {
+    fn learns(&self) -> bool { self.learning.is_some_and(|at| at.elapsed() < LEARN) }
 }
 
 struct Running(Arc<AtomicBool>);
@@ -194,10 +209,10 @@ pub fn set(next: &Controllers, send: &Send) {
     let mut guard = state();
     let state = guard.get_or_insert_default();
     let old = std::mem::replace(&mut state.set, next.clone());
-    if old.osc_port != next.osc_port {
+    if (old.osc, old.osc_port) != (next.osc, next.osc_port) {
         state.osc = None;
         state.osc_error.clear();
-        if next.osc_port != 0 {
+        if next.osc {
             match listen(next.osc_port, send.clone()) {
                 Ok(running) => state.osc = Some(running),
                 Err(e) => {
@@ -226,8 +241,16 @@ fn listen(port: u16, send: Send) -> std::io::Result<Running> {
         while on.load(Ordering::Relaxed) {
             // Windows reports an answer that nobody took as an error of the next read.
             let Ok((size, _)) = socket.recv_from(&mut packet) else { continue };
+            let packet = &packet[..size];
             let mut commands = Vec::new();
-            osc(&packet[..size], &mut commands, 0);
+            osc(packet, &mut commands, 0);
+            if let Some(state) = state().as_mut() {
+                let end = packet.iter().position(|b| *b == 0).unwrap_or(size);
+                let address = String::from_utf8_lossy(&packet[..end]).chars().filter(|c| !c.is_control()).take(80).collect::<String>();
+                let released = commands.is_empty() && address.strip_prefix("/mypresenter/").is_some_and(|a| command(a).is_some());
+                if !released { state.message = (address, !commands.is_empty()); }
+                if state.learns() { continue; }
+            }
             commands.into_iter().for_each(|c| send(c));
         }
     })?;
@@ -242,13 +265,20 @@ fn received(message: &[u8], presses: &mut Presses, send: &Send) {
         let Some(state) = guard.as_mut() else { return };
         state.last = input.to_string();
         state.count = state.count.wrapping_add(1);
-        if state.learning.is_some_and(|at| at.elapsed() < LEARN) { return; }
-        action(&state.set.keys, input)
+        if state.learns() { return; }
+        action(&state.set.keys, input).and_then(|a| command(&a))
     };
     if let Some(command) = command { send(command); }
 }
 
-/// The answer to FindControllers. `learn`: until the page closes, the keys only say who they are.
+/// This computer on the network. Nothing is sent: the system only says which address it would use.
+fn address() -> Option<String> {
+    let socket = UdpSocket::bind(("0.0.0.0", 0)).ok()?;
+    socket.connect(("192.0.2.1", 9)).ok()?; // an address for documents, never a real computer
+    socket.local_addr().ok().map(|a| a.ip()).filter(|ip| !ip.is_loopback() && !ip.is_unspecified()).map(|ip| ip.to_string())
+}
+
+/// The answer to FindControllers. `learn`: until the page closes, keys and messages only say what they are.
 pub fn find(learn: bool) -> pb::ControllerList {
     let known = state().as_ref().and_then(|s| s.devices.clone()).filter(|(at, _)| at.elapsed() < Duration::from_millis(1500));
     let (at, devices) = known.unwrap_or_else(|| (Instant::now(), ports::names()));
@@ -262,6 +292,10 @@ pub fn find(learn: bool) -> pb::ControllerList {
         last_input: state.last.clone(),
         count: state.count,
         osc_error: state.osc_error.clone(),
+        last_message: state.message.0.clone(),
+        message_known: state.message.1,
+        address: if state.set.osc { address().unwrap_or_default() } else { String::new() },
+        last_action: state.last.parse().ok().and_then(|input| action(&state.set.keys, input)).unwrap_or_default(),
     }
 }
 
@@ -364,14 +398,16 @@ mod tests {
     fn keys_do_what_the_settings_say_and_nothing_else() {
         let keys = [key("note:36", "slides"), key("note:40", "clear-text"), key("note:60", "slides"), key("cc:64", "next"), key("program:7", "section/C")];
         assert!(keys.iter().all(valid));
-        assert_eq!(action(&keys, Input::Note(36)), Some(Cmd::GoNumber(1)));
-        assert_eq!(action(&keys, Input::Note(39)), Some(Cmd::GoNumber(4)));
-        assert_eq!(action(&keys, Input::Note(40)), command("clear-text"), "a key with its own action");
-        assert_eq!(action(&keys, Input::Note(61)), Some(Cmd::GoNumber(2)), "the nearest row below");
-        assert_eq!(action(&keys, Input::Note(35)), None);
-        assert_eq!(action(&keys, Input::Control(64)), Some(Cmd::Next(pb::Empty {})));
-        assert_eq!(action(&keys, Input::Program(7)), Some(Cmd::GoSection("C".into())));
-        assert_eq!(action(&keys, Input::Program(8)), None, "a program change does nothing until it is set");
+        let does = |input| action(&keys, input).unwrap_or_default();
+        assert_eq!(does(Input::Note(36)), "slide/1");
+        assert_eq!(does(Input::Note(39)), "slide/4");
+        assert_eq!(does(Input::Note(40)), "clear-text", "a key with its own action");
+        assert_eq!(does(Input::Note(61)), "slide/2", "the nearest row below");
+        assert_eq!((does(Input::Note(91)), does(Input::Note(92))), ("slide/32".into(), String::new()), "a row ends");
+        assert_eq!(does(Input::Note(35)), "");
+        assert_eq!(does(Input::Control(64)), "next");
+        assert_eq!(does(Input::Program(7)), "section/C");
+        assert_eq!(does(Input::Program(8)), "", "a program change does nothing until it is set");
         for bad in [key("note:128", "next"), key("note", "next"), key("key:1", "next"), key("cc:1", ""), key("cc:1", "slide/0"),
             key("cc:1", "slide/x"), key("cc:1", "section/"), key("cc:1", "quit")] { assert!(!valid(&bad), "{bad:?}"); }
     }
@@ -402,11 +438,20 @@ mod tests {
         let port = UdpSocket::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
         let client = UdpSocket::bind("127.0.0.1:0").unwrap();
         let press = || client.send_to(&message("/mypresenter/next", ",", &[]), ("127.0.0.1", port)).unwrap();
-        set(&Controllers { osc_port: port, ..Default::default() }, &send);
+        set(&Controllers { osc: true, osc_port: port, ..Default::default() }, &send);
         press();
         assert_eq!(rx.recv_timeout(Duration::from_secs(5)), Ok(Cmd::Next(pb::Empty {})));
+        find(true);
+        press();
+        client.send_to(&message("/other", ",", &[]), ("127.0.0.1", port)).unwrap();
+        assert!(rx.recv_timeout(Duration::from_millis(300)).is_err(), "the page is open");
+        let seen = find(false);
+        assert_eq!((seen.last_message.as_str(), seen.message_known), ("/other", false));
+        press();
+        assert_eq!(rx.recv_timeout(Duration::from_secs(5)), Ok(Cmd::Next(pb::Empty {})));
+        assert!(find(false).message_known);
         let taken = UdpSocket::bind("0.0.0.0:0").unwrap();
-        set(&Controllers { osc_port: taken.local_addr().unwrap().port(), ..Default::default() }, &send);
+        set(&Controllers { osc: true, osc_port: taken.local_addr().unwrap().port(), ..Default::default() }, &send);
         assert!(!find(false).osc_error.is_empty(), "another program has this port");
         set(&Controllers::default(), &send);
         assert!(find(false).osc_error.is_empty());

@@ -12,10 +12,10 @@ import 'support.dart';
 
 /// A 1.89 booth with a foot pedal in the computer.
 class ControllerCore extends SetupCore {
-  ControllerCore({this.midi = true}) { protocolMinor = 89; info.settings.ensureControllers(); }
+  ControllerCore({this.midi = true}) { protocolMinor = 89; info.settings.ensureControllers().oscPort = 9000; }
   final bool midi;
   final devices = ['Foot pedal'];
-  String last = '', oscError = '';
+  String last = '', oscError = '', message = '';
   int count = 0;
 
   void press(String key) { last = key; count++; }
@@ -24,7 +24,9 @@ class ControllerCore extends SetupCore {
   Future<Response> request(Request r, {Duration timeout = const Duration(seconds: 5)}) async {
     if (!r.hasFindControllers()) return super.request(r, timeout: timeout);
     requests.add(r);
-    return Response(controllers: ControllerList(midiAvailable: midi, devices: midi ? devices : null, lastInput: last, count: count, oscError: oscError));
+    return Response(controllers: ControllerList(midiAvailable: midi, devices: midi ? devices : null, lastInput: last, count: count, oscError: oscError,
+      address: '192.0.2.7', lastMessage: message, messageKnown: message.startsWith('/mypresenter/'),
+      lastAction: last == 'note:38' && saved.keys.any((k) => k.action == 'slides') ? 'slide/3' : ''));
   }
 
   ControllerSettings get saved => info.settings.controllers;
@@ -69,29 +71,52 @@ Future<List<Request>> controllerKeys(WidgetTester tester) async {
   core.press('cc:64');
   await tester.pump(const Duration(milliseconds: 300));
   await settle(tester);
-  expect(_in(find.text('Control 64')), findsOneWidget);
+  expect(_in(find.text('Sustain pedal (control 64)')), findsOneWidget);
   expect(core.saved.keys, isEmpty, reason: 'a key without an action is not saved');
-  await _choose(tester, _menu('What this key does · Control 64'), 'Next slide');
+  await _choose(tester, _menu('What this key does · Sustain pedal (control 64)'), 'Next slide');
   expect(core.saved.keys.single, ControllerKey(input: 'cc:64', action: 'next'));
   core.press('note:36');
   await tester.pump(const Duration(milliseconds: 300));
   await settle(tester);
-  await _choose(tester, _menu('What this key does · Note 36'), 'Slide 1, and slides 2, 3, 4 on the keys after it');
-  await _choose(tester, _menu('What this key does · Control 64'), 'Next Chorus');
+  await _choose(tester, _menu('What this key does · Note 36'), 'One key for each slide, from slide 1');
+  await _choose(tester, _menu('What this key does · Sustain pedal (control 64)'), 'Next Chorus');
   expect([for (final k in core.saved.keys) (k.input, k.action)], [('cc:64', 'section/C'), ('note:36', 'slides')]);
+
+  // A key inside that row already has its slide.
+  core.press('note:38');
+  await tester.pump(const Duration(milliseconds: 300));
+  await settle(tester);
+  expect(_in(find.text('Slide 3')), findsOneWidget);
+  expect(core.saved.keys, hasLength(2));
 
   final on = _in(find.byType(MpSwitch));
   await tester.ensureVisible(on);
   await tester.pump();
   await tester.tap(on);
   await settle(tester);
-  expect(core.saved.oscPort, 9000);
+  expect((core.saved.osc, core.saved.oscPort), (true, 9000));
   await type(tester, 'UDP port', '9100');
   await settle(tester);
   expect(core.saved.oscPort, 9100);
   await type(tester, 'UDP port', '80');
   await settle(tester);
   expect(core.saved.oscPort, 9100, reason: 'a port that the system keeps');
+  await type(tester, 'UDP port', '9100');
+  await settle(tester);
+  expect(_in(find.textContaining('to 192.0.2.7, port 9100')), findsOneWidget);
+  for (final (message, shown) in [('/next', 'Last message: /next. myPresenter does not know this message.'), ('/mypresenter/next', 'Last message: /mypresenter/next')]) {
+    core.message = message;
+    await tester.pump(const Duration(milliseconds: 300));
+    await settle(tester);
+    expect(_in(find.text(shown)), findsOneWidget);
+  }
+  for (final value in [false, true]) {
+    await tester.ensureVisible(on);
+    await tester.pump();
+    await tester.tap(on);
+    await settle(tester);
+    expect((core.saved.osc, core.saved.oscPort), (value, 9100), reason: 'the port stays');
+  }
 
   // Closed: the keys work again at once. Open again: everything is there.
   await tester.sendKeyEvent(LogicalKeyboardKey.escape);
@@ -104,8 +129,8 @@ Future<List<Request>> controllerKeys(WidgetTester tester) async {
   expect(asked(), before, reason: 'a closed page asks for nothing');
   await _open(tester);
   expect(_in(find.text('Next Chorus')), findsOneWidget);
-  await tester.ensureVisible(_button('Remove this key · Control 64'));
-  await tester.tap(_button('Remove this key · Control 64'));
+  await tester.ensureVisible(_button('Remove this key · Sustain pedal (control 64)'));
+  await tester.tap(_button('Remove this key · Sustain pedal (control 64)'));
   await settle(tester);
   expect(core.saved.keys.single.input, 'note:36');
   final sent = [...core.requests];
@@ -124,7 +149,7 @@ void main() {
   testWidgets('MIDI and OSC: the page says what is missing', (tester) async {
     window(tester, const Size(1920, 1032));
     final core = ControllerCore()..devices.clear()..oscError = 'in use';
-    core.info.settings.controllers.oscPort = 9000;
+    core.info.settings.controllers.osc = true;
     final (show, _) = await setupLoaded(tester, core: core);
     await tester.pumpWidget(app(show));
     await settle(tester);

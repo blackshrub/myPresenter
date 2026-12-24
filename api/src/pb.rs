@@ -1813,9 +1813,12 @@ pub struct ControllerSettings {
     pub midi_device: ::prost::alloc::string::String,
     #[prost(message, repeated, tag = "2")]
     pub keys: ::prost::alloc::vec::Vec<ControllerKey>,
-    /// UDP; 0: off. An action is the address "/mypresenter/<action>"
+    /// UDP; 0: the usual one, 9000. An action is the address "/mypresenter/<action>"
     #[prost(uint32, tag = "3")]
     pub osc_port: u32,
+    /// listen on that port
+    #[prost(bool, tag = "4")]
+    pub osc: bool,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ControllerKey {
@@ -1823,13 +1826,13 @@ pub struct ControllerKey {
     #[prost(string, tag = "1")]
     pub input: ::prost::alloc::string::String,
     /// "next", "previous", "next-card", "previous-card", "clear-all", "clear-text", "section/<name or letter>", "slide/<number>",
-    /// or "slides": this key is slide 1, and the ones after it are slides 2, 3 and so on.
+    /// or "slides": this key is slide 1, and the 31 after it are slides 2, 3 and so on.
     #[prost(string, tag = "2")]
     pub action: ::prost::alloc::string::String,
 }
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct FindControllers {
-    /// for three seconds the keys do nothing: they only show as last_input. Ask again while the page is open
+    /// for three seconds keys and OSC messages do nothing: they only show here. Ask again while the page is open
     #[prost(bool, tag = "1")]
     pub learn: bool,
 }
@@ -1849,6 +1852,18 @@ pub struct ControllerList {
     /// why the port does not listen; empty: it does, or it is off
     #[prost(string, tag = "5")]
     pub osc_error: ::prost::alloc::string::String,
+    /// the address of the last OSC message; empty: none yet
+    #[prost(string, tag = "6")]
+    pub last_message: ::prost::alloc::string::String,
+    /// it is one of ours
+    #[prost(bool, tag = "7")]
+    pub message_known: bool,
+    /// this computer on the network, for the program that sends; empty: not known
+    #[prost(string, tag = "8")]
+    pub address: ::prost::alloc::string::String,
+    /// what last_input does now, also as a part of a row of slides; empty: nothing
+    #[prost(string, tag = "9")]
+    pub last_action: ::prost::alloc::string::String,
 }
 /// 1.88. Cameras behind the lyrics. Each one is a background, "camera:<id>", and LookList.backgrounds names it.
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -14366,6 +14381,18 @@ impl serde::Serialize for ControllerList {
         if !self.osc_error.is_empty() {
             len += 1;
         }
+        if !self.last_message.is_empty() {
+            len += 1;
+        }
+        if self.message_known {
+            len += 1;
+        }
+        if !self.address.is_empty() {
+            len += 1;
+        }
+        if !self.last_action.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("mypresenter.api.v1.ControllerList", len)?;
         if self.midi_available {
             struct_ser.serialize_field("midiAvailable", &self.midi_available)?;
@@ -14381,6 +14408,18 @@ impl serde::Serialize for ControllerList {
         }
         if !self.osc_error.is_empty() {
             struct_ser.serialize_field("oscError", &self.osc_error)?;
+        }
+        if !self.last_message.is_empty() {
+            struct_ser.serialize_field("lastMessage", &self.last_message)?;
+        }
+        if self.message_known {
+            struct_ser.serialize_field("messageKnown", &self.message_known)?;
+        }
+        if !self.address.is_empty() {
+            struct_ser.serialize_field("address", &self.address)?;
+        }
+        if !self.last_action.is_empty() {
+            struct_ser.serialize_field("lastAction", &self.last_action)?;
         }
         struct_ser.end()
     }
@@ -14400,6 +14439,13 @@ impl<'de> serde::Deserialize<'de> for ControllerList {
             "count",
             "osc_error",
             "oscError",
+            "last_message",
+            "lastMessage",
+            "message_known",
+            "messageKnown",
+            "address",
+            "last_action",
+            "lastAction",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -14409,6 +14455,10 @@ impl<'de> serde::Deserialize<'de> for ControllerList {
             LastInput,
             Count,
             OscError,
+            LastMessage,
+            MessageKnown,
+            Address,
+            LastAction,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -14435,6 +14485,10 @@ impl<'de> serde::Deserialize<'de> for ControllerList {
                             "lastInput" | "last_input" => Ok(GeneratedField::LastInput),
                             "count" => Ok(GeneratedField::Count),
                             "oscError" | "osc_error" => Ok(GeneratedField::OscError),
+                            "lastMessage" | "last_message" => Ok(GeneratedField::LastMessage),
+                            "messageKnown" | "message_known" => Ok(GeneratedField::MessageKnown),
+                            "address" => Ok(GeneratedField::Address),
+                            "lastAction" | "last_action" => Ok(GeneratedField::LastAction),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -14459,6 +14513,10 @@ impl<'de> serde::Deserialize<'de> for ControllerList {
                 let mut last_input__ = None;
                 let mut count__ = None;
                 let mut osc_error__ = None;
+                let mut last_message__ = None;
+                let mut message_known__ = None;
+                let mut address__ = None;
+                let mut last_action__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::MidiAvailable => {
@@ -14493,6 +14551,30 @@ impl<'de> serde::Deserialize<'de> for ControllerList {
                             }
                             osc_error__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::LastMessage => {
+                            if last_message__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("lastMessage"));
+                            }
+                            last_message__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::MessageKnown => {
+                            if message_known__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("messageKnown"));
+                            }
+                            message_known__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Address => {
+                            if address__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("address"));
+                            }
+                            address__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::LastAction => {
+                            if last_action__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("lastAction"));
+                            }
+                            last_action__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(ControllerList {
@@ -14501,6 +14583,10 @@ impl<'de> serde::Deserialize<'de> for ControllerList {
                     last_input: last_input__.unwrap_or_default(),
                     count: count__.unwrap_or_default(),
                     osc_error: osc_error__.unwrap_or_default(),
+                    last_message: last_message__.unwrap_or_default(),
+                    message_known: message_known__.unwrap_or_default(),
+                    address: address__.unwrap_or_default(),
+                    last_action: last_action__.unwrap_or_default(),
                 })
             }
         }
@@ -14524,6 +14610,9 @@ impl serde::Serialize for ControllerSettings {
         if self.osc_port != 0 {
             len += 1;
         }
+        if self.osc {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("mypresenter.api.v1.ControllerSettings", len)?;
         if !self.midi_device.is_empty() {
             struct_ser.serialize_field("midiDevice", &self.midi_device)?;
@@ -14533,6 +14622,9 @@ impl serde::Serialize for ControllerSettings {
         }
         if self.osc_port != 0 {
             struct_ser.serialize_field("oscPort", &self.osc_port)?;
+        }
+        if self.osc {
+            struct_ser.serialize_field("osc", &self.osc)?;
         }
         struct_ser.end()
     }
@@ -14549,6 +14641,7 @@ impl<'de> serde::Deserialize<'de> for ControllerSettings {
             "keys",
             "osc_port",
             "oscPort",
+            "osc",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -14556,6 +14649,7 @@ impl<'de> serde::Deserialize<'de> for ControllerSettings {
             MidiDevice,
             Keys,
             OscPort,
+            Osc,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -14580,6 +14674,7 @@ impl<'de> serde::Deserialize<'de> for ControllerSettings {
                             "midiDevice" | "midi_device" => Ok(GeneratedField::MidiDevice),
                             "keys" => Ok(GeneratedField::Keys),
                             "oscPort" | "osc_port" => Ok(GeneratedField::OscPort),
+                            "osc" => Ok(GeneratedField::Osc),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -14602,6 +14697,7 @@ impl<'de> serde::Deserialize<'de> for ControllerSettings {
                 let mut midi_device__ = None;
                 let mut keys__ = None;
                 let mut osc_port__ = None;
+                let mut osc__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::MidiDevice => {
@@ -14624,12 +14720,19 @@ impl<'de> serde::Deserialize<'de> for ControllerSettings {
                                 Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
                             ;
                         }
+                        GeneratedField::Osc => {
+                            if osc__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("osc"));
+                            }
+                            osc__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(ControllerSettings {
                     midi_device: midi_device__.unwrap_or_default(),
                     keys: keys__.unwrap_or_default(),
                     osc_port: osc_port__.unwrap_or_default(),
+                    osc: osc__.unwrap_or_default(),
                 })
             }
         }

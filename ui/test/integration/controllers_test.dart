@@ -42,7 +42,7 @@ void main() {
     final midi = await _freePort(), port = await _freePort();
     final core = await runCore(store: '', environment: {'MYPRESENTER_MIDI_TEST': '$midi'}, settings: {
       'api': {'listen': '127.0.0.1:0'}, 'audio': {'output': ''}, 'operator': {'language': env['MYPRESENTER_LANG'] ?? 'en'},
-      'controllers': {'midi': 'Test pedal', 'osc_port': port, 'keys': [{'input': 'note:36', 'action': 'slides'}, {'input': 'program:4', 'action': 'section/C'}]},
+      'controllers': {'midi': 'Test pedal', 'osc': true, 'osc_port': port, 'keys': [{'input': 'note:36', 'action': 'slides'}, {'input': 'program:4', 'action': 'section/C'}]},
     });
     final out = await RawDatagramSocket.bind('127.0.0.1', 0);
     addTearDown(out.close);
@@ -102,17 +102,21 @@ void main() {
     await until('the saved keys', () => key('36').evaluate().isNotEmpty);
     await shot('saved');
     for (var i = 0; i < 40; i++) { await tester.pump(const Duration(milliseconds: 20)); }
-    pedal([0x90, 38, 100]);
+    osc('previous');
+    await until('the message', () => key(r': /mypresenter/previous$').evaluate().isNotEmpty);
+    pedal([0x90, 39, 100]);
+    await until('the slide of a key in the row', () => key(r'^Slide 4$').evaluate().isNotEmpty);
+    await shot('row');
     pedal([0xB0, 64, 127]);
-    await until('the key that was pressed', () => key(r'64$').evaluate().isNotEmpty);
+    await until('the key that was pressed', () => key(r'64\)$').evaluate().isNotEmpty);
     expect(slide(), 2);
     await shot('learned');
     if (env['MYPRESENTER_SHOT'] != null) {
       await Scrollable.ensureVisible(tester.element(find.descendant(of: panel, matching: find.byType(CommitField))), alignment: 0.6);
       await shot('osc');
     }
-    await tester.ensureVisible(key(r'64$').first);
-    final menu = find.descendant(of: panel, matching: find.byWidgetPredicate((w) => w is ChoiceMenu<String> && w.label.endsWith('64')));
+    await tester.ensureVisible(key(r'64\)$').first);
+    final menu = find.descendant(of: panel, matching: find.byWidgetPredicate((w) => w is ChoiceMenu<String> && w.label.endsWith('64)')));
     await tester.tap(menu);
     for (var i = 0; i < 20; i++) { await tester.pump(const Duration(milliseconds: 20)); }
     await shot('actions');

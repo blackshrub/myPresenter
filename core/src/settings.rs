@@ -421,6 +421,7 @@ impl Settings {
             controllers: Some(api::pb::ControllerSettings {
                 midi_device: self.controllers.midi.clone(),
                 keys: self.controllers.keys.iter().map(|k| api::pb::ControllerKey { input: k.input.clone(), action: k.action.clone() }).collect(),
+                osc: self.controllers.osc,
                 osc_port: self.controllers.osc_port.into(),
             }),
         }
@@ -619,7 +620,8 @@ impl Settings {
                 if c.midi_device.len() > 500 || c.midi_device.chars().any(char::is_control) { return Err("controllers: invalid device".into()); }
                 crate::controllers::Controllers {
                     midi: c.midi_device.clone(), keys,
-                    osc_port: u16::try_from(c.osc_port).ok().filter(|p| *p == 0 || *p >= 1024)
+                    osc: c.osc,
+                    osc_port: u16::try_from(if c.osc_port == 0 { 9000 } else { c.osc_port }).ok().filter(|p| *p >= 1024)
                         .ok_or("controllers: choose a port from 1024 to 65535")?,
                 }
             }

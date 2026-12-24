@@ -2660,7 +2660,7 @@ A MIDI pedal, pad or keyboard can change the slides. Other programs and tablets 
 7. For each other key, do steps 5 and 6 again.
 8. Close **Settings**.
 
-While the page **MIDI and OSC** is open, the keys do not change the screens.
+While the page **MIDI and OSC** is open, the keys of the device and OSC messages do not change the screens.
 
 If the device loses its connection, its keys work again when you connect it.
 
@@ -2668,9 +2668,11 @@ If the device loses its connection, its keys work again when you connect it.
 
 - **Next slide** and **Previous slide** follow the rundown.
 - **Next card** and **Previous card** go to another card in the rundown.
-- “Next Verse”, “Next Chorus” and the other parts go to that part of the song on the screens.
-- **Slide 1, and slides 2, 3, 4 on the keys after it** gives each slide its own key. For example, if you select it for note 36, note 38 shows slide 3.
+- “Next Verse”, “Next Chorus” and the other parts go to that part of the song on the screens. After the last chorus, “Next Chorus” goes to the first one.
+- **One key for each slide, from slide 1** uses this key and the 31 keys after it. For example, if you select it for note 36, note 38 shows slide 3.
 - **Clear slide** and **Clear all** clear the screens.
+
+If a musician plays the device during the service, its notes and its sustain pedal also change the slides. A separate pedal or pad is safer.
 
 A slide that you cue with a right-click is for the **Next** button only. A MIDI key or an OSC message does not use it.
 
@@ -2679,8 +2681,10 @@ A slide that you cue with a right-click is for the **Next** button only. A MIDI 
 1. Open **Settings**.
 2. Select **MIDI and OSC**.
 3. Enable **Receive OSC messages**.
-4. In the other program, type the network address of the booth computer.
-5. In the other program, type the number from **UDP port**.
+4. In the other program, type the address and the port from this page.
+5. Send a message from the other program.
+
+The page shows the last message that it received.
 
 Every device on this network can then change the slides. OSC is only for a network that you trust.
 
@@ -5352,17 +5356,19 @@ Pedal, pad, atau keyboard MIDI bisa mengganti slide. Program lain dan tablet bis
 7. Ulangi langkah 5 dan 6 untuk tombol lainnya.
 8. Tutup **Pengaturan**.
 
-Selama halaman **MIDI dan OSC** terbuka, tombolnya tidak mengubah layar.
+Selama halaman **MIDI dan OSC** terbuka, tombol alat itu dan pesan OSC tidak mengubah layar.
 
-Jika sambungan alat terputus, tombolnya bekerja lagi setelah alat disambungkan.
+Jika sambungan alat terputus, tombolnya berfungsi lagi setelah alat disambungkan.
 
 ## Fungsi yang bisa dipilih
 
 - **Slide berikutnya** dan **Slide sebelumnya** mengikuti rundown.
 - **Kartu berikutnya** dan **Kartu sebelumnya** pindah ke kartu lain di rundown.
-- “Verse berikutnya”, “Chorus berikutnya”, dan bagian lain pindah ke bagian itu di lagu yang sedang tampil.
-- **Slide 1, lalu slide 2, 3, 4 di tombol berikutnya** memberi setiap slide satu tombol. Misalnya, jika Anda memilihnya untuk nada 36, nada 38 menampilkan slide 3.
+- “Verse berikutnya”, “Chorus (Reff) berikutnya”, dan bagian lain pindah ke bagian itu di lagu yang sedang tampil. Setelah chorus terakhir, tombol ini kembali ke chorus pertama.
+- **Satu tombol untuk tiap slide, mulai dari slide 1** memakai tombol ini dan 31 tombol sesudahnya. Misalnya, jika Anda memilihnya untuk nada 36, nada 38 menampilkan slide 3.
 - **Kosongkan slide** dan **Kosongkan semua** mengosongkan layar.
+
+Jika alat itu dimainkan pemusik saat ibadah, nada dan pedal sustain-nya juga mengganti slide. Pakai pedal atau pad tersendiri.
 
 Slide yang Anda siapkan dengan klik kanan hanya berlaku untuk tombol **Lanjut**. Tombol MIDI dan pesan OSC tidak memakainya.
 
@@ -5371,8 +5377,10 @@ Slide yang Anda siapkan dengan klik kanan hanya berlaku untuk tombol **Lanjut**.
 1. Buka **Pengaturan**.
 2. Pilih **MIDI dan OSC**.
 3. Aktifkan **Terima pesan OSC**.
-4. Di program lain itu, ketik alamat jaringan komputer booth.
-5. Di program lain itu, ketik angka dari **Port UDP**.
+4. Di program lain itu, ketik alamat dan port dari halaman ini.
+5. Kirim satu pesan dari program itu.
+
+Halaman ini menampilkan pesan terakhir yang diterima.
 
 Semua perangkat di jaringan ini lalu bisa mengganti slide. OSC hanya untuk jaringan yang Anda percaya.
 

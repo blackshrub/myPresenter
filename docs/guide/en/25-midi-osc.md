@@ -13,7 +13,7 @@ A MIDI pedal, pad or keyboard can change the slides. Other programs and tablets 
 7. For each other key, do steps 5 and 6 again.
 8. Close **Settings**.
 
-While the page **MIDI and OSC** is open, the keys do not change the screens.
+While the page **MIDI and OSC** is open, the keys of the device and OSC messages do not change the screens.
 
 If the device loses its connection, its keys work again when you connect it.
 
@@ -21,9 +21,11 @@ If the device loses its connection, its keys work again when you connect it.
 
 - **Next slide** and **Previous slide** follow the rundown.
 - **Next card** and **Previous card** go to another card in the rundown.
-- “Next Verse”, “Next Chorus” and the other parts go to that part of the song on the screens.
-- **Slide 1, and slides 2, 3, 4 on the keys after it** gives each slide its own key. For example, if you select it for note 36, note 38 shows slide 3.
+- “Next Verse”, “Next Chorus” and the other parts go to that part of the song on the screens. After the last chorus, “Next Chorus” goes to the first one.
+- **One key for each slide, from slide 1** uses this key and the 31 keys after it. For example, if you select it for note 36, note 38 shows slide 3.
 - **Clear slide** and **Clear all** clear the screens.
+
+If a musician plays the device during the service, its notes and its sustain pedal also change the slides. A separate pedal or pad is safer.
 
 A slide that you cue with a right-click is for the **Next** button only. A MIDI key or an OSC message does not use it.
 
@@ -32,8 +34,10 @@ A slide that you cue with a right-click is for the **Next** button only. A MIDI 
 1. Open **Settings**.
 2. Select **MIDI and OSC**.
 3. Enable **Receive OSC messages**.
-4. In the other program, type the network address of the booth computer.
-5. In the other program, type the number from **UDP port**.
+4. In the other program, type the address and the port from this page.
+5. Send a message from the other program.
+
+The page shows the last message that it received.
 
 Every device on this network can then change the slides. OSC is only for a network that you trust.
 

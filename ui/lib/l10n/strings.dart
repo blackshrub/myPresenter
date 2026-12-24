@@ -26846,7 +26846,7 @@ abstract class S {
   /// No description provided for @ctlDeviceTip.
   ///
   /// In en, this message translates to:
-  /// **'MIDI device. Selects the device that changes the slides. None stops it. The screens do not change now.'**
+  /// **'MIDI device. Selects the device that changes the slides. Select “None” to use no device. The screens do not change now.'**
   String get ctlDeviceTip;
 
   /// No description provided for @ctlNoMidi.
@@ -26870,13 +26870,13 @@ abstract class S {
   /// No description provided for @ctlPress.
   ///
   /// In en, this message translates to:
-  /// **'Press a key on the device. It appears below, and you choose what it does.'**
+  /// **'Press a key or the pedal. It appears here.'**
   String get ctlPress;
 
   /// No description provided for @ctlHeld.
   ///
   /// In en, this message translates to:
-  /// **'While this page is open, the keys do not change the screens.'**
+  /// **'While this page is open, the MIDI device and OSC messages do not change the screens. Keyboard shortcuts still do.'**
   String get ctlHeld;
 
   /// No description provided for @ctlNote.
@@ -26924,7 +26924,7 @@ abstract class S {
   /// No description provided for @ctlRemoveTip.
   ///
   /// In en, this message translates to:
-  /// **'Remove this key. The key then does nothing. Press it on the device to add it again.'**
+  /// **'Remove this key. Deletes the action of this key. Press the key on the device to select an action again.'**
   String get ctlRemoveTip;
 
   /// No description provided for @ctlNextCard.
@@ -26942,7 +26942,7 @@ abstract class S {
   /// No description provided for @ctlSlides.
   ///
   /// In en, this message translates to:
-  /// **'Slide 1, and slides 2, 3, 4 on the keys after it'**
+  /// **'One key for each slide, from slide 1'**
   String get ctlSlides;
 
   /// No description provided for @ctlSection.
@@ -26960,7 +26960,7 @@ abstract class S {
   /// No description provided for @ctlOscLead.
   ///
   /// In en, this message translates to:
-  /// **'Other programs and tablets on the network can change the slides with OSC messages, for example QLab or TouchOSC.'**
+  /// **'Other programs and tablets on the network can change the slides with OSC messages, for example QLab or TouchOSC. Every device on this network can then change the screens.'**
   String get ctlOscLead;
 
   /// No description provided for @ctlOscOn.
@@ -26978,7 +26978,7 @@ abstract class S {
   /// No description provided for @ctlOscSend.
   ///
   /// In en, this message translates to:
-  /// **'Send /mypresenter/next to this computer for the next slide. Help lists all messages. Every device on this network can send them.'**
+  /// **'Send /mypresenter/next to this computer to show the next slide.'**
   String get ctlOscSend;
 
   /// No description provided for @ctlOscTaken.
@@ -26986,6 +26986,54 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Another program on this computer uses this port. Choose another port here and in the program that sends.'**
   String get ctlOscTaken;
+
+  /// No description provided for @ctlSustain.
+  ///
+  /// In en, this message translates to:
+  /// **'Sustain pedal (control 64)'**
+  String get ctlSustain;
+
+  /// No description provided for @ctlChorus.
+  ///
+  /// In en, this message translates to:
+  /// **'Chorus'**
+  String get ctlChorus;
+
+  /// No description provided for @ctlSlide.
+  ///
+  /// In en, this message translates to:
+  /// **'Slide {n}'**
+  String ctlSlide(String n);
+
+  /// No description provided for @ctlOscSendTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Send /mypresenter/next to {address}, port {port}, to show the next slide.'**
+  String ctlOscSendTo(String address, String port);
+
+  /// No description provided for @ctlOscNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No message received yet.'**
+  String get ctlOscNone;
+
+  /// No description provided for @ctlOscLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Last message: {text}'**
+  String ctlOscLast(String text);
+
+  /// No description provided for @ctlOscUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Last message: {text}. myPresenter does not know this message.'**
+  String ctlOscUnknown(String text);
+
+  /// No description provided for @ctlOscGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'All OSC messages'**
+  String get ctlOscGuide;
 
   /// No description provided for @setCameras.
   ///

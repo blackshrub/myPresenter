@@ -1556,6 +1556,7 @@ class _ShowScreenState extends State<ShowScreen> {
                                     onSelect: (page) => _settings.value = page,
                                     onClose: _closeOverlay,
                                     onKeys: () => _openHelp(HelpTab.keys),
+                                    onGuide: (topic) => _openHelp(HelpTab.guide, topic),
                                     onScreens: () {
                                       _closeOverlay();
                                       _toEdit(EditPage.screens);

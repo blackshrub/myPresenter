@@ -4452,6 +4452,7 @@ const ControllerSettings$json = {
       '10': 'keys'
     },
     {'1': 'osc_port', '3': 3, '4': 1, '5': 13, '10': 'oscPort'},
+    {'1': 'osc', '3': 4, '4': 1, '5': 8, '10': 'osc'},
   ],
 };
 
@@ -4459,7 +4460,7 @@ const ControllerSettings$json = {
 final $typed_data.Uint8List controllerSettingsDescriptor = $convert.base64Decode(
     'ChJDb250cm9sbGVyU2V0dGluZ3MSHwoLbWlkaV9kZXZpY2UYASABKAlSCm1pZGlEZXZpY2USNQ'
     'oEa2V5cxgCIAMoCzIhLm15cHJlc2VudGVyLmFwaS52MS5Db250cm9sbGVyS2V5UgRrZXlzEhkK'
-    'CG9zY19wb3J0GAMgASgNUgdvc2NQb3J0');
+    'CG9zY19wb3J0GAMgASgNUgdvc2NQb3J0EhAKA29zYxgEIAEoCFIDb3Nj');
 
 @$core.Deprecated('Use controllerKeyDescriptor instead')
 const ControllerKey$json = {
@@ -4496,6 +4497,10 @@ const ControllerList$json = {
     {'1': 'last_input', '3': 3, '4': 1, '5': 9, '10': 'lastInput'},
     {'1': 'count', '3': 4, '4': 1, '5': 13, '10': 'count'},
     {'1': 'osc_error', '3': 5, '4': 1, '5': 9, '10': 'oscError'},
+    {'1': 'last_message', '3': 6, '4': 1, '5': 9, '10': 'lastMessage'},
+    {'1': 'message_known', '3': 7, '4': 1, '5': 8, '10': 'messageKnown'},
+    {'1': 'address', '3': 8, '4': 1, '5': 9, '10': 'address'},
+    {'1': 'last_action', '3': 9, '4': 1, '5': 9, '10': 'lastAction'},
   ],
 };
 
@@ -4503,7 +4508,10 @@ const ControllerList$json = {
 final $typed_data.Uint8List controllerListDescriptor = $convert.base64Decode(
     'Cg5Db250cm9sbGVyTGlzdBIlCg5taWRpX2F2YWlsYWJsZRgBIAEoCFINbWlkaUF2YWlsYWJsZR'
     'IYCgdkZXZpY2VzGAIgAygJUgdkZXZpY2VzEh0KCmxhc3RfaW5wdXQYAyABKAlSCWxhc3RJbnB1'
-    'dBIUCgVjb3VudBgEIAEoDVIFY291bnQSGwoJb3NjX2Vycm9yGAUgASgJUghvc2NFcnJvcg==');
+    'dBIUCgVjb3VudBgEIAEoDVIFY291bnQSGwoJb3NjX2Vycm9yGAUgASgJUghvc2NFcnJvchIhCg'
+    'xsYXN0X21lc3NhZ2UYBiABKAlSC2xhc3RNZXNzYWdlEiMKDW1lc3NhZ2Vfa25vd24YByABKAhS'
+    'DG1lc3NhZ2VLbm93bhIYCgdhZGRyZXNzGAggASgJUgdhZGRyZXNzEh8KC2xhc3RfYWN0aW9uGA'
+    'kgASgJUgpsYXN0QWN0aW9u');
 
 @$core.Deprecated('Use cameraSettingsDescriptor instead')
 const CameraSettings$json = {
