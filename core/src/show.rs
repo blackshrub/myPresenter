@@ -228,6 +228,14 @@ pub fn playing_range(p: &Presentation, arrangement: Option<&str>, groups: &[Stri
 
 pub use engine::kind::{Kind, kind};
 
+/// The letter of a section, as `jumpLetter` in the operator app.
+fn section_letter(name: &str) -> Option<char> {
+    let name: String = name.chars().filter(char::is_ascii_alphabetic).collect::<String>().to_ascii_lowercase();
+    [("prechorus", 'P'), ("chorus", 'C'), ("reff", 'C'), ("verse", 'V'), ("bridge", 'B'), ("ending", 'E'),
+        ("tag", 'T'), ("outro", 'O'), ("refrain", 'R')]
+        .into_iter().find(|(start, _)| name.starts_with(start)).map(|(_, letter)| letter)
+}
+
 /// A change to the breaks on a live song or scripture card must not replace the
 /// projected page. Resolve its new neighbours once, when the save commits.
 #[derive(Clone)]
@@ -1411,6 +1419,32 @@ impl Show {
             i += step;
         }
         None
+    }
+
+    /// The slide a section name or its letter leads to: the next section after the slide on air,
+    /// from the top again after the last one. The operator app has the same rule (`songParts`).
+    pub(crate) fn section(&self, wanted: &str) -> Option<usize> {
+        let wanted = wanted.trim();
+        let (song, order, current) = match &self.saved_pages {
+            Some(saved) => (&saved.presentation,
+                playing_range(&saved.presentation, self.arrangement(), self.group_order(), saved.range.as_ref()), saved.slide),
+            None => (&self.presentation, self.order.clone(), self.index),
+        };
+        let starts: Vec<usize> = (0..order.len()).filter(|&i| i == 0 || order[i].1 == 0).collect();
+        let find = |fits: &dyn Fn(&str) -> bool| {
+            let parts: Vec<(usize, usize)> = starts.iter().enumerate().filter_map(|(n, &start)| {
+                let end = starts.get(n + 1).copied().unwrap_or(order.len());
+                let slide = (start..end).find(|&i| song.groups[order[i].0].slides[order[i].1].enabled)?;
+                fits(&song.groups[order[start].0].name).then_some((start, slide))
+            }).collect();
+            parts.iter().find(|(start, _)| *start > current).or(parts.first()).map(|&(_, slide)| slide)
+        };
+        let letter = match wanted.as_bytes() {
+            [one] => Some(one.to_ascii_uppercase() as char),
+            _ => section_letter(wanted),
+        };
+        find(&|name| name.trim().eq_ignore_ascii_case(wanted))
+            .or_else(|| find(&|name| letter.is_some() && section_letter(name) == letter))
     }
 
     /// Absolute position for a PDF or picture sequence split across several cards.

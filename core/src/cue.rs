@@ -27,6 +27,10 @@ pub enum Command {
         /// The selected playlist's item the slide is clicked in: its arrangement sets the order.
         item: Option<usize>,
     },
+    /// The next section of this name or letter in the card on air; past the last one, the first.
+    GoSection(String),
+    /// The slide with this number in the card on air: 1 is the first.
+    GoNumber(usize),
     /// The next slide; past the last one, the next item of the selected playlist. Under standby
     /// it shows the covered slide again.
     Next,
@@ -2008,6 +2012,14 @@ impl Cue {
                 Ok(vec![Event::PlaylistSelected { id }])
             }
             Command::GoItem { index } => self.go_item(index, false, now),
+            Command::GoSection(section) => match self.show.section(&section) {
+                Some(index) => self.go_live_page(index, now),
+                None => Err(format!("The card on air has no section {section}.")),
+            },
+            Command::GoNumber(number) => match number.checked_sub(1) {
+                Some(index) if self.show.on_air().is_some() || self.show.len() > 0 => self.go_live_page(index, now),
+                _ => Err(format!("The card on air has no slide {number}.")),
+            },
             Command::NextItem => self.step_item(1, false, now),
             Command::PreviousItem => self.step_item(-1, false, now),
             Command::Clear(layer) => {
@@ -2437,6 +2449,36 @@ mod tests {
         assert!(cue.show.standby_on());
         cue.apply(Command::Next, 3.).unwrap();
         assert!(!cue.show.standby_on());
+    }
+
+    #[test]
+    fn a_controller_goes_to_a_section_or_a_slide_number_of_the_card_on_air() {
+        let mut song = presentation("song", 0);
+        let slide = |id: &str| presentation(id, 1).groups[0].slides[0].clone();
+        song.groups = [("Verse 1", 2), ("Chorus", 2), ("Verse 2", 1), ("Reff", 1), ("Bridge", 1)].iter().enumerate()
+            .map(|(g, &(name, count))| engine::model::Group {
+                id: format!("g{g}"), name: name.into(),
+                slides: (0..count).map(|s| engine::model::Slide { id: format!("{g}-{s}"), ..slide("one") }).collect(),
+                ..presentation("one", 1).groups[0].clone()
+            }).collect();
+        song.groups[4].slides[0].enabled = false;
+        let lib = Library { presentations: vec![song], ..Default::default() };
+        let mut cue = Cue::new(&lib, api::Library::from_model(&lib), Some("song")).unwrap();
+        let mut go = |command: Command, at: f64| cue.apply(command, at).map(|_| cue.show.index);
+        let section = |name: &str| Command::GoSection(name.into());
+        go(Command::GoSlide { presentation_id: "song".into(), index: 0, item: None }, 0.).unwrap();
+        assert_eq!(go(section("c"), 1.), Ok(2));
+        assert_eq!(go(section("C"), 2.), Ok(5), "the next chorus");
+        assert_eq!(go(section("C"), 3.), Ok(2), "after the last one, the first again");
+        assert_eq!(go(section("Verse 2"), 4.), Ok(4));
+        assert_eq!(go(section("verse 1"), 5.), Ok(0));
+        assert_eq!(go(section("chorus 3"), 6.), Ok(2), "no section has this name, so its letter counts");
+        assert!(go(section("B"), 7.).is_err(), "every slide of it is off");
+        assert!(go(section(""), 7.).is_err());
+        assert_eq!(go(Command::GoNumber(4), 8.), Ok(3));
+        assert!(go(Command::GoNumber(0), 9.).is_err());
+        assert!(go(Command::GoNumber(8), 9.).is_err());
+        assert_eq!(cue.show.index, 3, "a wrong key changes nothing on air");
     }
 
     #[test]

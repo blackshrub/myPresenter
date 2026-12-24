@@ -34,6 +34,9 @@ pub struct Settings {
     /// Cameras behind the lyrics (core::cameras).
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub cameras: Vec<crate::cameras::Camera>,
+    /// MIDI and OSC (core::controllers).
+    #[serde(skip_serializing_if = "off")]
+    pub controllers: crate::controllers::Controllers,
     /// Kept by Windows (HKCU Run, crate::system), not in the file; the core fills it in.
     #[serde(skip)]
     pub start_at_sign_in: bool,
@@ -245,6 +248,8 @@ pub fn data_dir() -> PathBuf {
         .unwrap_or_else(|| PathBuf::from("."))
 }
 
+fn off(c: &crate::controllers::Controllers) -> bool { *c == Default::default() }
+
 impl Settings {
     /// Reads `path`, or writes the defaults there when it does not exist. A token is generated
     /// (and the file rewritten) when there is none. A damaged file gives way to the settings of the
@@ -412,6 +417,11 @@ impl Settings {
                 list: self.cameras.iter().map(|c| api::pb::Camera {
                     id: c.id.clone(), name: c.name.clone(), source: c.source.clone(),
                 }).collect(),
+            }),
+            controllers: Some(api::pb::ControllerSettings {
+                midi_device: self.controllers.midi.clone(),
+                keys: self.controllers.keys.iter().map(|k| api::pb::ControllerKey { input: k.input.clone(), action: k.action.clone() }).collect(),
+                osc_port: self.controllers.osc_port.into(),
             }),
         }
     }
@@ -595,8 +605,28 @@ impl Settings {
         if cameras.iter().enumerate().any(|(i, c)| cameras[..i].iter().any(|b| b.id == c.id)) {
             return Err("cameras: two cameras have the same id".into());
         }
+        let controllers = match &s.controllers {
+            None => self.controllers.clone(),
+            Some(c) => {
+                let keys: Vec<_> = c.keys.iter().map(|k| crate::controllers::Key { input: k.input.clone(), action: k.action.trim().to_owned() }).collect();
+                if keys.len() > crate::controllers::MOST { return Err(format!("controllers: at most {} keys", crate::controllers::MOST)); }
+                if let Some(key) = keys.iter().find(|k| !crate::controllers::valid(k)) {
+                    return Err(format!("controllers: \"{}\" cannot do \"{}\"", key.input, key.action));
+                }
+                if keys.iter().enumerate().any(|(i, k)| keys[..i].iter().any(|b| b.input == k.input)) {
+                    return Err("controllers: one key has two actions".into());
+                }
+                if c.midi_device.len() > 500 || c.midi_device.chars().any(char::is_control) { return Err("controllers: invalid device".into()); }
+                crate::controllers::Controllers {
+                    midi: c.midi_device.clone(), keys,
+                    osc_port: u16::try_from(c.osc_port).ok().filter(|p| *p == 0 || *p >= 1024)
+                        .ok_or("controllers: choose a port from 1024 to 65535")?,
+                }
+            }
+        };
         Ok(Settings {
             cameras,
+            controllers,
             api: Api {
                 listen: api.listen,
                 token: self.api.token.clone(),

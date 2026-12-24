@@ -59,6 +59,9 @@ tokio = { version = "1", features = ["sync"] }
 windows-sys = { version = "0.101", features = ["Wdk_Graphics_Direct3D", "Win32_Foundation", "Win32_Globalization", "Win32_NetworkManagement_IpHelper", "Win32_NetworkManagement_Ndis", "Win32_Networking_WinSock", "Win32_Security", "Win32_Security_Credentials", "Win32_System_Memory", "Win32_System_LibraryLoader", "Win32_System_ProcessStatus", "Win32_System_Registry", "Win32_System_SystemInformation", "Win32_System_Threading", "Win32_System_Time", "Win32_Graphics_Gdi", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
 aws-lc-sys = { version = "0.48", features = ["prebuilt-nasm"] } # velopack's HTTPS (ureq, rustls) builds AWS-LC: its prebuilt objects, as the build PC has no NASM
 
+[target.'cfg(any(windows, target_os = "macos"))'.dependencies]
+midir = "0.11.2" # MIDI pedals and pads (controllers.rs); on Linux it needs ALSA, and no church runs myPresenter there
+
 [target.'cfg(not(windows))'.dependencies]
 memmap2 = "0.9" # preview frames in a memfd
 libc = "0.2"

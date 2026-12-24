@@ -72,7 +72,8 @@ struct Entry {
 
 pub fn command(cmd: &pb::LiveCommand) -> &'static str {
     match cmd.cmd.as_ref() {
-        Some(Cmd::GoSlide(_)) => "slide",
+        Some(Cmd::GoSlide(_) | Cmd::GoNumber(_)) => "slide",
+        Some(Cmd::GoSection(_)) => "section",
         Some(Cmd::Next(_)) => "next",
         Some(Cmd::Previous(_)) => "previous",
         Some(Cmd::GoItemId(_) | Cmd::GoItem(_)) => "item",

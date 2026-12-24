@@ -37,6 +37,8 @@ pub fn command(c: Cmd) -> Result<Command, String> {
         Cmd::ShowBackground(_) => Command::ShowBackground,
         Cmd::SegmentControl(c) => Command::SegmentControl(c),
         Cmd::DeckStep(step) => Command::DeckStep(step),
+        Cmd::GoSection(section) => Command::GoSection(section),
+        Cmd::GoNumber(number) => Command::GoNumber(number as usize),
         Cmd::Next(_) => Command::Next,
         Cmd::Previous(_) => Command::Previous,
         Cmd::SelectPlaylist(id) => Command::SelectPlaylist { id },
