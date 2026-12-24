@@ -19,7 +19,7 @@
   "driveLink": "https://drive.google.com/file/d/valid-file-12345/view",
   "driveFile": "Khotbah di Drive.pdf",
   "sourcesLabel": "Import from Google Drive or Canva",
-  "protocol": 88,
+  "protocol": 89,
   "canvaEditLink": "https://www.canva.com/design/a/b/edit",
   "journey": [
     "validation",
