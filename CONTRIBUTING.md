@@ -4,7 +4,8 @@ Thank you for helping. Issues, pull requests, code and comments are in English, 
 
 ## Ways to help
 
-- **You run a booth.** Tell us where the app slowed you down or surprised you. Say what you wanted to do, what you saw, and which version you use.
+- **You run a booth.** Tell us where the app slowed you down or surprised you. Say what you wanted to do, what you saw, and which version you use. Ask questions in the [discussions](https://github.com/blackshrub/myPresenter/discussions).
+- **You found a mistake in the guide.** Each page of [the guide](https://mypresenter.gkbj.org/guide/) has a link that opens its text on GitHub, where you can propose the change.
 - **You write code.** Take an issue with the label [`good first issue`](https://github.com/blackshrub/myPresenter/labels/good%20first%20issue) and say in the issue that you are working on it.
 - **You speak another language.** The texts of the operator app are in `ui/lib/l10n/app_en.arb`. Open an issue first: a new language also needs the guide and a person who keeps it up to date.
 - **You have hardware that we lack.** Tests on Intel Macs, AMD graphics cards and busy Wi-Fi networks are welcome.

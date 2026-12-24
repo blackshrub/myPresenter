@@ -5,6 +5,8 @@ import { beforeAfter, charts, number, rangeText } from './charts.mjs'
 import { chapters, featureCount } from './features.mjs'
 
 export const featurePages = { id: '/id/fitur/', en: '/features/' }
+export const guideHome = { id: '/id/panduan/', en: '/guide/' }
+export const comparePages = { id: '/id/perbandingan/', en: '/compare/' }
 export const repository = 'https://github.com/blackshrub/myPresenter'
 const stores = { android: 'https://play.google.com/store/apps/details?id=org.gkbj.myplan', ios: 'https://apps.apple.com/app/id6847911756' }
 const css = readFileSync(new URL('./features.css', import.meta.url), 'utf8')
@@ -167,7 +169,7 @@ export function renderFeatures({ lang, pages, origin, app, plan, brand, download
     <p class="links"><a class="button" href="${repository}">${t('Buka di GitHub', 'Open on GitHub')} ${icon('launch')}</a><a class="button" href="${repository}/labels/good%20first%20issue">Good first issues ${icon('launch')}</a></p>
   </section>
 </main>
-<footer class="wrap"><a href="${pages[lang][0]}">${t('Beranda', 'Home')}</a><a href="${pages[lang][2]}">${t('Coba tanpa akun', 'Try as guest')}</a>${download ? `<a href="${download}">${t('Unduh', 'Download')}</a>` : ''}<a href="${repository}/tree/main/docs/guide/${lang}">${t('Panduan', 'Guide')}</a>
+<footer class="wrap"><a href="${pages[lang][0]}">${t('Beranda', 'Home')}</a><a href="${pages[lang][2]}">${t('Coba tanpa akun', 'Try as guest')}</a>${download ? `<a href="${download}">${t('Unduh', 'Download')}</a>` : ''}<a href="${guideHome[lang]}">${t('Panduan', 'Guide')}</a><a href="${comparePages[lang]}">${t('Perbandingan', 'Compare')}</a>
   <small>© 2026 GKBJ</small><small lang="en"><a href="https://ndi.video/">NDI®</a> is a registered trademark of Vizrt NDI AB.</small></footer>
 </body>
 </html>
