@@ -16,7 +16,7 @@ try {
   const newest = (await ask('wgpu')).crate.max_stable_version;
   const ours = text('core/Cargo.lock').match(/name = "wgpu"\nversion = "([^"]+)"/)[1];
   if (ours !== newest) {
-    console.error(`wgpu ${newest} is out and we use ${ours}. Update it: AGENTS.md, "wgpu is always the newest".`);
+    console.error(`wgpu ${newest} is out and we use ${ours}. Update it before other work: read its changelog, run the renderer tests and compare the frame times.`);
     process.exitCode = 1;
   } else console.log(`wgpu ${ours} is the newest`);
   for (const name of ['gpu-video', 'vmx']) {

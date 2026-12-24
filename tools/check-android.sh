@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Both phone apps on Android, on our own server, when the change needs it (tools/check.sh android).
-# Not part of a push or a release: the owner keeps device tests inside development (AGENTS.md).
+# Not part of a push or a release: the owner keeps device tests inside development.
 #
 #   tools/check-android.sh            myPlan on an emulator, and the Remote APK
 #   tools/check-android.sh myplan     the PIC journey, the PDF share, an OTA, its rollback and its return

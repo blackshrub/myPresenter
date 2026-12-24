@@ -73,7 +73,7 @@ package() { # vm-package.ps1 with these arguments; standard input goes along
 "${ssh[@]}" "mkdir $work\\src"
 # CRLF text files, as a Git for Windows checkout (core.autocrlf) gives the PC, and the commit beside them
 git -C "$repo" -c core.autocrlf=true archive --format=tar "$commit" | "${ssh[@]}" "tar -xf - -C $vm/src"
-# The Bibles that are not in git (docs/agents/release.md, One public repository)
+# The Bibles that are not in git, because they are under copyright
 local_files=${MYPRESENTER_LOCAL:-$(. "$repo/tools/own-server.sh" && echo "$MYPRESENTER_LOCAL")}
 [ -s "$local_files/data/bibles/TB.json" ] || { echo "$local_files has no Bibles" >&2; exit 1; }
 tar -C "$local_files" -cf - data/bibles | "${ssh[@]}" "tar -xf - -C $vm/src"
