@@ -26846,7 +26846,7 @@ abstract class S {
   /// No description provided for @ctlDeviceTip.
   ///
   /// In en, this message translates to:
-  /// **'MIDI device. Selects the device that changes the slides. Select “None” to use no device. The screens do not change now.'**
+  /// **'MIDI device. Selects the device that changes the slides. Select “None” to use no device. This choice does not change the screens.'**
   String get ctlDeviceTip;
 
   /// No description provided for @ctlNoMidi.
@@ -26870,7 +26870,7 @@ abstract class S {
   /// No description provided for @ctlPress.
   ///
   /// In en, this message translates to:
-  /// **'Press a key or the pedal. It appears here.'**
+  /// **'Press a key on the MIDI device. It appears here.'**
   String get ctlPress;
 
   /// No description provided for @ctlHeld.
@@ -26888,7 +26888,7 @@ abstract class S {
   /// No description provided for @ctlProgram.
   ///
   /// In en, this message translates to:
-  /// **'Program {n}'**
+  /// **'Program change {n}'**
   String ctlProgram(String n);
 
   /// No description provided for @ctlControl.
@@ -26912,19 +26912,19 @@ abstract class S {
   /// No description provided for @ctlActionTip.
   ///
   /// In en, this message translates to:
-  /// **'What this key does. Selects the action of this key. It works after you close this page. The screens do not change now.'**
+  /// **'What this key does. Selects the action of this key. It works after you close this page. This choice does not change the screens.'**
   String get ctlActionTip;
 
   /// No description provided for @ctlRemove.
   ///
   /// In en, this message translates to:
-  /// **'Remove this key'**
+  /// **'Remove this action'**
   String get ctlRemove;
 
   /// No description provided for @ctlRemoveTip.
   ///
   /// In en, this message translates to:
-  /// **'Remove this key. Deletes the action of this key. Press the key on the device to select an action again.'**
+  /// **'Remove this action. The key on the device then does nothing. Press it again to select a new action.'**
   String get ctlRemoveTip;
 
   /// No description provided for @ctlNextCard.
@@ -26960,7 +26960,7 @@ abstract class S {
   /// No description provided for @ctlOscLead.
   ///
   /// In en, this message translates to:
-  /// **'Other programs and tablets on the network can change the slides with OSC messages, for example QLab or TouchOSC. Every device on this network can then change the screens.'**
+  /// **'Other programs and tablets on the network can change the slides with OSC messages, for example QLab or TouchOSC. When this is on, every device on this network can change the screens.'**
   String get ctlOscLead;
 
   /// No description provided for @ctlOscOn.
@@ -26974,12 +26974,6 @@ abstract class S {
   /// In en, this message translates to:
   /// **'UDP port'**
   String get ctlOscPort;
-
-  /// No description provided for @ctlOscSend.
-  ///
-  /// In en, this message translates to:
-  /// **'Send /mypresenter/next to this computer to show the next slide.'**
-  String get ctlOscSend;
 
   /// No description provided for @ctlOscTaken.
   ///
@@ -27005,28 +26999,22 @@ abstract class S {
   /// **'Slide {n}'**
   String ctlSlide(String n);
 
-  /// No description provided for @ctlOscSendTo.
-  ///
-  /// In en, this message translates to:
-  /// **'Send /mypresenter/next to {address}, port {port}, to show the next slide.'**
-  String ctlOscSendTo(String address, String port);
-
   /// No description provided for @ctlOscNone.
   ///
   /// In en, this message translates to:
-  /// **'No message received yet.'**
+  /// **'None yet'**
   String get ctlOscNone;
 
   /// No description provided for @ctlOscLast.
   ///
   /// In en, this message translates to:
-  /// **'Last message: {text}'**
-  String ctlOscLast(String text);
+  /// **'Last message'**
+  String get ctlOscLast;
 
   /// No description provided for @ctlOscUnknown.
   ///
   /// In en, this message translates to:
-  /// **'Last message: {text}. myPresenter does not know this message.'**
+  /// **'myPresenter does not know the last message: {text}'**
   String ctlOscUnknown(String text);
 
   /// No description provided for @ctlOscGuide.
@@ -27034,6 +27022,42 @@ abstract class S {
   /// In en, this message translates to:
   /// **'All OSC messages'**
   String get ctlOscGuide;
+
+  /// No description provided for @ctlPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your device'**
+  String get ctlPick;
+
+  /// No description provided for @ctlNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes {a} to {b}'**
+  String ctlNotes(String a, String b);
+
+  /// No description provided for @ctlPrograms.
+  ///
+  /// In en, this message translates to:
+  /// **'Program change {a} to {b}'**
+  String ctlPrograms(String a, String b);
+
+  /// No description provided for @ctlOscAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address of this computer'**
+  String get ctlOscAddress;
+
+  /// No description provided for @ctlOscNoNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'This computer is not on a network.'**
+  String get ctlOscNoNetwork;
+
+  /// No description provided for @setMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More connections'**
+  String get setMore;
 
   /// No description provided for @setCameras.
   ///

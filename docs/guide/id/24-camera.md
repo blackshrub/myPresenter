@@ -10,9 +10,10 @@ Kamera atau sumber NDI bisa menjadi latar lagu. Lirik tetap tampil di atas gamba
 ## Menambah kamera
 
 1. Buka **Pengaturan**.
-2. Pilih **Kamera**.
-3. Di bawah **Tambah kamera**, pilih **Tambah** pada kamera Anda.
-4. Ketik nama yang pendek, misalnya “Mimbar”.
+2. Pilih **Koneksi lain**.
+3. Pilih **Kamera**.
+4. Di bawah **Tambah kamera**, pilih **Tambah** pada kamera Anda.
+5. Ketik nama yang pendek, misalnya “Mimbar”.
 
 Halaman ini menampilkan gambar kamera. Kamera yang baru menyala muncul sendiri di halaman ini. Layar tidak berubah.
 
@@ -22,8 +23,9 @@ Di Mac, sistem meminta izin pada kali pertama. Pilih “Izinkan”.
 
 1. Di **Edit**, pilih kartu lagu di rundown.
 2. Pilih **Latar** di bawah pratinjau.
-3. Pilih **Kamera** di sebelah kiri.
-4. Pilih kamera Anda.
+3. Pilih **Koneksi lain**.
+4. Pilih **Kamera** di sebelah kiri.
+5. Pilih kamera Anda.
 
 Kamera sekarang tampil di belakang lirik kartu ini. **Urungkan** mengembalikan latar sebelumnya.
 
@@ -39,7 +41,8 @@ myPresenter tidak memutar suara kamera.
 ## Menghapus kamera
 
 1. Buka **Pengaturan**.
-2. Pilih **Kamera**.
-3. Pilih gambar tempat sampah di samping kamera.
+2. Pilih **Koneksi lain**.
+3. Pilih **Kamera**.
+4. Pilih gambar tempat sampah di samping kamera.
 
 Lagu dengan kamera ini lalu menampilkan latar otomatisnya. Jika Anda menambahkan kamera yang sama, lagu itu menampilkannya lagi.

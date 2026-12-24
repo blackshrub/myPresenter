@@ -194,7 +194,8 @@ void main() {
     final links = <Link>[];
     client.link.addListener(() => links.add(client.link.value));
     await ctrl(tester, LogicalKeyboardKey.comma);
-    await until(tester, 'Settings', () => find.text('Local API').evaluate().isNotEmpty);
+    await until(tester, 'Settings', () => find.text('More connections').evaluate().isNotEmpty);
+    await tapText(tester, 'More connections');
     await tapText(tester, 'Local API');
     await tapText(tester, 'Allow local network');
     await until(tester, 'the app on the new address', () => client.uri.port != before && client.link.value == Link.ok, ms: 10000);

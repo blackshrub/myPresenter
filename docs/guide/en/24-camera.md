@@ -10,9 +10,10 @@ A camera or an NDI source can be the background of a song. The lyrics stay above
 ## Add a camera
 
 1. Open **Settings**.
-2. Select **Cameras**.
-3. Below **Add a camera**, select **Add** for your camera.
-4. Type a short name, for example, “Pulpit”.
+2. Select **More connections**.
+3. Select **Cameras**.
+4. Below **Add a camera**, select **Add** for your camera.
+5. Type a short name, for example, “Pulpit”.
 
 The page shows the picture of the camera. A camera that starts later appears on this page by itself. The screens do not change.
 
@@ -22,8 +23,9 @@ On a Mac, the system asks for permission the first time. Select “Allow”.
 
 1. In **Edit**, select the song card in the rundown.
 2. Select **Background** below the preview.
-3. Select **Cameras** on the left.
-4. Select your camera.
+3. Select **More connections**.
+4. Select **Cameras** on the left.
+5. Select your camera.
 
 The camera is now behind the lyrics of this card. **Undo** restores the previous background.
 
@@ -39,7 +41,8 @@ myPresenter does not play the sound of a camera.
 ## Remove a camera
 
 1. Open **Settings**.
-2. Select **Cameras**.
-3. Select the trash can next to the camera.
+2. Select **More connections**.
+3. Select **Cameras**.
+4. Select the trash can next to the camera.
 
 Songs with this camera then show their automatic background. If you add the same camera again, these songs show it again.

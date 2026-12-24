@@ -79,6 +79,9 @@ class SettingsSheet extends StatefulWidget {
   State<SettingsSheet> createState() => _SettingsSheetState();
 }
 
+/// Connections that few churches use. They stay behind one row, always in the same place.
+const _rare = {'cameras', 'controllers', 'studio', 'localApi'};
+
 /// Sections that change what the outputs or the sound do: locked during a service.
 const _guarded = {'audio', 'remote', 'localApi', 'studio'};
 
@@ -96,6 +99,21 @@ class _SettingsSheetState extends State<SettingsSheet> {
   bool _applying = false, _testing = false;
   int _audioWrites = 0;
   final _invalidAudio = <String>{};
+
+  var _more = false;
+  final _lastRare = GlobalKey();
+
+  void _toggleMore() {
+    setState(() => _more = !_more);
+    // On a short window the rows open below the edge of the menu.
+    if (!_more) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_lastRare.currentContext case final row?) {
+        Scrollable.ensureVisible(row, alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+          duration: MpTheme.of(context).dur(MpMotion.durMove), curve: MpMotion.easeOut);
+      }
+    });
+  }
 
   void _select(String page) => setState(() {
     if (page != _section) _invalidAudio.clear();
@@ -235,6 +253,11 @@ class _SettingsSheetState extends State<SettingsSheet> {
         setup.show.updateChecking, setup.show.updateReady], (context) {
       final info = setup.info.value;
       final pages = SettingsSheet.pages(setup, s);
+      final folded = [for (final p in pages) if (_rare.contains(p.$2)) p];
+      // One page behind a row saves nothing. A link from elsewhere opens the row for its page.
+      if (folded.length == 1) folded.clear();
+      final more = _more || folded.any((p) => p.$2 == _section);
+      Widget item((String?, String, String) page) => _item(page.$2, page.$3);
       return Sheet(
         label: s.settings,
         page: pages.indexWhere((p) => p.$2 == _section),
@@ -244,28 +267,15 @@ class _SettingsSheetState extends State<SettingsSheet> {
         nav: FocusTraversalGroup(child: SingleChildScrollView(child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            for (final (group, key, name) in pages) ...[
-              if (group != null) NavGroup(group),
-              _NavItem(
-                name: name, current: key == _section,
-                icon: switch (key) {
-                  'shortcuts' => MpIcons.keyboard,
-                  'appearance' => MpIcons.eye,
-                  'audio' => MpIcons.song,
-                  'outputs' => MpIcons.monitor,
-                  'cameras' => MpIcons.camera,
-                  'controllers' => MpIcons.piano,
-                  'studio' => MpIcons.broadcast,
-                  'remote' => MpIcons.remote,
-                  'localApi' => MpIcons.lock,
-                  'backups' => MpIcons.clock,
-                  'auto' => MpIcons.layers,
-                  'updates' => MpIcons.download,
-                  _ => MpIcons.gear,
-                },
-                external: key == 'outputs',
-                onPressed: key == 'outputs' ? () => _leave(widget.onScreens) : () => _select(key),
-              ),
+            for (final page in pages) if (!folded.contains(page)) ...[
+              if (page.$1 case final group?) NavGroup(group),
+              item(page),
+            ],
+            if (folded.isNotEmpty) ...[
+              _NavItem(name: s.setMore, icon: MpIcons.link, current: false, open: more,
+                onPressed: folded.any((p) => p.$2 == _section) ? null : _toggleMore),
+              if (more) for (final page in folded) Padding(key: page == folded.last ? _lastRare : null,
+                padding: const EdgeInsets.only(left: MpSpace.s2), child: item(page)),
             ],
           ],
         ))),
@@ -274,6 +284,27 @@ class _SettingsSheetState extends State<SettingsSheet> {
       );
     });
   }
+
+  Widget _item(String key, String name) => _NavItem(
+    name: name, current: key == _section,
+    icon: switch (key) {
+      'shortcuts' => MpIcons.keyboard,
+      'appearance' => MpIcons.eye,
+      'audio' => MpIcons.song,
+      'outputs' => MpIcons.monitor,
+      'cameras' => MpIcons.camera,
+      'controllers' => MpIcons.piano,
+      'studio' => MpIcons.broadcast,
+      'remote' => MpIcons.remote,
+      'localApi' => MpIcons.lock,
+      'backups' => MpIcons.clock,
+      'auto' => MpIcons.layers,
+      'updates' => MpIcons.download,
+      _ => MpIcons.gear,
+    },
+    external: key == 'outputs',
+    onPressed: key == 'outputs' ? () => _leave(widget.onScreens) : () => _select(key),
+  );
 
   Widget _waiting(BuildContext context) {
     final s = S.of(context);
@@ -418,7 +449,7 @@ class _SettingsSheetState extends State<SettingsSheet> {
       ]),
       'controllers' => SheetPage(title: s.setControllers, children: [
         ...common,
-        ControllersPanel(setup: setup, controllers: st.controllers, onChange: _change, onHelp: () => widget.onGuide('OSC')),
+        ControllersPanel(setup: setup, controllers: st.controllers, onChange: _change, onHelp: () => widget.onGuide('/mypresenter/next')),
       ]),
       _ => _general(context, info, st, common),
     };
@@ -1088,18 +1119,20 @@ void chooseDevice(AudioSettings audio, List<AudioDeviceInfo> devices, String out
 }
 
 class _NavItem extends StatelessWidget {
-  const _NavItem({required this.name, required this.icon, required this.current, required this.external, required this.onPressed});
+  const _NavItem({required this.name, required this.icon, required this.current, this.external = false, this.open, required this.onPressed});
   final String name;
   final MpIcons icon;
   final bool current, external;
-  final VoidCallback onPressed;
+  /// Whether this row shows the rows after it. Null: it is a page.
+  final bool? open;
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
     final t = MpTheme.of(context);
     // Below the sheet's normal height, fit all ten pages, including Updates.
     final short = MediaQuery.sizeOf(context).height < 616;
-    return Pressable(
+    return Semantics(expanded: open, child: Pressable(
       onPressed: onPressed,
       selected: current,
       semanticLabel: name,
@@ -1120,9 +1153,10 @@ class _NavItem extends StatelessWidget {
             const SizedBox(width: MpSpace.s1),
             Expanded(child: Text(name, semanticsLabel: '', style: current ? t.bodyStrong : t.body)),
             if (external) MpIcon(MpIcons.arrowRight, color: t.c.text2),
+            if (open case final open?) MpDisclosureIcon(open: open, vertical: true, color: t.c.text2),
           ]),
         ),
       ),
-    );
+    ));
   }
 }

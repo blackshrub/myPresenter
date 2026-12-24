@@ -6,12 +6,13 @@ Pedal, pad, atau keyboard MIDI bisa mengganti slide. Program lain dan tablet bis
 
 1. Sambungkan alat ke komputer booth.
 2. Buka **Pengaturan**.
-3. Pilih **MIDI dan OSC**.
-4. Pilih alat Anda di **Alat MIDI**.
-5. Tekan satu tombol di alat itu.
-6. Pilih fungsi tombolnya.
-7. Ulangi langkah 5 dan 6 untuk tombol lainnya.
-8. Tutup **Pengaturan**.
+3. Pilih **Koneksi lain**.
+4. Pilih **MIDI dan OSC**.
+5. Pilih alat Anda di **Alat MIDI**.
+6. Tekan satu tombol di alat itu.
+7. Pilih fungsi tombolnya.
+8. Ulangi langkah 6 dan 7 untuk tombol lainnya.
+9. Tutup **Pengaturan**.
 
 Selama halaman **MIDI dan OSC** terbuka, tombol alat itu dan pesan OSC tidak mengubah layar.
 
@@ -32,10 +33,11 @@ Slide yang Anda siapkan dengan klik kanan hanya berlaku untuk tombol **Lanjut**.
 ## Menerima pesan OSC
 
 1. Buka **Pengaturan**.
-2. Pilih **MIDI dan OSC**.
-3. Aktifkan **Terima pesan OSC**.
-4. Di program lain itu, ketik alamat dan port dari halaman ini.
-5. Kirim satu pesan dari program itu.
+2. Pilih **Koneksi lain**.
+3. Pilih **MIDI dan OSC**.
+4. Aktifkan **Terima pesan OSC**.
+5. Di program lain itu, ketik alamat dan port dari halaman ini.
+6. Kirim satu pesan dari program itu.
 
 Halaman ini menampilkan pesan terakhir yang diterima.
 

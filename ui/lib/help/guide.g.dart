@@ -2611,9 +2611,10 @@ A camera or an NDI source can be the background of a song. The lyrics stay above
 ## Add a camera
 
 1. Open **Settings**.
-2. Select **Cameras**.
-3. Below **Add a camera**, select **Add** for your camera.
-4. Type a short name, for example, “Pulpit”.
+2. Select **More connections**.
+3. Select **Cameras**.
+4. Below **Add a camera**, select **Add** for your camera.
+5. Type a short name, for example, “Pulpit”.
 
 The page shows the picture of the camera. A camera that starts later appears on this page by itself. The screens do not change.
 
@@ -2623,8 +2624,9 @@ On a Mac, the system asks for permission the first time. Select “Allow”.
 
 1. In **Edit**, select the song card in the rundown.
 2. Select **Background** below the preview.
-3. Select **Cameras** on the left.
-4. Select your camera.
+3. Select **More connections**.
+4. Select **Cameras** on the left.
+5. Select your camera.
 
 The camera is now behind the lyrics of this card. **Undo** restores the previous background.
 
@@ -2640,8 +2642,9 @@ myPresenter does not play the sound of a camera.
 ## Remove a camera
 
 1. Open **Settings**.
-2. Select **Cameras**.
-3. Select the trash can next to the camera.
+2. Select **More connections**.
+3. Select **Cameras**.
+4. Select the trash can next to the camera.
 
 Songs with this camera then show their automatic background. If you add the same camera again, these songs show it again.
 '''),
@@ -2653,12 +2656,13 @@ A MIDI pedal, pad or keyboard can change the slides. Other programs and tablets 
 
 1. Connect the device to the booth computer.
 2. Open **Settings**.
-3. Select **MIDI and OSC**.
-4. Select your device in **MIDI device**.
-5. Press a key on the device.
-6. Select what the key does.
-7. For each other key, do steps 5 and 6 again.
-8. Close **Settings**.
+3. Select **More connections**.
+4. Select **MIDI and OSC**.
+5. Select your device in **MIDI device**.
+6. Press a key on the device.
+7. Select what the key does.
+8. For each other key, do steps 6 and 7 again.
+9. Close **Settings**.
 
 While the page **MIDI and OSC** is open, the keys of the device and OSC messages do not change the screens.
 
@@ -2679,10 +2683,11 @@ A slide that you cue with a right-click is for the **Next** button only. A MIDI 
 ## Receive OSC messages
 
 1. Open **Settings**.
-2. Select **MIDI and OSC**.
-3. Enable **Receive OSC messages**.
-4. In the other program, type the address and the port from this page.
-5. Send a message from the other program.
+2. Select **More connections**.
+3. Select **MIDI and OSC**.
+4. Enable **Receive OSC messages**.
+5. In the other program, type the address and the port from this page.
+6. Send a message from the other program.
 
 The page shows the last message that it received.
 
@@ -5307,9 +5312,10 @@ Kamera atau sumber NDI bisa menjadi latar lagu. Lirik tetap tampil di atas gamba
 ## Menambah kamera
 
 1. Buka **Pengaturan**.
-2. Pilih **Kamera**.
-3. Di bawah **Tambah kamera**, pilih **Tambah** pada kamera Anda.
-4. Ketik nama yang pendek, misalnya “Mimbar”.
+2. Pilih **Koneksi lain**.
+3. Pilih **Kamera**.
+4. Di bawah **Tambah kamera**, pilih **Tambah** pada kamera Anda.
+5. Ketik nama yang pendek, misalnya “Mimbar”.
 
 Halaman ini menampilkan gambar kamera. Kamera yang baru menyala muncul sendiri di halaman ini. Layar tidak berubah.
 
@@ -5319,8 +5325,9 @@ Di Mac, sistem meminta izin pada kali pertama. Pilih “Izinkan”.
 
 1. Di **Edit**, pilih kartu lagu di rundown.
 2. Pilih **Latar** di bawah pratinjau.
-3. Pilih **Kamera** di sebelah kiri.
-4. Pilih kamera Anda.
+3. Pilih **Koneksi lain**.
+4. Pilih **Kamera** di sebelah kiri.
+5. Pilih kamera Anda.
 
 Kamera sekarang tampil di belakang lirik kartu ini. **Urungkan** mengembalikan latar sebelumnya.
 
@@ -5336,8 +5343,9 @@ myPresenter tidak memutar suara kamera.
 ## Menghapus kamera
 
 1. Buka **Pengaturan**.
-2. Pilih **Kamera**.
-3. Pilih gambar tempat sampah di samping kamera.
+2. Pilih **Koneksi lain**.
+3. Pilih **Kamera**.
+4. Pilih gambar tempat sampah di samping kamera.
 
 Lagu dengan kamera ini lalu menampilkan latar otomatisnya. Jika Anda menambahkan kamera yang sama, lagu itu menampilkannya lagi.
 '''),
@@ -5349,12 +5357,13 @@ Pedal, pad, atau keyboard MIDI bisa mengganti slide. Program lain dan tablet bis
 
 1. Sambungkan alat ke komputer booth.
 2. Buka **Pengaturan**.
-3. Pilih **MIDI dan OSC**.
-4. Pilih alat Anda di **Alat MIDI**.
-5. Tekan satu tombol di alat itu.
-6. Pilih fungsi tombolnya.
-7. Ulangi langkah 5 dan 6 untuk tombol lainnya.
-8. Tutup **Pengaturan**.
+3. Pilih **Koneksi lain**.
+4. Pilih **MIDI dan OSC**.
+5. Pilih alat Anda di **Alat MIDI**.
+6. Tekan satu tombol di alat itu.
+7. Pilih fungsi tombolnya.
+8. Ulangi langkah 6 dan 7 untuk tombol lainnya.
+9. Tutup **Pengaturan**.
 
 Selama halaman **MIDI dan OSC** terbuka, tombol alat itu dan pesan OSC tidak mengubah layar.
 
@@ -5375,10 +5384,11 @@ Slide yang Anda siapkan dengan klik kanan hanya berlaku untuk tombol **Lanjut**.
 ## Menerima pesan OSC
 
 1. Buka **Pengaturan**.
-2. Pilih **MIDI dan OSC**.
-3. Aktifkan **Terima pesan OSC**.
-4. Di program lain itu, ketik alamat dan port dari halaman ini.
-5. Kirim satu pesan dari program itu.
+2. Pilih **Koneksi lain**.
+3. Pilih **MIDI dan OSC**.
+4. Aktifkan **Terima pesan OSC**.
+5. Di program lain itu, ketik alamat dan port dari halaman ini.
+6. Kirim satu pesan dari program itu.
 
 Halaman ini menampilkan pesan terakhir yang diterima.
 

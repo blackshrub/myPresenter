@@ -1078,6 +1078,7 @@ void main() {
     await settle(tester);
     await ctrl(tester, LogicalKeyboardKey.comma);
     await settle(tester);
+    await tapIn(tester, 'More connections');
     await tapIn(tester, 'Studio connections');
     Future<void> enter(String name, String text) async {
       final field = find.byWidgetPredicate((w) => w is CommitField && w.name == name);
