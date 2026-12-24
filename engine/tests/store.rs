@@ -327,7 +327,6 @@ fn round_trip_and_edits_lose_nothing() {
     let mut store = SqliteStore::open(&path).unwrap();
     store.verify().unwrap();
     assert_eq!(json(&store.load().unwrap()), json(&lib));
-    assert!(store.search("Kasih-Mu", 10).unwrap().is_empty(), "a deleted presentation must leave the index");
 }
 
 #[test]
@@ -366,40 +365,6 @@ fn preset_history_is_atomic_bounded_and_paired_across_restarts() {
     assert!(store.preset_history("other").unwrap().is_empty());
     store.import(&lib).unwrap();
     assert!(store.preset_history("p").unwrap().is_empty());
-}
-
-#[test]
-fn search_finds_lyrics_as_typed() {
-    let path = fresh("search");
-    let mut store = SqliteStore::open(&path).unwrap();
-    store.import(&sample()).unwrap();
-    let ids = |q: &str| store.search(q, 10).unwrap().into_iter().map(|h| h.id).collect::<Vec<_>>();
-    assert_eq!(ids("kasih"), ["p1", "p2"], "title match ranks above a lyric-only match");
-    assert_eq!(ids("sungguh aja"), ["p1"], "every word must match, the last as a prefix");
-    assert_eq!(ids("kasih-mu"), ["p1"]);
-    assert_eq!(ids("kau'lah"), ["p1"], "typed apostrophe finds the curly one");
-    assert_eq!(ids("wo ai"), ["p3"], "pinyin without tone marks");
-    assert_eq!(ids("HALELUYA"), ["p3"]);
-    assert_eq!(ids("begitu besar"), ["p2"]);
-    assert_eq!(ids("rancangan damai"), ["p6"], "a picture slide's kept text is searchable");
-    assert_eq!(json(&sample()).matches("source_text").count(), 1, "slides without kept text store no source_text key");
-    assert!(ids("tidak ada").is_empty());
-    for q in ["", "   ", "\"", "-", "AND OR NOT", "NEAR(a b)", "kasih*", "col:x", "\"kasih"] {
-        store.search(q, 10).unwrap_or_else(|e| panic!("query {q:?} must not reach FTS syntax: {e}"));
-    }
-}
-
-#[test]
-fn search_treats_the_house_typography_as_plain() {
-    // owner, 2026-12-11: slides use ’ “ ” …; operators type ' " ...
-    let path = fresh("typography");
-    let mut store = SqliteStore::open(&path).unwrap();
-    let lib = Library { presentations: vec![song("t1", "Salib", "Song", &["Mereka berseru: “Salibkan Dia!”", "Halleluya… s’mua"])], ..Default::default() };
-    store.import(&lib).unwrap();
-    let ids = |q: &str| store.search(q, 10).unwrap().into_iter().map(|h| h.id).collect::<Vec<_>>();
-    for q in ["\"Salibkan Dia!\"", "salibkan", "halleluya...", "s'mua", "s’mua"] {
-        assert_eq!(ids(q), ["t1"], "{q}");
-    }
 }
 
 /// The writer half of `killed_writer_leaves_a_whole_store`, started by it in a child process.

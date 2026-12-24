@@ -124,12 +124,6 @@ pub fn crash_loop(base: &Library, kills: u32, spawn: &dyn Fn(u64) -> std::io::Re
             .into_iter()
             .find(|&s| serde_json::to_vec(&expected(base, s)).ok().as_deref() == Some(&got[..]))
             .ok_or_else(|| format!("round {round}: store matches neither acknowledged step {acked} nor the next"))?;
-        if let Some(i) = last(state, 1) {
-            let hits = store.search(&format!("crashmark{i}"), 5)?;
-            if hits.first().map(|h| &h.id) != Some(&base.presentations[0].id) {
-                return Err(format!("round {round}: search misses the saved title crashmark{i}: {hits:?}").into());
-            }
-        }
         report.committed_unacked += (state > acked) as u32;
         report.steps = state;
         k = state;

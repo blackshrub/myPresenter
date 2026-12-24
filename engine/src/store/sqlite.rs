@@ -1,7 +1,7 @@
 //! SQLite backend: one row per presentation and per top-level playlist holding its JSON document,
 //! name and library as columns for result lists, and an FTS5 index over title and slide text.
 
-use super::{rest, slide_text, Hit, Plan, Result, Store, Tree};
+use super::{rest, Plan, Result, Store, Tree};
 use crate::model::{Library, Look, PlaylistNode, Presentation, StageLayout};
 use rusqlite::{params, Connection, OptionalExtension, Row};
 use serde::de::DeserializeOwned;
@@ -84,6 +84,11 @@ impl SqliteStore {
             tx.execute_batch(m)?;
         }
         tx.pragma_update(None, "user_version", MIGRATIONS.len() as i64)?;
+        // Up to 0.4.26 every save also filled a full-text table that nothing read: the app searches in
+        // memory (api/src/search.rs). The empty table stays, so an older version still opens the file.
+        if tx.query_row("SELECT EXISTS (SELECT 1 FROM presentation_fts_docsize)", [], |r| r.get(0))? {
+            tx.execute_batch("INSERT INTO presentation_fts (presentation_fts) VALUES ('delete-all')")?;
+        }
         tx.commit()?;
         Ok(Self { db })
     }
@@ -167,6 +172,13 @@ impl SqliteStore {
 }
 
 impl SqliteStore {
+    /// Many presentations in one step: all of them, or none.
+    pub fn save_presentations<'a>(&mut self, docs: impl IntoIterator<Item = &'a Presentation>) -> Result<()> {
+        let tx = self.db.transaction()?;
+        for p in docs { put_presentation(&tx, p)?; }
+        Ok(tx.commit()?)
+    }
+
     /// Save only catalog metadata. A fresh store has no library_rest row yet.
     pub fn save_catalog(&mut self, lib: &Library) -> Result<()> {
         self.db.execute(
@@ -295,15 +307,11 @@ fn remember_preset(db: &Connection, look: &Look, stage: Option<&StageLayout>) ->
 }
 
 fn put_presentation(db: &Connection, p: &Presentation) -> Result<()> {
-    let seq: i64 = db
-        .prepare_cached(
-            "INSERT INTO presentation (id, name, library, v, doc) VALUES (?1, ?2, ?3, ?4, ?5)
-             ON CONFLICT (id) DO UPDATE SET name = excluded.name, library = excluded.library, v = excluded.v, doc = excluded.doc
-             RETURNING seq",
-        )?
-        .query_row(params![p.id, p.name, p.library, DOC_VERSION, serde_json::to_string(p)?], |r| r.get(0))?;
-    db.prepare_cached("DELETE FROM presentation_fts WHERE rowid = ?1")?.execute([seq])?;
-    db.prepare_cached("INSERT INTO presentation_fts (rowid, name, text) VALUES (?1, ?2, ?3)")?.execute(params![seq, p.name, slide_text(p)])?;
+    db.prepare_cached(
+        "INSERT INTO presentation (id, name, library, v, doc) VALUES (?1, ?2, ?3, ?4, ?5)
+         ON CONFLICT (id) DO UPDATE SET name = excluded.name, library = excluded.library, v = excluded.v, doc = excluded.doc",
+    )?
+    .execute(params![p.id, p.name, p.library, DOC_VERSION, serde_json::to_string(p)?])?;
     Ok(())
 }
 
@@ -331,11 +339,27 @@ fn put_plan(db: &Connection, doc: Plan) -> Result<()> {
 
 /// The document in column `col`, whose version is in the column before it.
 fn doc<T: DeserializeOwned>(r: &Row, col: usize) -> Result<T> {
-    let v: i64 = r.get(col - 1)?;
+    parse(r.get(col - 1)?, r.get_ref(col)?.as_str()?)
+}
+
+fn parse<T: DeserializeOwned>(v: i64, json: &str) -> Result<T> {
     if v != DOC_VERSION {
         return Err(format!("document format {v}, this build reads {DOC_VERSION}").into());
     }
-    Ok(serde_json::from_str(r.get_ref(col)?.as_str()?)?)
+    Ok(serde_json::from_str(json)?)
+}
+
+/// Reading the documents is most of the time that a start takes: share it between processors.
+fn parse_all(texts: &[(i64, String)]) -> Result<Vec<Presentation>> {
+    let threads = std::thread::available_parallelism().map_or(1, |n| n.get().min(8));
+    // The error keeps its type: a start falls back to a backup only for a document that cannot be read
+    let read = |part: &[(i64, String)]| part.iter().map(|(v, json)| parse(*v, json)).collect::<Result<Vec<Presentation>>>();
+    std::thread::scope(|s| {
+        let parts: Vec<_> = texts.chunks(texts.len().div_ceil(threads).max(128)).map(|part| s.spawn(move || read(part))).collect();
+        let mut all = Vec::with_capacity(texts.len());
+        for part in parts { all.append(&mut part.join().map_err(|_| "a document could not be read")??); }
+        Ok(all)
+    })
 }
 
 impl SqliteStore {
@@ -348,8 +372,7 @@ impl SqliteStore {
     fn replace_library(&mut self, lib: &Library, replace_plans: bool) -> Result<()> {
         let tx = self.db.transaction()?;
         tx.execute_batch(
-            "DELETE FROM presentation; DELETE FROM playlist; DELETE FROM library_rest; DELETE FROM preset_version;
-             INSERT INTO presentation_fts (presentation_fts) VALUES ('delete-all');",
+            "DELETE FROM presentation; DELETE FROM playlist; DELETE FROM library_rest; DELETE FROM preset_version;",
         )?;
         for p in &lib.presentations {
             put_presentation(&tx, p)?;
@@ -386,9 +409,9 @@ impl Store for SqliteStore {
         let mut lib = rest.transpose()?.unwrap_or_default();
         let mut st = self.db.prepare_cached("SELECT v, doc FROM presentation ORDER BY seq")?;
         let mut rows = st.query([])?;
-        while let Some(r) = rows.next()? {
-            lib.presentations.push(doc(r, 1)?);
-        }
+        let mut texts: Vec<(i64, String)> = Vec::new();
+        while let Some(r) = rows.next()? { texts.push((r.get(0)?, r.get(1)?)); }
+        lib.presentations = parse_all(&texts)?;
         let mut st = self.db.prepare_cached("SELECT tree, v, doc FROM playlist ORDER BY seq")?;
         let mut rows = st.query([])?;
         while let Some(r) = rows.next()? {
@@ -415,12 +438,10 @@ impl Store for SqliteStore {
     }
 
     fn delete_presentation(&mut self, id: &str) -> Result<()> {
-        let tx = self.db.transaction()?;
-        let seq: Option<i64> = tx.query_row("DELETE FROM presentation WHERE id = ?1 RETURNING seq", [id], |r| r.get(0)).optional()?;
-        let seq = seq.ok_or_else(|| format!("no presentation {id}"))?;
-        tx.execute("DELETE FROM presentation_fts WHERE rowid = ?1", [seq])?;
-        tx.commit()?;
-        Ok(())
+        match self.db.execute("DELETE FROM presentation WHERE id = ?1", [id])? {
+            0 => Err(format!("no presentation {id}").into()),
+            _ => Ok(()),
+        }
     }
 
     fn save_playlist(&mut self, tree: Tree, node: &PlaylistNode) -> Result<()> {
@@ -443,24 +464,7 @@ impl Store for SqliteStore {
         Ok(())
     }
 
-    fn search(&self, query: &str, limit: usize) -> Result<Vec<Hit>> {
-        // Each word becomes a quoted prefix phrase, so user text never reaches FTS5's query syntax;
-        // inside the quotes FTS5 splits "kasih-Mu" and "Kau'lah" the same way it split the lyrics.
-        let words: Vec<String> =
-            query.split_whitespace().filter(|w| w.chars().any(char::is_alphanumeric)).map(|w| format!("\"{}\"*", w.replace('"', "\"\""))).collect();
-        if words.is_empty() {
-            return Ok(Vec::new());
-        }
-        let mut st = self.db.prepare_cached(
-            "SELECT p.id, p.name, p.library FROM presentation_fts JOIN presentation p ON p.seq = presentation_fts.rowid
-             WHERE presentation_fts MATCH ?1 ORDER BY bm25(presentation_fts, 10.0, 1.0) LIMIT ?2",
-        )?;
-        let hits = st.query_map(params![words.join(" "), limit as i64], |r| Ok(Hit { id: r.get(0)?, name: r.get(1)?, library: r.get(2)? }))?;
-        Ok(hits.collect::<rusqlite::Result<_>>()?)
-    }
-
     fn verify(&mut self) -> Result<()> {
-        // Since SQLite 3.44 this also checks the FTS5 index.
         let first: String = self.db.query_row("PRAGMA integrity_check", [], |r| r.get(0))?;
         if first != "ok" {
             return Err(format!("integrity_check: {first}").into());

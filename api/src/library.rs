@@ -175,6 +175,11 @@ impl Library {
         self.presentations.values()
     }
 
+    /// The same presentations at the same revisions, known without a look at any of them.
+    pub(crate) fn same_presentations(&self, other: &Library) -> bool {
+        self.presentations.ptr_eq(&other.presentations)
+    }
+
     // Recheck at the authoritative revision, including imported playlists and
     // template items that need not appear in the current operator's rundown.
     fn references_presentation(&self, id: &str) -> bool {
@@ -391,6 +396,17 @@ impl Library {
         let corrections = p.corrections.iter().map(convert::correction).collect();
         self.presentations.insert(Arc::from(p.id.as_str()), Entry { revision, doc: Arc::new(doc) });
         Ok((pb::event::Kind::PresentationChanged(pb::PresentationChanged { id: p.id.clone(), revision, ops, summary: Some(summary), corrections }), revision))
+    }
+
+    /// A new presentation, with an id that the library does not have.
+    pub fn add(&mut self, doc: m::Presentation) -> pb::event::Kind {
+        let doc = Arc::new(doc);
+        let revision = 1;
+        self.presentations.insert(Arc::from(doc.id.as_str()), Entry { revision, doc: doc.clone() });
+        let ops = vec![pb::PresentationOp { op: Some(pb::presentation_op::Op::Replace(convert::presentation(&doc))) }];
+        pb::event::Kind::PresentationChanged(pb::PresentationChanged {
+            id: doc.id.clone(), revision, ops, summary: Some(convert::summary(&doc, revision)), ..Default::default()
+        })
     }
 
     /// Renames a look and every slide action that switches to it, in one step: each presentation it
