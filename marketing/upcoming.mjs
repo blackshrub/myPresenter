@@ -11,6 +11,10 @@ const after = {
   'Instant search in a large library': '0.4.26',
   'Last picture stays through a crash': '0.4.26',
   'Lyrics on green for a switcher': '0.4.26',
+  'SDI with key and fill': '0.4.26',
+  'Camera behind the lyrics': '0.4.26',
+  'MIDI and OSC': '0.4.26',
+  'Stream Deck through Companion': '0.4.26',
   '23-bring-songs': '0.4.26',
   '24-camera': '0.4.26',
   '25-midi-osc': '0.4.26'

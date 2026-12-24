@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { featurePages, repository } from './features-page.mjs'
+import { since } from './upcoming.mjs'
 
 const root = resolve(import.meta.dirname, '..')
 // Bing and the engines that share its index accept new addresses from the site that serves this key. It is public by design.
@@ -14,7 +15,7 @@ function changed(files) {
 }
 
 // `pages`: { path, sources, title, summary } of every address in the sitemap. llms.txt lists the English ones that have a title.
-export function announce(out, origin, pages) {
+export function announce(out, origin, pages, version) {
   const days = new Map(), day = sources => { const key = sources.join(); if (!days.has(key)) days.set(key, changed(sources)); return days.get(key) }
   writeFileSync(join(out, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`)
   writeFileSync(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
@@ -32,7 +33,7 @@ ${pages.map(({ path, sources }) => `  <url><loc>${origin}${path}</loc>${day(sour
 - Price: free, without a subscription. Licence: GPL-3.0. Source code: ${repository}
 - Systems: Windows 10 or 11 (x64), macOS 13 or later (Apple silicon and Intel). A second operator can work in Chrome or Edge.
 - Engine: our own, written in Rust, draws every screen on the GPU through Vulkan, DirectX 12 or Metal. Tests: ${origin}/#performa
-- Outputs: displays, NDI with transparency for OBS and vMix, and OMT. It has no SDI output, MIDI or CCLI report, and it does not stream or record.
+- Outputs: displays, NDI with transparency for OBS and vMix, and OMT. ${since('SDI with key and fill', version, 'SDI with key and fill through a Blackmagic card (tested with a simulated driver, not yet with a real card)', 'The next version adds SDI with key and fill, MIDI and OSC')}. It has no CCLI report, and it does not stream or record.
 - Imports: ProPresenter 7 libraries, PowerPoint, PDF and Canva.
 - With it: myPlan to prepare the service on a phone or in a browser, and myPresenter Remote for each speaker, on Android, iPhone and in a browser. Speakers move only their own slides, on their turn, over any network.
 - Languages of the app: English and Indonesian. Made by GKBJ Taman Kencana, a church in Jakarta.

@@ -110,7 +110,7 @@ Give a speaker a code of four characters or a QR. They open it in the app for [A
 
 A guest who brings a laptop can show it on your screens too, from Chrome or Edge, with a code and no cable.
 
-**[See all 301 features with pictures](https://mypresenter.gkbj.org/features/)**, or read [the plain list](docs/FEATURES.md).
+**[See all 305 features with pictures](https://mypresenter.gkbj.org/features/)**, or read [the plain list](docs/FEATURES.md).
 
 ## A high-performance engine of our own
 
@@ -159,7 +159,7 @@ The Windows installer has no paid signing certificate yet, so Windows can show "
 ## What it does not do
 
 - It does not stream or record. OBS or vMix does that, and myPresenter gives them a transparent picture over NDI.
-- It has no SDI output, MIDI, OSC, Stream Deck plugin or CCLI report.
+- It has no CCLI report. SDI with key and fill, MIDI, OSC and a Stream Deck module for Bitfocus Companion come with the next version. SDI is tested with a simulated driver, and not yet with a real card.
 - Morph and 3D effects from PowerPoint are simplified.
 - The myPlan that we run is for our own church, and signs people in with an Indonesian phone number. Its code is open, so another church can connect its own sign-in.
 - The speaker's laptop was tested on simulated networks, and not yet on many real Wi-Fi networks.
@@ -179,7 +179,7 @@ myPresenter is free with every feature, on as many computers as you need. Five y
 | NDI output | Yes, with transparency | Yes, with transparency | No | Yes | Yes, with an alpha channel |
 | Source code | Open, GPL-3.0 | Open, GPL-3.0 | Open, GPL-3.0 or later | Closed | Closed |
 | Runs on | Windows, macOS | Windows, macOS, Linux | Windows, macOS, Linux, FreeBSD | Windows, macOS | Windows, macOS |
-| SDI and MIDI | Not yet | Both | Not listed | Both | MIDI, and ATEM with key and fill |
+| SDI and MIDI | Both in the next version | Both | Not listed | Both | MIDI, and ATEM with key and fill |
 
 Checked on 24 December 2026. "Not listed" means that we did not find it in the feature list of that app. [What we do better, with the sources](https://mypresenter.gkbj.org/compare/).
 
@@ -189,7 +189,7 @@ Checked on 24 December 2026. "Not listed" means that we did not find it in the f
 
 **Can speakers move the slides from their own phone?** Yes, with [myPresenter Remote](#mypresenter-remote-the-speaker-holds-the-slides), on Android, iPhone or in the browser. Each speaker moves only their own slides, on their turn.
 
-**How do I put lyrics over the camera in OBS or vMix?** Add an NDI output with a transparent background in myPresenter, and add that NDI source in OBS or vMix. The next version also sends the lyrics on green or black over HDMI, for a switcher such as an ATEM Mini. [The steps](https://mypresenter.gkbj.org/guide/lyrics-in-obs-and-vmix/).
+**How do I put lyrics over the camera in OBS or vMix?** Add an NDI output with a transparent background in myPresenter, and add that NDI source in OBS or vMix. The next version also sends the lyrics to a video switcher: on green or black over HDMI, or as key and fill over SDI. [The steps](https://mypresenter.gkbj.org/guide/lyrics-in-obs-and-vmix/).
 
 **Does it need the internet during a service?** No. The engine, the songs, the Bibles and the backgrounds are on the booth computer.
 

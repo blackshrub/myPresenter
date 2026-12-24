@@ -1,6 +1,6 @@
 # Everything myPresenter does
 
-301 features in 14 chapters, in the order of the work: prepare, run, stay safe, then the content, the people and the engine. This page is written by `node marketing/readme.mjs` from `marketing/features.mjs`.
+305 features in 14 chapters, in the order of the work: prepare, run, stay safe, then the content, the people and the engine. This page is written by `node marketing/readme.mjs` from `marketing/features.mjs`.
 
 [Prepare the service](#prepare-the-service) · [Run it live](#run-it-live) · [Safety and recovery](#safety-and-recovery) · [Three screens](#three-screens) · [Songs and lyrics](#songs-and-lyrics) · [Moving backgrounds](#moving-backgrounds) · [Bible and liturgy](#bible-and-liturgy) · [Design and type](#design-and-type) · [Slides and video](#slides-and-video) · [Music and sound](#music-and-sound) · [Remote and guest speakers](#remote-and-guest-speakers) · [Planning and remote](#planning-and-remote) · [Install, update, back up](#install-update-back-up) · [Engine](#engine)
 
@@ -47,6 +47,8 @@
 - **End a segment early.** Go to the next destination now, or cue it for Space.
 - **When the sermon runs long.** Add 15 minutes to the estimate without touching the timer or the playback.
 - **Slide clicker.** Use a Page Up and Page Down clicker for the current presentation only, after a test of both keys.
+- **MIDI and OSC.** Change slides with a MIDI pedal, pad or keyboard, or with OSC messages from QLab, TouchOSC and other programs. One key can go to the chorus, go to the next card or clear the screens. *(In the next version.)*
+- **Stream Deck through Companion.** A module for Bitfocus Companion puts the live controls on a Stream Deck, and its keys show what is on air. *(In the next version.)*
 - **Phone as slide remote.** Pair one phone with the live presentation by link or QR code.
 - **Advance while typing.** F8 sends the next slide from Edit while your draft stays open.
 - **Quick edits in Live.** Right-click a slide to fix lyrics, insert a slide or change the look of the card. The live controls stay in view.
@@ -119,6 +121,7 @@
 - **Identify displays.** Show a number on each display before you assign roles.
 - **NDI with transparency.** Send Broadcast as an NDI source with an alpha channel, ready to lay over the cameras.
 - **Lyrics on green for a switcher.** Connect HDMI to a switcher such as an ATEM Mini. The lyrics show on green or black without a background, and the switcher puts the camera in place of the colour. *(In the next version.)*
+- **SDI with key and fill.** Send the lyrics through a DeckLink or UltraStudio card, with their key on a second connector for a switcher such as an ATEM. Tested with a simulated driver, not yet with a real card. *(In the next version.)*
 - **OMT output.** Choose OMT in place of NDI for a screen without transparency, up to 3840 × 2160.
 - **Frame rates.** Run every output at 29.97, 30, 59.94 or 60 fps from one clock.
 - **Its own size, name and role.** Add outputs, name them, and set the size and role of each one.
@@ -191,6 +194,7 @@
 ## Moving backgrounds
 
 - **204 ready backgrounds.** Moving backgrounds that the app draws itself, with no video files. 122 of them are made for the church year.
+- **A camera behind the lyrics.** Use a camera, an HDMI capture device or an NDI source as the background of a song. If its picture stops, the automatic background of the song takes its place. *(In the next version.)*
 - **17 styles for one symbol.** Stained glass, line engraving, layered paper, a sea of candles, clouds and more. Change the style, symbol, colours and light.
 - **In church calendar order.** The season of today comes first, from Advent and Christmas to Good Friday, Easter and Pentecost.
 - **Preview with your words.** Point at a background to see it move behind the words of that song.

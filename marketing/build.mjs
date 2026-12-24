@@ -592,4 +592,4 @@ announce(out, origin, [
   ...Object.values(pages).flatMap(paths => paths.map((path, i) => ({ path, sources: kinds[i][0], title: kinds[i][1], summary: kinds[i][2] }))),
   ...Object.values(featurePages).map(path => ({ path, sources: ['marketing/features.mjs', 'marketing/features-page.mjs'], title: 'All features', summary: `${featureCount} features in the order of a service` })),
   ...reading.map(({ source, ...page }) => ({ ...page, sources: [source] }))
-])
+], downloads?.version)
