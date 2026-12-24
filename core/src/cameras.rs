@@ -197,13 +197,14 @@ fn start(input: &Arc<Input>, state: &mut State, last: u64) -> u64 {
     (state.capture, state.counted) = (Some(id), (0, Some(Instant::now())));
     let (source, input) = (state.source.clone(), input.clone());
     let _ = std::thread::Builder::new().name("camera".into()).spawn(move || {
+        let mut said = String::new(); // once for each reason: a camera may stay off for a whole service
         while input.wanted(id) {
             let result = match source.split_once(':') {
                 Some(("ndi", name)) => ndi(name, &input, id),
                 Some(("device", name)) => device(name, &input, id),
                 _ => Err("unknown source".into()),
             };
-            if let Err(e) = result { eprintln!("camera {source}: {e}"); }
+            if let Err(e) = result && e != said { eprintln!("camera {source}: {e}"); said = e; }
             let ended = Instant::now();
             while ended.elapsed() < RETRY && input.wanted(id) { std::thread::sleep(Duration::from_millis(100)); }
         }
@@ -305,6 +306,7 @@ fn open(system_name: &str, url: &str) -> Result<ff::format::context::Input, Stri
             if code >= 0 { return Ok(ff::format::context::Input::wrap(context)); }
             said = ff::Error::from(code).to_string();
         }
+        if system_name == "lavfi" { break; }
     }
     Err(said)
 }
@@ -496,6 +498,10 @@ fn covering((w, h): (u32, u32)) -> (u32, u32) {
     (cw.next_multiple_of(2) as u32, ch.next_multiple_of(2) as u32)
 }
 
+/// Tests that set the cameras take turns: the list belongs to the whole process.
+#[cfg(test)]
+pub(crate) static TURN: Mutex<()> = Mutex::new(());
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -535,6 +541,7 @@ mod tests {
     /// The whole path from FFmpeg's device layer to two views, with the test picture in place of a camera.
     #[test]
     fn one_capture_feeds_every_view_and_follows_the_settings() {
+        let _turn = TURN.lock().unwrap_or_else(|e| e.into_inner());
         let test = |size: &str| format!("device:lavfi:testsrc2=size={size}:rate=30,realtime");
         set(&[camera("front", &test("1280x720")), camera("off", "device:lavfi:nothing-like-this")]);
         assert!(view("camera:gone").is_err());

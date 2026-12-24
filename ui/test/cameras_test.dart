@@ -28,6 +28,7 @@ class CameraCore extends SetupCore {
   final bool ndi;
   final found = [FoundCamera(source: _ndi, name: 'BOOTH-PC (Camera 1)', ndi: true), FoundCamera(source: _usb, name: 'USB Video')];
   final silent = <String>{};
+  bool onAir = false;
 
   @override
   Future<Response> request(Request r, {Duration timeout = const Duration(seconds: 5)}) async {
@@ -41,7 +42,7 @@ class CameraCore extends SetupCore {
       requests.add(r);
       final camera = list.where((c) => 'camera:${c.id}' == r.renderBackground.path).firstOrNull;
       if (camera == null) throw CoreError(ErrorCode.ERROR_CODE_NOT_FOUND, 'no camera');
-      return Response(backgroundPicture: silent.contains(camera.source) ? BackgroundPicture(pending: true) : BackgroundPicture(jpeg: _png));
+      return Response(backgroundPicture: silent.contains(camera.source) ? BackgroundPicture(pending: true, onAir: onAir) : BackgroundPicture(jpeg: _png, onAir: onAir));
     }
     if (r.hasGetLooks()) {
       return Response(looks: looks.deepCopy()..backgrounds.addAll([for (final c in list) BackgroundChoice(path: 'camera:${c.id}', name: c.name)]));
@@ -102,7 +103,8 @@ Future<List<Request>> cameraBehindLyrics(WidgetTester tester) async {
   expect(find.descendant(of: find.byType(CamerasPanel), matching: find.byType(CameraPicture)), findsOneWidget);
 
   // On the screens now: a question first, and Cancel keeps it.
-  show.onTelemetry(telemetry(background: 'camera:$id'));
+  core.onAir = true;
+  await tester.pump(const Duration(seconds: 1));
   await settle(tester);
   await _press(tester, _button('Remove camera · Pulpit'));
   expect(find.text('Remove Pulpit from the screens?'), findsOneWidget);

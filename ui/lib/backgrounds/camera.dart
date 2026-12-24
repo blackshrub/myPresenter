@@ -18,7 +18,7 @@ class _Feed extends ChangeNotifier {
   final Core core;
   final String path;
   Uint8List? jpeg;
-  bool silent = false;
+  bool silent = false, onAir = false;
   int _users = 0, _empty = 0;
   Timer? _next;
 
@@ -39,6 +39,7 @@ class _Feed extends ChangeNotifier {
       final picture = (await core.request(Request(renderBackground: RenderBackground(session: 'camera', path: path, width: 480)),
         timeout: const Duration(seconds: 8))).backgroundPicture;
       if (_users == 0) return;
+      onAir = picture.onAir;
       if (picture.jpeg.isNotEmpty) {
         jpeg = Uint8List.fromList(picture.jpeg);
         silent = false;
@@ -61,6 +62,9 @@ class CameraPicture extends StatefulWidget {
   final String path;
   /// False on a small tile, where the icon says enough.
   final bool words;
+
+  /// A screen shows this camera now, as far as an open picture of it knows.
+  static bool onAir(Core core, String path) => _Feed._open[(core, path)]?.onAir ?? false;
 
   @override
   State<CameraPicture> createState() => _CameraPictureState();

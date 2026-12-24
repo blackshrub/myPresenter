@@ -323,9 +323,9 @@ impl Show {
                         continuity: continuity as u8,
                     }
                 });
-            // A background the church deleted since leaves the song its automatic one.
+            // A background the church deleted since, or a camera it removed, leaves the song its automatic one.
             let fixed = choices.iter().find(|d| !d.scene.is_empty()).map(|d| d.scene.as_str())
-                .filter(|scene| *scene == "off" || self.recipe(scene).is_some());
+                .filter(|scene| *scene == "off" || self.recipe(scene).is_some() || crate::cameras::name(scene).is_some());
             let clear = slide.actions.iter().any(|a|
                 matches!(a, Action::Clear { target } if target == "background" || target == "all")
                 || matches!(a, Action::ClearGroup { name } if name.eq_ignore_ascii_case("clear all")));
@@ -552,6 +552,23 @@ mod tests {
                     .all(|screen| s.screen_background(screen).0.is_none())
             );
         }
+    }
+
+    #[test]
+    fn a_song_shows_the_camera_it_names_and_its_own_background_when_the_camera_is_gone() {
+        let _turn = crate::cameras::TURN.lock().unwrap_or_else(|e| e.into_inner());
+        let shown = || {
+            let mut show = show();
+            let mut card = model::CardDisplay::default();
+            card.look.directions.push(model::SongDirection { scene: "camera:front".into(), ..Default::default() });
+            show.set_item_preset(None, Some(&card));
+            show.go(0, 1.);
+            show.song_outputs["led"].scene.clone()
+        };
+        crate::cameras::set(&[crate::cameras::Camera { id: "front".into(), name: "Pulpit".into(), source: "device:front".into() }]);
+        assert_eq!(shown().as_deref(), Some("camera:front"));
+        crate::cameras::set(&[]);
+        assert!(shown().unwrap().starts_with(background::PATH));
     }
 
     #[test]
