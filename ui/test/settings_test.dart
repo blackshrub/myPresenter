@@ -1739,6 +1739,7 @@ void main() {
     await settle(tester);
     expect(find.text('Version 0.1.0-beta.1'), findsOneWidget);
     expect(find.text('myPresenter is up to date'), findsOneWidget);
+    expect(find.bySemanticsLabel('Open the source code on GitHub in the browser'), findsOneWidget);
     if (linux) await expectLater(find.byType(Overlay).first, matchesGoldenFile('goldens/settings_updates.png'));
     await tapIn(tester, 'Check for updates');
     await settle(tester);
