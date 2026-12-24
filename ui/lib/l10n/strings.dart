@@ -26822,7 +26822,7 @@ abstract class S {
   /// No description provided for @camLead.
   ///
   /// In en, this message translates to:
-  /// **'Add a camera here. You then find it in the background library, in the group Cameras, and it plays behind the lyrics.'**
+  /// **'Add a camera here. Then select a song card in Edit, select Background, and choose the camera in the group Cameras.'**
   String get camLead;
 
   /// No description provided for @camAddTitle.
@@ -26882,7 +26882,7 @@ abstract class S {
   /// No description provided for @camNoNdi.
   ///
   /// In en, this message translates to:
-  /// **'To use cameras on the network, install NDI Tools on this computer, and start myPresenter again.'**
+  /// **'To use cameras on the network, install NDI Tools on this computer. Then close myPresenter and open it again.'**
   String get camNoNdi;
 
   /// No description provided for @camNameLabel.
@@ -26936,7 +26936,7 @@ abstract class S {
   /// No description provided for @camRemoveLiveBody.
   ///
   /// In en, this message translates to:
-  /// **'This camera is behind the lyrics now. The lyrics stay, and the automatic background of the song takes its place. Other songs that use this camera also show their automatic background.'**
+  /// **'This camera is behind the lyrics now. The lyrics stay. Songs with this camera show their automatic background. If you add the same camera again, these songs show it again.'**
   String get camRemoveLiveBody;
 
   /// No description provided for @camWaiting.
@@ -26980,6 +26980,12 @@ abstract class S {
   /// In en, this message translates to:
   /// **'This camera is no longer in Settings. The song uses the automatic background.'**
   String get camGoneNotice;
+
+  /// No description provided for @camMissingTip.
+  ///
+  /// In en, this message translates to:
+  /// **'No picture. The song shows its automatic background. Opens the page Cameras of Settings. The screens do not change.'**
+  String get camMissingTip;
 
   /// No description provided for @camManage.
   ///

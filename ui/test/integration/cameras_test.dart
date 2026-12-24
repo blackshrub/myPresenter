@@ -133,6 +133,10 @@ void main() {
     await until('the automatic background on the slides', () => find.byType(CameraPicture).evaluate().isNotEmpty &&
         find.descendant(of: find.byType(CameraPicture), matching: find.byType(Image)).evaluate().isNotEmpty);
     expect(find.descendant(of: find.byType(CameraPicture), matching: find.byType(MpIcon)), findsNothing);
+    // The song title names the camera, and leads to its page.
+    await until('the camera beside the song title', () => find.text('No picture from Choir').evaluate().isNotEmpty);
     await shot('silent');
+    await tester.tap(find.text('No picture from Choir'));
+    await until('the page of the cameras', () => find.textContaining('Check the cable').evaluate().isNotEmpty);
   }, skip: noCore != null, timeout: const Timeout(Duration(minutes: 2)));
 }

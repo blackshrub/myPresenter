@@ -104,7 +104,8 @@ class _CamerasPanelState extends State<CamerasPanel> {
   @override
   Widget build(BuildContext context) {
     final s = S.of(context), t = MpTheme.of(context), now = _now;
-    final found = [for (final f in now?.found ?? const <FoundCamera>[]) if (!widget.cameras.any((c) => c.source == f.source)) f];
+    final found = [for (final f in now?.found ?? const <FoundCamera>[]) if (!widget.cameras.any((c) => c.source == f.source)) f]
+      ..sort((a, b) => a.ndi == b.ndi ? cameraName(a).toLowerCase().compareTo(cameraName(b).toLowerCase()) : a.ndi ? 1 : -1);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Para(s.camLead),
       for (final camera in widget.cameras) Padding(key: ValueKey(camera.id), padding: const EdgeInsets.only(top: MpSpace.s3), child: _row(s, t, camera)),
@@ -113,7 +114,7 @@ class _CamerasPanelState extends State<CamerasPanel> {
       const SizedBox(height: MpSpace.s1),
       for (final f in found) Padding(padding: const EdgeInsets.symmetric(vertical: MpSpace.s0), child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: _width), child: Row(children: [
-          MpIcon(f.ndi ? MpIcons.broadcast : MpIcons.camera, color: t.c.text2),
+          MpIcon(MpIcons.camera, color: t.c.text2),
           const SizedBox(width: MpSpace.s2),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(f.name, style: t.body, maxLines: 1, overflow: TextOverflow.ellipsis),
@@ -145,7 +146,7 @@ class _CamerasPanelState extends State<CamerasPanel> {
           onPressed: () => unawaited(_remove(camera))),
       ]),
       const SizedBox(height: MpSpace.s1),
-      Row(children: [word(s.camSource), Expanded(child: ChoiceMenu<String>(label: s.camSource, tooltip: s.camSourceTip, icon: ndi ? MpIcons.broadcast : MpIcons.camera, kind: ButtonKind.quiet,
+      Row(children: [word(s.camSource), Expanded(child: ChoiceMenu<String>(label: s.camSource, tooltip: s.camSourceTip, icon: MpIcons.camera, kind: ButtonKind.quiet,
         selected: camera.source, values: [
           (camera.source, _now?.found.where((f) => f.source == camera.source).firstOrNull?.name ?? source), ...others],
         onSelect: (v) => unawaited(_change((list) { for (final c in list) { if (c.id == camera.id) c.source = v; } }))))]),

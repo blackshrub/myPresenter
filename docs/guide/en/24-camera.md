@@ -30,7 +30,7 @@ The camera is now behind the lyrics of this card. **Undo** restores the previous
 ## If there is no picture
 
 - If the camera stops, the screens keep its last picture. The picture continues when the camera returns.
-- If the camera sent no picture yet, the song shows its automatic background after 4 seconds.
+- If the camera sent no picture yet, the song shows its automatic background after 4 seconds. A message above the slides shows the name of the camera.
 - The lyrics continue in both cases. [Readiness](10-check.md) shows the name of the camera.
 - If another program uses the camera, close that program.
 

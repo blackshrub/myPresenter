@@ -3,6 +3,8 @@ import 'package:flutter/widgets.dart';
 import '../api/client.dart' show Link;
 import '../api/pb/api.pb.dart' show Group, LaptopState, MediaEnd, MediaPoster, PlaylistItem, PresentationItem, SegmentControl_Action, Slide;
 import '../api/pb/api.pb.dart' as pb show Element, Image;
+import '../backgrounds/camera.dart' show CameraPicture;
+import '../backgrounds/catalog.dart' show churchBackground;
 import '../design/icons.dart';
 import '../state/slides.dart';
 import '../design/theme.dart';
@@ -388,6 +390,7 @@ class _SlidesPaneState extends State<SlidesPane> {
                 ].join(' · '),
                 optionalMeta: !inline && (resume != null || canArrange || lyric && liveOrder == null),
                 trailing: [
+                  _MissingCamera(core: c.core, setup: widget.setup),
                   ?back,
                   if (inline) ...[
                     ConstrainedBox(constraints: BoxConstraints(maxWidth: 354 * t.textScale), child: browseBack),
@@ -872,6 +875,23 @@ class _SlidesPaneState extends State<SlidesPane> {
       onPressed: c.liveControlsAvailable ? () => c.clickTarget(next) : null,
     );
   }
+}
+
+/// Beside the song title: the slides show the automatic background because this camera sends nothing.
+class _MissingCamera extends StatelessWidget {
+  const _MissingCamera({required this.core, required this.setup});
+  final Core core;
+  final SetupController? setup;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(valueListenable: CameraPicture.missing, builder: (context, missing, _) {
+    final path = missing.where((camera) => camera.$1 == core).firstOrNull?.$2, open = setup?.openSettings;
+    if (path == null || open == null) return const SizedBox.shrink();
+    final s = S.of(context);
+    return MpButton(label: s.healthCamera(churchBackground(path, setup?.looks.value?.backgrounds ?? const [])?.name ?? s.setCameras),
+      icon: MpIcons.warn, iconColor: MpTheme.of(context).c.warn, kind: ButtonKind.ghost, large: true,
+      tooltip: s.camMissingTip, onPressed: () => open('cameras'));
+  });
 }
 
 class _SongParts extends StatelessWidget {

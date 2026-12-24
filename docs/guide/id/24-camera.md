@@ -30,7 +30,7 @@ Kamera sekarang tampil di belakang lirik kartu ini. **Urungkan** mengembalikan l
 ## Jika tidak ada gambar
 
 - Jika kamera berhenti, layar menahan gambar terakhirnya. Gambar berlanjut saat kamera kembali.
-- Jika kamera belum pernah mengirim gambar, lagu menampilkan latar otomatisnya setelah 4 detik.
+- Jika kamera belum pernah mengirim gambar, lagu menampilkan latar otomatisnya setelah 4 detik. Pesan di atas slide menampilkan nama kameranya.
 - Lirik tetap berjalan dalam kedua keadaan itu. [Kesiapan](10-check.md) menampilkan nama kameranya.
 - Jika program lain memakai kamera itu, tutup program tersebut.
 
