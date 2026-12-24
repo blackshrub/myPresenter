@@ -92,7 +92,7 @@ class StableDownload(unittest.TestCase):
                 self.assertEqual(release.read(args[2] / 'release.json')['version'], '1.0.0')
             release.activate(out, self.site, self.service)
             download = args[2]
-            for prefix in ['/', '/en/']:
+            for prefix in ['/', '/id/']:
                 folder = self.site / 'public' / prefix.strip('/')
                 home = (folder / 'index.html').read_text()
                 self.assertIn(f'class="button primary get-app" href="{prefix}download/"', home.partition('</header>')[0])
@@ -103,16 +103,18 @@ class StableDownload(unittest.TestCase):
                     self.assertTrue((self.site / 'public' / icon).is_file())
                 install = (folder / 'download/index.html').read_text()
                 self.assertIn(f'class="brand" href="{prefix}"', install)
-                self.assertIn(f'href="{prefix}#booth"', install)
+                features = {'/': '/features/', '/id/': '/id/fitur/'}[prefix]
+                self.assertIn(f'href="{features}"', install)
+                self.assertIn(f'href="{prefix}download/"', (self.site / 'public' / features.strip('/') / 'index.html').read_text())
             self.assertIn('  gateway/access.py', (self.service / 'SHA256SUMS').read_text())
             self.assertNotIn('b' * 64, (self.service / 'SHA256SUMS').read_text())
             self.assertIn('presenter/main.dart.wasm.br', (self.service / 'SHA256SUMS').read_text())
             self.assertLess((self.service / 'presenter/main.dart.wasm.br').stat().st_size, 200)
             self.assertIn(f'myPresenter-{version}-macOS-Universal.pkg', (download / 'index.html').read_text())
             self.assertIs(release.read(download / 'release.json')['windows']['authenticode'], False)
-            self.assertIn('penerbit', (download / 'index.html').read_text())
-            self.assertIn('Uji lapangan Mac', (download / 'index.html').read_text())
-            self.assertIn('Mac field tests', (self.site / 'public/en/download/index.html').read_text())
+            self.assertIn('penerbit', (self.site / 'public/id/download/index.html').read_text())
+            self.assertIn('Uji lapangan Mac', (self.site / 'public/id/download/index.html').read_text())
+            self.assertIn('Mac field tests', (download / 'index.html').read_text())
             self.assertIn('Unknown publisher', (self.site / 'public/en/download/index.html').read_text())
             self.assertIn(f'myPresenter-{version}-Windows-x64.exe',
                           (self.site / 'public/en/download/index.html').read_text())
@@ -126,6 +128,25 @@ class StableDownload(unittest.TestCase):
             release.prepare(*self.build('1.0.2'))
         with self.assertRaisesRegex(ValueError, 'must increase'):
             release.prepare(*self.build('0.9.0'))
+
+    def test_new_pages_keep_every_download(self):
+        args = self.build('1.0.0')
+        release.prepare(*args)
+        release.activate(args[3], self.site, self.service)
+        live, files = self.site / 'public', lambda: release.web_hashes(self.site / 'public/download')
+        (live / 'index.html').write_text('old page')
+        before, output = files(), self.root / 'pages'
+        output.mkdir()
+        release.prepare_site(live, output, self.repo)
+        self.assertEqual((live / 'index.html').read_text(), 'old page')
+        release.exchange(output / 'public', live)
+        self.assertEqual(files(), before)
+        self.assertIn('myPresenter 1.0.0</p>', (live / 'index.html').read_text())
+        (live / 'extra').mkdir()
+        (live / 'extra/index.html').write_text('a page that the source does not have')
+        (self.root / 'again').mkdir()
+        with self.assertRaisesRegex(ValueError, 'Pages would disappear'):
+            release.prepare_site(live, self.root / 'again', self.repo)
 
     def test_upgrade_pins_the_live_version_and_both_recovery_files(self):
         args = self.build('1.0.0')

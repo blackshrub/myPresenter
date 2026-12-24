@@ -23,7 +23,7 @@ const extra = [...known.keys()].filter(name => !wanted.includes(name))
 // Visible text of a page section, as a reader gets it.
 const read = html => html.replace(/<(script|style)[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, ' ')
   .replaceAll('&amp;', '&').replaceAll('&#39;', "'").replaceAll('&quot;', '"').replace(/\s+/g, ' ')
-for (const [lang, path, name] of [['id', 'fitur', 2], ['en', 'en/features', 4]]) {
+for (const [lang, path, name] of [['id', 'id/fitur', 2], ['en', 'features', 4]]) {
   const html = readFileSync(join(site, path, 'index.html'), 'utf8')
   const parts = Object.fromEntries(chapters.map((c, i) => {
     const from = html.indexOf(`id="${c.id}"`), next = chapters[i + 1]

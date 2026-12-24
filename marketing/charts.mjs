@@ -6,7 +6,7 @@ export const themes = {
   dark: { ink: '#f2f4fb', dim: '#a5aabb', line: '#2e323d', soft: '#1b1e26', mark: '#aebfff', light: '#4d5c96', before: '#646a7a', box: '#16181f', edge: '#3a3f4d', warn: '#ff9d86' }
 }
 const L = (id, en) => ({ id, en })
-const beforeAfter = { before: L('sebelum', 'before'), after: L('sesudah', 'after') }
+export const beforeAfter = { before: L('sebelum', 'before'), after: L('sesudah', 'after') }
 
 // Two kinds: `range` (typical value, the slowest few, the slowest one) and `pair` (before and after).
 export const charts = {
@@ -77,7 +77,7 @@ export function describe(name, lang) {
     ? `${n(r.before)} ${beforeAfter.before[lang]}, ${n(r.after)} ${beforeAfter.after[lang]}`
     : rangeText(c, r, lang))).join('. ') + '.'
 }
-function rangeText(c, r, lang) {
+export function rangeText(c, r, lang) {
   const n = v => number(v, lang, c.unit), share = c.highIs ?? 95
   return [r.mid && `median ${n(r.mid)}`,
     lang === 'id' ? `${share}% dalam ${n(r.high)}` : `${share}% within ${n(r.high)}`,

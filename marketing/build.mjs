@@ -5,6 +5,8 @@ import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { icon } from './icons.mjs'
 import { readDownloads, renderDownload } from './download.mjs'
+import { featurePages, renderFeatures, repository } from './features-page.mjs'
+import { featureCount } from './features.mjs'
 import { remotePage } from './remote.mjs'
 import { renderTrial } from './trial.mjs'
 import { benchmarks, boothViews, demos, formats, methods, ministryApps, questions, specs } from './content.mjs'
@@ -49,7 +51,8 @@ function comparison(t) {
   </section>`
 }
 
-const pages = {id: ['/', '/misi/', '/coba/'], en: ['/en/', '/en/mission/', '/en/try/']}
+// English is the language of the plain addresses (owner, 24 Dec 2026). Indonesian lives under /id/.
+const pages = {id: ['/id/', '/id/misi/', '/id/coba/'], en: ['/', '/mission/', '/try/']}
 
 // Only a paired stable release supplies a public download manifest.
 const downloads = process.argv[3] ? readDownloads(process.argv[3]) : null
@@ -65,9 +68,9 @@ function render(lang, standalone) {
   const missionTitle = t('Misi digital GKBJ', 'GKBJ digital mission')
   const siteName = standalone ? missionTitle : 'myPresenter'
   const theme = standalone ? '#f5f6fa' : '#06070b'
-  const title = standalone ? t('Misi digital GKBJ — Empat aplikasi gratis untuk gereja',
-    'GKBJ digital mission — Four free apps for churches') : t('myPresenter — Presentasi ibadah untuk setiap layar',
-                  'myPresenter — Worship presentation for every screen')
+  const title = standalone ? t('Misi digital GKBJ: Empat aplikasi gratis untuk gereja',
+    'GKBJ digital mission: Four free apps for churches') : t('myPresenter: Presentasi ibadah untuk setiap layar',
+                  'myPresenter: Worship presentation for every screen')
   const description = standalone ? t(
     'Kenali myGKBJ, myPastoral, myLapor, dan myPresenter. Empat aplikasi gratis untuk menyambut jemaat, mendampingi mereka, menangani laporan, dan menayangkan ibadah.',
     'Meet myGKBJ, myPastoral, myLapor and myPresenter. Four free apps for welcoming visitors, pastoral care, issue tracking and worship presentation.') : t(
@@ -79,7 +82,7 @@ function render(lang, standalone) {
   const downloadLink = download ? `<a class="button primary get-app" href="${download}">${icon('download')} ${getApp}</a>` : ''
   const top = t('Kembali ke atas', 'Back to top')
   const nav = [
-    ['booth', t('Fitur', 'Features')], ['myplan', 'myPlan'], ['fitur', 'Demo'],
+    [featurePages[lang], t('Fitur', 'Features')], ['myplan', 'myPlan'], ['fitur', 'Demo'],
     ['siaran', t('Siaran','Broadcast')], ['engine', 'Engine'],
     ['spesifikasi', t('Spesifikasi', 'Specs')], ['panduan', 'FAQ']
   ]
@@ -160,7 +163,7 @@ function render(lang, standalone) {
   <link rel="canonical" href="${origin}${url}">
   <link rel="alternate" hreflang="id" href="${origin}${pages.id[route]}">
   <link rel="alternate" hreflang="en" href="${origin}${pages.en[route]}">
-  <link rel="alternate" hreflang="x-default" href="${origin}${pages.id[route]}">
+  <link rel="alternate" hreflang="x-default" href="${origin}${pages.en[route]}">
   <link rel="icon" type="image/svg+xml" href="/assets/icon.svg">
   <link rel="apple-touch-icon" href="/assets/icon-256.png">
   <meta property="og:type" content="website">
@@ -177,7 +180,7 @@ function render(lang, standalone) {
   <link rel="preload" as="font" type="font/woff2" href="/assets/inter.woff2" crossorigin>
   ${standalone ? '' : '<link rel="preload" as="image" href="/assets/audience.webp" fetchpriority="high">'}
   <style>${css}</style>
-  ${standalone ? '' : '<script src="/assets/site.js" defer></script>'}
+  ${standalone ? '' : '<script>document.documentElement.classList.add("js")</script><script src="/assets/site.js" defer></script>'}
   <script type="application/ld+json">${JSON.stringify({
     '@context':'https://schema.org','@type':standalone ? 'CollectionPage' : 'WebSite',name:siteName,url:origin+url,inLanguage:lang,
     description,publisher:{'@type':'Organization',name:'GKBJ'},
@@ -206,11 +209,11 @@ function render(lang, standalone) {
     <nav id="navigation" aria-label="${t('Navigasi utama','Main navigation')}">
       ${download ? `<a class="menu-download" href="${download}">${icon('download')} ${getApp} myPresenter</a>` : ''}
       <a class="menu-launch" href="${app}">${start} ${icon('launch')}</a>
-      ${lines(nav.map(([anchor,label])=>`<a href="#${anchor}">${label}</a>`))}
-      <a class="mobile-language" lang="${altLang}" hreflang="${altLang}" href="${t('/en/', '/')}">${icon('globe')} ${t('English', 'Bahasa Indonesia')}</a>
+      ${lines(nav.map(([anchor,label])=>`<a href="${anchor[0] === '/' ? '' : '#'}${anchor}">${label}</a>`))}
+      <a class="mobile-language" lang="${altLang}" hreflang="${altLang}" href="${pages[altLang][0]}">${icon('globe')} ${t('English', 'Bahasa Indonesia')}</a>
     </nav>
     <div class="bar-end">
-      <a class="language" hreflang="${altLang}" lang="${altLang}" href="${t('/en/','/')}" aria-label="${t('EN · English','ID · Bahasa Indonesia')}">${icon('globe')} ${altLang.toUpperCase()}</a>
+      <a class="language" hreflang="${altLang}" lang="${altLang}" href="${pages[altLang][0]}" aria-label="${t('EN · English','ID · Bahasa Indonesia')}">${icon('globe')} ${altLang.toUpperCase()}</a>
       <a class="web-link" href="${app}" aria-label="${start}">myPresenter Web ${icon('launch')}</a>
       ${downloadLink}
       <button type="button" class="toggle" aria-controls="navigation" aria-expanded="false" aria-label="${t('Menu navigasi','Navigation menu')}">${icon('menu')}${icon('close')}</button>
@@ -301,7 +304,7 @@ function render(lang, standalone) {
             'Build the rundown from a phone or laptop, even when the booth computer is off. myPlan saves your changes and sends them when myPresenter reconnects.')}</p>
         <ul>${lines(planItems.map(x=>`<li>${icon('check')}<span>${x}</span></li>`))}</ul>
         <div class="actions">${planLink}<a href="#pembicara" class="plan-more">${t('Akses pembicara','Speaker access')} ${icon('down')}</a></div>
-        <p class="availability">myPlan ${t('untuk Android dan iOS · Segera hadir', 'for Android and iOS · Coming soon')}</p>
+        <p class="availability"><a href="https://play.google.com/store/apps/details?id=org.gkbj.myplan">${t('myPlan untuk Android','myPlan for Android')}</a> · <a href="https://apps.apple.com/app/id6847911756">${t('untuk iPhone dan iPad','for iPhone and iPad')}</a></p>
       </div>
       <div class="devices">
         <a href="/assets/plan-wide-${lang}.webp" data-image="${t('myPlan · PPTX diterima booth', 'myPlan · PPTX received at the booth')}" class="desktop-device">
@@ -430,6 +433,7 @@ function render(lang, standalone) {
       <header>
         <p class="eyebrow">${t('Spesifikasi', 'Specifications')}</p>
         <h2>${t('Fitur dan detail teknis', 'Features and technical details')}</h2>
+        <a class="button outline all-features" href="${featurePages[lang]}">${t(`Lihat semua ${featureCount} fitur`, `See all ${featureCount} features`)} ${icon('arrow')}</a>
       </header>
       <div class="expanders">
         ${lines(sources.map(([id,name,,text])=>`<details id="${id}">
@@ -473,8 +477,10 @@ function render(lang, standalone) {
   <div class="wrap endbar">
     <a href="#top" class="logo" aria-label="myPresenter · ${top}">${brand}</a>
     ${download ? `<a href="${download}">${icon('download')} ${getApp}</a>` : ''}
+    <a href="${featurePages[lang]}">${t('Semua fitur','All features')}</a>
     <a href="#misi-digital">${t('Misi digital','Digital mission')}</a>
-    <a href="${t('/en/','/')}" lang="${altLang}" hreflang="${altLang}">${icon('globe')} ${t('English', 'Bahasa Indonesia')}</a>
+    <a href="${repository}">GitHub</a>
+    <a href="${pages[altLang][0]}" lang="${altLang}" hreflang="${altLang}">${icon('globe')} ${t('English', 'Bahasa Indonesia')}</a>
     <a class="to-top" href="#top">${top} ${icon('up')}</a>
   </div>
   <div class="wrap legal">
@@ -522,6 +528,14 @@ for (const [lang,paths] of Object.entries(pages)) {
       ? renderTrial({ lang, pages, origin, app, brand })
       : render(lang, index === 1))
   })
+  mkdirSync(join(out, featurePages[lang]), {recursive:true})
+  writeFileSync(join(out, featurePages[lang], 'index.html'), renderFeatures({ lang, pages, origin, app, plan, brand, download: pages[lang][3] }))
+}
+// Links and printed codes from before English became the default keep their page. Its canonical link names the new address.
+for (const [before, now] of [['en', ''], ['en/mission', 'mission'], ['en/try', 'try'], ['en/remote', 'remote'], ['misi', 'id/misi'], ['coba', 'id/coba'],
+  ['en/features', 'features'], ['fitur', 'id/fitur'], ...(downloads ? [['en/download', 'download']] : [])]) {
+  mkdirSync(join(out, before), {recursive:true})
+  cpSync(join(out, now, 'index.html'), join(out, before, 'index.html'))
 }
 writeFileSync(join(out, 'robots.txt'), `User-agent: *
 Allow: /
@@ -529,6 +543,6 @@ Sitemap: ${origin}/sitemap.xml
 `)
 writeFileSync(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${lines(Object.values(pages).flat().map(path => `  <url><loc>${origin}${path}</loc></url>`))}
+${lines([...Object.values(pages).flat(), ...Object.values(featurePages)].map(path => `  <url><loc>${origin}${path}</loc></url>`))}
 </urlset>
 `)

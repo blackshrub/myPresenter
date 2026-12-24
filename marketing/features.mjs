@@ -1,4 +1,4 @@
-// The complete feature list for /fitur/ and /en/features/.
+// The complete feature list for /features/ and /id/fitur/.
 // Each row: [name in the inventory, Indonesian name, Indonesian text, English name, English text].
 // The first value is not shown. marketing/coverage.mjs compares it with the feature inventory, so
 // a feature that is added there and missing here is found. Add a feature in both languages at once.

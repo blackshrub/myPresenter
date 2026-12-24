@@ -10,8 +10,9 @@ export function remotePage(lang) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>${title} · myPresenter Remote</title>
-  <link rel="alternate" hreflang="id" href="https://mypresenter.gkbj.org/remote/">
-  <link rel="alternate" hreflang="en" href="https://mypresenter.gkbj.org/en/remote/">
+  <link rel="canonical" href="https://mypresenter.gkbj.org${t('/id/remote/','/remote/')}">
+  <link rel="alternate" hreflang="id" href="https://mypresenter.gkbj.org/id/remote/">
+  <link rel="alternate" hreflang="en" href="https://mypresenter.gkbj.org/remote/">
   <style>
     @font-face{font-family:Inter;src:url(/assets/inter.woff2) format("woff2");font-display:swap}
     *{box-sizing:border-box}
@@ -33,7 +34,7 @@ export function remotePage(lang) {
 </head>
 <body>
   <header><strong><img src="/assets/icon-256.png" width="32" height="32" alt="">myPresenter Remote</strong>
-    <a href="${t('/en/remote/','/remote/')}" lang="${t('en','id')}">${t('English','Bahasa Indonesia')}</a>
+    <a href="${t('/remote/','/id/remote/')}" lang="${t('en','id')}">${t('English','Bahasa Indonesia')}</a>
   </header>
   <main>
     <h1>${title}</h1>
@@ -68,7 +69,7 @@ export function remotePage(lang) {
       <h2>${t('Hubungi kami','Contact us')}</h2>
       <p>${t('Untuk bantuan teknis atau pertanyaan privasi, hubungi tim GKBJ di ', 'For technical support or privacy questions, contact the GKBJ team at ')}${contact}.</p>
       <p>${t('Sebutkan jenis perangkat dan kendalanya. Jangan sertakan kode akses atau materi pribadi.', 'Include your device type and a description of the problem. Do not send access codes or private material.')}</p>
-      <a href="${t('/','/en/')}">myPresenter</a>
+      <a href="${t('/id/','/')}">myPresenter</a>
     </section>
   </main>
 </body></html>`

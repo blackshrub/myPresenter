@@ -282,6 +282,8 @@ details[open] summary .plus { transform:rotate(45deg) }
 .plan li svg { color:#395cc0; stroke-width:2.2; margin-top:.2em }
 .plan li a { color:#294782; text-decoration:underline; text-underline-offset:.2em }
 .plan-copy .availability { margin-top:1.15rem; font-size:.94rem; font-weight:510; color:#414858 }
+.availability a { text-decoration:underline; text-underline-offset:.2em }
+.all-features { margin-top:1.5rem }
 .plan a:focus-visible { outline-color:#193a97 }
 .devices { position:relative; padding:3% 0 5% 9% }
 .devices a { display:block; border:1px solid #181d3229; overflow:hidden; background:white; box-shadow:0 18px 32px #1a2d5b22,0 4px 10px #1a2d5b09 }
