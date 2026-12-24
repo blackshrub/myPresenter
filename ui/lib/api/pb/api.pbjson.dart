@@ -175,6 +175,7 @@ const CheckKind$json = {
     {'1': 'CHECK_KIND_LYRICS_UNCHECKED', '2': 13},
     {'1': 'CHECK_KIND_MUSIC_DOWNLOADING', '2': 14},
     {'1': 'CHECK_KIND_MUSIC_FAILED', '2': 15},
+    {'1': 'CHECK_KIND_CAMERA_SILENT', '2': 16},
   ],
 };
 
@@ -189,7 +190,7 @@ final $typed_data.Uint8List checkKindDescriptor = $convert.base64Decode(
     'S0lORF9NRURJQV9SQU5HRRAKEh4KGkNIRUNLX0tJTkRfQ09VTlRET1dOX1NUQVJUEAsSGQoVQ0'
     'hFQ0tfS0lORF9URVhUX0ZMT09SEAwSHwobQ0hFQ0tfS0lORF9MWVJJQ1NfVU5DSEVDS0VEEA0S'
     'IAocQ0hFQ0tfS0lORF9NVVNJQ19ET1dOTE9BRElORxAOEhsKF0NIRUNLX0tJTkRfTVVTSUNfRk'
-    'FJTEVEEA8=');
+    'FJTEVEEA8SHAoYQ0hFQ0tfS0lORF9DQU1FUkFfU0lMRU5UEBA=');
 
 @$core.Deprecated('Use keyColorDescriptor instead')
 const KeyColor$json = {
@@ -764,6 +765,7 @@ const HealthCheck$json = {
     {'1': 'HEALTH_CHECK_RENDER_STALLED', '2': 24},
     {'1': 'HEALTH_CHECK_DISPLAY_UNAVAILABLE', '2': 25},
     {'1': 'HEALTH_CHECK_OBS_RENDER_LAG', '2': 26},
+    {'1': 'HEALTH_CHECK_CAMERA', '2': 27},
   ],
 };
 
@@ -783,7 +785,8 @@ final $typed_data.Uint8List healthCheckDescriptor = $convert.base64Decode(
     'RIX0NIRUNLX1JFTkRFUkVSEBQSHQoZSEVBTFRIX0NIRUNLX0ZSQU1FX0JVREdFVBAVEhsKF0hF'
     'QUxUSF9DSEVDS19BVURJT19TSU5LEBYSGAoUSEVBTFRIX0NIRUNLX0RFQ09ERVIQFxIfChtIRU'
     'FMVEhfQ0hFQ0tfUkVOREVSX1NUQUxMRUQQGBIkCiBIRUFMVEhfQ0hFQ0tfRElTUExBWV9VTkFW'
-    'QUlMQUJMRRAZEh8KG0hFQUxUSF9DSEVDS19PQlNfUkVOREVSX0xBRxAa');
+    'QUlMQUJMRRAZEh8KG0hFQUxUSF9DSEVDS19PQlNfUkVOREVSX0xBRxAaEhcKE0hFQUxUSF9DSE'
+    'VDS19DQU1FUkEQGw==');
 
 @$core.Deprecated('Use fixKindDescriptor instead')
 const FixKind$json = {
@@ -1694,6 +1697,15 @@ const Request$json = {
       '9': 0,
       '10': 'importBible'
     },
+    {
+      '1': 'find_cameras',
+      '3': 106,
+      '4': 1,
+      '5': 11,
+      '6': '.mypresenter.api.v1.Empty',
+      '9': 0,
+      '10': 'findCameras'
+    },
   ],
   '8': [
     {'1': 'body'},
@@ -1793,7 +1805,9 @@ final $typed_data.Uint8List requestDescriptor = $convert.base64Decode(
     'ZBhnIAEoCzIkLm15cHJlc2VudGVyLmFwaS52MS5SZW5kZXJCYWNrZ3JvdW5kSABSEHJlbmRlck'
     'JhY2tncm91bmQSRAoMaW1wb3J0X3NvbmdzGGggASgLMh8ubXlwcmVzZW50ZXIuYXBpLnYxLklt'
     'cG9ydFNvbmdzSABSC2ltcG9ydFNvbmdzEkQKDGltcG9ydF9iaWJsZRhpIAEoCzIfLm15cHJlc2'
-    'VudGVyLmFwaS52MS5JbXBvcnRCaWJsZUgAUgtpbXBvcnRCaWJsZUIGCgRib2R5');
+    'VudGVyLmFwaS52MS5JbXBvcnRCaWJsZUgAUgtpbXBvcnRCaWJsZRI+CgxmaW5kX2NhbWVyYXMY'
+    'aiABKAsyGS5teXByZXNlbnRlci5hcGkudjEuRW1wdHlIAFILZmluZENhbWVyYXNCBgoEYm9keQ'
+    '==');
 
 @$core.Deprecated('Use responseDescriptor instead')
 const Response$json = {
@@ -2106,6 +2120,15 @@ const Response$json = {
       '9': 0,
       '10': 'backgroundPicture'
     },
+    {
+      '1': 'cameras',
+      '3': 43,
+      '4': 1,
+      '5': 11,
+      '6': '.mypresenter.api.v1.CameraList',
+      '9': 0,
+      '10': 'cameras'
+    },
   ],
   '8': [
     {'1': 'result'},
@@ -2156,7 +2179,8 @@ final $typed_data.Uint8List responseDescriptor = $convert.base64Decode(
     '5rEksKDGZvbnRfc2FtcGxlcxgpIAEoCzImLm15cHJlc2VudGVyLmFwaS52MS5Gb250U2FtcGxl'
     'UGljdHVyZXNIAFILZm9udFNhbXBsZXMSVgoSYmFja2dyb3VuZF9waWN0dXJlGCogASgLMiUubX'
     'lwcmVzZW50ZXIuYXBpLnYxLkJhY2tncm91bmRQaWN0dXJlSABSEWJhY2tncm91bmRQaWN0dXJl'
-    'QggKBnJlc3VsdA==');
+    'EjoKB2NhbWVyYXMYKyABKAsyHi5teXByZXNlbnRlci5hcGkudjEuQ2FtZXJhTGlzdEgAUgdjYW'
+    '1lcmFzQggKBnJlc3VsdA==');
 
 @$core.Deprecated('Use setBoothAccessDescriptor instead')
 const SetBoothAccess$json = {
@@ -4354,6 +4378,14 @@ const Settings$json = {
       '10': 'standbyPicture',
       '17': true
     },
+    {
+      '1': 'cameras',
+      '3': 32,
+      '4': 1,
+      '5': 11,
+      '6': '.mypresenter.api.v1.CameraSettings',
+      '10': 'cameras'
+    },
   ],
   '8': [
     {'1': '_standby_picture'},
@@ -4373,7 +4405,104 @@ final $typed_data.Uint8List settingsDescriptor = $convert.base64Decode(
     'bnRlci5hcGkudjEuVXBkYXRlU2V0dGluZ3NSBnVwZGF0ZRInChBzdGFydF9hdF9zaWduX2luGB'
     'UgASgIUg1zdGFydEF0U2lnbkluEjoKBnN0dWRpbxgeIAEoCzIiLm15cHJlc2VudGVyLmFwaS52'
     'MS5TdHVkaW9TZXR0aW5nc1IGc3R1ZGlvEiwKD3N0YW5kYnlfcGljdHVyZRgfIAEoCUgAUg5zdG'
-    'FuZGJ5UGljdHVyZYgBAUISChBfc3RhbmRieV9waWN0dXJl');
+    'FuZGJ5UGljdHVyZYgBARI8CgdjYW1lcmFzGCAgASgLMiIubXlwcmVzZW50ZXIuYXBpLnYxLkNh'
+    'bWVyYVNldHRpbmdzUgdjYW1lcmFzQhIKEF9zdGFuZGJ5X3BpY3R1cmU=');
+
+@$core.Deprecated('Use cameraSettingsDescriptor instead')
+const CameraSettings$json = {
+  '1': 'CameraSettings',
+  '2': [
+    {
+      '1': 'list',
+      '3': 1,
+      '4': 3,
+      '5': 11,
+      '6': '.mypresenter.api.v1.Camera',
+      '10': 'list'
+    },
+  ],
+};
+
+/// Descriptor for `CameraSettings`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List cameraSettingsDescriptor = $convert.base64Decode(
+    'Cg5DYW1lcmFTZXR0aW5ncxIuCgRsaXN0GAEgAygLMhoubXlwcmVzZW50ZXIuYXBpLnYxLkNhbW'
+    'VyYVIEbGlzdA==');
+
+@$core.Deprecated('Use cameraDescriptor instead')
+const Camera$json = {
+  '1': 'Camera',
+  '2': [
+    {'1': 'id', '3': 1, '4': 1, '5': 9, '10': 'id'},
+    {'1': 'name', '3': 2, '4': 1, '5': 9, '10': 'name'},
+    {'1': 'source', '3': 3, '4': 1, '5': 9, '10': 'source'},
+  ],
+};
+
+/// Descriptor for `Camera`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List cameraDescriptor = $convert.base64Decode(
+    'CgZDYW1lcmESDgoCaWQYASABKAlSAmlkEhIKBG5hbWUYAiABKAlSBG5hbWUSFgoGc291cmNlGA'
+    'MgASgJUgZzb3VyY2U=');
+
+@$core.Deprecated('Use cameraListDescriptor instead')
+const CameraList$json = {
+  '1': 'CameraList',
+  '2': [
+    {
+      '1': 'found',
+      '3': 1,
+      '4': 3,
+      '5': 11,
+      '6': '.mypresenter.api.v1.FoundCamera',
+      '10': 'found'
+    },
+    {'1': 'ndi_available', '3': 2, '4': 1, '5': 8, '10': 'ndiAvailable'},
+    {
+      '1': 'states',
+      '3': 3,
+      '4': 3,
+      '5': 11,
+      '6': '.mypresenter.api.v1.CameraState',
+      '10': 'states'
+    },
+  ],
+};
+
+/// Descriptor for `CameraList`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List cameraListDescriptor = $convert.base64Decode(
+    'CgpDYW1lcmFMaXN0EjUKBWZvdW5kGAEgAygLMh8ubXlwcmVzZW50ZXIuYXBpLnYxLkZvdW5kQ2'
+    'FtZXJhUgVmb3VuZBIjCg1uZGlfYXZhaWxhYmxlGAIgASgIUgxuZGlBdmFpbGFibGUSNwoGc3Rh'
+    'dGVzGAMgAygLMh8ubXlwcmVzZW50ZXIuYXBpLnYxLkNhbWVyYVN0YXRlUgZzdGF0ZXM=');
+
+@$core.Deprecated('Use foundCameraDescriptor instead')
+const FoundCamera$json = {
+  '1': 'FoundCamera',
+  '2': [
+    {'1': 'source', '3': 1, '4': 1, '5': 9, '10': 'source'},
+    {'1': 'name', '3': 2, '4': 1, '5': 9, '10': 'name'},
+    {'1': 'ndi', '3': 3, '4': 1, '5': 8, '10': 'ndi'},
+  ],
+};
+
+/// Descriptor for `FoundCamera`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List foundCameraDescriptor = $convert.base64Decode(
+    'CgtGb3VuZENhbWVyYRIWCgZzb3VyY2UYASABKAlSBnNvdXJjZRISCgRuYW1lGAIgASgJUgRuYW'
+    '1lEhAKA25kaRgDIAEoCFIDbmRp');
+
+@$core.Deprecated('Use cameraStateDescriptor instead')
+const CameraState$json = {
+  '1': 'CameraState',
+  '2': [
+    {'1': 'id', '3': 1, '4': 1, '5': 9, '10': 'id'},
+    {'1': 'width', '3': 2, '4': 1, '5': 13, '10': 'width'},
+    {'1': 'height', '3': 3, '4': 1, '5': 13, '10': 'height'},
+    {'1': 'fps', '3': 4, '4': 1, '5': 1, '10': 'fps'},
+  ],
+};
+
+/// Descriptor for `CameraState`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List cameraStateDescriptor = $convert.base64Decode(
+    'CgtDYW1lcmFTdGF0ZRIOCgJpZBgBIAEoCVICaWQSFAoFd2lkdGgYAiABKA1SBXdpZHRoEhYKBm'
+    'hlaWdodBgDIAEoDVIGaGVpZ2h0EhAKA2ZwcxgEIAEoAVIDZnBz');
 
 @$core.Deprecated('Use updateSettingsDescriptor instead')
 const UpdateSettings$json = {

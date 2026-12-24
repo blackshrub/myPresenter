@@ -433,6 +433,11 @@ impl VideoSource {
         self.epoch.zip(self.duration).map(|(e, d)| e + d).or(self.ended_at)
     }
 
+    /// Alive as long as this source is: the thread that feeds it can stop when nobody looks.
+    pub fn in_use(&self) -> std::sync::Weak<AtomicBool> {
+        Arc::downgrade(&self.failed)
+    }
+
     /// A live picture: every draw takes the newest frame, also before it is on air (the Next monitor).
     pub fn is_live(&self) -> bool {
         self.live

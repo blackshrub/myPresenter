@@ -31,6 +31,9 @@ pub struct Settings {
     /// The library picture standby (F7) shows on screens other than Stage; empty: black.
     #[serde(skip_serializing_if = "String::is_empty")]
     pub standby_picture: String,
+    /// Cameras behind the lyrics (core::cameras).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub cameras: Vec<crate::cameras::Camera>,
     /// Kept by Windows (HKCU Run, crate::system), not in the file; the core fills it in.
     #[serde(skip)]
     pub start_at_sign_in: bool,
@@ -405,6 +408,11 @@ impl Settings {
             start_at_sign_in: self.start_at_sign_in,
             frame_rate: self.rate().to_string(), // empty in the file: the default, 29.97
             standby_picture: Some(self.standby_picture.clone()),
+            cameras: Some(api::pb::CameraSettings {
+                list: self.cameras.iter().map(|c| api::pb::Camera {
+                    id: c.id.clone(), name: c.name.clone(), source: c.source.clone(),
+                }).collect(),
+            }),
         }
     }
 
@@ -565,7 +573,30 @@ impl Settings {
                 return Err(format!("{what}: fps {} must be 0 to 240", sc.fps));
             }
         }
+        let cameras = match &s.cameras {
+            None => self.cameras.clone(),
+            Some(c) if c.list.len() > crate::cameras::MOST => return Err(format!("cameras: at most {}", crate::cameras::MOST)),
+            Some(c) => c.list.iter().map(|c| {
+                let (name, source) = (c.name.trim(), c.source.trim());
+                if name.is_empty() || name.chars().count() > 80 || name.chars().any(char::is_control) {
+                    return Err("cameras: a camera needs a name of up to 80 characters".to_owned());
+                }
+                let named = source.split_once(':').is_some_and(|(kind, name)| matches!(kind, "ndi" | "device") && !name.trim().is_empty());
+                if !named || source.len() > 1000 || source.chars().any(char::is_control) {
+                    return Err(format!("cameras: choose a source for \"{name}\""));
+                }
+                let plain = |id: &str| id.len() <= 80 && id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-');
+                if !plain(&c.id) { return Err("cameras: invalid id".to_owned()); }
+                Ok(crate::cameras::Camera {
+                    id: if c.id.is_empty() { api::new_id() } else { c.id.clone() }, name: name.to_owned(), source: source.to_owned(),
+                })
+            }).collect::<Result<Vec<_>, _>>()?,
+        };
+        if cameras.iter().enumerate().any(|(i, c)| cameras[..i].iter().any(|b| b.id == c.id)) {
+            return Err("cameras: two cameras have the same id".into());
+        }
         Ok(Settings {
+            cameras,
             api: Api {
                 listen: api.listen,
                 token: self.api.token.clone(),

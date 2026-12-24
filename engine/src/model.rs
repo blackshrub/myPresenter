@@ -1049,6 +1049,13 @@ pub fn is_soundtrack(path: &str) -> bool {
     })
 }
 
+/// A background that is a live camera: "camera:<id>", with the id of a camera in the settings of this computer.
+pub const CAMERA: &str = "camera:";
+
+pub fn is_camera(path: &str) -> bool {
+    path.starts_with(CAMERA)
+}
+
 /// Whether a media path is a video (ProPresenter media actions carry pictures too).
 pub fn is_video(path: &str) -> bool {
     let p = path.to_lowercase();

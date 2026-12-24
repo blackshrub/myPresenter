@@ -1,6 +1,7 @@
 //! Backgrounds made of layers and filters: what the maker sends, and its moving preview off air.
 use api::{convert, library::error, pb, pb::ErrorCode};
 use background::{Made, Recipe};
+use crate::cameras;
 use renderer::{AlphaMode, Element, Fill, MediaId, Output, Renderer, Scene, Slide, SlideState, Transition};
 use std::{sync::Arc, time::{Duration, Instant}};
 
@@ -47,7 +48,10 @@ pub fn edited(list: &[Made], edit: pb::EditBackground) -> Result<(Vec<Made>, Str
 
 /// What the maker shows: one moving preview, and stills that wait here for their pattern.
 #[derive(Default)]
-pub struct Maker { preview: Option<Preview>, coming: Vec<Coming> }
+pub struct Maker { preview: Option<Preview>, coming: Vec<Coming>, camera: Option<Camera> }
+
+/// A view of the camera that the library shows now.
+struct Camera { path: String, media: MediaId, out: Output, size: (u32, u32) }
 
 struct Coming { recipe: Arc<Recipe>, media: MediaId, asked: Instant }
 
@@ -79,16 +83,28 @@ impl Maker {
     /// `lyric` is a slide of a screen this wide, in place of the words of `ask`.
     pub fn draw(&mut self, r: &mut Renderer, ask: &pb::RenderBackground, list: &[Made], lyric: Option<(&Slide, u32)>) -> Result<pb::BackgroundPicture, pb::Error> {
         if ask.words.len() > 1000 || ask.session.len() > 100 { return Err(bad("Invalid background preview.")); }
+        let w = ask.width.clamp(160, 1920) / 16 * 16;
+        let size = (w, w / 16 * 9);
+        let words = words(lyric, &ask.words, w);
+        if ask.recipe.is_empty() && cameras::is_camera(&ask.path) {
+            if self.camera.as_ref().is_some_and(|c| c.path != ask.path || c.size != size) { self.close_camera(r); }
+            if self.camera.is_none() {
+                let view = cameras::view(&ask.path).map_err(|e| error(ErrorCode::NotFound, e))?;
+                self.camera = Some(Camera { path: ask.path.clone(), media: r.add_video(view).0, out: r.offscreen_output(size.0, size.1), size });
+            }
+            let c = self.camera.as_mut().expect("just opened");
+            r.update(self.preview.as_ref().map_or(0., |p| p.clock));
+            if !r.video_ready(c.media) { return Ok(pb::BackgroundPicture { pending: true, ..Default::default() }); }
+            return Ok(pb::BackgroundPicture { jpeg: frame(r, &mut c.out, size, Fill::Media(c.media), words.as_ref())?, ..Default::default() });
+        }
+        self.close_camera(r);
         let recipe = if ask.recipe.is_empty() {
             let path = convert::renew(&ask.path);
             let id = path.strip_prefix(background::PATH).unwrap_or_default();
             list.iter().find(|b| b.id == id).map(|b| b.recipe.clone()).or_else(|| background::ready(id).map(|b| b.recipe.clone()))
                 .ok_or_else(|| error(ErrorCode::NotFound, "The background is unavailable."))?
         } else { recipe(&ask.recipe)? };
-        let w = ask.width.clamp(160, 1920) / 16 * 16;
-        let size = (w, w / 16 * 9);
         let recipe = Arc::new(recipe);
-        let words = words(lyric, &ask.words, w);
         let to = match ask.part { 1 => [1., 0.], 2 => [0., 1.], _ => [0.; 2] };
         if ask.session.is_empty() {
             // A new pattern takes a moment. The moving preview goes on, and the client asks again.
@@ -111,7 +127,7 @@ impl Maker {
             if r.made_pending(media) || !r.made_ready(media) { return later; }
             self.coming.remove(i);
             let mut out = r.offscreen_output(size.0, size.1);
-            let jpeg = frame(r, &mut out, size, media, to, words.as_ref());
+            let jpeg = frame(r, &mut out, size, Fill::Living(media, to), words.as_ref());
             r.unload(media);
             return Ok(pb::BackgroundPicture { jpeg: jpeg?, ..Default::default() });
         }
@@ -128,7 +144,7 @@ impl Maker {
         if p.recipe != recipe { (p.recipe, p.tried) = (recipe.clone(), None); }
         r.set_made(p.media, recipe);
         r.update(p.clock);
-        let jpeg = if r.made_ready(p.media) { frame(r, &mut p.out, size, p.media, p.parts, words.as_ref())? } else { Vec::new() };
+        let jpeg = if r.made_ready(p.media) { frame(r, &mut p.out, size, Fill::Living(p.media, p.parts), words.as_ref())? } else { Vec::new() };
         let pending = r.made_pending(p.media);
         // Now and then the words are tried on it, at the light this part of the song ends up with.
         if words.is_none() { (p.tried, p.hard) = (None, false); }
@@ -139,7 +155,12 @@ impl Maker {
         Ok(pb::BackgroundPicture { jpeg, pending, hard_to_read: p.hard, ..Default::default() })
     }
 
+    fn close_camera(&mut self, r: &mut Renderer) {
+        if let Some(c) = self.camera.take() { r.unload(c.media); }
+    }
+
     pub fn close(&mut self, r: &mut Renderer) {
+        self.close_camera(r);
         if let Some(p) = self.preview.take() { r.unload(p.media); }
         for c in self.coming.drain(..) { r.unload(c.media); }
     }
@@ -175,8 +196,8 @@ fn words(lyric: Option<(&Slide, u32)>, sample: &str, width: u32) -> Option<Slide
     Some(slide)
 }
 
-fn frame(r: &mut Renderer, out: &mut Output, (w, h): (u32, u32), media: MediaId, parts: [f32; 2], words: Option<&Slide>) -> Result<Vec<u8>, pb::Error> {
-    r.render(out, &Scene { background: Some(Fill::Living(media, parts)), slide_media: &[], props: None, message: None, backdrop: None, column: &[],
+fn frame(r: &mut Renderer, out: &mut Output, (w, h): (u32, u32), background: Fill, words: Option<&Slide>) -> Result<Vec<u8>, pb::Error> {
+    r.render(out, &Scene { background: Some(background), slide_media: &[], props: None, message: None, backdrop: None, column: &[],
         slide: SlideState { current: words, previous: None, progress: 1., transition: Transition::Cut } });
     let px = r.read_rgba(out, AlphaMode::Opaque);
     r.discard_layers();

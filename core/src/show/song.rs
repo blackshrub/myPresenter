@@ -337,7 +337,7 @@ impl Show {
                 None if broadcast => None,
                 None => Some(crate::song_scenes::prepared(&p.name, cue).map_or_else(|| fallback.clone(), |s| s.1)),
             };
-            let living = |path: &String| path.starts_with(background::PATH) || crate::videos::is_video(path);
+            let living = |path: &String| path.starts_with(background::PATH) || crate::cameras::is_camera(path) || crate::videos::is_video(path);
             let before = old.get(id);
             let previous = before.and_then(|o| o.scene.as_ref())
                 .filter(|prev| sequential && living(prev) && scene.as_ref().is_some_and(|s| s != *prev && living(s)))

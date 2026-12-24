@@ -1,6 +1,7 @@
 //! The core process glue: turns the engine's library model into renderer scenes.
 
 pub mod backup;
+pub mod cameras;
 pub mod check;
 pub mod clock;
 pub mod control;

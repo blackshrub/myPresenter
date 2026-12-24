@@ -26,7 +26,7 @@ cpu-time = "1"
 # the in-app assistant (help.rs): rustls with ring, as tools/lyricref (aws-lc-rs needs NASM or CMake on the church PC)
 ureq = { version = "3", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots", "gzip"] }
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
-ffmpeg-next = { version = "9.1", default-features = false, features = ["codec", "format", "software-resampling", "software-scaling"] } # the check samples background videos (the renderer decodes with the same crate)
+ffmpeg-next = { version = "9.1", default-features = false, features = ["codec", "device", "format", "software-resampling", "software-scaling"] } # cameras; the check samples background videos (the renderer decodes with the same crate)
 openmediatransport = "=0.4.0"
 vmx = { version = "=0.3.1", features = ["wgpu"] }
 bytemuck = "1"

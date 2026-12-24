@@ -30,7 +30,7 @@ use std::sync::Arc;
 /// not additive.
 pub const PROTOCOL_MAJOR: u32 = 1;
 /// Bumped for additive changes; clients and server may differ.
-pub const PROTOCOL_MINOR: u32 = 87;
+pub const PROTOCOL_MINOR: u32 = 88;
 
 /// Why the online lyric check gave no answer. A new song can still be saved: it keeps a "not checked" mark.
 pub const LYRICS_OFFLINE: &str = "Internet connection unavailable. Reconnect and try again.";
@@ -76,6 +76,8 @@ pub enum Command {
     GetDeckPage(pb::GetDeckPage),
     /// A YouTube link for a segment's music, listed by yt-dlp on a thread of the core's own.
     InspectMusicLink(String),
+    /// The cameras that can be chosen, looked for on a thread of the core's own (CameraList).
+    FindCameras,
     /// One line of text in each font, drawn on a thread of the core's own (FontSamplePictures).
     FontSamples(pb::FontSamples),
     /// Each display's number on it for a moment; only from the core's own computer.

@@ -165,6 +165,7 @@ message Request {
     RenderBackground render_background = 103; // 1.84. Answered with BackgroundPicture
     ImportSongs import_songs = 104; // 1.87. Only from the core's own computer; answers ImportReport
     ImportBible import_bible = 105; // 1.87. Only from the core's own computer; answers BibleList
+    Empty find_cameras = 106; // 1.88. Answered with CameraList. NDI needs a moment to find sources: ask again while the list is open
   }
 }
 
@@ -205,6 +206,7 @@ message Response {
     MusicLink music_link = 40; // 1.76
     FontSamplePictures font_samples = 41; // 1.77
     BackgroundPicture background_picture = 42; // 1.84
+    CameraList cameras = 43; // 1.88
   }
 }
 
@@ -704,6 +706,7 @@ enum CheckKind {
   CHECK_KIND_LYRICS_UNCHECKED = 13; // 1.72. the song was added without the online lyric check (text: its name)
   CHECK_KIND_MUSIC_DOWNLOADING = 14; // 1.76. a segment's YouTube songs are still downloading (value: songs here, limit: songs of links)
   CHECK_KIND_MUSIC_FAILED = 15;      // 1.76. a YouTube song did not download; the booth tries again (text: its title, else its link)
+  CHECK_KIND_CAMERA_SILENT = 16;     // 1.88. a camera behind the lyrics sends no picture (text: its background path)
 }
 
 // A speaker's deck into a library. The path is on the core's computer: Plan runs there.
@@ -935,6 +938,32 @@ message Settings {
   StudioSettings studio = 30;         // what the system health checks besides myPresenter; applies at once; absent: unchanged
   // 1.74. The library picture (its path) that standby shows on screens other than Stage; empty: black. Absent: unchanged.
   optional string standby_picture = 31;
+  CameraSettings cameras = 32;        // 1.88. Applies at once; absent: unchanged
+}
+// 1.88. Cameras behind the lyrics. Each one is a background, "camera:<id>", and LookList.backgrounds names it.
+message CameraSettings {
+  repeated Camera list = 1;
+}
+message Camera {
+  string id = 1;      // empty: a new one
+  string name = 2;
+  string source = 3;  // "ndi:<source name>" or "device:<name of the device>", as in CameraList
+}
+message CameraList {
+  repeated FoundCamera found = 1;
+  bool ndi_available = 2;
+  repeated CameraState states = 3; // of the cameras in the settings that run now
+}
+message FoundCamera {
+  string source = 1;
+  string name = 2;  // as people see it
+  bool ndi = 3;     // on the network; else a camera or capture stick of this computer
+}
+message CameraState {
+  string id = 1;
+  uint32 width = 2;
+  uint32 height = 3;
+  double fps = 4;
 }
 message UpdateSettings {
   string source = 1;   // empty: the church's update feed built into this copy; or a folder (USB stick, \\server\share) or another https feed
@@ -1128,7 +1157,7 @@ message LookList {
   repeated StageLayoutAction stage_start = 5; // initial stage layout for each screen
 }
 message BackgroundChoice {
-  string path = 1;  // "latar:<id>"
+  string path = 1;  // "latar:<id>"; since 1.88 also "camera:<id>", without a recipe
   string name = 2;
   string recipe = 3; // 1.84. Its layers and filters as JSON (crate latar, Recipe). Since 1.85 it can hold "art": a work of the church year. Since 1.86 layers and filters can go over that work
 }
@@ -3056,6 +3085,7 @@ enum HealthCheck {
   HEALTH_CHECK_RENDER_STALLED = 24; // no fresh sample
   HEALTH_CHECK_DISPLAY_UNAVAILABLE = 25; // 1.55. subject: screen name, actual: "missing" or "window"
   HEALTH_CHECK_OBS_RENDER_LAG = 26; // 1.56. Percent of frames OBS could not render in time
+  HEALTH_CHECK_CAMERA = 27; // 1.88. subject: cameras that a screen or preview waits for, without a picture
 }
 
 enum FixKind {

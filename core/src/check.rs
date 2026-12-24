@@ -388,6 +388,14 @@ impl Findings {
         &mut self, path: &str, playback: Option<engine::model::MediaPlayback>, probe: Probe,
     ) -> Option<CheckKind> {
         if path.starts_with(background::PATH) { return None; }
+        if crate::cameras::is_camera(path) {
+            let key = (path.to_owned(), 0, None, probe);
+            return *self.media.entry(key).or_insert_with(|| {
+                let wait = std::time::Duration::from_secs(5);
+                let there = if probe == Probe::File { crate::cameras::name(path).is_some() } else { crate::cameras::answers(path, wait, &|| false) };
+                (!there).then_some(CheckKind::CameraSilent)
+            });
+        }
         let p = playback.unwrap_or_default();
         let key = (path.to_owned(), p.start_ms, p.end_ms, probe);
         *self.media.entry(key).or_insert_with(|| {

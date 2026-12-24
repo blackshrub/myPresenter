@@ -35,6 +35,8 @@ pub struct Videos {
     entries: HashMap<String, (State, u64)>, // key -> state, last use
     prepared_edit: Option<String>,
     draft: Option<crate::draft_output::DraftFiles>,
+    /// The list of cameras (cameras::version) that refused ones were tried with.
+    cameras: u64,
     tick: u64,
     jobs: Option<Sender<Job>>,
     // Workers only receive a job when a slot is free. Until then jobs
@@ -71,6 +73,8 @@ impl Default for Videos {
                             let source = Source::read(&job.path);
                             let opened = if job.path == crate::laptop::KEY {
                                 Ok(crate::laptop::input().video_source())
+                            } else if crate::cameras::is_camera(&job.path) {
+                                crate::cameras::view(&job.path)
                             } else {
                                 renderer::video::guarded(|| VideoSource::open_clip(
                                     std::path::Path::new(&job.path),
@@ -91,6 +95,7 @@ impl Default for Videos {
             entries: HashMap::new(),
             prepared_edit: None,
             draft: None,
+            cameras: 0,
             tick: 0,
             jobs: Some(jobs),
             in_flight: 0,
@@ -265,6 +270,18 @@ impl Videos {
     /// Takes videos that finished opening; closes the least recently used past MAX_VIDEOS.
     pub fn poll(&mut self, r: &mut Renderer) {
         if let Some(draft) = &mut self.draft { draft.release(r); }
+        let cameras = crate::cameras::version();
+        if std::mem::replace(&mut self.cameras, cameras) != cameras {
+            // A camera that was not in the settings can be there now, and one that is gone shows no more.
+            self.entries.retain(|key, (state, _)| {
+                let Some(path) = key.strip_prefix("bg:").filter(|p| crate::cameras::is_camera(p)) else { return true };
+                match state {
+                    State::Ready(id, _) if crate::cameras::name(path).is_none() => { r.unload(*id); false }
+                    State::Missing(_) => false,
+                    _ => true,
+                }
+            });
+        }
         while let Ok((key, ticket, origin, opened)) = self.done.try_recv() {
             self.in_flight -= 1;
             let Some(entry) = self.entries.get_mut(&key)

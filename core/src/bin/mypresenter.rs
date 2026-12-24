@@ -588,6 +588,11 @@ fn look_list(cue: &Cue, screens: &[Screen], backgrounds: &[background::Made]) ->
                 name: b.name.clone(),
                 recipe: serde_json::to_string(&b.recipe).unwrap_or_default(),
             })
+            .chain(core::cameras::list().into_iter().map(|c| api::pb::BackgroundChoice {
+                path: format!("{}{}", core::cameras::CAMERA, c.id),
+                name: c.name,
+                ..Default::default()
+            }))
             .collect(),
         stage_layouts: cue
             .show
@@ -928,6 +933,7 @@ fn run() {
         core::settings::Settings::load_or_create(&settings_path).unwrap_or_else(|e| fail(&e));
     core::presets::gkbj::outputs(&mut stored.screens);
     stored.start_at_sign_in = core::system::starts_at_sign_in();
+    core::cameras::set(&stored.cameras);
     let mut settings = stored.clone();
     // The master clock: --rate for one run, else Settings' frame rate (Screens, or the system health
     // setting it to vMix's master; Settings::rate).
@@ -1950,6 +1956,10 @@ fn run() {
                 }
                 continue;
             }
+            if let api::Command::FindCameras = command {
+                std::thread::spawn(move || { let _ = reply.send(Ok(api::Answer::Cameras(core::cameras::find()))); });
+                continue;
+            }
             if let api::Command::InspectMusicLink(url) = command {
                 std::thread::spawn(move || {
                     let t = std::time::Instant::now();
@@ -2356,6 +2366,12 @@ fn run() {
                             settings.standby_picture = next.standby_picture.clone();
                             cue.show.standby_picture = Some(next.standby_picture.clone()).filter(|p| !p.is_empty());
                             cache.stage_indonesian = settings.operator.language == "id";
+                            if next.cameras != stored.cameras {
+                                core::cameras::set(&next.cameras);
+                                if let Some((api, _)) = &api {
+                                    api.event(api::pb::event::Kind::DisplayConfigurationChanged(api::pb::Empty {}));
+                                }
+                            }
                             stored = next;
                             if pending_rate.is_some() || pending_screens.is_some() {
                                 waiting.push((reply, true));
@@ -3312,6 +3328,7 @@ fn run() {
     }
     // Release pending save_deck replies before waiting for the import worker.
     drop(commands);
+    core::cameras::close();
     if !decks.shutdown() {
         eprintln!("presentation import did not confirm shutdown");
     }
