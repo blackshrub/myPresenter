@@ -335,7 +335,7 @@ function render(lang, standalone) {
             'An app for Android and iPhone that also opens straight in the browser. The speaker enters a 4-character code and needs no account.')}</p>
         <ul>${lines(remoteItems.map(x=>`<li>${icon('check')}<span>${x}</span></li>`))}</ul>
         <div class="actions"><a class="button outline" href="${remoteStores.android}">Google Play ${icon('launch')}</a><a class="button outline" href="${remoteStores.ios}">App Store ${icon('launch')}</a></div>
-        <p class="availability">${t('Untuk browser, buka tautan atau QR undangan dari operator.', 'For the browser, open the invitation link or QR from the operator. The App Store does not offer Remote in every country yet.')}</p>
+        <p class="availability">${t('Untuk browser, buka tautan atau QR undangan dari operator. Browser bisa dipakai di semua negara, juga bila toko aplikasi di negara Anda belum menawarkan Remote.', 'For the browser, open the invitation link or QR from the operator. The browser works in every country, also where your app store does not offer Remote yet.')}</p>
       </div>
       <img width="1920" height="1152" src="/assets/features/speakers-${lang}.webp" loading="lazy" alt="${t('Tiga layar myPresenter Remote: menunggu giliran, tombol slide muncul, lalu slide berikutnya', 'Three screens of myPresenter Remote: waiting for the turn, the slide buttons, and the next slide')}">
     </div>
