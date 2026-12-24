@@ -5840,7 +5840,7 @@ pub enum CheckKind {
     MusicDownloading = 14,
     /// 1.76. a YouTube song did not download; the booth tries again (text: its title, else its link)
     MusicFailed = 15,
-    /// 1.88. a camera behind the lyrics sends no picture (text: its background path)
+    /// 1.88. a camera behind the lyrics sends no picture (text: its name, empty when it is not in the settings)
     CameraSilent = 16,
 }
 impl CheckKind {

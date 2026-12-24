@@ -117,5 +117,17 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     expect(frameDiff(first, monitor.latest()!), greaterThan(.4), reason: 'a live picture moves');
     await shot('live');
+
+    // The same card with a camera that sends nothing: the words get the automatic background of the song, not black.
+    final silent = show.lib.value.rundown('service')!.deepCopy();
+    for (final d in silent.segments.single.items.single.presentation.displayOverride.look.directions) { d.scene = 'camera:choir'; }
+    await client.request(Request(editRundown: EditRundown(id: 'service', baseRevision: silent.revision, replace: silent)));
+    await client.live(LiveCommand(goSlide: GoSlide(presentationId: song.id, itemId: 'opening', index: 1)));
+    await tester.pump(const Duration(seconds: 5));
+    final automatic = monitor.latest()!;
+    var light = 0;
+    for (var i = 0; i < automatic.length; i += 4) { if (automatic[i] + automatic[i + 1] + automatic[i + 2] > 24) light++; }
+    expect(light / (automatic.length / 4), greaterThan(.3), reason: 'an automatic background, not black');
+    await shot('silent');
   }, skip: noCore != null, timeout: const Timeout(Duration(minutes: 2)));
 }
