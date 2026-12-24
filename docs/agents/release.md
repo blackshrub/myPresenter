@@ -24,7 +24,7 @@ Start with `apps/myplan/scripts/ship.sh` for myPlan ([the steps and the simulato
 - Nine Bibles stay out of git: TB, TB2, BIMK, NIV, ESV, NKJV, NLT, NASB and CSB. No permission of their publishers is on record. KJV and CUVS are in the repository. `vm-build.sh` and the Mac package take the nine from that folder.
 - The pre-push hook runs `tools/public/guard.mjs` on every new commit. It stops at a file that must stay out, an address from `tools/public/local-words.txt`, an unknown e-mail address, a secret, a broken link, or Indonesian in code and documents. Never push with `--no-verify`.
 - After each release: `gh release create v0.4.27 --repo blackshrub/myPresenter` with a short text in English and a link to the download page. Installers stay on mypresenter.gkbj.org.
-- A pull request from outside: read every changed line before you run it, because the checks execute its code. Run them in a clone without the local files, then merge it on GitHub.
+- A pull request from outside: read every changed line before you run it, because the checks execute its code. Run them in a clone without the local files, and give that clone the `user.name` and `user.email` of the main checkout. Then merge it here with `git merge --no-ff` and push: the button on GitHub signs the merge with the owner's own e-mail address. Thank the contributor in the pull request and say what you changed.
 - Actions stays off: `gh api -X PUT repos/blackshrub/myPresenter/actions/permissions -F enabled=false`.
 - The history before 24 Dec 2026 is in `/srv/gkbj-group/mypresenter-history.git` on the server. Never push it: it holds the nine Bibles.
 

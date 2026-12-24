@@ -101,12 +101,12 @@ name = "api"
 version = "0.1.0"
 dependencies = [
  "axum",
+ "background",
  "base64 0.23.1",
  "engine",
  "futures-util",
  "getrandom 0.4.4",
  "imbl",
- "background",
  "pbjson",
  "prost",
  "serde",
@@ -309,6 +309,14 @@ dependencies = [
  "sync_wrapper",
  "tower-layer",
  "tower-service",
+]
+
+[[package]]
+name = "background"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -636,6 +644,7 @@ dependencies = [
  "api",
  "audio",
  "aws-lc-sys",
+ "background",
  "base64 0.23.1",
  "brotli",
  "bytemuck",
@@ -651,7 +660,6 @@ dependencies = [
  "if-addrs",
  "image",
  "jpeg-encoder",
- "background",
  "lepton_jpeg",
  "libc",
  "libloading 0.9.1",
@@ -1075,8 +1083,8 @@ checksum = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
 name = "engine"
 version = "0.1.0"
 dependencies = [
- "eotrs",
  "background",
+ "eotrs",
  "prost",
  "roxmltree",
  "rusqlite",
@@ -2022,14 +2030,6 @@ dependencies = [
  "euclid",
  "polycool",
  "smallvec",
-]
-
-[[package]]
-name = "background"
-version = "0.1.0"
-dependencies = [
- "serde",
- "serde_json",
 ]
 
 [[package]]
@@ -3234,13 +3234,13 @@ name = "renderer"
 version = "0.1.0"
 dependencies = [
  "ash",
+ "background",
  "bytemuck",
  "cpu-time",
  "ffmpeg-next",
  "gpu-video",
  "image",
  "kurbo",
- "background",
  "libloading 0.9.1",
  "parley",
  "pollster 1.0.3",

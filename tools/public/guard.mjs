@@ -14,6 +14,7 @@ const bad = [], range = known ? [`${known}..${ref}`] : [ref]
 for (const commit of git('rev-list', ...range).split('\n').filter(Boolean)) {
   const short = commit.slice(0, 8), [who, message] = git('show', '-s', '--format=%an %ae %cn %ce%x00%B', commit).split('\0')
   for (const s of secrets) if (who.includes(s) || message.includes(s)) bad.push(`${short}: the author or the message contains ${s}`)
+  if (/\broot@|@localhost\b/.test(who)) bad.push(`${short}: the author is this computer; set user.name and user.email as in the main checkout`)
   for (const f of git('diff-tree', '--root', '-r', '-m', '--no-commit-id', '--name-only', '--diff-filter=d', commit).split('\n').filter(Boolean)) {
     if (privateFile(f)) { bad.push(`${short}: ${f} is private`); continue }
     const data = execFileSync('git', ['-C', root, 'cat-file', 'blob', `${commit}:${f}`], { maxBuffer: 1 << 28 })

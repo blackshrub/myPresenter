@@ -20,61 +20,89 @@
   <img src="docs/readme/three-screens-en.webp" alt="One song on three screens: large lyrics over a moving background for the room, the current and next lines for the stage, and a lower third for the stream">
 </picture>
 
-One press of Space changes three screens, and each gets its own picture:
+One press of Space changes three screens, and each gets its own picture: large lyrics over a moving background for the room, the current and next words for the musicians, and a transparent lower third that OBS or vMix puts over the camera.
 
-- **Audience**: large lyrics over a moving background.
-- **Stage**: the current words, the next words, a clock and a message for the musicians.
-- **Broadcast**: a transparent lower third that OBS or vMix puts over the camera.
+myPresenter is made by GKBJ Taman Kencana, a church in Jakarta, for its own booth. It works in English and Indonesian, and it is free.
 
-myPresenter is made by GKBJ Taman Kencana, a church in Jakarta, for its own booth. It works in English and Indonesian.
+## Three apps for one service
 
-## What it does
+![myPlan on a phone, myPresenter on the booth monitor and myPresenter Remote on the phone of a speaker](docs/readme/family.webp)
 
-### Run the service from one screen
+| | Who uses it | What it does |
+| --- | --- | --- |
+| [**myPlan**](#myplan-the-service-is-ready-before-sunday) | The person who plans the service | Builds the rundown at home, with songs, readings and files |
+| **myPresenter** | The operator in the booth | Shows it on every screen, and draws the pictures itself |
+| [**myPresenter Remote**](#mypresenter-remote-the-speaker-holds-the-slides) | The speaker | Moves their own slides from their own phone, on their turn |
+
+## Backgrounds that the app draws
+
+![Twenty of the backgrounds: stained glass, paper, gold line patterns, candles, stars, crowns, lilies and a dove](docs/readme/wall.webp)
+
+204 moving backgrounds come with the app, and 122 of them follow the church year from Advent to Christ the King. Your graphics card draws them live, so there are no video loops to buy or download. Change the layers, colours and light, or make your own.
+
+![The background library, sorted by the church year, with a preview behind the words of a song](docs/readme/backgrounds.webp)
+
+## Lyrics that move with the song
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/readme/lyrics-motion-still.webp">
+  <img src="docs/readme/lyrics-motion.webp" alt="Six ways for the same two lines to appear, each over a different background">
+</picture>
+
+There are 22 ways for lyrics to appear, by line, word or letter. The app reads the title and the words, picks a style that fits the song, and gives a returning chorus a stronger one.
+
+## Run the service from one screen
 
 The red frame is on air and the green frame comes next. F1 clears everything, from any page of the app.
 
 ![The Live screen: a rundown on the left, the slides of a song in the middle, and the three outputs on the right](docs/readme/live.webp)
 
-### Arrange each screen by itself
-
-Edit the lyrics once. The room, the stage and the stream each keep their own layout, size and safe area.
-
-![The layout editor with the Audience, Stage and Broadcast pictures of the same slide side by side](docs/readme/screens.webp)
-
-### Backgrounds that the app draws
-
-204 moving backgrounds come with the app and 122 of them follow the church year. Your graphics card draws them live, so there are no video loops to buy or download. Change the layers, colours and light, or make your own.
-
-![The background library, sorted by the church year, with a preview behind the words of a song](docs/readme/backgrounds.webp)
-
-### Paste lyrics, get slides
-
-Paste the words of a song. The app finds the verses and the chorus, breaks the lines where they fit your real screens, and shows each slide before you save.
-
-![A pasted song, split into sections and slides, with a preview](docs/readme/lyrics.webp)
-
-### Find a verse while you are live
-
-Press Ctrl+K, type `isaiah 60:1`, and add it to the service. The King James Version and the Chinese Union Version are included, and you can import others that you have the right to use.
-
-![Search with a Bible reference and its verse](docs/readme/scripture.webp)
-
-### Press F9 when something goes wrong
-
-Choose what you see, such as a black screen or no sound. The app checks the outputs for the cause and offers the fix.
+**Something goes wrong?** Press F9 and choose what you see, such as a black screen or no sound. The app checks the outputs for the cause and offers the fix. If the engine itself crashes, it starts again and puts the last slide back.
 
 ![The emergency page with six problems to choose from](docs/readme/emergency.webp)
 
-### There is more
+## Prepare it in minutes
 
-- A guest speaker shows a laptop on your screens from the browser, with a code and no cable.
-- PowerPoint, PDF and Canva files become slides. ProPresenter 7 libraries can be imported.
-- **myPlan** lets the person who plans the service build the rundown at home, on a phone or in a browser.
-- After a crash the engine starts again and puts the last slide back.
-- Before the service, the app draws every slide of the rundown and lists what is too small, hard to read or missing.
+**Paste lyrics, get slides.** The app finds the verses and the chorus, breaks the lines where they fit your real screens, and shows each slide before you save.
 
-[See all 296 features](docs/FEATURES.md).
+![A pasted song, split into sections and slides, with a preview](docs/readme/lyrics.webp)
+
+**Arrange each screen by itself.** Edit the lyrics once. The room, the stage and the stream each keep their own layout, size and safe area.
+
+![The layout editor with the Audience, Stage and Broadcast pictures of the same slide side by side](docs/readme/screens.webp)
+
+**Find a verse while you are live.** Press Ctrl+K, type `isaiah 60:1`, and add it to the service. The King James Version and the Chinese Union Version are included, and you can import others that you have the right to use.
+
+![Search with a Bible reference and its verse](docs/readme/scripture.webp)
+
+**Bring what you have.** PowerPoint, PDF and Canva files become slides. ProPresenter 7 libraries can be imported.
+
+## myPlan: the service is ready before Sunday
+
+![myPlan in a browser on a laptop and on a phone, with the same rundown](docs/readme/myplan.webp)
+
+The planner builds the rundown on a phone, a tablet or in a browser, also when the booth computer is off. The booth receives it when it connects.
+
+- Search the songs of your church, set the order of verses and choruses, and add readings.
+- Attach a PDF, a PowerPoint file, pictures or video from the device, Google Drive or Canva. An interrupted upload goes on where it stopped.
+- See what is still a draft, what is on the server, and what the booth has received.
+- If the planner and the operator change the same card, you see both and choose.
+
+Get it for [Android](https://play.google.com/store/apps/details?id=org.gkbj.myplan), [iPhone and iPad](https://apps.apple.com/app/id6847911756), or open it [in the browser](https://plan.gkbj.org/).
+
+## myPresenter Remote: the speaker holds the slides
+
+![Three phones: the speaker waits for their turn, gets the slide buttons, and goes to the next slide](docs/readme/remote.webp)
+
+Give a speaker a code of four characters or a QR. It opens in the browser of their phone, without an account and with nothing to install.
+
+- Send or replace the slides from home, and rehearse with private notes and a timer.
+- The phone tells the speaker two cards before their turn. The slide buttons work only while their own card is on air, so nobody changes a screen by accident.
+- See the current slide, the next one, the time left and where the service is.
+
+A guest who brings a laptop can show it on your screens too, from Chrome or Edge, with a code and no cable.
+
+**[See all 296 features](docs/FEATURES.md)**
 
 ## Download
 
@@ -83,6 +111,8 @@ Choose what you see, such as a black screen or no sound. The app checks the outp
 | Windows 10 or 11, x64 | [Installer](https://mypresenter.gkbj.org/en/download/) with updates that install only when you restart the app |
 | macOS 13 or later | [One package](https://mypresenter.gkbj.org/en/download/) for Apple silicon and Intel |
 | Browser | A second operator can work in Chrome or Edge, connected to the booth computer |
+| myPlan | [Google Play](https://play.google.com/store/apps/details?id=org.gkbj.myplan), [App Store](https://apps.apple.com/app/id6847911756) or [the browser](https://plan.gkbj.org/) |
+| myPresenter Remote | Opens in the browser of the phone from a code or a QR |
 
 The Windows installer has no paid signing certificate yet, so Windows can show "Unknown publisher". There is no Linux package: the engine builds and runs on Linux, and we test it there, but it plays no sound on that system.
 
@@ -112,6 +142,7 @@ The longest run on a Windows booth computer took eight hours, with OBS, vMix and
 - It does not stream or record. OBS or vMix does that, and myPresenter gives them a transparent picture over NDI.
 - It has no SDI output, MIDI, OSC, Stream Deck plugin or CCLI report.
 - Morph and 3D effects from PowerPoint are simplified.
+- myPlan signs people in with an Indonesian phone number for now, after an administrator of the church has given them access.
 - The speaker's laptop was tested on simulated networks, and not yet on many real Wi-Fi networks.
 
 If you need SDI, MIDI or a Linux booth today, look at [FreeShow](https://github.com/ChurchApps/FreeShow), which is free software too.
