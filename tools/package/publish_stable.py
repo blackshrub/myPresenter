@@ -12,6 +12,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import urllib.request
 import zipfile
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
@@ -198,7 +199,7 @@ def publish(artifact, web):
     proof = read(artifact / 'release-check.json')
     git = lambda *args: subprocess.check_output(['git', '-C', repo, *args], text=True).strip()
     require(git('rev-parse', 'HEAD') == proof['commit'] and
-            not git('status', '--porcelain', '--', 'marketing', 'ui/assets/formats', 'tools/package'),
+            not git('status', '--porcelain', '--', 'marketing', 'docs/guide', 'ui/assets/formats', 'tools/package'),
             'Use the verified checkout')
     # Kept outside the document root, mode 0700. After promotion it contains
     # the previous release, including the matching Web files, for rollback.
@@ -206,6 +207,20 @@ def publish(artifact, web):
     prepare(artifact, web, site / 'public/download', output, repo)
     activate(output, site, service)
     print(f"Published {proof['version']} at https://mypresenter.gkbj.org/download/; rollback in {output}")
+    announce(site / 'public')
+
+
+def announce(public):
+    """Tell Bing and the search engines that share its index which pages exist. A failure never undoes a publication."""
+    try:
+        key = next(file.stem for file in public.glob('*.txt') if re.fullmatch(r'[0-9a-f]{32}', file.stem))
+        pages = re.findall(r'<loc>(.*?)</loc>', (public / 'sitemap.xml').read_text())
+        body = json.dumps(dict(host='mypresenter.gkbj.org', key=key, urlList=pages)).encode()
+        request = urllib.request.Request('https://api.indexnow.org/indexnow', body, {'Content-Type': 'application/json; charset=utf-8'})
+        with urllib.request.urlopen(request, timeout=20) as answer:
+            print(f'IndexNow received {len(pages)} addresses ({answer.status})')
+    except (OSError, StopIteration) as error:
+        print(f'IndexNow was not told about the pages: {error!r}')
 
 
 def publish_site():
@@ -213,12 +228,13 @@ def publish_site():
     repo = Path(__file__).resolve().parents[2]
     git = lambda *args: subprocess.check_output(['git', '-C', repo, *args], text=True).strip()
     require(git('rev-parse', 'HEAD') == git('rev-parse', 'origin/main') and
-            not git('status', '--porcelain', '--', 'marketing', 'ui/assets/formats', 'tools/package'),
+            not git('status', '--porcelain', '--', 'marketing', 'docs/guide', 'ui/assets/formats', 'tools/package'),
             'Publish the pages from a clean checkout of main')
     output = Path(tempfile.mkdtemp(dir=live.parent, prefix='.switch-'))
     prepare_site(live, output, repo)
     exchange(output / 'public', live)
     print(f'Published the pages; the previous ones are in {output}')
+    announce(live)
 
 
 if __name__ == '__main__':

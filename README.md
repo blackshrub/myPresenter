@@ -5,12 +5,14 @@
   </picture>
 </p>
 
-<p align="center"><strong>Free presentation software for church services, with an engine that draws every screen itself.</strong></p>
+<h1 align="center">Free, open-source church presentation software</h1>
 
 <p align="center">
   <a href="https://mypresenter.gkbj.org/download/">Download for Windows and Mac</a> ·
-  <a href="docs/FEATURES.md">All features</a> ·
-  <a href="docs/guide/en/00-how-it-works.md">Guide</a> ·
+  <a href="https://mypresenter.gkbj.org/try/">Try it in the browser</a> ·
+  <a href="https://mypresenter.gkbj.org/features/">All features</a> ·
+  <a href="https://mypresenter.gkbj.org/guide/">Guide</a> ·
+  <a href="#compared-with-propresenter-easyworship-freeshow-and-openlp">Compare</a> ·
   <a href="#run-it-from-source">Run from source</a> ·
   <a href="CONTRIBUTING.md">Contribute</a>
 </p>
@@ -20,9 +22,9 @@
   <img src="docs/readme/three-screens-en.webp" alt="One song on three screens: large lyrics over a moving background for the room, the current and next lines for the stage, and a lower third for the stream">
 </picture>
 
-One press of Space changes three screens, and each gets its own picture: large lyrics over a moving background for the room, the current and next words for the musicians, and a transparent lower third that OBS or vMix puts over the camera.
+myPresenter shows song lyrics, Bible verses, sermon slides and video during a worship service, on Windows and macOS. One press of Space changes three screens, and each gets its own picture: large lyrics over a moving background for the room, the current and next words for the musicians, and a transparent lower third that OBS or vMix puts over the camera.
 
-myPresenter is made by GKBJ Taman Kencana, a church in Jakarta, for its own booth. It works in English and Indonesian, and it is free.
+myPresenter is made by GKBJ Taman Kencana, a church in Jakarta, for its own booth. It works in English and Indonesian. It is free, without a subscription, under the GPL-3.0 licence.
 
 ## Three apps for one service
 
@@ -146,6 +148,28 @@ The longest run on a Windows booth computer took eight hours, with OBS, vMix and
 - The speaker's laptop was tested on simulated networks, and not yet on many real Wi-Fi networks.
 
 If you need SDI, MIDI or a Linux booth today, look at [FreeShow](https://github.com/ChurchApps/FreeShow), which is free software too.
+
+## Compared with ProPresenter, EasyWorship, FreeShow and OpenLP
+
+| | myPresenter | FreeShow | OpenLP | ProPresenter | EasyWorship |
+| --- | --- | --- | --- | --- | --- |
+| Price | Free | Free | Free | $289 a year for each seat | From $210 a year |
+| Source code | Open, GPL-3.0 | Open, GPL-3.0 | Open, GPL-3.0 or later | Closed | Closed |
+| Runs on | Windows, macOS | Windows, macOS, Linux | Windows, macOS, Linux, FreeBSD | Windows, macOS | Windows, macOS |
+| NDI output | Yes, with transparency | Yes, with transparency | No | Yes | Yes, with an alpha channel |
+| SDI and MIDI | Neither | Both | Not listed | Both | MIDI, and ATEM with key and fill |
+
+Checked on 24 December 2026. [The full comparison](https://mypresenter.gkbj.org/compare/) has the sources, and says when another app fits a church better.
+
+## Common questions
+
+**Can I move from ProPresenter?** Yes. The app imports the songs, presentations, looks and playlists of a ProPresenter 7 library, and F1 to F6 still clear the screens. [What stays the same and what is different](https://mypresenter.gkbj.org/guide/from-propresenter/).
+
+**How do I put lyrics over the camera in OBS or vMix?** Add an NDI output with a transparent background in myPresenter, and add that NDI source in OBS or vMix. [The steps](https://mypresenter.gkbj.org/guide/lyrics-in-obs-and-vmix/).
+
+**Does it need the internet during a service?** No. The engine, the songs, the Bibles and the backgrounds are on the booth computer.
+
+**May another church use it and change it?** Yes. That is what the GPL-3.0 licence is for. [Tell us](https://github.com/blackshrub/myPresenter/issues/new/choose) what got in your way.
 
 ## Run it from source
 

@@ -5,10 +5,14 @@ import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { icon } from './icons.mjs'
 import { readDownloads, renderDownload } from './download.mjs'
-import { featurePages, renderFeatures, repository } from './features-page.mjs'
+import { comparePages, featurePages, guideHome, renderFeatures, repository } from './features-page.mjs'
 import { featureCount } from './features.mjs'
 import { remotePage } from './remote.mjs'
 import { renderTrial } from './trial.mjs'
+import { guidePages } from './guide-page.mjs'
+import { comparePage } from './compare-page.mjs'
+import { appSchema, faqSchema, organization } from './schema.mjs'
+import { announce } from './discovery.mjs'
 import { benchmarks, boothViews, demos, formats, methods, ministryApps, questions, specs } from './content.mjs'
 
 const origin = 'https://mypresenter.gkbj.org'
@@ -69,13 +73,13 @@ function render(lang, standalone) {
   const siteName = standalone ? missionTitle : 'myPresenter'
   const theme = standalone ? '#f5f6fa' : '#06070b'
   const title = standalone ? t('Misi digital GKBJ: Empat aplikasi gratis untuk gereja',
-    'GKBJ digital mission: Four free apps for churches') : t('myPresenter: Presentasi ibadah untuk setiap layar',
-                  'myPresenter: Worship presentation for every screen')
+    'GKBJ digital mission: Four free apps for churches') : t('myPresenter: Aplikasi presentasi gereja gratis, open source',
+                  'myPresenter: Free, open-source church presentation software')
   const description = standalone ? t(
     'Kenali myGKBJ, myPastoral, myLapor, dan myPresenter. Empat aplikasi gratis untuk menyambut jemaat, mendampingi mereka, menangani laporan, dan menayangkan ibadah.',
     'Meet myGKBJ, myPastoral, myLapor and myPresenter. Four free apps for welcoming visitors, pastoral care, issue tracking and worship presentation.') : t(
-    'Unduh myPresenter gratis untuk Windows dan Mac. Siapkan ibadah di myPlan, impor Canva, Google Drive, atau PowerPoint, lalu kendalikan tayangan lewat Web.',
-    'Download myPresenter free for Windows and Mac. Plan services in myPlan, import Canva, Google Drive or PowerPoint slides and control the show from the web.')
+    'Aplikasi gratis untuk menayangkan lirik lagu, ayat Alkitab, slide khotbah, dan video di setiap layar gereja. Untuk Windows dan Mac, dengan NDI untuk OBS dan vMix.',
+    'Free church presentation software for Windows and Mac. Show song lyrics, Bible verses, sermon slides and video on every screen, with NDI for OBS and vMix.')
   const watch = t('Tonton demo', 'Watch demo')
   const start = t('Buka myPresenter Web', 'Open myPresenter Web')
   const getApp = t('Unduh', 'Download')
@@ -84,7 +88,7 @@ function render(lang, standalone) {
   const nav = [
     [featurePages[lang], t('Fitur', 'Features')], ['myplan', 'myPlan'], ['fitur', 'Demo'],
     ['siaran', t('Siaran','Broadcast')], ['engine', 'Engine'],
-    ['spesifikasi', t('Spesifikasi', 'Specs')], ['panduan', 'FAQ']
+    [guideHome[lang], t('Panduan', 'Guide')], ['panduan', 'FAQ'], [repository, 'GitHub']
   ]
   const portfolio = ministryApps(t, home)
   const heading = standalone ? 'h1' : 'h2'
@@ -122,6 +126,7 @@ function render(lang, standalone) {
     '@type':'SoftwareApplication',name,url:new URL(url,origin).href,description:text,isAccessibleForFree:true
   }))
   const clips = demos(t)
+  const faq = questions(t, { trial: pages[lang][2], download, compare: comparePages[lang], guide: guideHome[lang], repository })
   const views = [
     ['audience', 'screen', 'Audience',
       t('Jemaat melihat lirik dalam tampilan layar penuh', 'The congregation sees full-screen lyrics')],
@@ -181,14 +186,11 @@ function render(lang, standalone) {
   ${standalone ? '' : '<link rel="preload" as="image" href="/assets/audience.webp" fetchpriority="high">'}
   <style>${css}</style>
   ${standalone ? '' : '<script>document.documentElement.classList.add("js")</script><script src="/assets/site.js" defer></script>'}
-  <script type="application/ld+json">${JSON.stringify({
-    '@context':'https://schema.org','@type':standalone ? 'CollectionPage' : 'WebSite',name:siteName,url:origin+url,inLanguage:lang,
-    description,publisher:{'@type':'Organization',name:'GKBJ'},
-    about:standalone ? apps : [{'@type':'SoftwareApplication',name:'myPresenter',url:app,isAccessibleForFree:true,operatingSystem:'Windows, macOS, Web',applicationCategory:'MultimediaApplication',
-        ...(download && {downloadUrl:origin+download,softwareVersion:downloads.version})},
-      {'@type':'WebApplication',name:'myPlan',url:plan,applicationCategory:'BusinessApplication'}],
-    mentions:standalone ? undefined : {'@type':'CollectionPage',name:missionTitle,url:origin+sharePath,about:apps}
-  })}</script>
+  <script type="application/ld+json">${JSON.stringify({ '@context':'https://schema.org','@graph': standalone
+    ? [organization, {'@type':'CollectionPage',name:title,url:origin+url,inLanguage:lang,description,publisher:{'@id':organization['@id']},about:apps}]
+    : [organization, {'@type':'WebSite','@id':origin+'/#site',name:siteName,url:origin+url,inLanguage:lang,description,publisher:{'@id':organization['@id']}},
+      appSchema({ lang, description, home:origin+url, download:download && origin+download, version:downloads?.version, help:origin+guideHome[lang], features:origin+featurePages[lang] }), faqSchema(faq, origin+url)]
+  }).replace(/</g, '\\u003c')}</script>
 </head>`
 
   if (standalone) return `${head}
@@ -209,7 +211,7 @@ function render(lang, standalone) {
     <nav id="navigation" aria-label="${t('Navigasi utama','Main navigation')}">
       ${download ? `<a class="menu-download" href="${download}">${icon('download')} ${getApp} myPresenter</a>` : ''}
       <a class="menu-launch" href="${app}">${start} ${icon('launch')}</a>
-      ${lines(nav.map(([anchor,label])=>`<a href="${anchor[0] === '/' ? '' : '#'}${anchor}">${label}</a>`))}
+      ${lines(nav.map(([anchor,label])=>`<a href="${/^(\/|https:)/.test(anchor) ? '' : '#'}${anchor}">${label}</a>`))}
       <a class="mobile-language" lang="${altLang}" hreflang="${altLang}" href="${pages[altLang][0]}">${icon('globe')} ${t('English', 'Bahasa Indonesia')}</a>
     </nav>
     <div class="bar-end">
@@ -225,10 +227,10 @@ function render(lang, standalone) {
   <section class="hero" aria-labelledby="main-title">
     <div class="wrap intro">
       <div class="intro-copy">
-        <p class="eyebrow">${t('Gratis untuk Windows dan Mac','Free for Windows and Mac')}</p>
+        <p class="eyebrow">${t('Gratis dan open source','Free and open source')}</p>
         <h1 id="main-title">${t('Satu kendali.', 'One cue.')}<br><span>${t('Semua layar.', 'Every screen.')}</span></h1>
-        <p class="lede">${t('Tayangkan lirik, ayat, slide khotbah, dan video untuk jemaat, tim panggung, dan penonton siaran langsung.',
-          'Present lyrics, Scripture, sermon slides and video to the congregation, the stage team and your live stream audience.')}</p>
+        <p class="lede">${t('Aplikasi presentasi gereja untuk Windows dan Mac. Tayangkan lirik, ayat, slide khotbah, dan video untuk jemaat, tim panggung, dan siaran langsung.',
+          'Church presentation software for Windows and Mac. Show lyrics, Scripture, sermon slides and video to the congregation, the stage team and your live stream.')}</p>
         <div class="actions">
           ${downloadLink}
           <a class="button ${download ? 'outline' : 'primary'} trial" href="${pages[lang][2]}">${t('Coba tanpa akun','Try as guest')} ${icon('arrow')}</a>
@@ -454,10 +456,23 @@ function render(lang, standalone) {
         <h2>${t('Sebelum mulai', 'Getting started')}</h2>
       </header>
       <div class="expanders">
-        ${lines(questions(t, pages[lang][2], download).map(([question,answer])=>`<details>
+        ${lines(faq.map(([question,answer])=>`<details>
           <summary><span>${question}</span>${icon('plus')}</summary>
           <p>${answer}</p>
         </details>`))}
+      </div>
+    </div>
+  </section>
+  <section class="section open-source" id="open-source" aria-labelledby="open-source-title">
+    <div class="wrap split">
+      <h2 id="open-source-title">${t('Dibuat terbuka, dan Anda bisa ikut', 'Open source, and open to your help')}</h2>
+      <div>
+        <p>${t('Kode sumber myPresenter ada di GitHub dengan lisensi GPL-3.0. Gereja mana pun boleh memakai, memeriksa, dan mengubahnya. Laporkan apa yang mengganggu di booth Anda, terjemahkan aplikasinya, uji di komputer Anda, atau kirim perbaikan.',
+          'The source code of myPresenter is on GitHub under the GPL-3.0 licence. Any church may use it, read it and change it. Tell us what got in the way at your booth, translate the app, test it on your computer or send a fix.')}</p>
+        <div class="actions">
+          <a class="button outline" href="${repository}">${t('Buka di GitHub', 'Open on GitHub')} ${icon('launch')}</a>
+          <a class="button outline" href="${comparePages[lang]}">${t('Bandingkan dengan aplikasi lain', 'Compare with other software')} ${icon('arrow')}</a>
+        </div>
       </div>
     </div>
   </section>
@@ -478,6 +493,8 @@ function render(lang, standalone) {
     <a href="#top" class="logo" aria-label="myPresenter · ${top}">${brand}</a>
     ${download ? `<a href="${download}">${icon('download')} ${getApp}</a>` : ''}
     <a href="${featurePages[lang]}">${t('Semua fitur','All features')}</a>
+    <a href="${guideHome[lang]}">${t('Panduan','Guide')}</a>
+    <a href="${comparePages[lang]}">${t('Perbandingan','Compare')}</a>
     <a href="#misi-digital">${t('Misi digital','Digital mission')}</a>
     <a href="${repository}">GitHub</a>
     <a href="${pages[altLang][0]}" lang="${altLang}" hreflang="${altLang}">${icon('globe')} ${t('English', 'Bahasa Indonesia')}</a>
@@ -515,6 +532,7 @@ function render(lang, standalone) {
 
 cpSync(join(source, 'assets'), join(out, 'assets'), {recursive:true})
 cpSync(join(source, '../ui/assets/formats'), join(out, 'assets/formats'), {recursive:true})
+const reading = []
 for (const [lang,paths] of Object.entries(pages)) {
   const remote = join(out, paths[0], 'remote')
   mkdirSync(remote, {recursive:true})
@@ -530,6 +548,12 @@ for (const [lang,paths] of Object.entries(pages)) {
   })
   mkdirSync(join(out, featurePages[lang]), {recursive:true})
   writeFileSync(join(out, featurePages[lang], 'index.html'), renderFeatures({ lang, pages, origin, app, plan, brand, download: pages[lang][3] }))
+  const site = { lang, pages, origin, brand, download: pages[lang][3] }
+  for (const page of [comparePage(site), ...guidePages(site)]) {
+    mkdirSync(join(out, page.path), {recursive:true})
+    writeFileSync(join(out, page.path, 'index.html'), page.html)
+    reading.push(page)
+  }
 }
 // Links and printed codes from before English became the default keep their page. Its canonical link names the new address.
 for (const [before, now] of [['en', ''], ['en/mission', 'mission'], ['en/try', 'try'], ['en/remote', 'remote'], ['misi', 'id/misi'], ['coba', 'id/coba'],
@@ -537,12 +561,15 @@ for (const [before, now] of [['en', ''], ['en/mission', 'mission'], ['en/try', '
   mkdirSync(join(out, before), {recursive:true})
   cpSync(join(out, now, 'index.html'), join(out, before, 'index.html'))
 }
-writeFileSync(join(out, 'robots.txt'), `User-agent: *
-Allow: /
-Sitemap: ${origin}/sitemap.xml
-`)
-writeFileSync(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${lines([...Object.values(pages).flat(), ...Object.values(featurePages)].map(path => `  <url><loc>${origin}${path}</loc></url>`))}
-</urlset>
-`)
+// The sources of each page date it in the sitemap. The titles are for llms.txt, which is in English.
+const kinds = [
+  [['marketing/build.mjs', 'marketing/content.mjs'], 'myPresenter', 'What the app does, its screens, test results and answers to common questions'],
+  [['marketing/build.mjs', 'marketing/content.mjs'], 'GKBJ digital mission', 'Four free apps for churches'],
+  [['marketing/trial.mjs'], 'Sample service', 'A simulation that runs in the browser without an account'],
+  [['marketing/download.mjs', 'ui/pubspec.yaml'], 'Download', 'Installers for Windows and Mac']
+]
+announce(out, origin, [
+  ...Object.values(pages).flatMap(paths => paths.map((path, i) => ({ path, sources: kinds[i][0], title: kinds[i][1], summary: kinds[i][2] }))),
+  ...Object.values(featurePages).map(path => ({ path, sources: ['marketing/features.mjs', 'marketing/features-page.mjs'], title: 'All features', summary: `${featureCount} features in the order of a service` })),
+  ...reading.map(({ source, ...page }) => ({ ...page, sources: [source] }))
+])

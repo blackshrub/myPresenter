@@ -133,7 +133,7 @@ footer small a { min-height:0; display:inline }
   .layout { display:block; padding-top:1.25rem }
   .side { display:contents }
   .find { margin-bottom:0 }
-  nav { position:sticky; top:0; z-index:2; margin:.75rem calc(-1*var(--edge)) 0; background:var(--bg); border-bottom:1px solid var(--line) }
+  nav:not(.contents,.crumbs) { position:sticky; top:0; z-index:2; margin:.75rem calc(-1*var(--edge)) 0; background:var(--bg); border-bottom:1px solid var(--line) }
   nav ul { display:flex; gap:.15rem; overflow-x:auto; padding:.45rem var(--edge); scrollbar-width:none }
   nav a { white-space:nowrap; min-height:2.75rem }
   .chapter { padding-top:2.25rem }

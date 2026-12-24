@@ -2406,22 +2406,22 @@ The booth computer sends the pictures and sound to the room. A browser can conne
 
 An installation during a service can stop the outputs.
 
-1. Get myPresenter_app.exe from your church media team.
+1. Download the Windows installer from mypresenter.gkbj.org/download.
 2. Sign in to Windows with the account for the operator.
-3. Open myPresenter_app.exe.
+3. Open the installer.
 4. Wait for the setup window.
 
-If Windows blocks the file, ask the media team to check the installer.
+If Windows shows “Unknown publisher”, make sure that the file came from mypresenter.gkbj.org.
 
 ## Install on Mac
 
-1. Get myPresenter.pkg from your church media team.
+1. Download the Mac package from mypresenter.gkbj.org/download.
 2. Open the package before the service.
 3. Follow the instructions in Installer.
 4. Open myPresenter in Applications.
 
 The same package works with Apple silicon and Intel processors.
-If macOS blocks the package, ask the media team to check it.
+If macOS blocks the package, download it again from the same page.
 
 ## Practice before setup
 
@@ -2484,6 +2484,50 @@ The gear opens **Settings**. The shortcut is Command and comma on Mac or Ctrl an
 5. Select **Restart to update** when the outputs can stop.
 
 The program also checks for updates automatically. You choose when to restart.
+'''),
+  GuidePage('en', '22-obs', r'''# Show lyrics in OBS or vMix
+
+myPresenter sends the Broadcast screen over NDI with a transparent background. OBS or vMix puts the lyrics over the camera picture.
+
+## Before you start
+
+- Connect the booth computer and the OBS or vMix computer to the same network. One computer can also do both tasks.
+- To receive NDI in OBS, install the DistroAV plugin. vMix receives NDI without a plugin.
+
+## Send the Broadcast screen
+
+1. In **Edit**, open **Outputs**.
+2. Select **Add NDI output**.
+3. In **Name**, type “Broadcast”.
+4. Open **Advanced settings**.
+5. In **Alpha**, select **Straight**.
+6. Select **Apply**.
+
+The NDI source name shows below **Destination**. myPresenter uses the name “Broadcast” to find the screen for the stream.
+
+## Receive the lyrics in OBS
+
+1. In OBS, add an “NDI Source”.
+2. Select the source with “Broadcast” in its name.
+3. Put this source above the camera source.
+4. In myPresenter, send a lyric slide.
+5. Check the lyrics over the camera picture.
+
+## Receive the lyrics in vMix
+
+1. In vMix, select “Add Input”.
+2. Open “NDI / Desktop Capture”.
+3. Select the source with “Broadcast” in its name.
+4. Put this input on an overlay channel.
+5. In myPresenter, send a lyric slide.
+6. Check the lyrics over the camera picture.
+
+## If the picture is not correct
+
+- If the source is not in the list, check [the receiver status](14-previews.md) and the network.
+- If the edges of the letters are dark, change **Alpha** to **Premultiplied**.
+- If the sound plays two times, disable **Send audio over NDI** in **Settings**.
+- To move the lyrics to the bottom of the picture, change the layout for Broadcast in [the display preset](04-looks-and-stage.md).
 '''),
   GuidePage('id', '00-how-it-works', r'''# Cara myPresenter bekerja
 
@@ -4884,22 +4928,22 @@ Komputer di booth mengirim gambar dan suara ke ruang ibadah. Browser bisa terhub
 
 Lakukan sebelum ibadah. Pemasangan ulang bisa menutup aplikasi yang sedang berjalan dan menghentikan output.
 
-1. Minta myPresenter_app.exe dari tim multimedia gereja.
+1. Unduh pemasang untuk Windows dari mypresenter.gkbj.org/id/download.
 2. Masuk ke Windows dengan akun operator.
-3. Buka myPresenter_app.exe.
+3. Buka pemasang itu.
 4. Tunggu sampai jendela pengaturan muncul.
 
-Jika Windows memblokir file, minta tim multimedia memeriksa paket pemasangan.
+Jika Windows menulis “Unknown publisher”, pastikan file berasal dari mypresenter.gkbj.org.
 
 ## Memasang di Mac
 
-1. Minta myPresenter.pkg dari tim multimedia gereja.
+1. Unduh paket untuk Mac dari mypresenter.gkbj.org/id/download.
 2. Buka paket sebelum ibadah.
 3. Ikuti petunjuk pemasangan.
 4. Buka myPresenter di folder Aplikasi.
 
 Satu paket mendukung Apple silicon dan Intel.
-Jika macOS memblokir paket, minta tim multimedia memeriksanya.
+Jika macOS memblokir paket, unduh lagi dari halaman yang sama.
 
 ## Berlatih sebelum mengatur komputer
 
@@ -4962,5 +5006,49 @@ Ikon roda gigi membuka **Pengaturan**. Pintasannya Command dan koma di Mac atau 
 5. Pilih **Mulai ulang untuk memperbarui** saat output boleh berhenti.
 
 Aplikasi juga memeriksa pembaruan secara otomatis. Anda menentukan kapan aplikasi boleh mulai ulang.
+'''),
+  GuidePage('id', '22-obs', r'''# Menampilkan lirik di OBS atau vMix
+
+myPresenter mengirim layar Broadcast lewat NDI dengan latar transparan. OBS atau vMix meletakkan lirik di atas gambar kamera.
+
+## Sebelum mulai
+
+- Hubungkan komputer booth dan komputer OBS atau vMix ke jaringan yang sama. Satu komputer juga bisa menjalankan keduanya.
+- OBS memerlukan plugin DistroAV untuk menerima NDI. vMix menerima NDI tanpa plugin.
+
+## Mengirim layar Broadcast
+
+1. Di **Edit**, buka **Output**.
+2. Pilih **Tambah output NDI**.
+3. Di **Nama**, ketik “Broadcast”.
+4. Buka **Pengaturan lanjutan**.
+5. Di **Alpha**, pilih **Straight**.
+6. Pilih **Terapkan**.
+
+Nama sumber NDI tampil di bawah **Tujuan**. myPresenter mengenali layar untuk siaran dari nama “Broadcast”.
+
+## Menerima lirik di OBS
+
+1. Di OBS, tambahkan “NDI Source”.
+2. Pilih sumber dengan nama “Broadcast”.
+3. Letakkan sumber ini di atas sumber kamera.
+4. Di myPresenter, tayangkan slide lirik.
+5. Periksa lirik di atas gambar kamera.
+
+## Menerima lirik di vMix
+
+1. Di vMix, pilih “Add Input”.
+2. Buka “NDI / Desktop Capture”.
+3. Pilih sumber dengan nama “Broadcast”.
+4. Letakkan input ini di saluran overlay.
+5. Di myPresenter, tayangkan slide lirik.
+6. Periksa lirik di atas gambar kamera.
+
+## Jika gambar belum benar
+
+- Jika sumber tidak ada di daftar, periksa [status penerima](14-previews.md) dan jaringan.
+- Jika tepi huruf gelap, ubah **Alpha** ke **Premultiplied**.
+- Jika suara terdengar dua kali, matikan **Kirim audio melalui NDI** di **Pengaturan**.
+- Untuk memindahkan lirik ke bagian bawah gambar, ubah tata letak Broadcast di [preset tampilan](04-looks-and-stage.md).
 '''),
 ];

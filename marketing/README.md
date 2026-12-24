@@ -7,7 +7,7 @@ node marketing/build.mjs
 python3 -m http.server 8080 --bind 127.0.0.1 --directory marketing/dist
 ```
 
-`build.mjs` makes the pages from `content.mjs`, `features.mjs`, `icons.mjs` and `assets/`. The page with every feature (`/features/`, `/id/fitur/`) is `features-page.mjs`; `node marketing/coverage.mjs LIST.md` proves that each feature is on it in both languages. `node marketing/pictures.mjs` draws the pictures with phones and monitors again, for the site and for the README. The file format icons are those of [the app](../ui/assets/formats/). There are no npm dependencies.
+`build.mjs` makes the pages from `content.mjs`, `features.mjs`, `icons.mjs` and `assets/`. The page with every feature (`/features/`, `/id/fitur/`) is `features-page.mjs`; `node marketing/coverage.mjs LIST.md` proves that each feature is on it in both languages. The guide (`/guide/`, `/id/panduan/`) is made by `guide-page.mjs` from [docs/guide](../docs/guide/), the same text that the app shows, and a new guide page needs an address there. `compare-page.mjs` makes the comparison (`/compare/`, `/id/perbandingan/`): read the sources again before you change its date. `schema.mjs` and `discovery.mjs` write the structured data, `sitemap.xml`, `robots.txt`, `llms.txt` and the IndexNow key. `node marketing/pictures.mjs` draws the pictures with phones and monitors again, for the site and for the README. The file format icons are those of [the app](../ui/assets/formats/). There are no npm dependencies.
 
 ## Download page
 

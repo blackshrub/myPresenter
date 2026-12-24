@@ -295,6 +295,9 @@ details[open] summary .plus { transform:rotate(45deg) }
 .split { display:grid; grid-template-columns:32% 60%; gap:8%; align-items:start }
 .split header { position:sticky; top:calc(var(--bar) + 2.75rem) }
 .split h2 { font-size:clamp(2.3rem,3.65vw,4rem) }
+.open-source .wrap { align-items:center }
+.open-source p { color:var(--dim); font-size:1.125rem; line-height:1.6 }
+.open-source .actions { margin-top:1.75rem }
 .expanders details { scroll-margin-top:1rem }
 .expanders details[open] summary { color:var(--accent) }
 .expanders dl { padding:.45rem 1rem 2rem 2.62rem; display:grid; gap:1.15rem }

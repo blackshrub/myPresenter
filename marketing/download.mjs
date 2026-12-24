@@ -55,8 +55,8 @@ export function renderDownload({ lang, pages, origin, app, brand, downloads }) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${title} · Windows &amp; Mac</title>
-  <meta name="description" content="${description}">
+  <title>${t('Unduh myPresenter gratis untuk Windows dan Mac', 'Download myPresenter free for Windows and Mac')}</title>
+  <meta name="description" content="${t('Aplikasi presentasi gereja gratis dan open source untuk Windows 10, Windows 11, dan macOS 13 ke atas. Pasang sekali, lalu perbarui dari aplikasi.', 'Free, open-source church presentation software for Windows 10, Windows 11 and macOS 13 or later. Install once, then update in the app.')}">
   <meta name="theme-color" content="#08090d">
   <link rel="canonical" href="${origin}${pages[lang][3]}">
   <link rel="alternate" hreflang="id" href="${origin}${pages.id[3]}">

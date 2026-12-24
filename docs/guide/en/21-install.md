@@ -6,22 +6,22 @@ The booth computer sends the pictures and sound to the room. A browser can conne
 
 An installation during a service can stop the outputs.
 
-1. Get myPresenter_app.exe from your church media team.
+1. Download the Windows installer from mypresenter.gkbj.org/download.
 2. Sign in to Windows with the account for the operator.
-3. Open myPresenter_app.exe.
+3. Open the installer.
 4. Wait for the setup window.
 
-If Windows blocks the file, ask the media team to check the installer.
+If Windows shows “Unknown publisher”, make sure that the file came from mypresenter.gkbj.org.
 
 ## Install on Mac
 
-1. Get myPresenter.pkg from your church media team.
+1. Download the Mac package from mypresenter.gkbj.org/download.
 2. Open the package before the service.
 3. Follow the instructions in Installer.
 4. Open myPresenter in Applications.
 
 The same package works with Apple silicon and Intel processors.
-If macOS blocks the package, ask the media team to check it.
+If macOS blocks the package, download it again from the same page.
 
 ## Practice before setup
 

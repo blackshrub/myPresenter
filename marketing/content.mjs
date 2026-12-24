@@ -244,15 +244,21 @@ export function specs(t) {
   ]
 }
 
-export function questions(t, trial, download) {
+export function questions(t, { trial, download, compare, guide, repository }) {
   const install = download
     ? t(`<a href="${download}">Unduh myPresenter</a> untuk Windows atau Mac.`,
       `<a href="${download}">Download myPresenter</a> for Windows or Mac.`)
     : t('Minta installer dari tim multimedia.', 'Ask your media team for the installer.')
   return [
-    [t('Apakah myPresenter gratis?', 'Is myPresenter free?'),
-      t('Ya. myPresenter adalah salah satu dari <a href="#misi-digital">empat aplikasi gratis dari GKBJ</a>. Tim multimedia gereja mengatur siapa yang boleh mengendalikan tayangan.',
-        'Yes. myPresenter is one of <a href="#misi-digital">four free apps from GKBJ</a>. Your church media team controls who can operate the show.')],
+    [t('Apakah myPresenter gratis dan open source?', 'Is myPresenter free and open source?'),
+      t(`Ya. Aplikasinya gratis untuk Windows dan Mac, tanpa langganan dan tanpa batas jumlah komputer. <a href="${repository}">Kode sumbernya ada di GitHub</a> dengan lisensi GPL-3.0. GKBJ Taman Kencana, gereja di Jakarta, membuatnya untuk ibadahnya sendiri.`,
+        `Yes. The app is free for Windows and Mac, without a subscription and on as many computers as you need. <a href="${repository}">Its source code is on GitHub</a> under the GPL-3.0 licence. GKBJ Taman Kencana, a church in Jakarta, makes it for its own services.`)],
+    [t('Bisakah myPresenter menggantikan ProPresenter atau EasyWorship?', 'Is myPresenter an alternative to ProPresenter or EasyWorship?'),
+      t(`Bisa, untuk lirik, ayat, slide khotbah, dan video di layar jemaat, panggung, dan siaran. myPresenter juga <a href="${guide}pindah-dari-propresenter/">mengimpor pustaka ProPresenter 7</a>. Output SDI, MIDI, dan laporan CCLI belum ada. <a href="${compare}">Lihat perbandingannya</a>, juga dengan FreeShow dan OpenLP.`,
+        `Yes, for lyrics, Scripture, sermon slides and video on the room, stage and stream screens. myPresenter also <a href="${guide}from-propresenter/">imports a ProPresenter 7 library</a>. It has no SDI output, MIDI or CCLI report. <a href="${compare}">See the comparison</a>, which includes FreeShow and OpenLP.`)],
+    [t('Apakah myPresenter bekerja dengan OBS dan vMix?', 'Does myPresenter work with OBS and vMix?'),
+      t(`Ya. myPresenter mengirim lirik dengan latar transparan lewat NDI, dan OBS atau vMix meletakkannya di atas gambar kamera. <a href="${guide}lirik-di-obs-dan-vmix/">Ikuti langkahnya</a>. Siaran dan rekaman tetap dikerjakan OBS atau vMix.`,
+        `Yes. myPresenter sends the lyrics over NDI with a transparent background, and OBS or vMix puts them over the camera picture. <a href="${guide}lyrics-in-obs-and-vmix/">Follow the steps</a>. OBS or vMix still does the streaming and recording.`)],
     [t('Bagaimana mulai memakai myPresenter?', 'How do I get started?'),
       t(`<a href="${trial}">Coba simulasi ibadah</a> di browser tanpa akun. ${install} Pasang aplikasi di komputer booth. Hubungkan layar dan siapkan rundown. Buka <strong>Kesiapan</strong> dan uji tiap output sebelum ibadah.`,
         `<a href="${trial}">Try a sample service</a> in your browser without an account. ${install} Install the app on the booth computer. Connect the displays and prepare a rundown. Open <strong>Readiness</strong> and test each output before the service.`)],
