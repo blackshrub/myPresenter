@@ -15490,7 +15490,7 @@ class SId extends S {
 
   @override
   String get camLead =>
-      'Tambahkan kamera di sini. Setelah itu kamera ada di pustaka latar, di kelompok Kamera, dan bisa tampil di belakang lirik.';
+      'Tambahkan kamera di sini. Lalu pilih kartu lagu di Edit, pilih Latar, dan pilih kameranya di kelompok Kamera.';
 
   @override
   String get camAddTitle => 'Tambah kamera';
@@ -15523,7 +15523,7 @@ class SId extends S {
 
   @override
   String get camNoNdi =>
-      'Untuk memakai kamera di jaringan, pasang NDI Tools di komputer ini, lalu buka lagi myPresenter.';
+      'Untuk memakai kamera di jaringan, pasang NDI Tools di komputer ini. Lalu tutup myPresenter dan buka lagi.';
 
   @override
   String get camNameLabel => 'Nama';
@@ -15555,7 +15555,7 @@ class SId extends S {
 
   @override
   String get camRemoveLiveBody =>
-      'Kamera ini sekarang ada di belakang lirik. Liriknya tetap tampil, dan latar otomatis lagu menggantikan kamera. Lagu lain yang memakai kamera ini juga menampilkan latar otomatisnya.';
+      'Kamera ini sekarang ada di belakang lirik. Liriknya tetap tampil. Lagu dengan kamera ini menampilkan latar otomatisnya. Jika Anda menambahkan kamera yang sama, lagu itu menampilkannya lagi.';
 
   @override
   String get camWaiting => 'Menunggu gambar';
@@ -15581,11 +15581,15 @@ class SId extends S {
   String get camGoneNotice => 'Kamera ini sudah tidak ada di Pengaturan. Lagu ini memakai latar otomatis.';
 
   @override
-  String get camManage => 'Atur kamera';
+  String get camMissingTip =>
+      'Tidak ada gambar. Lagu ini menampilkan latar otomatisnya. Membuka halaman Kamera di Pengaturan. Layar tidak berubah.';
+
+  @override
+  String get camManage => 'Kelola kamera';
 
   @override
   String get camManageTip =>
-      'Atur kamera. Menutup jendela ini dan membuka halaman Kamera di Pengaturan. Layar tidak berubah.';
+      'Kelola kamera. Menutup jendela ini dan membuka halaman Kamera di Pengaturan. Layar tidak berubah.';
 
   @override
   String camNamed(String name) {

@@ -2631,7 +2631,7 @@ The camera is now behind the lyrics of this card. **Undo** restores the previous
 ## If there is no picture
 
 - If the camera stops, the screens keep its last picture. The picture continues when the camera returns.
-- If the camera sent no picture yet, the song shows its automatic background after 4 seconds.
+- If the camera sent no picture yet, the song shows its automatic background after 4 seconds. A message above the slides shows the name of the camera.
 - The lyrics continue in both cases. [Readiness](10-check.md) shows the name of the camera.
 - If another program uses the camera, close that program.
 
@@ -5269,7 +5269,7 @@ Kamera sekarang tampil di belakang lirik kartu ini. **Urungkan** mengembalikan l
 ## Jika tidak ada gambar
 
 - Jika kamera berhenti, layar menahan gambar terakhirnya. Gambar berlanjut saat kamera kembali.
-- Jika kamera belum pernah mengirim gambar, lagu menampilkan latar otomatisnya setelah 4 detik.
+- Jika kamera belum pernah mengirim gambar, lagu menampilkan latar otomatisnya setelah 4 detik. Pesan di atas slide menampilkan nama kameranya.
 - Lirik tetap berjalan dalam kedua keadaan itu. [Kesiapan](10-check.md) menampilkan nama kameranya.
 - Jika program lain memakai kamera itu, tutup program tersebut.
 

@@ -15619,7 +15619,7 @@ class SEn extends S {
 
   @override
   String get camLead =>
-      'Add a camera here. You then find it in the background library, in the group Cameras, and it plays behind the lyrics.';
+      'Add a camera here. Then select a song card in Edit, select Background, and choose the camera in the group Cameras.';
 
   @override
   String get camAddTitle => 'Add a camera';
@@ -15652,7 +15652,7 @@ class SEn extends S {
 
   @override
   String get camNoNdi =>
-      'To use cameras on the network, install NDI Tools on this computer, and start myPresenter again.';
+      'To use cameras on the network, install NDI Tools on this computer. Then close myPresenter and open it again.';
 
   @override
   String get camNameLabel => 'Name';
@@ -15684,7 +15684,7 @@ class SEn extends S {
 
   @override
   String get camRemoveLiveBody =>
-      'This camera is behind the lyrics now. The lyrics stay, and the automatic background of the song takes its place. Other songs that use this camera also show their automatic background.';
+      'This camera is behind the lyrics now. The lyrics stay. Songs with this camera show their automatic background. If you add the same camera again, these songs show it again.';
 
   @override
   String get camWaiting => 'Waiting for the picture';
@@ -15708,6 +15708,10 @@ class SEn extends S {
 
   @override
   String get camGoneNotice => 'This camera is no longer in Settings. The song uses the automatic background.';
+
+  @override
+  String get camMissingTip =>
+      'No picture. The song shows its automatic background. Opens the page Cameras of Settings. The screens do not change.';
 
   @override
   String get camManage => 'Manage cameras';

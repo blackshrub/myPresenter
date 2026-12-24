@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, setEquals;
 import 'package:flutter/widgets.dart';
 
 import '../api/client.dart';
@@ -23,14 +23,26 @@ class _Feed extends ChangeNotifier {
   late bool silent = _quiet.contains((core, path));
   bool onAir = false;
   int _users = 0, _empty = 0;
+  /// Slides of a song that this camera stands behind.
+  int _slides = 0;
   Timer? _next;
 
-  static _Feed join(Core core, String path) {
+  /// After this frame, because a slide may come or go while the page is built.
+  static void _tell() => scheduleMicrotask(() {
+    final now = {for (final f in _open.values) if (f.silent && f.jpeg == null && f._slides > 0) (f.core, f.path)};
+    if (!setEquals(now, CameraPicture.missing.value)) CameraPicture.missing.value = now;
+  });
+
+  static _Feed join(Core core, String path, {required bool slide}) {
     final feed = _open.putIfAbsent((core, path), () => _Feed(core, path));
     feed._users++;
+    if (slide) feed._slides++;
+    _tell();
     return feed;
   }
-  void leave() {
+  void leave({required bool slide}) {
+    if (slide) _slides--;
+    _tell();
     if (--_users > 0) return;
     _open.remove((core, path));
     _next?.cancel();
@@ -55,6 +67,7 @@ class _Feed extends ChangeNotifier {
     }
     silent ? _quiet.add((core, path)) : _quiet.remove((core, path));
     notifyListeners();
+    _tell();
     _next = Timer(Duration(milliseconds: jpeg == null ? 250 : 1000), _ask);
   }
 }
@@ -74,23 +87,27 @@ class CameraPicture extends StatefulWidget {
   /// A screen shows this camera now, as far as an open picture of it knows.
   static bool onAir(Core core, String path) => _Feed._open[(core, path)]?.onAir ?? false;
 
+  /// The cameras behind the slides on view that send nothing.
+  static final missing = ValueNotifier<Set<(Core, String)>>(const {});
+
   @override
   State<CameraPicture> createState() => _CameraPictureState();
 }
 
 class _CameraPictureState extends State<CameraPicture> {
   _Feed? _feed;
+  bool _slide = false;
 
   void _changed() { if (mounted) setState(() {}); }
 
   void _join(bool on) {
     if (on == (_feed != null) && (_feed == null || _feed!.core == widget.core && _feed!.path == widget.path)) return;
     _leave();
-    if (on) _feed = _Feed.join(widget.core, widget.path)..addListener(_changed);
+    if (on) _feed = _Feed.join(widget.core, widget.path, slide: _slide = widget.instead != null)..addListener(_changed);
   }
 
   void _leave() {
-    _feed?..removeListener(_changed)..leave();
+    _feed?..removeListener(_changed)..leave(slide: _slide);
     _feed = null;
   }
 
