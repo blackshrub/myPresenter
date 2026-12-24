@@ -27,6 +27,8 @@
 //! process's standard input to ask it to quit (saves are written first). Installed copies update
 //! through Velopack (core::update): checked and downloaded on any day, applied only by the operator's
 //! ApplyUpdate (the window asks first while something is on air).
+//! --hold <window>: where the supervisor keeps the last picture of each output (core::hold); --covered:
+//! it shows them now, because the engine crashed.
 //! Every text that enters passes through the spelling net (engine::spelling, data/spelling beside the
 //! program, in the working folder's data/, or the per-computer folder): imports and every edit over the
 //! API. Its corrections are recorded with each presentation and can be undone (docs/text/spelling.md).
@@ -72,6 +74,8 @@ struct Target {
 /// A display output's window and the swapchain that presents to it, each output on a window thread
 /// of its own (so one can be set up again while the others run). The swapchain is dropped first.
 struct Win {
+    /// Goes first: nothing stays on the monitor of an output that closes.
+    held: Option<core::hold::Held>,
     display: Option<renderer::Display>,
     windows: display::Outputs,
 }
@@ -112,7 +116,7 @@ fn open_win(s: &Screen, r: &mut Renderer, open: bool) -> Option<Win> {
             None
         }
     };
-    Some(Win { display, windows })
+    Some(Win { held: core::hold::Held::new(w), display, windows })
 }
 
 /// The render target, NDI sender and window of one screen; None for a screen not drawn here. The
@@ -132,7 +136,7 @@ fn make_target(
     let ndi = (screen.output.starts_with("ndi:")).then(|| ndi_out.open(sender_name(&screen)));
     let win = open_win(&screen, r, open);
     let shown = match &win {
-        Some(Win { windows, display }) => {
+        Some(Win { windows, display, .. }) => {
             let w = windows.windows[0].as_ref().expect("window");
             let on = w.monitor().map_or_else(
                 || "(monitor not connected; the window waits for it)".to_owned(),
@@ -945,6 +949,8 @@ fn run() {
     if flag("--ndi-audio") {
         settings.audio.ndi = true;
     }
+    // After a crash the supervisor's windows show the last picture, and ours open under them.
+    if let Some(holder) = opt("--hold") { core::hold::start(&holder, flag("--covered")); }
     // The supervisor asks this process to quit by closing its standard input.
     if flag("--supervised") {
         #[cfg(windows)]
@@ -2687,7 +2693,8 @@ fn run() {
             &mut r,
             every_frame,
         );
-        cue.show.drawn(std::mem::take(&mut cache.waiting), t);
+        let late_media = std::mem::take(&mut cache.waiting);
+        cue.show.drawn(late_media, t);
         // Previews due this frame: screens scaled down from what they just rendered, a Next drawn
         // offscreen at its own size. Read back below, in the NDI batch's wait.
         let mut batch = core::preview::Readbacks::default();
@@ -2851,27 +2858,35 @@ fn run() {
             api.telemetry(telemetry);
         }
         // Display screens: present now, never waiting for a vblank (Mailbox) or at most one (Fifo).
+        core::hold::poll(&r);
+        let settled = !late_media && cue.show.transition_progress(t) >= 1.0;
         for target in &mut targets {
             let Some(win) = &mut target.win else { continue };
             let (Some(Some(w)), Some(d)) = (win.windows.windows.first(), win.display.as_mut())
             else {
                 continue;
             };
-            let changed = w.take_changed();
-            if changed {
+            let resized = w.take_changed();
+            let mut presented = false;
+            if resized {
                 if let Some((width, height)) = w.size() {
                     r.resize_display(d, width, height);
                 }
             }
             // a new swapchain (resized, monitor back) needs the picture even if it did not change
-            if w.size().is_some() && (target.dirty || changed) {
+            if w.size().is_some() && (target.dirty || resized) {
                 if r.present(d, &target.out) {
+                    presented = true;
                     #[cfg(target_os = "macos")]
-                    if changed { w.reveal(); }
+                    if resized { w.reveal(); }
                 } else {
                     // Retry static cues too, even when the GPU has no new picture to draw.
                     w.retry();
                 }
+            }
+            if let Some(held) = &mut win.held {
+                let still = target.drawn.is_some() || target.opacity == 0.0;
+                held.frame(&r, &target.out, w, t, core::hold::Frame { presented, still, settled, taken: changed || resized });
             }
         }
         // NDI screens that changed: one GPU conversion pass and one wait for all of them (and the

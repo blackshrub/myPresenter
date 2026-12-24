@@ -91,7 +91,27 @@ impl Window {
     pub fn retry(&self) {
         self.shared.changed.store(true, Ordering::Release);
     }
+
+    /// The window's number, for [`hold::Keeper`].
+    pub fn id(&self) -> isize {
+        #[cfg(not(target_os = "macos"))]
+        return self.hwnd;
+        #[cfg(target_os = "macos")]
+        return self.layer as isize;
+    }
+
+    /// Brings a window that opened under the last picture ([`COVERED`]) to the front.
+    pub fn raise(&self) {
+        #[cfg(windows)]
+        win::raise(self.hwnd);
+    }
 }
+
+/// After a crash the starter still shows the last picture ([`hold`]). Windows opened while this is set
+/// go under it, so the screens do not turn black before the new engine has drawn.
+pub static COVERED: AtomicBool = AtomicBool::new(false);
+
+pub mod hold;
 
 /// The output windows and the thread that owns them (Win32 delivers a window's messages to the
 /// thread that created it, so they live on their own thread, away from the frame clock).
@@ -156,7 +176,7 @@ mod win {
         GetWindowLongPtrW, HWND_TOPMOST, MA_NOACTIVATE, SetTimer, SetWindowLongPtrW, WM_PAINT,
         WM_TIMER,
         MONITORINFOF_PRIMARY, MSG, PostMessageW, PostThreadMessageW, RegisterClassExW, SW_HIDE,
-        SW_SHOWNOACTIVATE, SWP_NOACTIVATE, SWP_SHOWWINDOW, SetCursor, SetWindowPos, ShowWindow,
+        SW_SHOWNOACTIVATE, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_SHOWWINDOW, SetCursor, SetWindowPos, ShowWindow,
         TranslateMessage, WM_APP, WM_CLOSE, WM_DISPLAYCHANGE, WM_ERASEBKGND, WM_MOUSEACTIVATE,
         WM_QUIT, WM_SETCURSOR, WNDCLASSEXW, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_EX_TOPMOST,
         WS_POPUP,
@@ -166,6 +186,12 @@ mod win {
     // posted to each window on a display change; each output thread re-covers its own windows (an
     // output set up while running has a thread of its own)
     const WM_RECOVER: u32 = WM_APP + 1;
+    const WM_RAISE: u32 = WM_APP + 2;
+
+    pub fn raise(hwnd: isize) {
+        // SAFETY: a posted message; a window that closed meanwhile makes it fail without effect.
+        unsafe { PostMessageW(hwnd as HWND, WM_RAISE, 0, 0) };
+    }
 
     fn wide(s: &str) -> Vec<u16> {
         s.encode_utf16().chain(Some(0)).collect()
@@ -237,6 +263,10 @@ mod win {
                     PostMessageW(hwnd, WM_RECOVER, 0, 0);
                     DefWindowProcW(hwnd, msg, wp, lp)
                 }
+                WM_RAISE => {
+                    SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE);
+                    0
+                }
                 WM_MOUSEACTIVATE => MA_NOACTIVATE as LRESULT,
                 WM_SETCURSOR => {
                     SetCursor(null_mut()); // no pointer on the projector
@@ -293,8 +323,9 @@ mod win {
                         .as_ref()
                         .map_or([0, 0, *width as i32, *height as i32], |m| m.rect);
                     let title = wide("myPresenter output");
+                    let front = if COVERED.load(Ordering::Relaxed) { 0 } else { WS_EX_TOPMOST };
                     let hwnd = CreateWindowExW(
-                        WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW | WS_EX_TOPMOST,
+                        WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW | front,
                         class.as_ptr(),
                         title.as_ptr(),
                         WS_POPUP,

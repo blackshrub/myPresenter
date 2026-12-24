@@ -488,6 +488,7 @@ pub struct Output {
     // fixed for the life of an Output, even when the source screen changes.
     preview_quad: std::sync::OnceLock<(wgpu::TextureView, wgpu::Buffer)>,
     readback: std::sync::OnceLock<wgpu::Buffer>,
+    kept: std::sync::OnceLock<std::sync::Arc<Kept>>,
     ndi: Option<NdiConversion>,
     backdrop: Option<BackdropTargets>,
     // The last timer/overlay layer is never needed for a slide transition.
@@ -516,6 +517,24 @@ impl Output {
             usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
             mapped_at_creation: false,
         }))
+    }
+}
+
+/// A copy of an output that another thread reads, so the frame clock never waits for it.
+pub struct Kept {
+    buffer: wgpu::Buffer,
+    busy: std::sync::atomic::AtomicBool,
+    pub width: u32,
+    pub height: u32,
+}
+
+impl Kept {
+    /// The rows (RGBA, [`padded_row`] bytes each). Afterwards the next copy can use the buffer.
+    pub fn read<T>(&self, use_rows: impl FnOnce(&[u8]) -> T) -> Option<T> {
+        let used = self.buffer.slice(..).get_mapped_range().ok().map(|rows| use_rows(&rows));
+        self.buffer.unmap();
+        self.busy.store(false, std::sync::atomic::Ordering::Release);
+        used
     }
 }
 
@@ -1517,6 +1536,7 @@ impl Renderer {
             target_bind,
             preview_quad: std::sync::OnceLock::new(),
             readback: std::sync::OnceLock::new(),
+            kept: std::sync::OnceLock::new(),
             ndi: None,
             backdrop: None,
             last_message: None,
@@ -3283,6 +3303,37 @@ impl Renderer {
             bind,
             translucent,
         });
+    }
+
+    /// Copies an output as it is now and hands the copy to `done`, from [`Renderer::poll`] or a later
+    /// submission. False while the copy before it is still in use.
+    pub fn keep(&self, out: &Output, done: impl FnOnce(std::sync::Arc<Kept>) + Send + 'static) -> bool {
+        use std::sync::atomic::Ordering;
+        let kept = out.kept.get_or_init(|| std::sync::Arc::new(Kept {
+            buffer: self.device.create_buffer(&wgpu::BufferDescriptor {
+                label: Some("last picture"),
+                size: u64::from(padded_row(out.width)) * u64::from(out.height),
+                usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
+                mapped_at_creation: false,
+            }),
+            busy: Default::default(),
+            width: out.width,
+            height: out.height,
+        }));
+        if kept.busy.swap(true, Ordering::Acquire) { return false; }
+        let mut encoder = self.device.create_command_encoder(&Default::default());
+        copy_to_readback(&mut encoder, out, &kept.buffer);
+        self.queue.submit([encoder.finish()]);
+        let ready = kept.clone();
+        kept.buffer.slice(..).map_async(wgpu::MapMode::Read, move |mapped| {
+            if mapped.is_ok() { done(ready); } else { ready.busy.store(false, Ordering::Release); }
+        });
+        true
+    }
+
+    /// Lets finished copies reach their readers, without waiting.
+    pub fn poll(&self) {
+        let _ = self.device.poll(wgpu::PollType::Poll);
     }
 
     /// Blocks until the GPU has finished everything submitted so far.

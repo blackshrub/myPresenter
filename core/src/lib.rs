@@ -13,6 +13,7 @@ pub mod diagnostics;
 pub mod flight;
 pub mod gpu;
 pub mod help;
+pub mod hold;
 pub mod import;
 pub mod laptop;
 pub mod mem;

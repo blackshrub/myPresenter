@@ -1,7 +1,8 @@
 //! The installed program's entry: Velopack's main exe, which the Start menu shortcut and sign-in
 //! start. It answers Velopack's --veloapp-* calls at once, then supervises the engine
 //! (mypresenter.exe, which holds the outputs) and the operator window (mypresenter_ui.exe) beside it:
-//! either one that crashes starts again, and the outputs stay up while the window restarts.
+//! either one that crashes starts again, and the outputs stay up while the window restarts. When the
+//! engine crashes, the screens keep its last picture until it is back (display::hold).
 //! Closing the operator window (it asks first when something is on air) quits everything: the
 //! engine is asked to quit by closing its standard input, so its saves are written. An engine that
 //! exits cleanly by itself ("Restart to update") takes the window with it.
@@ -78,6 +79,7 @@ fn main() {
     let core_url = format!("ws://127.0.0.1:{port}/api");
     let window = std::env::var_os("MYPRESENTER_NO_WINDOW").is_none_or(|v| v != "1");
 
+    let holder = display::hold::Holder::start();
     let mut engine: Option<Child> = None;
     // After a crash the last slide goes on air again, but not the slide that crashes the engine each time.
     let (mut crashed, mut taken_again, mut started_ms) = (false, None::<Instant>, 0);
@@ -93,7 +95,8 @@ fn main() {
             if retake.is_some() { taken_again = Some(Instant::now()); }
             started_ms = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_millis();
             note(&log, if retake.is_some() { "engine starts with the last slide" } else { "engine starts" });
-            match start_engine(&engine_exe, &dir, &log, sync, retake) {
+            if let Some(h) = &holder { h.accept(true); }
+            match start_engine(&engine_exe, &dir, &log, sync, retake, holder.as_ref().map(|h| (h.address(), crashed))) {
                 Ok(c) => engine = Some(c),
                 Err(e) => note(&log, &format!("{}: {e}", engine_exe.display())),
             }
@@ -114,7 +117,7 @@ fn main() {
                 // A broken install: without a first window nobody can run or close the show.
                 Err(e) if !opened && ui_wait >= LONGEST_WAIT => {
                     note(&log, &format!("{}: {e}; stopping", ui_exe.display()));
-                    stop(engine.take(), &log);
+                    stop(engine.take(), holder.as_ref(), &log);
                     return;
                 }
                 Err(e) => {
@@ -125,12 +128,13 @@ fn main() {
             }
             ui_since = Instant::now();
         }
-        std::thread::sleep(Duration::from_millis(200));
+        std::thread::sleep(Duration::from_millis(100));
 
         if let Some(status) = engine.as_mut().and_then(|c| c.try_wait().ok().flatten()) {
             engine = None;
             if status.success() {
                 note(&log, "engine quit; closing the operator window"); // an update restarts both
+                if let Some(h) = &holder { h.accept(false); }
                 if let Some(mut w) = ui.take() {
                     let _ = w.kill();
                     let _ = w.wait();
@@ -150,7 +154,7 @@ fn main() {
             ui = None;
             if status.success() {
                 note(&log, "operator window closed; the engine quits");
-                stop(engine.take(), &log);
+                stop(engine.take(), holder.as_ref(), &log);
                 if sync && data.join("sync/install").exists() {
                     match core::backup::install(&data) {
                         Ok(true) => continue,
@@ -191,17 +195,20 @@ const LONGEST_WAIT: Duration = Duration::from_secs(30);
 /// A crash puts the last slide on air again at most this often.
 const RETAKE_EVERY: Duration = Duration::from_secs(60);
 
-/// The wait before the next start: 1 s after a run of a minute or more, else twice the last, at most 30 s.
+/// The wait before the next start: none after a run of a minute or more, else twice the last, 1 to 30 s.
 fn again(last: Duration, since: Instant) -> Duration {
     if since.elapsed() >= Duration::from_secs(60) {
-        Duration::from_secs(1)
+        Duration::ZERO
     } else {
-        (last * 2).min(LONGEST_WAIT)
+        (last * 2).clamp(Duration::from_secs(1), LONGEST_WAIT)
     }
 }
 
 /// `retake`: when the run that crashed started, in Unix ms. A slide it had on air goes on air again.
-fn start_engine(exe: &Path, dir: &Path, log: &PathBuf, sync: bool, retake: Option<u128>) -> std::io::Result<Child> {
+/// `hold`: where the last pictures are kept, and whether the screens show them now.
+fn start_engine(
+    exe: &Path, dir: &Path, log: &PathBuf, sync: bool, retake: Option<u128>, hold: Option<(String, bool)>,
+) -> std::io::Result<Child> {
     let out = std::fs::OpenOptions::new()
         .create(true)
         .append(true)
@@ -209,6 +216,10 @@ fn start_engine(exe: &Path, dir: &Path, log: &PathBuf, sync: bool, retake: Optio
     let mut c = Command::new(exe);
     if sync { c.env("MP_BOOTH_SYNC", "1"); }
     if let Some(since) = retake { c.args(["--take-again", &since.to_string()]); }
+    if let Some((holder, covered)) = hold {
+        c.args(["--hold", &holder]);
+        if covered { c.arg("--covered"); }
+    }
     c.args(["--seconds", "0", "--displays", "--supervised", "--system-fonts"])
         .current_dir(dir)
         .stdin(Stdio::piped()) // closed to ask it to quit
@@ -223,7 +234,8 @@ fn start_engine(exe: &Path, dir: &Path, log: &PathBuf, sync: bool, retake: Optio
 }
 
 /// Asks the engine to quit (its saves are written), and ends it after 20 s if it has not.
-fn stop(engine: Option<Child>, log: &Path) {
+fn stop(engine: Option<Child>, holder: Option<&display::hold::Holder>, log: &Path) {
+    if let Some(h) = holder { h.accept(false); } // the screens go dark with the engine
     let Some(mut c) = engine else { return };
     drop(c.stdin.take());
     let until = Instant::now() + Duration::from_secs(20);
@@ -267,7 +279,9 @@ mod tests {
         let long_ago = now - Duration::from_secs(120);
         assert_eq!(
             super::again(Duration::from_secs(30), long_ago),
-            Duration::from_secs(1)
+            Duration::ZERO,
+            "the first crash of a service: the screens show the last picture, and every second counts"
         );
+        assert_eq!(super::again(Duration::ZERO, now), Duration::from_secs(1));
     }
 }
