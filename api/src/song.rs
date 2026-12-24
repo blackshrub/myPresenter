@@ -797,6 +797,41 @@ fn make(lib: &Library, p: &pb::ProposeSong, (groups, order): Sections) -> Result
     Ok(doc)
 }
 
+/// The songs in these files that the library does not have yet, in its house style, and what was left out.
+pub fn import(lib: &Library, paths: &[String]) -> (Vec<pb::SongProposal>, pb::ImportReport) {
+    let paths: Vec<_> = paths.iter().map(std::path::PathBuf::from).collect();
+    let mut known: std::collections::HashSet<String> = lib.presentations()
+        .filter(|e| matches!(e.doc.library.as_str(), "Song" | "SING")).map(|e| lyric_words(&e.doc)).collect();
+    let mut report = pb::ImportReport::default();
+    let mut songs = Vec::new();
+    for file in engine::import::songs::find(&paths) {
+        let read = match engine::import::songs::read(&file) {
+            Ok(read) => read,
+            Err(_) => {
+                report.skipped += 1;
+                if report.unread.len() < 20 { report.unread.push(file.file_name().unwrap_or_default().to_string_lossy().into_owned()); }
+                continue;
+            }
+        };
+        for song in read {
+            let groups = song.sections.into_iter().map(|s| (s.name, s.slides.join(&String::new()))).collect();
+            // One line on each slide for the measured fit, which joins them again
+            let request = pb::ProposeSong {
+                name: song.title, lines_per_slide: if song.authored { u32::MAX } else { 1 }, ..Default::default()
+            };
+            let Ok(mut doc) = make(lib, &request, (groups, song.order)) else { continue };
+            doc.ccli_song_number = song.ccli;
+            let words = lyric_words(&doc);
+            if words.is_empty() { continue; }
+            if !known.insert(words) { report.already += 1; continue; }
+            songs.push(pb::SongProposal {
+                presentation: Some(convert::presentation(&doc)), authored_breaks: song.authored, ..Default::default()
+            });
+        }
+    }
+    (songs, report)
+}
+
 /// The proposal with the spelling net's corrections applied and listed.
 pub fn propose(
     lib: &Library,
@@ -911,6 +946,27 @@ pub fn apply_reference_review(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn songs_from_other_programs_come_in_once() {
+        let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../engine/tests/data/songs");
+        let empty = Library::from_model(&m::Library::default());
+        let (songs, report) = import(&empty, &[data.to_string_lossy().into_owned()]);
+        assert!(!songs.is_empty() && report.skipped == 0, "{report:?}");
+        let first = songs[0].presentation.as_ref().unwrap();
+        assert!(first.library == "Song" && !first.groups.is_empty() && first.groups.iter().all(|g| !g.slides.is_empty()));
+        // Everything is there already, also when the title is different
+        let known = m::Library {
+            presentations: songs.iter().map(|s| m::Presentation {
+                name: "Another title".into(), ..convert::presentation_back(s.presentation.as_ref().unwrap())
+            }).collect(),
+            ..Default::default()
+        };
+        let (again, report) = import(&Library::from_model(&known), &[data.to_string_lossy().into_owned()]);
+        assert!(again.is_empty() && report.already > 0, "{report:?}");
+        let (none, report) = import(&empty, &[data.join("missing.xml").to_string_lossy().into_owned()]);
+        assert_eq!((none.len(), report.skipped, report.unread), (0, 1, vec!["missing.xml".to_owned()]));
+    }
 
     #[test]
     fn plan_lyrics_change_only_words_and_use_local_layouts_when_created() {

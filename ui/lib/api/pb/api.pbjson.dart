@@ -1661,6 +1661,24 @@ const Request$json = {
       '9': 0,
       '10': 'renderBackground'
     },
+    {
+      '1': 'import_songs',
+      '3': 104,
+      '4': 1,
+      '5': 11,
+      '6': '.mypresenter.api.v1.ImportSongs',
+      '9': 0,
+      '10': 'importSongs'
+    },
+    {
+      '1': 'import_bible',
+      '3': 105,
+      '4': 1,
+      '5': 11,
+      '6': '.mypresenter.api.v1.ImportBible',
+      '9': 0,
+      '10': 'importBible'
+    },
   ],
   '8': [
     {'1': 'body'},
@@ -1758,7 +1776,9 @@ final $typed_data.Uint8List requestDescriptor = $convert.base64Decode(
     'C2ZvbnRTYW1wbGVzEk0KD2VkaXRfYmFja2dyb3VuZBhmIAEoCzIiLm15cHJlc2VudGVyLmFwaS'
     '52MS5FZGl0QmFja2dyb3VuZEgAUg5lZGl0QmFja2dyb3VuZBJTChFyZW5kZXJfYmFja2dyb3Vu'
     'ZBhnIAEoCzIkLm15cHJlc2VudGVyLmFwaS52MS5SZW5kZXJCYWNrZ3JvdW5kSABSEHJlbmRlck'
-    'JhY2tncm91bmRCBgoEYm9keQ==');
+    'JhY2tncm91bmQSRAoMaW1wb3J0X3NvbmdzGGggASgLMh8ubXlwcmVzZW50ZXIuYXBpLnYxLklt'
+    'cG9ydFNvbmdzSABSC2ltcG9ydFNvbmdzEkQKDGltcG9ydF9iaWJsZRhpIAEoCzIfLm15cHJlc2'
+    'VudGVyLmFwaS52MS5JbXBvcnRCaWJsZUgAUgtpbXBvcnRCaWJsZUIGCgRib2R5');
 
 @$core.Deprecated('Use responseDescriptor instead')
 const Response$json = {
@@ -2677,6 +2697,7 @@ const BibleInfo$json = {
     {'1': 'language', '3': 3, '4': 1, '5': 9, '10': 'language'},
     {'1': 'copyright', '3': 4, '4': 1, '5': 9, '10': 'copyright'},
     {'1': 'books', '3': 5, '4': 1, '5': 13, '10': 'books'},
+    {'1': 'added', '3': 6, '4': 1, '5': 8, '10': 'added'},
   ],
 };
 
@@ -2684,7 +2705,8 @@ const BibleInfo$json = {
 final $typed_data.Uint8List bibleInfoDescriptor = $convert.base64Decode(
     'CglCaWJsZUluZm8SIgoMYWJicmV2aWF0aW9uGAEgASgJUgxhYmJyZXZpYXRpb24SEgoEbmFtZR'
     'gCIAEoCVIEbmFtZRIaCghsYW5ndWFnZRgDIAEoCVIIbGFuZ3VhZ2USHAoJY29weXJpZ2h0GAQg'
-    'ASgJUgljb3B5cmlnaHQSFAoFYm9va3MYBSABKA1SBWJvb2tz');
+    'ASgJUgljb3B5cmlnaHQSFAoFYm9va3MYBSABKA1SBWJvb2tzEhQKBWFkZGVkGAYgASgIUgVhZG'
+    'RlZA==');
 
 @$core.Deprecated('Use bibleListDescriptor instead')
 const BibleList$json = {
@@ -4826,13 +4848,50 @@ const ImportReport$json = {
   '2': [
     {'1': 'presentations', '3': 1, '4': 1, '5': 13, '10': 'presentations'},
     {'1': 'skipped', '3': 2, '4': 1, '5': 13, '10': 'skipped'},
+    {'1': 'already', '3': 3, '4': 1, '5': 13, '10': 'already'},
+    {'1': 'unread', '3': 4, '4': 3, '5': 9, '10': 'unread'},
   ],
 };
 
 /// Descriptor for `ImportReport`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List importReportDescriptor = $convert.base64Decode(
     'CgxJbXBvcnRSZXBvcnQSJAoNcHJlc2VudGF0aW9ucxgBIAEoDVINcHJlc2VudGF0aW9ucxIYCg'
-    'dza2lwcGVkGAIgASgNUgdza2lwcGVk');
+    'dza2lwcGVkGAIgASgNUgdza2lwcGVkEhgKB2FscmVhZHkYAyABKA1SB2FscmVhZHkSFgoGdW5y'
+    'ZWFkGAQgAygJUgZ1bnJlYWQ=');
+
+@$core.Deprecated('Use importSongsDescriptor instead')
+const ImportSongs$json = {
+  '1': 'ImportSongs',
+  '2': [
+    {'1': 'paths', '3': 1, '4': 3, '5': 9, '10': 'paths'},
+  ],
+};
+
+/// Descriptor for `ImportSongs`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List importSongsDescriptor =
+    $convert.base64Decode('CgtJbXBvcnRTb25ncxIUCgVwYXRocxgBIAMoCVIFcGF0aHM=');
+
+@$core.Deprecated('Use importBibleDescriptor instead')
+const ImportBible$json = {
+  '1': 'ImportBible',
+  '2': [
+    {'1': 'path', '3': 1, '4': 1, '5': 9, '10': 'path'},
+    {
+      '1': 'info',
+      '3': 2,
+      '4': 1,
+      '5': 11,
+      '6': '.mypresenter.api.v1.BibleInfo',
+      '10': 'info'
+    },
+    {'1': 'remove', '3': 3, '4': 1, '5': 9, '10': 'remove'},
+  ],
+};
+
+/// Descriptor for `ImportBible`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List importBibleDescriptor = $convert.base64Decode(
+    'CgtJbXBvcnRCaWJsZRISCgRwYXRoGAEgASgJUgRwYXRoEjEKBGluZm8YAiABKAsyHS5teXByZX'
+    'NlbnRlci5hcGkudjEuQmlibGVJbmZvUgRpbmZvEhYKBnJlbW92ZRgDIAEoCVIGcmVtb3Zl');
 
 @$core.Deprecated('Use getLooksDescriptor instead')
 const GetLooks$json = {

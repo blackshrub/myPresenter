@@ -30,7 +30,7 @@ use std::sync::Arc;
 /// not additive.
 pub const PROTOCOL_MAJOR: u32 = 1;
 /// Bumped for additive changes; clients and server may differ.
-pub const PROTOCOL_MINOR: u32 = 86;
+pub const PROTOCOL_MINOR: u32 = 87;
 
 /// Why the online lyric check gave no answer. A new song can still be saved: it keeps a "not checked" mark.
 pub const LYRICS_OFFLINE: &str = "Internet connection unavailable. Reconnect and try again.";
@@ -43,6 +43,8 @@ pub enum Command {
     Live(pb::LiveCommand),
     EditPresentation(pb::EditPresentation),
     EditPlanSong(pb::EditPresentation),
+    /// New songs from other programs, added and saved in one step.
+    AddSongs(Vec<pb::Presentation>),
     EditPlaylist(pb::EditPlaylist),
     EditTemplate(pb::EditTemplate),
     EditRundown(pb::EditRundown),
@@ -294,6 +296,9 @@ impl Api {
                 let spelling = net.as_deref().map(|net| library::Spelling { net, bibles: &refs });
                 library.apply_presentation_if(e, spelling.as_ref(), preserves_live)
             }
+            Command::AddSongs(songs) => return Some(Ok((
+                songs.iter().map(|song| library.add(convert::presentation_back(song))).collect(), pb::Done::default(),
+            ))),
             Command::EditPlaylist(e) => library.apply_playlist(e),
             Command::Prepared(p) | Command::ApplyLyricFit(p) => library.apply_prepared(p),
             Command::RenameLook(r) => library.rename_look(r),
@@ -350,6 +355,11 @@ impl Api {
     /// The Bibles clients can look up and make slides from.
     pub fn set_bibles(&self, bibles: Vec<engine::bible::Bible>) {
         self.bibles.set(bibles);
+    }
+
+    /// The folder for Bibles that are added in the app.
+    pub fn set_bible_folder(&self, folder: std::path::PathBuf) {
+        self.bibles.set_folder(folder);
     }
 
     /// The same from their files: each text is read when it is asked for.

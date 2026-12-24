@@ -18,6 +18,8 @@ pub enum Save {
     PresetHistory(String, api::Reply),
     Air(Option<String>),
     Presentation(Arc<Presentation>),
+    /// New songs from other programs, in one transaction.
+    Presentations(Vec<Arc<Presentation>>),
     Removed(String),
     /// A top-level playlist of the library, whole.
     Playlist(PlaylistNode),
@@ -82,6 +84,7 @@ impl Save {
         match self {
             Save::Air(_) => "air".into(),
             Save::Presentation(p) => format!("p:{}", p.id),
+            Save::Presentations(_) => "songs".into(),
             Save::Removed(id) => format!("p:{id}"),
             Save::Playlist(n) => format!("l:{}", n.id),
             Save::Confirm(save, ..) => save.key(),
@@ -120,6 +123,9 @@ pub fn save_for(command: &api::Command, docs: &api::Library, id: &str) -> Option
             Some(p) => Save::Presentation(p.doc.clone()),
             None => Save::Removed(e.id.clone()),
         }),
+        api::Command::AddSongs(songs) => Some(Save::Presentations(
+            songs.iter().filter_map(|s| docs.presentation(&s.id).map(|p| p.doc.clone())).collect(),
+        )),
         api::Command::Prepared(p) | api::Command::ApplyLyricFit(p) => docs
             .presentation(&p.id)
             .map(|p| Save::Presentation(p.doc.clone())),
@@ -228,6 +234,7 @@ pub fn spawn_booth(
                              keep: usize| {
                     let saved = match s {
                         Save::Presentation(p) => store.save_presentation(p),
+                        Save::Presentations(docs) => store.save_presentations(docs.iter().map(AsRef::as_ref)),
                         Save::Removed(id) => store.delete_presentation(id),
                         Save::Playlist(n) => store.save_playlist(Tree::Library, n),
                         Save::Template(t) => store.save_plan(Plan::Template(t)),

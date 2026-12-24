@@ -519,6 +519,14 @@ async fn request(app: &App, req: pb::Request, local: bool, client: u64, help: &c
         Some(Body::FitSavedLyrics(f)) => fit_saved_lyrics(app, f).await,
         Some(Body::IdentifyDisplays(_)) => to_core(app, Command::IdentifyDisplays { local }).await,
         Some(Body::ImportPropresenter(i)) => to_core_within(app, Command::ImportProPresenter { folder: i.folder, local }, PROPRESENTER_TIMEOUT).await,
+        Some(Body::ImportSongs(i)) if local => import_songs(app, i.paths).await,
+        Some(Body::ImportBible(i)) if local => {
+            let bibles = app.bibles.clone();
+            tokio::task::spawn_blocking(move || bibles.import(i)).await
+                .unwrap_or_else(|_| Err(error(ErrorCode::Rejected, "Could not read the Bible.")))
+                .map(|bibles| pb::response::Result::Bibles(pb::BibleList { bibles }))
+        }
+        Some(Body::ImportSongs(_) | Body::ImportBible(_)) => Err(error(ErrorCode::Unauthorized, "Import on the booth computer.")),
         Some(Body::RestoreBackup(b)) => to_core_within(app, Command::RestoreBackup { path: b.path, test_library: b.test_library, local }, PROPRESENTER_TIMEOUT).await,
         Some(Body::GetLooks(_)) => to_core(app, Command::GetLooks).await,
         Some(Body::EditLook(e)) => to_core(app, Command::EditLook(e)).await,
@@ -659,6 +667,31 @@ async fn propose_song(app: &App, mut request: pb::ProposeSong) -> Result<pb::res
             .is_some_and(|r| r.status() == pb::LyricReferenceStatus::Unavailable);
     }
     Ok(R::SongProposal(song))
+}
+
+/// Songs from other programs. Their wording stays as it is, and long lines break where the screens need it.
+async fn import_songs(app: &App, paths: Vec<String>) -> Result<pb::response::Result, pb::Error> {
+    let (library, _) = app.hub.snapshot();
+    let (songs, mut report) = tokio::task::spawn_blocking(move || crate::song::import(&library, &paths)).await
+        .map_err(|_| error(ErrorCode::Rejected, "Could not read the songs."))?;
+    let mut fitted = Vec::with_capacity(songs.len());
+    // The core takes these once per frame: many at a time, or a large collection waits on frames.
+    for part in songs.chunks(64) {
+        let waiting: Vec<_> = part.iter().map(|song| {
+            let (app, song) = (app.clone(), song.clone());
+            tokio::spawn(async move { to_core_within(&app, Command::ReflowSong(song), CHECK_TIMEOUT).await })
+        }).collect();
+        for (song, answer) in part.iter().zip(waiting) {
+            let done = match answer.await {
+                Ok(Ok(pb::response::Result::SongProposal(s))) => s.presentation,
+                _ => None,
+            };
+            fitted.extend(done.or_else(|| song.presentation.clone()));
+        }
+    }
+    report.presentations = fitted.len() as u32;
+    if !fitted.is_empty() { to_core_within(app, Command::AddSongs(fitted), PROPRESENTER_TIMEOUT).await?; }
+    Ok(pb::response::Result::ImportReport(report))
 }
 
 /// The online check did not answer. A busy checker or rules that still load stay errors.

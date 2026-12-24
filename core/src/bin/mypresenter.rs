@@ -1274,6 +1274,7 @@ fn run() {
     if let Some((api, _)) = &api {
         let api = api.clone();
         let dirs = bible_dirs(opt("--bibles"));
+        api.set_bible_folder(core::settings::data_dir().join("bibles"));
         let lib_words = lib.clone();
         let spelling_at = spelling_base(opt("--bibles"));
         std::thread::spawn(move || {
@@ -2458,8 +2459,7 @@ fn run() {
                                 };
                                 let answer = api::Answer::ImportReport(api::pb::ImportReport {
                                     presentations: lib.presentations.len() as u32,
-                                    skipped: report.skipped.len() as u32,
-                                });
+                                    skipped: report.skipped.len() as u32, ..Default::default() });
                                 let (done, heard) = std::sync::mpsc::channel();
                                 let stored = saves
                                     .send(core::persist::Save::Import(Box::new(lib.clone()), done))
@@ -2546,8 +2546,7 @@ fn run() {
                                         let answer =
                                             api::Answer::ImportReport(api::pb::ImportReport {
                                                 presentations: lib.presentations.len() as u32,
-                                                skipped: 0,
-                                            });
+                                                skipped: 0, ..Default::default() });
                                         let _ =
                                             swaps.send(Swap::new(*lib, &local, &auto, previous, reply, answer, api, bibles));
                                     }
