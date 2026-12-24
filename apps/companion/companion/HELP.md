@@ -1,6 +1,6 @@
 ## myPresenter
 
-Change slides and screens in myPresenter from your Stream Deck or another control surface. You need myPresenter 0.4.26 or later.
+Change slides and screens in myPresenter from your Stream Deck or another control surface. You need myPresenter 0.4.27 or later.
 
 ### Connect
 
