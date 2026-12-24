@@ -72,3 +72,8 @@ objc2-app-kit = { version = "0.3", default-features = false, features = [
     "NSMenu", "NSMenuItem", "NSImage", "NSButton", "NSControl", "NSView", "NSResponder", "objc2-core-foundation",
 ] }
 objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSString"] }
+
+# The wgpu release that the renderer uses, before these libraries follow it (third_party/README.md)
+[patch.crates-io]
+gpu-video = { path = "../third_party/gpu-video" }
+vmx = { path = "../third_party/vmx" }

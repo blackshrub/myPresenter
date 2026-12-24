@@ -64,7 +64,7 @@ impl Works {
         let (symbols, colours, grain) = (read(SYMBOLS), read(COLOURS), grain());
         let raw = |format, w, h, bytes: &[u8]| kit.device.create_texture_with_data(&kit.queue, &wgpu::TextureDescriptor {
             label: Some("work"), size: extent(w, h), mip_level_count: 1, sample_count: 1, dimension: wgpu::TextureDimension::D2,
-            format, usage: wgpu::TextureUsages::TEXTURE_BINDING, view_formats: &[],
+            format, usage: wgpu::TextureUsages::TEXTURE_BINDING, texture_binding_view_dimension: None, view_formats: &[],
         }, Default::default(), bytes);
         let (cols, rows) = (::background::CATALOG.art.cols as u32, ::background::CATALOG.art.rows as u32);
         // The shaders read the symbols at their full size, a half and a quarter.

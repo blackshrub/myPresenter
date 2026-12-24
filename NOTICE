@@ -24,6 +24,8 @@ repository.
 Material in this repository under its own terms
 -----------------------------------------------
 
+third_party/gpu-video              gpu-video 0.5.0, Software Mansion, MIT, changed for wgpu 31
+third_party/vmx                    vmx 0.3.1, Mikansei Laboratory, MIT, changed for wgpu 31
 engine/proto/pp7                   ProPresenter 7 file schema, Copyright (c) 2023 greyshirtguy, MIT
 gateway/qr.js                      jsQR 1.4.0, Cosmo Wolfe, Apache-2.0
 renderer/src/slug.wgsl, slug.rs    port of the Slug reference shaders by Eric Lengyel, MIT OR Apache-2.0

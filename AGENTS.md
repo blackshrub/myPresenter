@@ -19,7 +19,7 @@ These files hold rules with the same force as this one. When the work matches a 
 
 | Work | Start here |
 | --- | --- |
-| Operator workflow and priorities | [Decisions](docs/decisions.md), [Philosophy](docs/philosophy.md), the open [issues](https://github.com/blackshrub/myPresenter/issues) |
+| Operator workflow and priorities | [Decisions](docs/decisions.md), [Philosophy](docs/philosophy.md), [Roadmap](docs/roadmap.md), the open [issues](https://github.com/blackshrub/myPresenter/issues) |
 | Playback and output | Relevant part of the [README](README.md), then trace the command or telemetry field through `ui`, `api`, `core`, `engine` or the output path it uses. |
 
 ## Verify once after batching related edits
@@ -35,6 +35,11 @@ These files hold rules with the same force as this one. When the work matches a 
 - `tools/check.sh android` tries myPlan on an Android emulator, with an update and its rollback, and builds the Remote APK. Run it during development when a change touches the phones.
 - `tools/check.sh qa` walks common tasks on the Web build with a real core and fails when a task takes more steps than `tools/qa/tasks.mjs` allows. Run it when a change touches one of those flows, and add a task for a new common one.
 - No release step needs the booth PC, which is often off. Checks that need its screens, NDI or sound are scripts someone starts there by hand, such as `tools/pc/booth-check.ps1`.
+
+## wgpu is always the newest
+
+- Use the newest stable wgpu, always (owner, 24 Dec 2026). `tools/check.sh` compares ours with crates.io and stops when a newer one is out. Update it then, before other work: read its changelog, run the renderer tests, and compare the frame times.
+- `gpu-video` and `vmx` share the GPU device, so they need the same version. Until their own release follows, `third_party/` holds a copy with only the changes for wgpu ([how](third_party/README.md)).
 
 ## English in the code and on GitHub
 

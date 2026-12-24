@@ -16,6 +16,7 @@ want() { [[ " $parts " == *" $1 "* ]]; }
 if want rust || want myplan; then
   tools/api-codegen/check-compat.sh || exit 1
 fi
+if want rust; then node tools/wgpu.mjs || exit 1; fi
 
 # FFmpeg and Flutter: CONTRIBUTING.md says what to install. Our own server names its copies in this file.
 [[ -f tools/own-server.sh ]] && . tools/own-server.sh

@@ -7,7 +7,7 @@ publish = false
 
 [dependencies]
 background = { path = "../background" }
-wgpu = { version = "30", features = ["glsl"] }
+wgpu = { version = "31", features = ["glsl"] }
 parley = "0.14"
 swash = "0.2"
 kurbo = "0.13"
@@ -28,3 +28,7 @@ windows = { version = "0.62", features = ["Win32_Graphics_Dxgi", "Win32_Graphics
 
 [dev-dependencies]
 serde_json = "1"
+
+# The wgpu release that the renderer uses, before these libraries follow it (third_party/README.md)
+[patch.crates-io]
+gpu-video = { path = "../third_party/gpu-video" }
