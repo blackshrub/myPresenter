@@ -162,6 +162,51 @@ Future<(ShowController, SetupCore)> setupLoaded(WidgetTester tester, {bool first
   return (show, core);
 }
 
+Future<void> settle(WidgetTester tester) async {
+  await tester.pump(const Duration(milliseconds: 50));
+  await tester.pump(const Duration(milliseconds: 250));
+}
+
+Future<void> done(WidgetTester tester) async {
+  await tester.pumpWidget(const SizedBox());
+  await tester.pump(const Duration(seconds: 10));
+}
+
+/// Outputs, a monitor output, Advanced settings, For a video switcher: each choice once, with Apply.
+Future<List<Request>> switcherColour(WidgetTester tester) async {
+  window(tester, const Size(1920, 1032));
+  final (show, core) = await setupLoaded(tester);
+  core.protocolMinor = 26;
+  core.info.screensInUse.firstWhere((o) => o.id == 'bc')
+    ..output = 'display:hdmi'
+    ..alpha = false;
+  await tester.pumpWidget(app(show));
+  await settle(tester);
+  await tester.sendKeyEvent(LogicalKeyboardKey.f12);
+  await settle(tester);
+  await tester.tap(find.text('Outputs').first);
+  await settle(tester);
+  await tapIn(tester, 'Broadcast', within: ScreensScreen);
+  await settle(tester);
+  expect(find.text('For a video switcher').hitTestable(), findsNothing, reason: 'most churches never need it');
+  await tapIn(tester, 'Advanced settings', within: ScreensScreen);
+  await settle(tester);
+  var now = 'Off';
+  for (final next in ['Lyrics on black', 'Lyrics on green', 'Off']) {
+    await tapIn(tester, now, within: ScreensScreen);
+    await settle(tester);
+    await tester.tap(find.text(next).last);
+    await settle(tester);
+    expect(find.textContaining('Backgrounds do not show on this output'), next == 'Off' ? findsNothing : findsOneWidget);
+    await tapIn(tester, 'Apply', within: ScreensScreen);
+    await settle(tester);
+    now = next;
+  }
+  final sent = core.requests.where((r) => r.hasSetSettings()).toList();
+  await done(tester);
+  return sent;
+}
+
 Future<void> ctrl(WidgetTester tester, LogicalKeyboardKey k) async {
   await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
   await tester.sendKeyEvent(k);
@@ -317,16 +362,6 @@ void main() {
     expect(setup.info.value, same(current));
     expect(core.requests.where((r) => r.hasSetSettings()), isEmpty);
   });
-
-  Future<void> settle(WidgetTester tester) async {
-    await tester.pump(const Duration(milliseconds: 50));
-    await tester.pump(const Duration(milliseconds: 250));
-  }
-
-  Future<void> done(WidgetTester tester) async {
-    await tester.pumpWidget(const SizedBox());
-    await tester.pump(const Duration(seconds: 10));
-  }
 
   testWidgets('Startup offers a verified update once after checking and Escape keeps the booth open', (tester) async {
     window(tester, const Size(1366, 768));
@@ -1452,6 +1487,12 @@ void main() {
     expect(saved.frameRate, '59.94');
     expect(saved.screens.firstWhere((o) => o.id == 'bc').name, 'Lower third');
     await done(tester);
+  });
+
+  testWidgets('Screens: a monitor output for a video switcher shows the lyrics on black or green after Apply', (tester) async {
+    final sent = await switcherColour(tester);
+    expect([for (final r in sent) r.setSettings.settings.screens.firstWhere((o) => o.id == 'bc').key],
+        [KeyColor.KEY_COLOR_BLACK, KeyColor.KEY_COLOR_GREEN, KeyColor.KEY_COLOR_OFF]);
   });
 
   testWidgets('Settings: a backup restored and ProPresenter imported again, both while running', (tester) async {

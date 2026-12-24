@@ -7,7 +7,7 @@ use std::time::{Duration, Instant};
 
 struct Keep {
     keeper: Arc<display::hold::Keeper>,
-    queue: mpsc::Sender<(isize, Arc<renderer::Kept>)>,
+    queue: mpsc::Sender<(isize, [u8; 3], Arc<renderer::Kept>)>,
     /// Copies that the GPU or the sending thread still has.
     busy: Arc<AtomicUsize>,
     /// One output a frame: three copies at once make a frame twice as long.
@@ -19,18 +19,34 @@ static KEEP: OnceLock<Keep> = OnceLock::new();
 /// `holder`: --hold from the starter. `covered`: it shows a picture now, because the engine crashed.
 pub fn start(holder: &str, covered: bool) {
     let Some(keeper) = display::hold::Keeper::new(holder).map(Arc::new) else { return };
-    let (queue, pictures) = mpsc::channel::<(isize, Arc<renderer::Kept>)>();
+    let (queue, pictures) = mpsc::channel::<(isize, [u8; 3], Arc<renderer::Kept>)>();
     let busy = Arc::new(AtomicUsize::new(0));
     let (to, left) = (keeper.clone(), busy.clone());
     let sender = std::thread::Builder::new().name("last pictures".into()).spawn(move || {
-        for (output, kept) in pictures {
-            kept.read(|rows| to.keep(output, kept.width, kept.height, rows, renderer::padded_row(kept.width) as usize));
+        for (output, behind, kept) in pictures {
+            kept.read(|rows| {
+                let line = renderer::padded_row(kept.width) as usize;
+                match behind {
+                    [0, 0, 0] => to.keep(output, kept.width, kept.height, rows, line),
+                    colour => to.keep(output, kept.width, kept.height, &over(rows, colour), line),
+                }
+            });
             left.fetch_sub(1, Ordering::Release);
         }
     });
     if sender.is_ok() && KEEP.set(Keep { keeper, queue, busy, copied: AtomicBool::new(false) }).is_ok() {
         display::COVERED.store(covered, Ordering::Relaxed);
     }
+}
+
+/// The picture as a monitor shows it: with the key colour of a video switcher where it is transparent.
+fn over(rows: &[u8], behind: [u8; 3]) -> Vec<u8> {
+    let mut rows = rows.to_vec();
+    for p in rows.chunks_exact_mut(4) {
+        let left = 255 - u16::from(p[3]);
+        for (c, b) in p.iter_mut().zip(behind) { *c = c.saturating_add((u16::from(b) * left / 255) as u8); }
+    }
+    rows
 }
 
 /// Once a frame: copies that the GPU finished go to the starter, also while nothing is drawn.
@@ -70,8 +86,8 @@ impl Held {
         let Some(k) = KEEP.get() else { return };
         if k.copied.swap(true, Ordering::Relaxed) { return self.due.again(); }
         k.busy.fetch_add(1, Ordering::AcqRel);
-        let (output, queue) = (self.output, k.queue.clone());
-        if !r.keep(out, move |kept| { let _ = queue.send((output, kept)); }) {
+        let (output, behind, queue) = (self.output, f.behind, k.queue.clone());
+        if !r.keep(out, move |kept| { let _ = queue.send((output, behind, kept)); }) {
             k.busy.fetch_sub(1, Ordering::AcqRel);
             self.due.again();
         }
@@ -94,6 +110,8 @@ pub struct Frame {
     pub settled: bool,
     /// The operator changed what is on air, or the monitor changed.
     pub taken: bool,
+    /// The colour behind the lyrics, for a video switcher.
+    pub behind: [u8; 3],
 }
 
 /// When a picture is worth copying: soon after each change, and every two seconds while it moves.
@@ -134,7 +152,7 @@ mod tests {
     fn copies(frames: usize, from: usize, due: &mut Due, f: impl Fn(usize) -> Frame) -> Vec<usize> {
         (from..from + frames).filter(|&n| due.tick(n as f64 / 60.0, f(n))).collect()
     }
-    const REST: Frame = Frame { presented: false, still: true, settled: true, taken: false };
+    const REST: Frame = Frame { presented: false, still: true, settled: true, taken: false, behind: [0; 3] };
 
     #[test]
     fn a_new_slide_is_copied_when_its_transition_ends() {
@@ -186,6 +204,12 @@ mod tests {
         let rows: Vec<u8> = kept.read(|rows| rows.chunks(line).flat_map(|row| row[..400].to_vec()).collect()).unwrap();
         assert_eq!(rows, expected);
         assert!(r.keep(&out, move |kept| drop(to.send(kept))), "the buffer is free again");
+    }
+
+    #[test]
+    fn a_switcher_keeps_its_green_through_a_crash() {
+        let rows = [255, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 255, 100, 100, 100, 100];
+        assert_eq!(over(&rows, [0, 255, 0]), [255, 255, 255, 255, 0, 255, 0, 0, 0, 0, 0, 255, 100, 255, 100, 100]);
     }
 
     #[test]

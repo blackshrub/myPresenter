@@ -112,7 +112,7 @@ impl Renderer {
                     compilation_options: Default::default(),
                     targets: &[Some(wgpu::ColorTargetState {
                         format: view_format,
-                        blend: None,
+                        blend: Some(wgpu::BlendState::PREMULTIPLIED_ALPHA_BLENDING),
                         write_mask: wgpu::ColorWrites::ALL,
                     })],
                 }),
@@ -156,8 +156,9 @@ impl Renderer {
         }
     }
 
-    /// Shows `out` on the display, scaled to its size. Skips the frame when no image is ready.
-    pub fn present(&self, d: &mut Display, out: &Output) -> bool {
+    /// Shows `out` on the display, scaled to its size, with `behind` (sRGB) where it is transparent.
+    /// Skips the frame when no image is ready.
+    pub fn present(&self, d: &mut Display, out: &Output, behind: [u8; 3]) -> bool {
         let frame = match d.surface.get_current_texture() {
             wgpu::CurrentSurfaceTexture::Success(f) => f,
             wgpu::CurrentSurfaceTexture::Suboptimal(f) => {
@@ -217,7 +218,9 @@ impl Renderer {
                     depth_slice: None,
                     resolve_target: None,
                     ops: wgpu::Operations {
-                        load: wgpu::LoadOp::Clear(wgpu::Color::BLACK),
+                        load: wgpu::LoadOp::Clear(wgpu::Color {
+                            r: linear(behind[0]), g: linear(behind[1]), b: linear(behind[2]), a: 1.0,
+                        }),
                         store: wgpu::StoreOp::Store,
                     },
                 })],
@@ -231,4 +234,9 @@ impl Renderer {
         self.queue.present(frame);
         true
     }
+}
+
+fn linear(srgb: u8) -> f64 {
+    let v = f64::from(srgb) / 255.0;
+    if v <= 0.04045 { v / 12.92 } else { ((v + 0.055) / 1.055).powf(2.4) }
 }

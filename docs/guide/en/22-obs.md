@@ -10,11 +10,12 @@ myPresenter sends the Broadcast screen over NDI with a transparent background. O
 ## Send the Broadcast screen
 
 1. In **Edit**, open **Outputs**.
-2. Select **Add NDI output**.
+2. Select **Add output**.
 3. In **Name**, type “Broadcast”.
-4. Open **Advanced settings**.
-5. In **Alpha**, select **Straight**.
-6. Select **Apply**.
+4. In **Destination**, select **NDI**.
+5. Open **Advanced settings**.
+6. In **Alpha**, select **Straight**.
+7. Select **Apply**.
 
 The NDI source name shows below **Destination**. myPresenter uses the name “Broadcast” to find the screen for the stream.
 
@@ -34,6 +35,20 @@ The NDI source name shows below **Destination**. myPresenter uses the name “Br
 4. Put this input on an overlay channel.
 5. In myPresenter, send a lyric slide.
 6. Check the lyrics over the camera picture.
+
+## Send the lyrics to a video switcher over HDMI
+
+A switcher such as an ATEM Mini has no NDI. Connect an HDMI output of the booth computer to an input of the switcher.
+
+1. In **Edit**, open **Outputs**.
+2. Select **Add output**.
+3. In **Destination**, select the monitor that is the switcher.
+4. Open **Advanced settings**.
+5. In **For a video switcher**, select **Lyrics on green**.
+6. Select **Apply**.
+7. On the switcher, set a chroma key for this input.
+
+If your switcher has a luma key only, select **Lyrics on black**. Backgrounds do not show on this output.
 
 ## If the picture is not correct
 

@@ -38,6 +38,7 @@ import 'lyric_styles_test.dart' show lyricStyles;
 import 'font_picker_test.dart' show fontPicker;
 import 'import_test.dart' show importBible, importSongs;
 import 'support.dart';
+import 'settings_test.dart' show switcherColour;
 
 class _Recorder extends FakeCore {
   final requests = <Request>[];
@@ -143,6 +144,7 @@ final _alsoSent = {
   'Request.fontSamples': {
     for (final f in ['fonts', 'text', 'bold', 'italic', 'height', 'maxWidth']) 'FontSamples.$f',
   },
+  'OutputScreen.key': {for (final c in ['OFF', 'BLACK', 'GREEN']) 'OutputScreen.key.KEY_COLOR_$c'},
   'Request.importSongs': {'ImportSongs.paths'},
   'Request.importBible': {
     for (final f in ['path', 'info', 'remove']) 'ImportBible.$f',
@@ -971,6 +973,7 @@ final _scenarios = <String, Future<void> Function(WidgetTester, _Recorder)>{
   'Item.laptop': (t, c) => _laptopCard(t, c, rundown: true),
   'PlaylistItem.laptop': (t, c) => _laptopCard(t, c, rundown: false),
   'Request.disconnectLaptop': _disconnectLaptop,
+  'OutputScreen.key': (t, c) async => c.requests.addAll(await switcherColour(t)),
   'Item.sungLanguage': (t, c) => _instruction(t, c, reading: false),
   'Item.liturgyText': (t, c) => _instruction(t, c, reading: true),
   'MakeScripture.verseNumbers': _scripture,

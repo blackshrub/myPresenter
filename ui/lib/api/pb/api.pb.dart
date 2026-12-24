@@ -11848,6 +11848,7 @@ class OutputScreen extends $pb.GeneratedMessage {
     $core.bool? premultipliedAlpha,
     $core.bool? alpha,
     $core.String? stageLayout,
+    KeyColor? key,
   }) {
     final result = OutputScreen._();
     if (id != null) result.id = id;
@@ -11861,6 +11862,7 @@ class OutputScreen extends $pb.GeneratedMessage {
       result.premultipliedAlpha = premultipliedAlpha;
     if (alpha != null) result.alpha = alpha;
     if (stageLayout != null) result.stageLayout = stageLayout;
+    if (key != null) result.key = key;
     return result;
   }
 
@@ -11888,6 +11890,8 @@ class OutputScreen extends $pb.GeneratedMessage {
     ..aOB(8, _omitFieldNames ? '' : 'premultipliedAlpha')
     ..aOB(9, _omitFieldNames ? '' : 'alpha')
     ..aOS(10, _omitFieldNames ? '' : 'stageLayout')
+    ..aE<KeyColor>(11, _omitFieldNames ? '' : 'key',
+        enumValues: KeyColor.values)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -12001,6 +12005,15 @@ class OutputScreen extends $pb.GeneratedMessage {
   $core.bool hasStageLayout() => $_has(9);
   @$pb.TagNumber(10)
   void clearStageLayout() => $_clearField(10);
+
+  @$pb.TagNumber(11)
+  KeyColor get key => $_getN(10);
+  @$pb.TagNumber(11)
+  set key(KeyColor value) => $_setField(11, value);
+  @$pb.TagNumber(11)
+  $core.bool hasKey() => $_has(10);
+  @$pb.TagNumber(11)
+  void clearKey() => $_clearField(11);
 }
 
 class ApiSettings extends $pb.GeneratedMessage {

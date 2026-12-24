@@ -984,6 +984,12 @@ message OutputScreen {
   bool premultiplied_alpha = 8;
   bool alpha = 9;             // send the alpha channel (NDI)
   string stage_layout = 10;   // a stage screen's layout at start; empty: none
+  KeyColor key = 11;          // a monitor output for a video switcher: lyrics on one colour, no background
+}
+enum KeyColor {
+  KEY_COLOR_OFF = 0;
+  KEY_COLOR_BLACK = 1;
+  KEY_COLOR_GREEN = 2;
 }
 message ApiSettings {
   string listen = 1;  // 127.0.0.1:4710 (this computer only) or 0.0.0.0:4710 (the network)

@@ -191,6 +191,21 @@ final $typed_data.Uint8List checkKindDescriptor = $convert.base64Decode(
     'IAocQ0hFQ0tfS0lORF9NVVNJQ19ET1dOTE9BRElORxAOEhsKF0NIRUNLX0tJTkRfTVVTSUNfRk'
     'FJTEVEEA8=');
 
+@$core.Deprecated('Use keyColorDescriptor instead')
+const KeyColor$json = {
+  '1': 'KeyColor',
+  '2': [
+    {'1': 'KEY_COLOR_OFF', '2': 0},
+    {'1': 'KEY_COLOR_BLACK', '2': 1},
+    {'1': 'KEY_COLOR_GREEN', '2': 2},
+  ],
+};
+
+/// Descriptor for `KeyColor`. Decode as a `google.protobuf.EnumDescriptorProto`.
+final $typed_data.Uint8List keyColorDescriptor = $convert.base64Decode(
+    'CghLZXlDb2xvchIRCg1LRVlfQ09MT1JfT0ZGEAASEwoPS0VZX0NPTE9SX0JMQUNLEAESEwoPS0'
+    'VZX0NPTE9SX0dSRUVOEAI=');
+
 @$core.Deprecated('Use errorCodeDescriptor instead')
 const ErrorCode$json = {
   '1': 'ErrorCode',
@@ -4519,6 +4534,14 @@ const OutputScreen$json = {
     },
     {'1': 'alpha', '3': 9, '4': 1, '5': 8, '10': 'alpha'},
     {'1': 'stage_layout', '3': 10, '4': 1, '5': 9, '10': 'stageLayout'},
+    {
+      '1': 'key',
+      '3': 11,
+      '4': 1,
+      '5': 14,
+      '6': '.mypresenter.api.v1.KeyColor',
+      '10': 'key'
+    },
   ],
 };
 
@@ -4528,7 +4551,8 @@ final $typed_data.Uint8List outputScreenDescriptor = $convert.base64Decode(
     'RhZ2UYAyABKAhSBXN0YWdlEhYKBm91dHB1dBgEIAEoCVIGb3V0cHV0EhQKBXdpZHRoGAUgASgN'
     'UgV3aWR0aBIWCgZoZWlnaHQYBiABKA1SBmhlaWdodBIQCgNmcHMYByABKAFSA2ZwcxIvChNwcm'
     'VtdWx0aXBsaWVkX2FscGhhGAggASgIUhJwcmVtdWx0aXBsaWVkQWxwaGESFAoFYWxwaGEYCSAB'
-    'KAhSBWFscGhhEiEKDHN0YWdlX2xheW91dBgKIAEoCVILc3RhZ2VMYXlvdXQ=');
+    'KAhSBWFscGhhEiEKDHN0YWdlX2xheW91dBgKIAEoCVILc3RhZ2VMYXlvdXQSLgoDa2V5GAsgAS'
+    'gOMhwubXlwcmVzZW50ZXIuYXBpLnYxLktleUNvbG9yUgNrZXk=');
 
 @$core.Deprecated('Use apiSettingsDescriptor instead')
 const ApiSettings$json = {

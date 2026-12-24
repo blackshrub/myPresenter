@@ -4633,6 +4633,21 @@ class SId extends S {
   String get scrAlphaPremultiplied => 'Premultiplied';
 
   @override
+  String get scrKey => 'Untuk switcher video';
+
+  @override
+  String get scrKeyOff => 'Mati';
+
+  @override
+  String get scrKeyBlack => 'Lirik di atas hitam';
+
+  @override
+  String get scrKeyGreen => 'Lirik di atas hijau';
+
+  @override
+  String get scrKeyHint => 'Switcher mengganti warna ini dengan gambar kamera. Latar tidak tampil di output ini.';
+
+  @override
   String get scrAddDisplay => 'Tambah output layar';
 
   @override
@@ -10968,7 +10983,7 @@ class SId extends S {
 
   @override
   String songAlpha(String screen) {
-    return '$screen transparan. Untuk latar jemaat, buka Output di komputer booth dan atur Alpha ke Tidak ada.';
+    return '$screen menampilkan lirik tanpa latar. Anda bisa mengubahnya di Output pada komputer booth.';
   }
 
   @override

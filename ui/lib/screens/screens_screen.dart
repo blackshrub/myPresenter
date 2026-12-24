@@ -1950,6 +1950,15 @@ String fpsName(double f) {
 
 
 /// The selected destination, its hardware settings and any current receiver status.
+/// A monitor output can feed a video switcher such as an ATEM Mini, which keys the lyrics over the camera.
+bool _keyed(OutputScreen o) => o.output.startsWith('display:') && !o.stage;
+
+String _keyName(S s, KeyColor k) => switch (k) {
+  KeyColor.KEY_COLOR_BLACK => s.scrKeyBlack,
+  KeyColor.KEY_COLOR_GREEN => s.scrKeyGreen,
+  _ => s.scrKeyOff,
+};
+
 class _OutputDetails extends StatefulWidget {
   const _OutputDetails({
     super.key, required this.setup, required this.drafts, required this.screen,
@@ -2004,7 +2013,9 @@ class _OutputDetailsState extends State<_OutputDetails> {
     final locked = widget.locked;
     final ndi = o.output.startsWith('ndi:');
     // Older configurations can retain alpha when a sender is disconnected.
-    final showAlpha = ndi || o.alpha || widget.base.any((v) => v.id == o.id && v.alpha);
+    // A key colour for a video switcher needs no choice of alpha.
+    bool leftover(OutputScreen v) => v.alpha && v.key == KeyColor.KEY_COLOR_OFF;
+    final showAlpha = ndi || o.key == KeyColor.KEY_COLOR_OFF && (leftover(o) || widget.base.any((v) => v.id == o.id && leftover(v)));
     final alpha = !o.alpha ? s.scrAlphaNone : o.premultipliedAlpha ? s.scrAlphaPremultiplied : s.scrAlphaStraight;
     final state = widget.setup.show.outputs.value.where((state) => state.screenId == o.id).firstOrNull;
     final original = widget.base.where((screen) => screen.id == o.id).firstOrNull;
@@ -2095,7 +2106,7 @@ class _OutputDetailsState extends State<_OutputDetails> {
         }, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           MpTooltip(message: showAlpha ? s.advancedAlphaTip : s.advancedOutputTip, child: MpDisclosureRow(
             label: s.scrAdvancedOutput, open: _advanced, focusNode: _disclosure, onPressed: _toggleAdvanced,
-            summary: !_advanced && showAlpha ? '${s.scrAlpha} $alpha' : null,
+            summary: _advanced ? null : showAlpha ? '${s.scrAlpha} $alpha' : _keyed(o) && o.key != KeyColor.KEY_COLOR_OFF ? _keyName(s, o.key) : null,
           )),
           MpReveal(visible: _advanced, keepInView: true, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             const SizedBox(height: MpSpace.s1),
@@ -2105,6 +2116,14 @@ class _OutputDetailsState extends State<_OutputDetails> {
                 values: [(0, s.scrAlphaNone), (1, s.scrAlphaStraight), (2, s.scrAlphaPremultiplied)],
                 onSelect: locked ? null : (v) => _edit((x) => x..alpha = v > 0..premultipliedAlpha = v == 2),
               )),
+            ],
+            if (_keyed(o)) ...[
+              if (showAlpha) const SizedBox(height: MpSpace.s1),
+              FieldRow(label: s.scrKey, child: ChoiceMenu<KeyColor>(
+                label: s.scrKey, selected: o.key, values: [for (final k in KeyColor.values) (k, _keyName(s, k))],
+                onSelect: locked ? null : (v) => _edit((x) => x.key = v),
+              )),
+              if (o.key != KeyColor.KEY_COLOR_OFF) ...[const SizedBox(height: MpSpace.s0), Para(s.scrKeyHint, hint: true)],
             ],
             if (!locked) ...[
               const SizedBox(height: MpSpace.s1),

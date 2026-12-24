@@ -10,11 +10,12 @@ myPresenter mengirim layar Broadcast lewat NDI dengan latar transparan. OBS atau
 ## Mengirim layar Broadcast
 
 1. Di **Edit**, buka **Output**.
-2. Pilih **Tambah output NDI**.
+2. Pilih **Tambah output**.
 3. Di **Nama**, ketik “Broadcast”.
-4. Buka **Pengaturan lanjutan**.
-5. Di **Alpha**, pilih **Straight**.
-6. Pilih **Terapkan**.
+4. Di **Tujuan**, pilih **NDI**.
+5. Buka **Pengaturan lanjutan**.
+6. Di **Alpha**, pilih **Straight**.
+7. Pilih **Terapkan**.
 
 Nama sumber NDI tampil di bawah **Tujuan**. myPresenter mengenali layar untuk siaran dari nama “Broadcast”.
 
@@ -34,6 +35,20 @@ Nama sumber NDI tampil di bawah **Tujuan**. myPresenter mengenali layar untuk si
 4. Letakkan input ini di saluran overlay.
 5. Di myPresenter, tayangkan slide lirik.
 6. Periksa lirik di atas gambar kamera.
+
+## Mengirim lirik ke switcher video lewat HDMI
+
+Switcher seperti ATEM Mini tidak menerima NDI. Hubungkan output HDMI komputer booth ke input switcher.
+
+1. Di **Edit**, buka **Output**.
+2. Pilih **Tambah output**.
+3. Di **Tujuan**, pilih monitor yang merupakan switcher.
+4. Buka **Pengaturan lanjutan**.
+5. Di **Untuk switcher video**, pilih **Lirik di atas hijau**.
+6. Pilih **Terapkan**.
+7. Di switcher, atur chroma key untuk input ini.
+
+Jika switcher Anda hanya memiliki luma key, pilih **Lirik di atas hitam**. Latar tidak tampil di output ini.
 
 ## Jika gambar belum benar
 

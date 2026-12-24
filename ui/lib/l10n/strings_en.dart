@@ -4691,6 +4691,22 @@ class SEn extends S {
   String get scrAlphaPremultiplied => 'Premultiplied';
 
   @override
+  String get scrKey => 'For a video switcher';
+
+  @override
+  String get scrKeyOff => 'Off';
+
+  @override
+  String get scrKeyBlack => 'Lyrics on black';
+
+  @override
+  String get scrKeyGreen => 'Lyrics on green';
+
+  @override
+  String get scrKeyHint =>
+      'The switcher puts the camera in place of this colour. Backgrounds do not show on this output.';
+
+  @override
   String get scrAddDisplay => 'Add display output';
 
   @override
@@ -11123,7 +11139,7 @@ class SEn extends S {
 
   @override
   String songAlpha(String screen) {
-    return '$screen is transparent. For an audience background, set Alpha to None in Outputs on the booth computer.';
+    return '$screen shows lyrics without a background. You can change this in Outputs on the booth computer.';
   }
 
   @override

@@ -559,6 +559,7 @@ mod tests {
         let song = show();
         let led = song.lib.screens[0].clone();
         let on = |s: &Show| s.screen_background(&led).0.map(str::to_owned);
+        let switcher = Screen { key: Some(engine::model::KeyColor::Green), ..led.clone() };
         let mut card = song.clone();
         card.set_item_background(Some("card.mp4".into()));
         let mut media = song.clone();
@@ -567,6 +568,7 @@ mod tests {
             let before = on(&show);
             assert!(before.is_some(), "{source}");
             assert_eq!(show.background_on_air(), before.as_deref(), "{source}: F3 has something to hide");
+            assert!(show.screen_background(&switcher).0.is_none(), "{source}: the camera goes there");
             let mut s = show.clone();
             s.clear(Layer::All, 1.);
             s.clear(Layer::All, 2.);

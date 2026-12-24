@@ -614,7 +614,8 @@ impl Settings {
                     height: sc.height,
                     fps: sc.fps,
                     premultiplied_alpha: sc.premultiplied_alpha,
-                    alpha: sc.alpha,
+                    alpha: if sc.output.trim().starts_with("display:") { key(sc).is_some() } else { sc.alpha },
+                    key: key(sc),
                     stage_layout: (!sc.stage_layout.trim().is_empty())
                         .then(|| sc.stage_layout.trim().to_owned()),
                 })
@@ -655,6 +656,16 @@ impl Settings {
     }
 }
 
+/// Only a monitor output has a key colour: NDI sends real transparency, and nobody keys the stage.
+fn key(s: &api::pb::OutputScreen) -> Option<engine::model::KeyColor> {
+    if s.stage || !s.output.trim().starts_with("display:") { return None; }
+    match s.key() {
+        api::pb::KeyColor::Off => None,
+        api::pb::KeyColor::Black => Some(engine::model::KeyColor::Black),
+        api::pb::KeyColor::Green => Some(engine::model::KeyColor::Green),
+    }
+}
+
 /// One output as the API sends it.
 pub fn output_screen(s: &engine::model::Screen) -> api::pb::OutputScreen {
     api::pb::OutputScreen {
@@ -667,6 +678,11 @@ pub fn output_screen(s: &engine::model::Screen) -> api::pb::OutputScreen {
         fps: s.fps,
         premultiplied_alpha: s.premultiplied_alpha,
         alpha: s.alpha,
+        key: match s.key {
+            None => api::pb::KeyColor::Off,
+            Some(engine::model::KeyColor::Black) => api::pb::KeyColor::Black,
+            Some(engine::model::KeyColor::Green) => api::pb::KeyColor::Green,
+        } as i32,
         stage_layout: s.stage_layout.clone().unwrap_or_default(),
     }
 }
@@ -790,6 +806,16 @@ mod tests {
         let b = super::Settings::load_or_create(&path).unwrap();
         assert_eq!(a.api.token, b.api.token);
         assert!(b.first_run, "until the setup finishes");
+        // a monitor output for a video switcher; NDI and the stage never get a key colour
+        let mut keyed = b.to_pb(true);
+        keyed.screens = ["display:hdmi", "ndi:words", "display:stage"].map(|output| api::pb::OutputScreen {
+            id: output.into(), name: output.into(), output: output.into(), stage: output == "display:stage",
+            width: 1920, height: 1080, key: api::pb::KeyColor::Green as i32, ..Default::default()
+        }).into();
+        let screens = b.from_pb(&keyed).unwrap().screens;
+        let green = engine::model::KeyColor::Green;
+        assert_eq!(screens.iter().map(|s| (s.key, s.alpha)).collect::<Vec<_>>(), [(Some(green), true), (None, false), (None, false)]);
+        assert_eq!(super::output_screen(&screens[0]).key(), api::pb::KeyColor::Green);
         // the operator's choices and the automatic looks: kept when a client leaves them out,
         // checked when it sends them; finishing the setup clears first_run
         let mut asked = b.to_pb(true);
