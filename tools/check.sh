@@ -1,7 +1,7 @@
 #!/bin/bash
 # Every check before a push, on our own server: GitHub runs none (owner, 17 Dec 2026).
 #   tools/check.sh                       everything
-#   tools/check.sh ui gateway            some parts: release gateway ui rust myplan remote booth companion
+#   tools/check.sh ui gateway            some parts: release gateway ui rust mac myplan remote booth companion
 #   tools/check.sh android               both phone apps on Android, when the change needs it
 #   tools/check.sh qa                    common tasks on the Web build with a real core, when a change touches a flow
 # Logs: target/check/*.log. Timing tests of the core run after the builds, alone, in their own network.
@@ -9,8 +9,8 @@ set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 root=$PWD logs=$PWD/target/check
 mkdir -p "$logs"
-parts=${*:-release gateway ui rust myplan remote booth companion}
-for p in $parts; do [[ " release gateway ui rust myplan remote booth companion android qa " == *" $p "* ]] || { echo "unknown part: $p" >&2; exit 2; }; done
+parts=${*:-release gateway ui rust mac myplan remote booth companion}
+for p in $parts; do [[ " release gateway ui rust mac myplan remote booth companion android qa " == *" $p "* ]] || { echo "unknown part: $p" >&2; exit 2; }; done
 want() { [[ " $parts " == *" $1 "* ]]; }
 
 if want rust || want myplan; then
@@ -83,6 +83,9 @@ rust() {
   cargo_test core --lib -- --ignored import:: --skip canva || bad=1
   return $bad
 }
+# The engine's code for the Mac: the Mac build of a release is the only other place that compiles it.
+mac() { tools/check-mac.sh; }
+
 # the same booth, gateway and clients as before, without building or testing a phone app
 myplan() {
   cd apps/myplan && pnpm install --frozen-lockfile && pnpm lint && pnpm test:release && pnpm test && pnpm test:parity
@@ -136,8 +139,8 @@ wait_for_others() { while [[ ! -e $logs/quiet ]]; do sleep 1; done; }
 failed=()
 finish() { wait "${pid[$1]}" && echo "$1 ok" || { failed+=("$1"); echo "$1 FAILED, $logs/$1.log:"; grep -E '\[E\]$|FAILED|panicked|^error|failed$|^(FAIL|ERROR):' "$logs/$1.log" | head -20; tail -5 "$logs/$1.log"; }; }
 rm -f "$logs/quiet"
-for p in release gateway ui rust remote; do want $p && run $p; done
-for p in release gateway ui remote; do want $p && finish $p; done
+for p in release gateway ui rust mac remote; do want $p && run $p; done
+for p in release gateway ui mac remote; do want $p && finish $p; done
 touch "$logs/quiet"
 want rust && finish rust
 if want myplan; then run myplan; finish myplan; fi # it builds and starts the same core

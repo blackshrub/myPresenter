@@ -247,8 +247,11 @@ fn plane_wgpu_texture(
                 format,
                 usage,
                 view_formats: &[],
+                texture_binding_view_dimension: None,
             },
             initial_use,
+            // A decoded frame has its picture. The encoder's texture starts without contents.
+            initial_use != wgpu::TextureUses::UNINITIALIZED,
         )
     }
 }

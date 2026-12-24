@@ -53,6 +53,7 @@ flutter run -d linux -a --core -a ws://127.0.0.1:4790/api   # or -d windows, -d 
 | You changed | Run |
 | --- | --- |
 | Rust crates | `tools/check.sh rust` |
+| Rust code for the Mac, checked on Linux | `tools/check.sh mac` |
 | The operator app | `tools/check.sh ui` |
 | The operator app together with the engine | `tools/check.sh booth` |
 | The gateway | `tools/check.sh gateway` |
