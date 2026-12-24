@@ -9,6 +9,7 @@ const after = {
   'Songs from other programs': '0.4.26',
   'Bible translation from a file': '0.4.26',
   'Instant search in a large library': '0.4.26',
+  'Last picture stays through a crash': '0.4.26',
   '23-bring-songs': '0.4.26'
 }
 
