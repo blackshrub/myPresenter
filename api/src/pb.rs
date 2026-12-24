@@ -204,7 +204,7 @@ pub struct Request {
     pub id: u64,
     #[prost(
         oneof = "request::Body",
-        tags = "10, 11, 12, 20, 21, 30, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 64, 62, 97, 70, 71, 72, 63, 65, 66, 67, 68, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 98, 83, 84, 85, 86, 87, 88, 89, 93, 95, 96, 94, 99, 100, 101, 102, 103, 104, 105, 106"
+        tags = "10, 11, 12, 20, 21, 30, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 64, 62, 97, 70, 71, 72, 63, 65, 66, 67, 68, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 98, 83, 84, 85, 86, 87, 88, 89, 93, 95, 96, 94, 99, 100, 101, 102, 103, 104, 105, 106, 107"
     )]
     pub body: ::core::option::Option<request::Body>,
 }
@@ -411,6 +411,9 @@ pub mod request {
         /// 1.88. Answered with CameraList. NDI needs a moment to find sources: ask again while the list is open
         #[prost(message, tag = "106")]
         FindCameras(super::Empty),
+        /// 1.89. Answered with ControllerList. Only from the core's own computer
+        #[prost(message, tag = "107")]
+        FindControllers(super::FindControllers),
     }
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -419,7 +422,7 @@ pub struct Response {
     pub id: u64,
     #[prost(
         oneof = "response::Result",
-        tags = "2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 40, 41, 42, 43"
+        tags = "2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 40, 41, 42, 43, 44"
     )]
     pub result: ::core::option::Option<response::Result>,
 }
@@ -503,6 +506,9 @@ pub mod response {
         /// 1.88
         #[prost(message, tag = "43")]
         Cameras(super::CameraList),
+        /// 1.89
+        #[prost(message, tag = "44")]
+        Controllers(super::ControllerList),
     }
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -1795,6 +1801,54 @@ pub struct Settings {
     /// 1.88. Applies at once; absent: unchanged
     #[prost(message, optional, tag = "32")]
     pub cameras: ::core::option::Option<CameraSettings>,
+    /// 1.89. Applies at once; absent: unchanged
+    #[prost(message, optional, tag = "33")]
+    pub controllers: ::core::option::Option<ControllerSettings>,
+}
+/// 1.89. A MIDI pedal, pad or keyboard, and OSC, as keys for the slides. The core runs them, also without an operator window.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ControllerSettings {
+    /// its name in ControllerList; empty: off
+    #[prost(string, tag = "1")]
+    pub midi_device: ::prost::alloc::string::String,
+    #[prost(message, repeated, tag = "2")]
+    pub keys: ::prost::alloc::vec::Vec<ControllerKey>,
+    /// UDP; 0: off. An action is the address "/mypresenter/<action>"
+    #[prost(uint32, tag = "3")]
+    pub osc_port: u32,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ControllerKey {
+    /// "note:60", "program:5" or "cc:64", on any channel
+    #[prost(string, tag = "1")]
+    pub input: ::prost::alloc::string::String,
+    /// "next", "previous", "next-card", "previous-card", "clear-all", "clear-text", "section/<name or letter>", "slide/<number>",
+    /// or "slides": this key is slide 1, and the ones after it are slides 2, 3 and so on.
+    #[prost(string, tag = "2")]
+    pub action: ::prost::alloc::string::String,
+}
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct FindControllers {
+    /// for three seconds the keys do nothing: they only show as last_input. Ask again while the page is open
+    #[prost(bool, tag = "1")]
+    pub learn: bool,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ControllerList {
+    /// false: this computer has no MIDI for myPresenter
+    #[prost(bool, tag = "1")]
+    pub midi_available: bool,
+    #[prost(string, repeated, tag = "2")]
+    pub devices: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// as ControllerKey.input; empty: none yet
+    #[prost(string, tag = "3")]
+    pub last_input: ::prost::alloc::string::String,
+    /// goes up by one with every key, so the same key twice is seen
+    #[prost(uint32, tag = "4")]
+    pub count: u32,
+    /// why the port does not listen; empty: it does, or it is off
+    #[prost(string, tag = "5")]
+    pub osc_error: ::prost::alloc::string::String,
 }
 /// 1.88. Cameras behind the lyrics. Each one is a background, "camera:<id>", and LookList.backgrounds names it.
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -3490,7 +3544,7 @@ pub struct LiveCommand {
     pub expected: ::core::option::Option<RundownTarget>,
     #[prost(
         oneof = "live_command::Cmd",
-        tags = "1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29"
+        tags = "1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 30, 31"
     )]
     pub cmd: ::core::option::Option<live_command::Cmd>,
 }
@@ -3573,6 +3627,13 @@ pub mod live_command {
         /// 1.82. Puts back only the background that Clear(LAYER_BACKGROUND) took off the card on air. Undo hides it again.
         #[prost(message, tag = "29")]
         ShowBackground(super::Empty),
+        /// 1.89. For controllers that know no ids. Both act on the card on air.
+        /// A section by its name or its letter (V, C, B, ...): the next one after the slide on air, then from the top again.
+        #[prost(string, tag = "30")]
+        GoSection(::prost::alloc::string::String),
+        /// the slide with this number, as the slides pane counts them: 1 is the first
+        #[prost(uint32, tag = "31")]
+        GoNumber(u32),
     }
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -14174,6 +14235,407 @@ impl<'de> serde::Deserialize<'de> for ContentKind {
         deserializer.deserialize_any(GeneratedVisitor)
     }
 }
+impl serde::Serialize for ControllerKey {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.input.is_empty() {
+            len += 1;
+        }
+        if !self.action.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("mypresenter.api.v1.ControllerKey", len)?;
+        if !self.input.is_empty() {
+            struct_ser.serialize_field("input", &self.input)?;
+        }
+        if !self.action.is_empty() {
+            struct_ser.serialize_field("action", &self.action)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ControllerKey {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "input",
+            "action",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Input,
+            Action,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl serde::de::Visitor<'_> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "input" => Ok(GeneratedField::Input),
+                            "action" => Ok(GeneratedField::Action),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ControllerKey;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct mypresenter.api.v1.ControllerKey")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ControllerKey, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut input__ = None;
+                let mut action__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Input => {
+                            if input__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("input"));
+                            }
+                            input__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Action => {
+                            if action__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("action"));
+                            }
+                            action__ = Some(map_.next_value()?);
+                        }
+                    }
+                }
+                Ok(ControllerKey {
+                    input: input__.unwrap_or_default(),
+                    action: action__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("mypresenter.api.v1.ControllerKey", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for ControllerList {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.midi_available {
+            len += 1;
+        }
+        if !self.devices.is_empty() {
+            len += 1;
+        }
+        if !self.last_input.is_empty() {
+            len += 1;
+        }
+        if self.count != 0 {
+            len += 1;
+        }
+        if !self.osc_error.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("mypresenter.api.v1.ControllerList", len)?;
+        if self.midi_available {
+            struct_ser.serialize_field("midiAvailable", &self.midi_available)?;
+        }
+        if !self.devices.is_empty() {
+            struct_ser.serialize_field("devices", &self.devices)?;
+        }
+        if !self.last_input.is_empty() {
+            struct_ser.serialize_field("lastInput", &self.last_input)?;
+        }
+        if self.count != 0 {
+            struct_ser.serialize_field("count", &self.count)?;
+        }
+        if !self.osc_error.is_empty() {
+            struct_ser.serialize_field("oscError", &self.osc_error)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ControllerList {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "midi_available",
+            "midiAvailable",
+            "devices",
+            "last_input",
+            "lastInput",
+            "count",
+            "osc_error",
+            "oscError",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            MidiAvailable,
+            Devices,
+            LastInput,
+            Count,
+            OscError,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl serde::de::Visitor<'_> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "midiAvailable" | "midi_available" => Ok(GeneratedField::MidiAvailable),
+                            "devices" => Ok(GeneratedField::Devices),
+                            "lastInput" | "last_input" => Ok(GeneratedField::LastInput),
+                            "count" => Ok(GeneratedField::Count),
+                            "oscError" | "osc_error" => Ok(GeneratedField::OscError),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ControllerList;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct mypresenter.api.v1.ControllerList")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ControllerList, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut midi_available__ = None;
+                let mut devices__ = None;
+                let mut last_input__ = None;
+                let mut count__ = None;
+                let mut osc_error__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::MidiAvailable => {
+                            if midi_available__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("midiAvailable"));
+                            }
+                            midi_available__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Devices => {
+                            if devices__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("devices"));
+                            }
+                            devices__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::LastInput => {
+                            if last_input__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("lastInput"));
+                            }
+                            last_input__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Count => {
+                            if count__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("count"));
+                            }
+                            count__ =
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::OscError => {
+                            if osc_error__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("oscError"));
+                            }
+                            osc_error__ = Some(map_.next_value()?);
+                        }
+                    }
+                }
+                Ok(ControllerList {
+                    midi_available: midi_available__.unwrap_or_default(),
+                    devices: devices__.unwrap_or_default(),
+                    last_input: last_input__.unwrap_or_default(),
+                    count: count__.unwrap_or_default(),
+                    osc_error: osc_error__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("mypresenter.api.v1.ControllerList", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for ControllerSettings {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.midi_device.is_empty() {
+            len += 1;
+        }
+        if !self.keys.is_empty() {
+            len += 1;
+        }
+        if self.osc_port != 0 {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("mypresenter.api.v1.ControllerSettings", len)?;
+        if !self.midi_device.is_empty() {
+            struct_ser.serialize_field("midiDevice", &self.midi_device)?;
+        }
+        if !self.keys.is_empty() {
+            struct_ser.serialize_field("keys", &self.keys)?;
+        }
+        if self.osc_port != 0 {
+            struct_ser.serialize_field("oscPort", &self.osc_port)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ControllerSettings {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "midi_device",
+            "midiDevice",
+            "keys",
+            "osc_port",
+            "oscPort",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            MidiDevice,
+            Keys,
+            OscPort,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl serde::de::Visitor<'_> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "midiDevice" | "midi_device" => Ok(GeneratedField::MidiDevice),
+                            "keys" => Ok(GeneratedField::Keys),
+                            "oscPort" | "osc_port" => Ok(GeneratedField::OscPort),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ControllerSettings;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct mypresenter.api.v1.ControllerSettings")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ControllerSettings, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut midi_device__ = None;
+                let mut keys__ = None;
+                let mut osc_port__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::MidiDevice => {
+                            if midi_device__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("midiDevice"));
+                            }
+                            midi_device__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Keys => {
+                            if keys__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("keys"));
+                            }
+                            keys__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::OscPort => {
+                            if osc_port__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("oscPort"));
+                            }
+                            osc_port__ =
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                    }
+                }
+                Ok(ControllerSettings {
+                    midi_device: midi_device__.unwrap_or_default(),
+                    keys: keys__.unwrap_or_default(),
+                    osc_port: osc_port__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("mypresenter.api.v1.ControllerSettings", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for Correction {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -20541,6 +21003,97 @@ impl<'de> serde::Deserialize<'de> for Event {
             }
         }
         deserializer.deserialize_struct("mypresenter.api.v1.Event", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for FindControllers {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.learn {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("mypresenter.api.v1.FindControllers", len)?;
+        if self.learn {
+            struct_ser.serialize_field("learn", &self.learn)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for FindControllers {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "learn",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Learn,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl serde::de::Visitor<'_> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "learn" => Ok(GeneratedField::Learn),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = FindControllers;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct mypresenter.api.v1.FindControllers")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<FindControllers, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut learn__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Learn => {
+                            if learn__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("learn"));
+                            }
+                            learn__ = Some(map_.next_value()?);
+                        }
+                    }
+                }
+                Ok(FindControllers {
+                    learn: learn__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("mypresenter.api.v1.FindControllers", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for FitSavedLyrics {
@@ -29457,6 +30010,12 @@ impl serde::Serialize for LiveCommand {
                 live_command::Cmd::ShowBackground(v) => {
                     struct_ser.serialize_field("showBackground", v)?;
                 }
+                live_command::Cmd::GoSection(v) => {
+                    struct_ser.serialize_field("goSection", v)?;
+                }
+                live_command::Cmd::GoNumber(v) => {
+                    struct_ser.serialize_field("goNumber", v)?;
+                }
             }
         }
         struct_ser.end()
@@ -29519,6 +30078,10 @@ impl<'de> serde::Deserialize<'de> for LiveCommand {
             "standby",
             "show_background",
             "showBackground",
+            "go_section",
+            "goSection",
+            "go_number",
+            "goNumber",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -29552,6 +30115,8 @@ impl<'de> serde::Deserialize<'de> for LiveCommand {
             DeckStep,
             Standby,
             ShowBackground,
+            GoSection,
+            GoNumber,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -29602,6 +30167,8 @@ impl<'de> serde::Deserialize<'de> for LiveCommand {
                             "deckStep" | "deck_step" => Ok(GeneratedField::DeckStep),
                             "standby" => Ok(GeneratedField::Standby),
                             "showBackground" | "show_background" => Ok(GeneratedField::ShowBackground),
+                            "goSection" | "go_section" => Ok(GeneratedField::GoSection),
+                            "goNumber" | "go_number" => Ok(GeneratedField::GoNumber),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -29817,6 +30384,18 @@ impl<'de> serde::Deserialize<'de> for LiveCommand {
                             }
                             cmd__ = map_.next_value::<::std::option::Option<_>>()?.map(live_command::Cmd::ShowBackground)
 ;
+                        }
+                        GeneratedField::GoSection => {
+                            if cmd__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("goSection"));
+                            }
+                            cmd__ = map_.next_value::<::std::option::Option<_>>()?.map(live_command::Cmd::GoSection);
+                        }
+                        GeneratedField::GoNumber => {
+                            if cmd__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("goNumber"));
+                            }
+                            cmd__ = map_.next_value::<::std::option::Option<::pbjson::private::NumberDeserialize<_>>>()?.map(|x| live_command::Cmd::GoNumber(x.0));
                         }
                     }
                 }
@@ -42785,6 +43364,9 @@ impl serde::Serialize for Request {
                 request::Body::FindCameras(v) => {
                     struct_ser.serialize_field("findCameras", v)?;
                 }
+                request::Body::FindControllers(v) => {
+                    struct_ser.serialize_field("findControllers", v)?;
+                }
             }
         }
         struct_ser.end()
@@ -42934,6 +43516,8 @@ impl<'de> serde::Deserialize<'de> for Request {
             "importBible",
             "find_cameras",
             "findCameras",
+            "find_controllers",
+            "findControllers",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -43008,6 +43592,7 @@ impl<'de> serde::Deserialize<'de> for Request {
             ImportSongs,
             ImportBible,
             FindCameras,
+            FindControllers,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -43099,6 +43684,7 @@ impl<'de> serde::Deserialize<'de> for Request {
                             "importSongs" | "import_songs" => Ok(GeneratedField::ImportSongs),
                             "importBible" | "import_bible" => Ok(GeneratedField::ImportBible),
                             "findCameras" | "find_cameras" => Ok(GeneratedField::FindCameras),
+                            "findControllers" | "find_controllers" => Ok(GeneratedField::FindControllers),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -43612,6 +44198,13 @@ impl<'de> serde::Deserialize<'de> for Request {
                             body__ = map_.next_value::<::std::option::Option<_>>()?.map(request::Body::FindCameras)
 ;
                         }
+                        GeneratedField::FindControllers => {
+                            if body__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("findControllers"));
+                            }
+                            body__ = map_.next_value::<::std::option::Option<_>>()?.map(request::Body::FindControllers)
+;
+                        }
                     }
                 }
                 Ok(Request {
@@ -43750,6 +44343,9 @@ impl serde::Serialize for Response {
                 response::Result::Cameras(v) => {
                     struct_ser.serialize_field("cameras", v)?;
                 }
+                response::Result::Controllers(v) => {
+                    struct_ser.serialize_field("controllers", v)?;
+                }
             }
         }
         struct_ser.end()
@@ -43818,6 +44414,7 @@ impl<'de> serde::Deserialize<'de> for Response {
             "background_picture",
             "backgroundPicture",
             "cameras",
+            "controllers",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -43858,6 +44455,7 @@ impl<'de> serde::Deserialize<'de> for Response {
             FontSamples,
             BackgroundPicture,
             Cameras,
+            Controllers,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -43915,6 +44513,7 @@ impl<'de> serde::Deserialize<'de> for Response {
                             "fontSamples" | "font_samples" => Ok(GeneratedField::FontSamples),
                             "backgroundPicture" | "background_picture" => Ok(GeneratedField::BackgroundPicture),
                             "cameras" => Ok(GeneratedField::Cameras),
+                            "controllers" => Ok(GeneratedField::Controllers),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -44189,6 +44788,13 @@ impl<'de> serde::Deserialize<'de> for Response {
                                 return Err(serde::de::Error::duplicate_field("cameras"));
                             }
                             result__ = map_.next_value::<::std::option::Option<_>>()?.map(response::Result::Cameras)
+;
+                        }
+                        GeneratedField::Controllers => {
+                            if result__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("controllers"));
+                            }
+                            result__ = map_.next_value::<::std::option::Option<_>>()?.map(response::Result::Controllers)
 ;
                         }
                     }
@@ -49827,6 +50433,9 @@ impl serde::Serialize for Settings {
         if self.cameras.is_some() {
             len += 1;
         }
+        if self.controllers.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("mypresenter.api.v1.Settings", len)?;
         if let Some(v) = self.api.as_ref() {
             struct_ser.serialize_field("api", v)?;
@@ -49867,6 +50476,9 @@ impl serde::Serialize for Settings {
         if let Some(v) = self.cameras.as_ref() {
             struct_ser.serialize_field("cameras", v)?;
         }
+        if let Some(v) = self.controllers.as_ref() {
+            struct_ser.serialize_field("controllers", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -49894,6 +50506,7 @@ impl<'de> serde::Deserialize<'de> for Settings {
             "standby_picture",
             "standbyPicture",
             "cameras",
+            "controllers",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -49911,6 +50524,7 @@ impl<'de> serde::Deserialize<'de> for Settings {
             Studio,
             StandbyPicture,
             Cameras,
+            Controllers,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -49945,6 +50559,7 @@ impl<'de> serde::Deserialize<'de> for Settings {
                             "studio" => Ok(GeneratedField::Studio),
                             "standbyPicture" | "standby_picture" => Ok(GeneratedField::StandbyPicture),
                             "cameras" => Ok(GeneratedField::Cameras),
+                            "controllers" => Ok(GeneratedField::Controllers),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -49977,6 +50592,7 @@ impl<'de> serde::Deserialize<'de> for Settings {
                 let mut studio__ = None;
                 let mut standby_picture__ = None;
                 let mut cameras__ = None;
+                let mut controllers__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Api => {
@@ -50057,6 +50673,12 @@ impl<'de> serde::Deserialize<'de> for Settings {
                             }
                             cameras__ = map_.next_value()?;
                         }
+                        GeneratedField::Controllers => {
+                            if controllers__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("controllers"));
+                            }
+                            controllers__ = map_.next_value()?;
+                        }
                     }
                 }
                 Ok(Settings {
@@ -50073,6 +50695,7 @@ impl<'de> serde::Deserialize<'de> for Settings {
                     studio: studio__,
                     standby_picture: standby_picture__,
                     cameras: cameras__,
+                    controllers: controllers__,
                 })
             }
         }

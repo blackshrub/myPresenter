@@ -935,6 +935,7 @@ enum Request_Body {
   importSongs,
   importBible,
   findCameras,
+  findControllers,
   notSet
 }
 
@@ -1010,6 +1011,7 @@ class Request extends $pb.GeneratedMessage {
     ImportSongs? importSongs,
     ImportBible? importBible,
     Empty? findCameras,
+    FindControllers? findControllers,
   }) {
     final result = Request._();
     if (id != null) result.id = id;
@@ -1089,6 +1091,7 @@ class Request extends $pb.GeneratedMessage {
     if (importSongs != null) result.importSongs = importSongs;
     if (importBible != null) result.importBible = importBible;
     if (findCameras != null) result.findCameras = findCameras;
+    if (findControllers != null) result.findControllers = findControllers;
     return result;
   }
 
@@ -1171,6 +1174,7 @@ class Request extends $pb.GeneratedMessage {
     104: Request_Body.importSongs,
     105: Request_Body.importBible,
     106: Request_Body.findCameras,
+    107: Request_Body.findControllers,
     0: Request_Body.notSet
   };
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
@@ -1247,7 +1251,8 @@ class Request extends $pb.GeneratedMessage {
       103,
       104,
       105,
-      106
+      106,
+      107
     ])
     ..a<$fixnum.Int64>(1, _omitFieldNames ? '' : 'id', $pb.PbFieldType.OU6,
         defaultOrMaker: $fixnum.Int64.ZERO)
@@ -1391,6 +1396,8 @@ class Request extends $pb.GeneratedMessage {
         subBuilder: ImportBible.$_createMessage)
     ..aOM<Empty>(106, _omitFieldNames ? '' : 'findCameras',
         subBuilder: Empty.$_createMessage)
+    ..aOM<FindControllers>(107, _omitFieldNames ? '' : 'findControllers',
+        subBuilder: FindControllers.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -1482,6 +1489,7 @@ class Request extends $pb.GeneratedMessage {
   @$pb.TagNumber(104)
   @$pb.TagNumber(105)
   @$pb.TagNumber(106)
+  @$pb.TagNumber(107)
   Request_Body whichBody() => _Request_BodyByTag[$_whichOneof(0)]!;
   @$pb.TagNumber(10)
   @$pb.TagNumber(11)
@@ -1552,6 +1560,7 @@ class Request extends $pb.GeneratedMessage {
   @$pb.TagNumber(104)
   @$pb.TagNumber(105)
   @$pb.TagNumber(106)
+  @$pb.TagNumber(107)
   void clearBody() => $_clearField($_whichOneof(0));
 
   @$pb.TagNumber(1)
@@ -2321,6 +2330,17 @@ class Request extends $pb.GeneratedMessage {
   void clearFindCameras() => $_clearField(106);
   @$pb.TagNumber(106)
   Empty ensureFindCameras() => $_ensure(69);
+
+  @$pb.TagNumber(107)
+  FindControllers get findControllers => $_getN(70);
+  @$pb.TagNumber(107)
+  set findControllers(FindControllers value) => $_setField(107, value);
+  @$pb.TagNumber(107)
+  $core.bool hasFindControllers() => $_has(70);
+  @$pb.TagNumber(107)
+  void clearFindControllers() => $_clearField(107);
+  @$pb.TagNumber(107)
+  FindControllers ensureFindControllers() => $_ensure(70);
 }
 
 enum Response_Result {
@@ -2359,6 +2379,7 @@ enum Response_Result {
   fontSamples,
   backgroundPicture,
   cameras,
+  controllers,
   notSet
 }
 
@@ -2400,6 +2421,7 @@ class Response extends $pb.GeneratedMessage {
     FontSamplePictures? fontSamples,
     BackgroundPicture? backgroundPicture,
     CameraList? cameras,
+    ControllerList? controllers,
   }) {
     final result = Response._();
     if (id != null) result.id = id;
@@ -2438,6 +2460,7 @@ class Response extends $pb.GeneratedMessage {
     if (fontSamples != null) result.fontSamples = fontSamples;
     if (backgroundPicture != null) result.backgroundPicture = backgroundPicture;
     if (cameras != null) result.cameras = cameras;
+    if (controllers != null) result.controllers = controllers;
     return result;
   }
 
@@ -2486,6 +2509,7 @@ class Response extends $pb.GeneratedMessage {
     41: Response_Result.fontSamples,
     42: Response_Result.backgroundPicture,
     43: Response_Result.cameras,
+    44: Response_Result.controllers,
     0: Response_Result.notSet
   };
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
@@ -2528,7 +2552,8 @@ class Response extends $pb.GeneratedMessage {
       40,
       41,
       42,
-      43
+      43,
+      44
     ])
     ..a<$fixnum.Int64>(1, _omitFieldNames ? '' : 'id', $pb.PbFieldType.OU6,
         defaultOrMaker: $fixnum.Int64.ZERO)
@@ -2602,6 +2627,8 @@ class Response extends $pb.GeneratedMessage {
         subBuilder: BackgroundPicture.$_createMessage)
     ..aOM<CameraList>(43, _omitFieldNames ? '' : 'cameras',
         subBuilder: CameraList.$_createMessage)
+    ..aOM<ControllerList>(44, _omitFieldNames ? '' : 'controllers',
+        subBuilder: ControllerList.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -2659,6 +2686,7 @@ class Response extends $pb.GeneratedMessage {
   @$pb.TagNumber(41)
   @$pb.TagNumber(42)
   @$pb.TagNumber(43)
+  @$pb.TagNumber(44)
   Response_Result whichResult() => _Response_ResultByTag[$_whichOneof(0)]!;
   @$pb.TagNumber(2)
   @$pb.TagNumber(3)
@@ -2695,6 +2723,7 @@ class Response extends $pb.GeneratedMessage {
   @$pb.TagNumber(41)
   @$pb.TagNumber(42)
   @$pb.TagNumber(43)
+  @$pb.TagNumber(44)
   void clearResult() => $_clearField($_whichOneof(0));
 
   @$pb.TagNumber(1)
@@ -3090,6 +3119,17 @@ class Response extends $pb.GeneratedMessage {
   void clearCameras() => $_clearField(43);
   @$pb.TagNumber(43)
   CameraList ensureCameras() => $_ensure(35);
+
+  @$pb.TagNumber(44)
+  ControllerList get controllers => $_getN(36);
+  @$pb.TagNumber(44)
+  set controllers(ControllerList value) => $_setField(44, value);
+  @$pb.TagNumber(44)
+  $core.bool hasControllers() => $_has(36);
+  @$pb.TagNumber(44)
+  void clearControllers() => $_clearField(44);
+  @$pb.TagNumber(44)
+  ControllerList ensureControllers() => $_ensure(36);
 }
 
 class SetBoothAccess extends $pb.GeneratedMessage {
@@ -11251,6 +11291,7 @@ class Settings extends $pb.GeneratedMessage {
     StudioSettings? studio,
     $core.String? standbyPicture,
     CameraSettings? cameras,
+    ControllerSettings? controllers,
   }) {
     final result = Settings._();
     if (api != null) result.api = api;
@@ -11266,6 +11307,7 @@ class Settings extends $pb.GeneratedMessage {
     if (studio != null) result.studio = studio;
     if (standbyPicture != null) result.standbyPicture = standbyPicture;
     if (cameras != null) result.cameras = cameras;
+    if (controllers != null) result.controllers = controllers;
     return result;
   }
 
@@ -11305,6 +11347,8 @@ class Settings extends $pb.GeneratedMessage {
     ..aOS(31, _omitFieldNames ? '' : 'standbyPicture')
     ..aOM<CameraSettings>(32, _omitFieldNames ? '' : 'cameras',
         subBuilder: CameraSettings.$_createMessage)
+    ..aOM<ControllerSettings>(33, _omitFieldNames ? '' : 'controllers',
+        subBuilder: ControllerSettings.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -11454,6 +11498,325 @@ class Settings extends $pb.GeneratedMessage {
   void clearCameras() => $_clearField(32);
   @$pb.TagNumber(32)
   CameraSettings ensureCameras() => $_ensure(12);
+
+  @$pb.TagNumber(33)
+  ControllerSettings get controllers => $_getN(13);
+  @$pb.TagNumber(33)
+  set controllers(ControllerSettings value) => $_setField(33, value);
+  @$pb.TagNumber(33)
+  $core.bool hasControllers() => $_has(13);
+  @$pb.TagNumber(33)
+  void clearControllers() => $_clearField(33);
+  @$pb.TagNumber(33)
+  ControllerSettings ensureControllers() => $_ensure(13);
+}
+
+/// 1.89. A MIDI pedal, pad or keyboard, and OSC, as keys for the slides. The core runs them, also without an operator window.
+class ControllerSettings extends $pb.GeneratedMessage {
+  factory ControllerSettings({
+    $core.String? midiDevice,
+    $core.Iterable<ControllerKey>? keys,
+    $core.int? oscPort,
+  }) {
+    final result = ControllerSettings._();
+    if (midiDevice != null) result.midiDevice = midiDevice;
+    if (keys != null) result.keys.addAll(keys);
+    if (oscPort != null) result.oscPort = oscPort;
+    return result;
+  }
+
+  ControllerSettings._();
+
+  factory ControllerSettings.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ControllerSettings()..mergeFromBuffer(data, registry);
+  factory ControllerSettings.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ControllerSettings()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'ControllerSettings',
+      package:
+          const $pb.PackageName(_omitMessageNames ? '' : 'mypresenter.api.v1'),
+      createEmptyInstance: ControllerSettings.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'midiDevice')
+    ..pPM<ControllerKey>(2, _omitFieldNames ? '' : 'keys',
+        subBuilder: ControllerKey.$_createMessage)
+    ..aI(3, _omitFieldNames ? '' : 'oscPort', fieldType: $pb.PbFieldType.OU3)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ControllerSettings clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ControllerSettings copyWith(void Function(ControllerSettings) updates) =>
+      super.copyWith((message) => updates(message as ControllerSettings))
+          as ControllerSettings;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use ControllerSettings() / ControllerSettings.new instead')
+  static ControllerSettings create() => ControllerSettings._();
+  static $pb.GeneratedMessage $_createMessage() => ControllerSettings._();
+  @$core.override
+  ControllerSettings createEmptyInstance() => ControllerSettings._();
+  @$core.pragma('dart2js:noInline')
+  static ControllerSettings getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<ControllerSettings>(
+          ControllerSettings.$_createMessage);
+  static ControllerSettings? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get midiDevice => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set midiDevice($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasMidiDevice() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearMidiDevice() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $pb.PbList<ControllerKey> get keys => $_getList(1);
+
+  @$pb.TagNumber(3)
+  $core.int get oscPort => $_getIZ(2);
+  @$pb.TagNumber(3)
+  set oscPort($core.int value) => $_setUnsignedInt32(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasOscPort() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearOscPort() => $_clearField(3);
+}
+
+class ControllerKey extends $pb.GeneratedMessage {
+  factory ControllerKey({
+    $core.String? input,
+    $core.String? action,
+  }) {
+    final result = ControllerKey._();
+    if (input != null) result.input = input;
+    if (action != null) result.action = action;
+    return result;
+  }
+
+  ControllerKey._();
+
+  factory ControllerKey.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ControllerKey()..mergeFromBuffer(data, registry);
+  factory ControllerKey.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ControllerKey()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'ControllerKey',
+      package:
+          const $pb.PackageName(_omitMessageNames ? '' : 'mypresenter.api.v1'),
+      createEmptyInstance: ControllerKey.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'input')
+    ..aOS(2, _omitFieldNames ? '' : 'action')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ControllerKey clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ControllerKey copyWith(void Function(ControllerKey) updates) =>
+      super.copyWith((message) => updates(message as ControllerKey))
+          as ControllerKey;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use ControllerKey() / ControllerKey.new instead')
+  static ControllerKey create() => ControllerKey._();
+  static $pb.GeneratedMessage $_createMessage() => ControllerKey._();
+  @$core.override
+  ControllerKey createEmptyInstance() => ControllerKey._();
+  @$core.pragma('dart2js:noInline')
+  static ControllerKey getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<ControllerKey>(
+          ControllerKey.$_createMessage);
+  static ControllerKey? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get input => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set input($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasInput() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearInput() => $_clearField(1);
+
+  /// "next", "previous", "next-card", "previous-card", "clear-all", "clear-text", "section/<name or letter>", "slide/<number>",
+  /// or "slides": this key is slide 1, and the ones after it are slides 2, 3 and so on.
+  @$pb.TagNumber(2)
+  $core.String get action => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set action($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasAction() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearAction() => $_clearField(2);
+}
+
+class FindControllers extends $pb.GeneratedMessage {
+  factory FindControllers({
+    $core.bool? learn,
+  }) {
+    final result = FindControllers._();
+    if (learn != null) result.learn = learn;
+    return result;
+  }
+
+  FindControllers._();
+
+  factory FindControllers.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      FindControllers()..mergeFromBuffer(data, registry);
+  factory FindControllers.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      FindControllers()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'FindControllers',
+      package:
+          const $pb.PackageName(_omitMessageNames ? '' : 'mypresenter.api.v1'),
+      createEmptyInstance: FindControllers.$_createMessage)
+    ..aOB(1, _omitFieldNames ? '' : 'learn')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  FindControllers clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  FindControllers copyWith(void Function(FindControllers) updates) =>
+      super.copyWith((message) => updates(message as FindControllers))
+          as FindControllers;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use FindControllers() / FindControllers.new instead')
+  static FindControllers create() => FindControllers._();
+  static $pb.GeneratedMessage $_createMessage() => FindControllers._();
+  @$core.override
+  FindControllers createEmptyInstance() => FindControllers._();
+  @$core.pragma('dart2js:noInline')
+  static FindControllers getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<FindControllers>(
+          FindControllers.$_createMessage);
+  static FindControllers? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.bool get learn => $_getBF(0);
+  @$pb.TagNumber(1)
+  set learn($core.bool value) => $_setBool(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasLearn() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearLearn() => $_clearField(1);
+}
+
+class ControllerList extends $pb.GeneratedMessage {
+  factory ControllerList({
+    $core.bool? midiAvailable,
+    $core.Iterable<$core.String>? devices,
+    $core.String? lastInput,
+    $core.int? count,
+    $core.String? oscError,
+  }) {
+    final result = ControllerList._();
+    if (midiAvailable != null) result.midiAvailable = midiAvailable;
+    if (devices != null) result.devices.addAll(devices);
+    if (lastInput != null) result.lastInput = lastInput;
+    if (count != null) result.count = count;
+    if (oscError != null) result.oscError = oscError;
+    return result;
+  }
+
+  ControllerList._();
+
+  factory ControllerList.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ControllerList()..mergeFromBuffer(data, registry);
+  factory ControllerList.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ControllerList()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'ControllerList',
+      package:
+          const $pb.PackageName(_omitMessageNames ? '' : 'mypresenter.api.v1'),
+      createEmptyInstance: ControllerList.$_createMessage)
+    ..aOB(1, _omitFieldNames ? '' : 'midiAvailable')
+    ..pPS(2, _omitFieldNames ? '' : 'devices')
+    ..aOS(3, _omitFieldNames ? '' : 'lastInput')
+    ..aI(4, _omitFieldNames ? '' : 'count', fieldType: $pb.PbFieldType.OU3)
+    ..aOS(5, _omitFieldNames ? '' : 'oscError')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ControllerList clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ControllerList copyWith(void Function(ControllerList) updates) =>
+      super.copyWith((message) => updates(message as ControllerList))
+          as ControllerList;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use ControllerList() / ControllerList.new instead')
+  static ControllerList create() => ControllerList._();
+  static $pb.GeneratedMessage $_createMessage() => ControllerList._();
+  @$core.override
+  ControllerList createEmptyInstance() => ControllerList._();
+  @$core.pragma('dart2js:noInline')
+  static ControllerList getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<ControllerList>(
+          ControllerList.$_createMessage);
+  static ControllerList? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.bool get midiAvailable => $_getBF(0);
+  @$pb.TagNumber(1)
+  set midiAvailable($core.bool value) => $_setBool(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasMidiAvailable() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearMidiAvailable() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $pb.PbList<$core.String> get devices => $_getList(1);
+
+  @$pb.TagNumber(3)
+  $core.String get lastInput => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set lastInput($core.String value) => $_setString(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasLastInput() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearLastInput() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.int get count => $_getIZ(3);
+  @$pb.TagNumber(4)
+  set count($core.int value) => $_setUnsignedInt32(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasCount() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearCount() => $_clearField(4);
+
+  @$pb.TagNumber(5)
+  $core.String get oscError => $_getSZ(4);
+  @$pb.TagNumber(5)
+  set oscError($core.String value) => $_setString(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasOscError() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearOscError() => $_clearField(5);
 }
 
 /// 1.88. Cameras behind the lyrics. Each one is a background, "camera:<id>", and LookList.backgrounds names it.
@@ -22216,6 +22579,8 @@ enum LiveCommand_Cmd {
   deckStep,
   standby,
   showBackground,
+  goSection,
+  goNumber,
   notSet
 }
 
@@ -22251,6 +22616,8 @@ class LiveCommand extends $pb.GeneratedMessage {
     RundownTarget? expected,
     $core.bool? standby,
     Empty? showBackground,
+    $core.String? goSection,
+    $core.int? goNumber,
   }) {
     final result = LiveCommand._();
     if (goSlide != null) result.goSlide = goSlide;
@@ -22282,6 +22649,8 @@ class LiveCommand extends $pb.GeneratedMessage {
     if (expected != null) result.expected = expected;
     if (standby != null) result.standby = standby;
     if (showBackground != null) result.showBackground = showBackground;
+    if (goSection != null) result.goSection = goSection;
+    if (goNumber != null) result.goNumber = goNumber;
     return result;
   }
 
@@ -22323,6 +22692,8 @@ class LiveCommand extends $pb.GeneratedMessage {
     26: LiveCommand_Cmd.deckStep,
     28: LiveCommand_Cmd.standby,
     29: LiveCommand_Cmd.showBackground,
+    30: LiveCommand_Cmd.goSection,
+    31: LiveCommand_Cmd.goNumber,
     0: LiveCommand_Cmd.notSet
   };
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
@@ -22358,7 +22729,9 @@ class LiveCommand extends $pb.GeneratedMessage {
       25,
       26,
       28,
-      29
+      29,
+      30,
+      31
     ])
     ..aOM<GoSlide>(1, _omitFieldNames ? '' : 'goSlide',
         subBuilder: GoSlide.$_createMessage)
@@ -22409,6 +22782,8 @@ class LiveCommand extends $pb.GeneratedMessage {
     ..aOB(28, _omitFieldNames ? '' : 'standby')
     ..aOM<Empty>(29, _omitFieldNames ? '' : 'showBackground',
         subBuilder: Empty.$_createMessage)
+    ..aOS(30, _omitFieldNames ? '' : 'goSection')
+    ..aI(31, _omitFieldNames ? '' : 'goNumber', fieldType: $pb.PbFieldType.OU3)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -22461,6 +22836,8 @@ class LiveCommand extends $pb.GeneratedMessage {
   @$pb.TagNumber(26)
   @$pb.TagNumber(28)
   @$pb.TagNumber(29)
+  @$pb.TagNumber(30)
+  @$pb.TagNumber(31)
   LiveCommand_Cmd whichCmd() => _LiveCommand_CmdByTag[$_whichOneof(0)]!;
   @$pb.TagNumber(1)
   @$pb.TagNumber(2)
@@ -22490,6 +22867,8 @@ class LiveCommand extends $pb.GeneratedMessage {
   @$pb.TagNumber(26)
   @$pb.TagNumber(28)
   @$pb.TagNumber(29)
+  @$pb.TagNumber(30)
+  @$pb.TagNumber(31)
   void clearCmd() => $_clearField($_whichOneof(0));
 
   @$pb.TagNumber(1)
@@ -22799,6 +23178,26 @@ class LiveCommand extends $pb.GeneratedMessage {
   void clearShowBackground() => $_clearField(29);
   @$pb.TagNumber(29)
   Empty ensureShowBackground() => $_ensure(28);
+
+  /// 1.89. For controllers that know no ids. Both act on the card on air.
+  /// A section by its name or its letter (V, C, B, ...): the next one after the slide on air, then from the top again.
+  @$pb.TagNumber(30)
+  $core.String get goSection => $_getSZ(29);
+  @$pb.TagNumber(30)
+  set goSection($core.String value) => $_setString(29, value);
+  @$pb.TagNumber(30)
+  $core.bool hasGoSection() => $_has(29);
+  @$pb.TagNumber(30)
+  void clearGoSection() => $_clearField(30);
+
+  @$pb.TagNumber(31)
+  $core.int get goNumber => $_getIZ(30);
+  @$pb.TagNumber(31)
+  set goNumber($core.int value) => $_setUnsignedInt32(30, value);
+  @$pb.TagNumber(31)
+  $core.bool hasGoNumber() => $_has(30);
+  @$pb.TagNumber(31)
+  void clearGoNumber() => $_clearField(31);
 }
 
 class RundownTarget extends $pb.GeneratedMessage {

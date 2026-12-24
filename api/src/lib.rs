@@ -30,7 +30,7 @@ use std::sync::Arc;
 /// not additive.
 pub const PROTOCOL_MAJOR: u32 = 1;
 /// Bumped for additive changes; clients and server may differ.
-pub const PROTOCOL_MINOR: u32 = 88;
+pub const PROTOCOL_MINOR: u32 = 89;
 
 /// Why the online lyric check gave no answer. A new song can still be saved: it keeps a "not checked" mark.
 pub const LYRICS_OFFLINE: &str = "Internet connection unavailable. Reconnect and try again.";
@@ -78,6 +78,8 @@ pub enum Command {
     InspectMusicLink(String),
     /// The cameras that can be chosen, looked for on a thread of the core's own (CameraList).
     FindCameras,
+    /// The MIDI devices and the last key; `true`: the keys only show themselves (ControllerList).
+    FindControllers(bool),
     /// One line of text in each font, drawn on a thread of the core's own (FontSamplePictures).
     FontSamples(pb::FontSamples),
     /// Each display's number on it for a moment; only from the core's own computer.

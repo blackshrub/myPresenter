@@ -1230,6 +1230,15 @@ fn run() {
     // The API: commands queue here and are applied at the next frame, by this thread only.
     let (queue, commands) = std::sync::mpsc::channel();
     let own_queue = queue.clone(); // the prep job's prepared documents, and those held back while on air
+    // A MIDI key or an OSC message goes through the same queue as a press in the app.
+    let press: core::controllers::Send = {
+        let queue = std::sync::Mutex::new(queue.clone());
+        std::sync::Arc::new(move |cmd| {
+            let live = api::Command::Live(api::pb::LiveCommand { expected: None, cmd: Some(cmd) });
+            let _ = queue.lock().unwrap_or_else(|e| e.into_inner()).send((live, api::reply_channel().0));
+        })
+    };
+    core::controllers::set(&settings.controllers, &press);
     let media_collections = core::import::MediaCollections::new(&imports);
     let api_addr: std::net::SocketAddr = settings
         .api
@@ -1956,6 +1965,10 @@ fn run() {
                 }
                 continue;
             }
+            if let api::Command::FindControllers(learn) = command {
+                std::thread::spawn(move || { let _ = reply.send(Ok(api::Answer::Controllers(core::controllers::find(learn)))); });
+                continue;
+            }
             if let api::Command::FindCameras = command {
                 std::thread::spawn(move || { let _ = reply.send(Ok(api::Answer::Cameras(core::cameras::find()))); });
                 continue;
@@ -2366,6 +2379,7 @@ fn run() {
                             settings.standby_picture = next.standby_picture.clone();
                             cue.show.standby_picture = Some(next.standby_picture.clone()).filter(|p| !p.is_empty());
                             cache.stage_indonesian = settings.operator.language == "id";
+                            if next.controllers != stored.controllers { core::controllers::set(&next.controllers, &press); }
                             if next.cameras != stored.cameras {
                                 core::cameras::set(&next.cameras);
                                 if let Some((api, _)) = &api {

@@ -166,6 +166,7 @@ message Request {
     ImportSongs import_songs = 104; // 1.87. Only from the core's own computer; answers ImportReport
     ImportBible import_bible = 105; // 1.87. Only from the core's own computer; answers BibleList
     Empty find_cameras = 106; // 1.88. Answered with CameraList. NDI needs a moment to find sources: ask again while the list is open
+    FindControllers find_controllers = 107; // 1.89. Answered with ControllerList. Only from the core's own computer
   }
 }
 
@@ -207,6 +208,7 @@ message Response {
     FontSamplePictures font_samples = 41; // 1.77
     BackgroundPicture background_picture = 42; // 1.84
     CameraList cameras = 43; // 1.88
+    ControllerList controllers = 44; // 1.89
   }
 }
 
@@ -939,6 +941,29 @@ message Settings {
   // 1.74. The library picture (its path) that standby shows on screens other than Stage; empty: black. Absent: unchanged.
   optional string standby_picture = 31;
   CameraSettings cameras = 32;        // 1.88. Applies at once; absent: unchanged
+  ControllerSettings controllers = 33; // 1.89. Applies at once; absent: unchanged
+}
+// 1.89. A MIDI pedal, pad or keyboard, and OSC, as keys for the slides. The core runs them, also without an operator window.
+message ControllerSettings {
+  string midi_device = 1;           // its name in ControllerList; empty: off
+  repeated ControllerKey keys = 2;
+  uint32 osc_port = 3;              // UDP; 0: off. An action is the address "/mypresenter/<action>"
+}
+message ControllerKey {
+  string input = 1;   // "note:60", "program:5" or "cc:64", on any channel
+  // "next", "previous", "next-card", "previous-card", "clear-all", "clear-text", "section/<name or letter>", "slide/<number>",
+  // or "slides": this key is slide 1, and the ones after it are slides 2, 3 and so on.
+  string action = 2;
+}
+message FindControllers {
+  bool learn = 1;     // for three seconds the keys do nothing: they only show as last_input. Ask again while the page is open
+}
+message ControllerList {
+  bool midi_available = 1;     // false: this computer has no MIDI for myPresenter
+  repeated string devices = 2;
+  string last_input = 3;       // as ControllerKey.input; empty: none yet
+  uint32 count = 4;            // goes up by one with every key, so the same key twice is seen
+  string osc_error = 5;        // why the port does not listen; empty: it does, or it is off
 }
 // 1.88. Cameras behind the lyrics. Each one is a background, "camera:<id>", and LookList.backgrounds names it.
 message CameraSettings {
@@ -1922,6 +1947,10 @@ message LiveCommand {
     bool standby = 28;
     // 1.82. Puts back only the background that Clear(LAYER_BACKGROUND) took off the card on air. Undo hides it again.
     Empty show_background = 29;
+    // 1.89. For controllers that know no ids. Both act on the card on air.
+    // A section by its name or its letter (V, C, B, ...): the next one after the slide on air, then from the top again.
+    string go_section = 30;
+    uint32 go_number = 31; // the slide with this number, as the slides pane counts them: 1 is the first
   }
   // Since 1.50. Verify at execution, including in Next previews. A delayed
   // control must not take an identically named card of another service.

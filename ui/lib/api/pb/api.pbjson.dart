@@ -1706,6 +1706,15 @@ const Request$json = {
       '9': 0,
       '10': 'findCameras'
     },
+    {
+      '1': 'find_controllers',
+      '3': 107,
+      '4': 1,
+      '5': 11,
+      '6': '.mypresenter.api.v1.FindControllers',
+      '9': 0,
+      '10': 'findControllers'
+    },
   ],
   '8': [
     {'1': 'body'},
@@ -1806,8 +1815,9 @@ final $typed_data.Uint8List requestDescriptor = $convert.base64Decode(
     'JhY2tncm91bmQSRAoMaW1wb3J0X3NvbmdzGGggASgLMh8ubXlwcmVzZW50ZXIuYXBpLnYxLklt'
     'cG9ydFNvbmdzSABSC2ltcG9ydFNvbmdzEkQKDGltcG9ydF9iaWJsZRhpIAEoCzIfLm15cHJlc2'
     'VudGVyLmFwaS52MS5JbXBvcnRCaWJsZUgAUgtpbXBvcnRCaWJsZRI+CgxmaW5kX2NhbWVyYXMY'
-    'aiABKAsyGS5teXByZXNlbnRlci5hcGkudjEuRW1wdHlIAFILZmluZENhbWVyYXNCBgoEYm9keQ'
-    '==');
+    'aiABKAsyGS5teXByZXNlbnRlci5hcGkudjEuRW1wdHlIAFILZmluZENhbWVyYXMSUAoQZmluZF'
+    '9jb250cm9sbGVycxhrIAEoCzIjLm15cHJlc2VudGVyLmFwaS52MS5GaW5kQ29udHJvbGxlcnNI'
+    'AFIPZmluZENvbnRyb2xsZXJzQgYKBGJvZHk=');
 
 @$core.Deprecated('Use responseDescriptor instead')
 const Response$json = {
@@ -2129,6 +2139,15 @@ const Response$json = {
       '9': 0,
       '10': 'cameras'
     },
+    {
+      '1': 'controllers',
+      '3': 44,
+      '4': 1,
+      '5': 11,
+      '6': '.mypresenter.api.v1.ControllerList',
+      '9': 0,
+      '10': 'controllers'
+    },
   ],
   '8': [
     {'1': 'result'},
@@ -2180,7 +2199,8 @@ final $typed_data.Uint8List responseDescriptor = $convert.base64Decode(
     'UGljdHVyZXNIAFILZm9udFNhbXBsZXMSVgoSYmFja2dyb3VuZF9waWN0dXJlGCogASgLMiUubX'
     'lwcmVzZW50ZXIuYXBpLnYxLkJhY2tncm91bmRQaWN0dXJlSABSEWJhY2tncm91bmRQaWN0dXJl'
     'EjoKB2NhbWVyYXMYKyABKAsyHi5teXByZXNlbnRlci5hcGkudjEuQ2FtZXJhTGlzdEgAUgdjYW'
-    '1lcmFzQggKBnJlc3VsdA==');
+    '1lcmFzEkYKC2NvbnRyb2xsZXJzGCwgASgLMiIubXlwcmVzZW50ZXIuYXBpLnYxLkNvbnRyb2xs'
+    'ZXJMaXN0SABSC2NvbnRyb2xsZXJzQggKBnJlc3VsdA==');
 
 @$core.Deprecated('Use setBoothAccessDescriptor instead')
 const SetBoothAccess$json = {
@@ -4386,6 +4406,14 @@ const Settings$json = {
       '6': '.mypresenter.api.v1.CameraSettings',
       '10': 'cameras'
     },
+    {
+      '1': 'controllers',
+      '3': 33,
+      '4': 1,
+      '5': 11,
+      '6': '.mypresenter.api.v1.ControllerSettings',
+      '10': 'controllers'
+    },
   ],
   '8': [
     {'1': '_standby_picture'},
@@ -4406,7 +4434,76 @@ final $typed_data.Uint8List settingsDescriptor = $convert.base64Decode(
     'UgASgIUg1zdGFydEF0U2lnbkluEjoKBnN0dWRpbxgeIAEoCzIiLm15cHJlc2VudGVyLmFwaS52'
     'MS5TdHVkaW9TZXR0aW5nc1IGc3R1ZGlvEiwKD3N0YW5kYnlfcGljdHVyZRgfIAEoCUgAUg5zdG'
     'FuZGJ5UGljdHVyZYgBARI8CgdjYW1lcmFzGCAgASgLMiIubXlwcmVzZW50ZXIuYXBpLnYxLkNh'
-    'bWVyYVNldHRpbmdzUgdjYW1lcmFzQhIKEF9zdGFuZGJ5X3BpY3R1cmU=');
+    'bWVyYVNldHRpbmdzUgdjYW1lcmFzEkgKC2NvbnRyb2xsZXJzGCEgASgLMiYubXlwcmVzZW50ZX'
+    'IuYXBpLnYxLkNvbnRyb2xsZXJTZXR0aW5nc1ILY29udHJvbGxlcnNCEgoQX3N0YW5kYnlfcGlj'
+    'dHVyZQ==');
+
+@$core.Deprecated('Use controllerSettingsDescriptor instead')
+const ControllerSettings$json = {
+  '1': 'ControllerSettings',
+  '2': [
+    {'1': 'midi_device', '3': 1, '4': 1, '5': 9, '10': 'midiDevice'},
+    {
+      '1': 'keys',
+      '3': 2,
+      '4': 3,
+      '5': 11,
+      '6': '.mypresenter.api.v1.ControllerKey',
+      '10': 'keys'
+    },
+    {'1': 'osc_port', '3': 3, '4': 1, '5': 13, '10': 'oscPort'},
+  ],
+};
+
+/// Descriptor for `ControllerSettings`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List controllerSettingsDescriptor = $convert.base64Decode(
+    'ChJDb250cm9sbGVyU2V0dGluZ3MSHwoLbWlkaV9kZXZpY2UYASABKAlSCm1pZGlEZXZpY2USNQ'
+    'oEa2V5cxgCIAMoCzIhLm15cHJlc2VudGVyLmFwaS52MS5Db250cm9sbGVyS2V5UgRrZXlzEhkK'
+    'CG9zY19wb3J0GAMgASgNUgdvc2NQb3J0');
+
+@$core.Deprecated('Use controllerKeyDescriptor instead')
+const ControllerKey$json = {
+  '1': 'ControllerKey',
+  '2': [
+    {'1': 'input', '3': 1, '4': 1, '5': 9, '10': 'input'},
+    {'1': 'action', '3': 2, '4': 1, '5': 9, '10': 'action'},
+  ],
+};
+
+/// Descriptor for `ControllerKey`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List controllerKeyDescriptor = $convert.base64Decode(
+    'Cg1Db250cm9sbGVyS2V5EhQKBWlucHV0GAEgASgJUgVpbnB1dBIWCgZhY3Rpb24YAiABKAlSBm'
+    'FjdGlvbg==');
+
+@$core.Deprecated('Use findControllersDescriptor instead')
+const FindControllers$json = {
+  '1': 'FindControllers',
+  '2': [
+    {'1': 'learn', '3': 1, '4': 1, '5': 8, '10': 'learn'},
+  ],
+};
+
+/// Descriptor for `FindControllers`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List findControllersDescriptor = $convert
+    .base64Decode('Cg9GaW5kQ29udHJvbGxlcnMSFAoFbGVhcm4YASABKAhSBWxlYXJu');
+
+@$core.Deprecated('Use controllerListDescriptor instead')
+const ControllerList$json = {
+  '1': 'ControllerList',
+  '2': [
+    {'1': 'midi_available', '3': 1, '4': 1, '5': 8, '10': 'midiAvailable'},
+    {'1': 'devices', '3': 2, '4': 3, '5': 9, '10': 'devices'},
+    {'1': 'last_input', '3': 3, '4': 1, '5': 9, '10': 'lastInput'},
+    {'1': 'count', '3': 4, '4': 1, '5': 13, '10': 'count'},
+    {'1': 'osc_error', '3': 5, '4': 1, '5': 9, '10': 'oscError'},
+  ],
+};
+
+/// Descriptor for `ControllerList`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List controllerListDescriptor = $convert.base64Decode(
+    'Cg5Db250cm9sbGVyTGlzdBIlCg5taWRpX2F2YWlsYWJsZRgBIAEoCFINbWlkaUF2YWlsYWJsZR'
+    'IYCgdkZXZpY2VzGAIgAygJUgdkZXZpY2VzEh0KCmxhc3RfaW5wdXQYAyABKAlSCWxhc3RJbnB1'
+    'dBIUCgVjb3VudBgEIAEoDVIFY291bnQSGwoJb3NjX2Vycm9yGAUgASgJUghvc2NFcnJvcg==');
 
 @$core.Deprecated('Use cameraSettingsDescriptor instead')
 const CameraSettings$json = {
@@ -8062,6 +8159,8 @@ const LiveCommand$json = {
       '9': 0,
       '10': 'showBackground'
     },
+    {'1': 'go_section', '3': 30, '4': 1, '5': 9, '9': 0, '10': 'goSection'},
+    {'1': 'go_number', '3': 31, '4': 1, '5': 13, '9': 0, '10': 'goNumber'},
     {
       '1': 'expected',
       '3': 27,
@@ -8106,8 +8205,9 @@ final $typed_data.Uint8List liveCommandDescriptor = $convert.base64Decode(
     'BpLnYxLlN0YWdlVGltZXJDb21tYW5kSABSCnN0YWdlVGltZXISOwoJZGVja19zdGVwGBogASgL'
     'MhwubXlwcmVzZW50ZXIuYXBpLnYxLkRlY2tTdGVwSABSCGRlY2tTdGVwEhoKB3N0YW5kYnkYHC'
     'ABKAhIAFIHc3RhbmRieRJECg9zaG93X2JhY2tncm91bmQYHSABKAsyGS5teXByZXNlbnRlci5h'
-    'cGkudjEuRW1wdHlIAFIOc2hvd0JhY2tncm91bmQSPQoIZXhwZWN0ZWQYGyABKAsyIS5teXByZX'
-    'NlbnRlci5hcGkudjEuUnVuZG93blRhcmdldFIIZXhwZWN0ZWRCBQoDY21k');
+    'cGkudjEuRW1wdHlIAFIOc2hvd0JhY2tncm91bmQSHwoKZ29fc2VjdGlvbhgeIAEoCUgAUglnb1'
+    'NlY3Rpb24SHQoJZ29fbnVtYmVyGB8gASgNSABSCGdvTnVtYmVyEj0KCGV4cGVjdGVkGBsgASgL'
+    'MiEubXlwcmVzZW50ZXIuYXBpLnYxLlJ1bmRvd25UYXJnZXRSCGV4cGVjdGVkQgUKA2NtZA==');
 
 @$core.Deprecated('Use rundownTargetDescriptor instead')
 const RundownTarget$json = {

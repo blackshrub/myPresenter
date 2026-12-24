@@ -5,6 +5,7 @@ pub mod cameras;
 pub mod check;
 pub mod clock;
 pub mod control;
+pub mod controllers;
 pub mod cue;
 #[cfg(unix)]
 pub mod desktop;
