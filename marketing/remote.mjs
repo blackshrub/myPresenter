@@ -11,6 +11,7 @@ export function remotePage(lang) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>${title} · myPresenter Remote</title>
+  <meta name="description" content="${t('Cara memakai myPresenter Remote di Android, iPhone, dan browser: masuk dengan kode, mengirim materi, dan mengganti slide saat giliran Anda. Juga privasi data Anda.','How to use myPresenter Remote on Android, iPhone and in the browser: enter your code, send your slides and move them on your turn. And how it treats your data.')}">
   <link rel="canonical" href="https://mypresenter.gkbj.org${t('/id/remote/','/remote/')}">
   <link rel="alternate" hreflang="id" href="https://mypresenter.gkbj.org/id/remote/">
   <link rel="alternate" hreflang="en" href="https://mypresenter.gkbj.org/remote/">

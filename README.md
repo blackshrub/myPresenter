@@ -98,7 +98,7 @@ Get it for [Android](https://play.google.com/store/apps/details?id=org.gkbj.mypl
 
 ![Three phones: the speaker waits for their turn, gets the slide buttons, and goes to the next slide](docs/readme/remote.webp)
 
-Give a speaker a code of four characters or a QR. They open it in the app for [Android](https://play.google.com/store/apps/details?id=org.gkbj.presenter.remote) or [iPhone and iPad](https://apps.apple.com/id/app/mypresenter-remote/id6848158462), or straight in the browser of their phone. They need no account. (The App Store does not offer Remote in every country yet. The browser works in all of them.)
+Give a speaker a code of four characters or a QR. They open it in the app for [Android](https://play.google.com/store/apps/details?id=org.gkbj.presenter.remote) or [iPhone and iPad](https://apps.apple.com/app/id6848158462), or straight in the browser of their phone. They need no account. (The App Store does not offer Remote in every country yet. The browser works in all of them.)
 
 - It works over the internet, so the phone can use mobile data. It does not need the Wi-Fi of the booth.
 
@@ -150,7 +150,7 @@ The longest run on a Windows booth computer took eight hours, with OBS, vMix and
 | macOS 13 or later | [One package](https://mypresenter.gkbj.org/download/) for Apple silicon and Intel |
 | Browser | A second operator can work in Chrome or Edge, connected to the booth computer |
 | myPlan | [Google Play](https://play.google.com/store/apps/details?id=org.gkbj.myplan), [App Store](https://apps.apple.com/app/id6847911756) or [the browser](https://plan.gkbj.org/) |
-| myPresenter Remote | [Google Play](https://play.google.com/store/apps/details?id=org.gkbj.presenter.remote), [App Store](https://apps.apple.com/id/app/mypresenter-remote/id6848158462), or the browser of any phone |
+| myPresenter Remote | [Google Play](https://play.google.com/store/apps/details?id=org.gkbj.presenter.remote), [App Store](https://apps.apple.com/app/id6848158462), or the browser of any phone |
 
 The Windows installer has no paid signing certificate yet, so Windows can show "Unknown publisher". There is no Linux package: the engine builds and runs on Linux, and we test it there, but it plays no sound on that system.
 
