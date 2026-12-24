@@ -36,8 +36,8 @@ The aim: a church can move to myPresenter in an afternoon, with the equipment th
 
 [Which engines are ours, and why](decisions.md#our-own-engines-and-the-others).
 
-- [ ] The newest wgpu, with a check that says when a newer one is out.
-- [ ] Search that keeps the songs of every word ready.
+- [x] The newest wgpu, with a check that says when a newer one is out.
+- [x] Search that keeps the songs of every word ready.
 - [ ] The last picture stays on the screens when the engine crashes. A small window of the starter program lies under each output and keeps that picture until the engine is back.
 - [ ] Try the DXGI swapchain that wgpu 31 offers for Vulkan on Windows, and compare the frame times on a booth.
 
