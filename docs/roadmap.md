@@ -2,6 +2,8 @@
 
 What we build next, in this order. Tick an item when it is on `main`, checked by `tools/check.sh`, and add the version when it is released. The owner agreed to all of it on 24 Dec 2026.
 
+Everything that is ticked here is in version 0.4.27, unless the item says otherwise.
+
 The aim: a church can move to myPresenter in an afternoon, with the equipment that it already has, and the operator window stays as calm as it is now. A new source or device is chosen once in Settings and stays out of sight until then.
 
 ## 1. Other churches can switch
@@ -9,7 +11,8 @@ The aim: a church can move to myPresenter in an afternoon, with the equipment th
 - [x] Songs from other programs: OpenLyrics and OpenLP ([#12](https://github.com/blackshrub/myPresenter/issues/12)), OpenSong, ChordPro, EasyWorship and FreeShow. Songs already in the library are skipped, and the result says how many.
 - [x] Bibles: add a translation from a file in the app (OSIS, USFM, Zefania XML, and the JSON of our own tool).
 - [x] The README and the site say only what the app does today, and mark what comes with the next version.
-- [ ] Installers on the GitHub release page, and a winget package.
+- [x] The Windows installer on the GitHub release page, made by `tools/package/github-installer.sh`. The Mac package stays on our site.
+- [ ] A winget package. Its files are in `tools/package/winget/`, and nobody has sent them to Microsoft yet: the owner decides that.
 - [ ] A signed installer for Windows. Waits for the owner: it costs money and needs an identity check.
 
 ## 2. Equipment of small churches

@@ -61,7 +61,7 @@ The red frame is on air and the green frame comes next. F1 clears everything, fr
 
 ![The Live screen: a rundown on the left, the slides of a song in the middle, and the three outputs on the right](docs/readme/live.webp)
 
-**Something goes wrong?** Press F9 and choose what you see, such as a black screen or no sound. The app checks the outputs for the cause and offers the fix. If the engine itself crashes, it starts again and puts the last slide back. In the next version, the last picture stays on the screens until then.
+**Something goes wrong?** Press F9 and choose what you see, such as a black screen or no sound. The app checks the outputs for the cause and offers the fix. If the engine itself crashes, the last picture stays on the screens while it starts again and puts the slide back.
 
 ![The emergency page with six problems to choose from](docs/readme/emergency.webp)
 
@@ -75,13 +75,13 @@ The red frame is on air and the green frame comes next. F1 clears everything, fr
 
 ![The layout editor with the Audience, Stage and Broadcast pictures of the same slide side by side](docs/readme/screens.webp)
 
-**Find a verse while you are live.** Press Ctrl+K, type `isaiah 60:1`, and add it to the service. The King James Version and the Chinese Union Version are included. From the next version you add other translations from a file in Settings, if your church may use them.
+**Find a verse while you are live.** Press Ctrl+K, type `isaiah 60:1`, and add it to the service. The King James Version and the Chinese Union Version are included. You add other translations from a file in Settings, if your church may use them.
 
 ![Search with a Bible reference and its verse](docs/readme/scripture.webp)
 
-**Bring what you have.** PowerPoint, PDF and Canva files become slides. A ProPresenter 7 library comes in with its songs, presentations, looks and playlists. The next version also reads the songs of OpenLP, EasyWorship, FreeShow, OpenSong, OpenLyrics and ChordPro, and finds those programs on the computer by itself.
+**Bring what you have.** PowerPoint, PDF and Canva files become slides. A ProPresenter 7 library comes in with its songs, presentations, looks and playlists. The app also reads the songs of OpenLP, EasyWorship, FreeShow, OpenSong, OpenLyrics and ChordPro, and finds those programs on the computer by itself.
 
-**A large library stays fast.** In the next version, a search through the lyrics of 10,720 songs takes 0.2 ms in our test, so the results keep up with your typing.
+**A large library stays fast.** A search through the lyrics of 10,720 songs takes 0.2 ms in our test, so the results keep up with your typing.
 
 ## myPlan: the service is ready before Sunday
 
@@ -148,7 +148,7 @@ The longest run on a Windows booth computer took eight hours, with OBS, vMix and
 
 | System | What you get |
 | --- | --- |
-| Windows 10 or 11, x64 | [Installer](https://mypresenter.gkbj.org/download/) with updates that install only when you restart the app |
+| Windows 10 or 11, x64 | [Installer](https://mypresenter.gkbj.org/download/) with updates that install only when you restart the app. The same program is on the [release page](https://github.com/blackshrub/myPresenter/releases/latest), with the King James and Chinese Union Bibles |
 | macOS 13 or later | [One package](https://mypresenter.gkbj.org/download/) for Apple silicon and Intel |
 | Browser | A second operator can work in Chrome or Edge, connected to the booth computer |
 | myPlan | [Google Play](https://play.google.com/store/apps/details?id=org.gkbj.myplan), [App Store](https://apps.apple.com/app/id6847911756) or [the browser](https://plan.gkbj.org/) |
@@ -159,7 +159,8 @@ The Windows installer has no paid signing certificate yet, so Windows can show "
 ## What it does not do
 
 - It does not stream or record. OBS or vMix does that, and myPresenter gives them a transparent picture over NDI.
-- It has no CCLI report. SDI with key and fill, MIDI, OSC and a Stream Deck module for Bitfocus Companion come with the next version. SDI is tested with a simulated driver, and not yet with a real card.
+- It has no CCLI report.
+- SDI with key and fill is tested with a simulated driver, and not yet with a real card.
 - Morph and 3D effects from PowerPoint are simplified.
 - The myPlan that we run is for our own church, and signs people in with an Indonesian phone number. Its code is open, so another church can connect its own sign-in.
 - The speaker's laptop was tested on simulated networks, and not yet on many real Wi-Fi networks.
@@ -179,17 +180,17 @@ myPresenter is free with every feature, on as many computers as you need. Five y
 | NDI output | Yes, with transparency | Yes, with transparency | No | Yes | Yes, with an alpha channel |
 | Source code | Open, GPL-3.0 | Open, GPL-3.0 | Open, GPL-3.0 or later | Closed | Closed |
 | Runs on | Windows, macOS | Windows, macOS, Linux | Windows, macOS, Linux, FreeBSD | Windows, macOS | Windows, macOS |
-| SDI and MIDI | Both in the next version | Both | Not listed | Both | MIDI, and ATEM with key and fill |
+| SDI and MIDI | Both. SDI is not tested with a real card yet | Both | Not listed | Both | MIDI, and ATEM with key and fill |
 
 Checked on 24 December 2026. "Not listed" means that we did not find it in the feature list of that app. [What we do better, with the sources](https://mypresenter.gkbj.org/compare/).
 
 ## Common questions
 
-**Can I move from ProPresenter, EasyWorship, OpenLP or FreeShow?** Yes. The app imports the songs, presentations, looks and playlists of a ProPresenter 7 library, and F1 to F6 still clear the screens. [What stays the same and what is different](https://mypresenter.gkbj.org/guide/from-propresenter/). The next version imports the songs of the other three, and also reads OpenSong, OpenLyrics and ChordPro. [How to bring your songs](https://mypresenter.gkbj.org/guide/import-songs-and-bibles/).
+**Can I move from ProPresenter, EasyWorship, OpenLP or FreeShow?** Yes. The app imports the songs, presentations, looks and playlists of a ProPresenter 7 library, and F1 to F6 still clear the screens. [What stays the same and what is different](https://mypresenter.gkbj.org/guide/from-propresenter/). It also imports the songs of the other three, and reads OpenSong, OpenLyrics and ChordPro. [How to bring your songs](https://mypresenter.gkbj.org/guide/import-songs-and-bibles/).
 
 **Can speakers move the slides from their own phone?** Yes, with [myPresenter Remote](#mypresenter-remote-the-speaker-holds-the-slides), on Android, iPhone or in the browser. Each speaker moves only their own slides, on their turn.
 
-**How do I put lyrics over the camera in OBS or vMix?** Add an NDI output with a transparent background in myPresenter, and add that NDI source in OBS or vMix. The next version also sends the lyrics to a video switcher: on green or black over HDMI, or as key and fill over SDI. [The steps](https://mypresenter.gkbj.org/guide/lyrics-in-obs-and-vmix/).
+**How do I put lyrics over the camera in OBS or vMix?** Add an NDI output with a transparent background in myPresenter, and add that NDI source in OBS or vMix. The app also sends the lyrics to a video switcher: on green or black over HDMI, or as key and fill over SDI. [The steps](https://mypresenter.gkbj.org/guide/lyrics-in-obs-and-vmix/).
 
 **Does it need the internet during a service?** No. The engine, the songs, the Bibles and the backgrounds are on the booth computer.
 

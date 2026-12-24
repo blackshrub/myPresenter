@@ -23,7 +23,7 @@
 - **Planned durations.** Give each card a length and see the estimated finish time.
 - **Archive.** Past rundowns move to an archive, out of the working list.
 - **Search everything.** Press Ctrl+K to find songs, lyric lines, Bible verses, cards, settings, help pages and actions.
-- **Instant search in a large library.** Results appear while you type. In our test with 10,720 songs, one search through the lyrics took 0.2 milliseconds. *(In the next version.)*
+- **Instant search in a large library.** Results appear while you type. In our test with 10,720 songs, one search through the lyrics took 0.2 milliseconds.
 - **The last rundown opens again.** Start the app and find the rundown you had open, unless another one is active at the booth.
 - **Text cards.** Type free text as a card with its own background and layout, and keep it in the Library.
 - **Segments that know their content.** A sermon segment offers presentations first. An announcement segment offers pictures and videos.
@@ -47,8 +47,8 @@
 - **End a segment early.** Go to the next destination now, or cue it for Space.
 - **When the sermon runs long.** Add 15 minutes to the estimate without touching the timer or the playback.
 - **Slide clicker.** Use a Page Up and Page Down clicker for the current presentation only, after a test of both keys.
-- **MIDI and OSC.** Change slides with a MIDI pedal, pad or keyboard, or with OSC messages from QLab, TouchOSC and other programs. One key can go to the chorus, go to the next card or clear the screens. *(In the next version.)*
-- **Stream Deck through Companion.** A module for Bitfocus Companion puts the live controls on a Stream Deck, and its keys show what is on air. *(In the next version.)*
+- **MIDI and OSC.** Change slides with a MIDI pedal, pad or keyboard, or with OSC messages from QLab, TouchOSC and other programs. One key can go to the chorus, go to the next card or clear the screens.
+- **Stream Deck through Companion.** A module for Bitfocus Companion puts the live controls on a Stream Deck, and its keys show what is on air.
 - **Phone as slide remote.** Pair one phone with the live presentation by link or QR code.
 - **Advance while typing.** F8 sends the next slide from Edit while your draft stays open.
 - **Quick edits in Live.** Right-click a slide to fix lyrics, insert a slide or change the look of the card. The live controls stay in view.
@@ -80,7 +80,7 @@
 - **Correct lyrics on air.** Send the fix to the screens or save it without showing it. The corrected slide is marked New version.
 - **The picture stays until the next is ready.** If the next picture or video is not ready, the screens keep the one they have.
 - **Recovery after a crash.** If the engine stops or freezes, it starts again and shows the last slide, at most once in 60 seconds.
-- **The last picture stays through a crash.** If the engine stops suddenly, the screens keep the last picture until the slide is back. *(In the next version.)*
+- **The last picture stays through a crash.** If the engine stops suddenly, the screens keep the last picture until the slide is back.
 - **The operator window can fail alone.** The screens stay on air while the operator window starts again.
 - **Resume the service.** For 12 hours after an unexpected stop, the app cues the last slide, checked against the current rundown.
 - **No command sent twice.** After a lost connection the app waits for the booth’s position and does not repeat the command.
@@ -120,8 +120,8 @@
 - **It never covers the operator.** When a display is unplugged its output hides, and it returns with the display.
 - **Identify displays.** Show a number on each display before you assign roles.
 - **NDI with transparency.** Send Broadcast as an NDI source with an alpha channel, ready to lay over the cameras.
-- **Lyrics on green for a switcher.** Connect HDMI to a switcher such as an ATEM Mini. The lyrics show on green or black without a background, and the switcher puts the camera in place of the colour. *(In the next version.)*
-- **SDI with key and fill.** Send the lyrics through a DeckLink or UltraStudio card, with their key on a second connector for a switcher such as an ATEM. Tested with a simulated driver, not yet with a real card. *(In the next version.)*
+- **Lyrics on green for a switcher.** Connect HDMI to a switcher such as an ATEM Mini. The lyrics show on green or black without a background, and the switcher puts the camera in place of the colour.
+- **SDI with key and fill.** Send the lyrics through a DeckLink or UltraStudio card, with their key on a second connector for a switcher such as an ATEM. Tested with a simulated driver, not yet with a real card.
 - **OMT output.** Choose OMT in place of NDI for a screen without transparency, up to 3840 × 2160.
 - **Frame rates.** Run every output at 29.97, 30, 59.94 or 60 fps from one clock.
 - **Its own size, name and role.** Add outputs, name them, and set the size and role of each one.
@@ -194,7 +194,7 @@
 ## Moving backgrounds
 
 - **204 ready backgrounds.** Moving backgrounds that the app draws itself, with no video files. 122 of them are made for the church year.
-- **A camera behind the lyrics.** Use a camera, an HDMI capture device or an NDI source as the background of a song. If its picture stops, the automatic background of the song takes its place. *(In the next version.)*
+- **A camera behind the lyrics.** Use a camera, an HDMI capture device or an NDI source as the background of a song. If its picture stops, the automatic background of the song takes its place.
 - **17 styles for one symbol.** Stained glass, line engraving, layered paper, a sea of candles, clouds and more. Change the style, symbol, colours and light.
 - **In church calendar order.** The season of today comes first, from Advent and Christmas to Good Friday, Easter and Pentecost.
 - **Preview with your words.** Point at a background to see it move behind the words of that song.
@@ -215,7 +215,7 @@
 
 - **11 translations on the computer.** Indonesian, English and Chinese translations are on the booth computer and open without internet.
 - **References as you say them.** Type “1 Kor 13” or “Mzm 23; 24:1”, the Indonesian short names, and get the verses.
-- **Bible translation from a file.** Add a translation that your church may use, from an OSIS, Zefania, OpenSong, USFM or JSON file. *(In the next version.)*
+- **Bible translation from a file.** Add a translation that your church may use, from an OSIS, Zefania, OpenSong, USFM or JSON file.
 - **Search the Bible by words.** Find a verse by a few of its words.
 - **Fits every screen.** The app counts the slides a passage needs on every screen, or you choose the word where a slide breaks.
 - **Verse width and font per screen.** Set the text width and font of one scripture card on one screen.
@@ -274,7 +274,7 @@
 - **Replace a file in place.** Swap the PDF or PPTX of a card, or only a page range, and keep the title, note and preset.
 - **Browse by cover.** Pick a presentation from its cover, filter by slide text, and check each slide large.
 - **ProPresenter library.** Import songs, presentations, looks and playlists from ProPresenter 7.
-- **Songs from other programs.** Move your songs from OpenLP, EasyWorship, FreeShow, OpenSong, OpenLyrics and ChordPro. The app finds the programs on the computer and skips songs that you already have. *(In the next version.)*
+- **Songs from other programs.** Move your songs from OpenLP, EasyWorship, FreeShow, OpenSong, OpenLyrics and ChordPro. The app finds the programs on the computer and skips songs that you already have.
 
 ### Pictures and video
 
