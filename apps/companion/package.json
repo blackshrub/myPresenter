@@ -1,0 +1,23 @@
+{
+  "name": "mypresenter-companion",
+  "version": "1.0.0",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "main": "src/main.ts",
+  "packageManager": "pnpm@12.23.0",
+  "scripts": {
+    "types": "tsc",
+    "test": "node --test tests/*.test.ts",
+    "package": "companion-module-build --ignore-license-rules true",
+    "build": "pnpm types && pnpm test && pnpm package"
+  },
+  "dependencies": {
+    "@companion-module/base": "2.2.2"
+  },
+  "devDependencies": {
+    "@companion-module/tools": "3.2.2",
+    "@types/node": "^22.19.0",
+    "typescript": "7.0.2"
+  }
+}
