@@ -25,7 +25,7 @@ The aim: a church can move to myPresenter in an afternoon, with the equipment th
 
 ## 4. SDI
 
-- [ ] A DeckLink or UltraStudio output with key and fill. We have no card, so the first version is tested against a simulated driver. It stays marked as untested on real hardware until somebody confirms it.
+- [x] A DeckLink or UltraStudio output with key and fill. We have no card, so it is tested against a simulated driver only. It stays marked as untested on real hardware until somebody confirms it.
 
 ## 5. New operators
 

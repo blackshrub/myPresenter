@@ -194,13 +194,16 @@ class SetupController {
       final r = await core.request(Request(getSetup: GetSetup()));
       final current = info.value;
       if (request != _displayRequest || !r.hasSetup() || current == null ||
-          listEquals(current.displays, r.setup.displays)) {
+          listEquals(current.displays, r.setup.displays) && listEquals(current.sdiCards, r.setup.sdiCards)) {
         return;
       }
       final updated = current.deepCopy();
       updated.displays
         ..clear()
         ..addAll(r.setup.displays);
+      updated.sdiCards
+        ..clear()
+        ..addAll(r.setup.sdiCards);
       info.value = updated;
     } on CoreError {
       // The next local setup read can recover. The renderer remains authoritative.

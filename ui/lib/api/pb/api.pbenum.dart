@@ -1100,6 +1100,34 @@ class PlanPosition extends $pb.ProtobufEnum {
   const PlanPosition._(super.value, super.name);
 }
 
+class SdiProblem extends $pb.ProtobufEnum {
+  static const SdiProblem SDI_PROBLEM_UNSPECIFIED =
+      SdiProblem._(0, _omitEnumNames ? '' : 'SDI_PROBLEM_UNSPECIFIED');
+  static const SdiProblem SDI_PROBLEM_NOT_CONNECTED =
+      SdiProblem._(1, _omitEnumNames ? '' : 'SDI_PROBLEM_NOT_CONNECTED');
+  static const SdiProblem SDI_PROBLEM_IN_USE =
+      SdiProblem._(2, _omitEnumNames ? '' : 'SDI_PROBLEM_IN_USE');
+  static const SdiProblem SDI_PROBLEM_FORMAT =
+      SdiProblem._(3, _omitEnumNames ? '' : 'SDI_PROBLEM_FORMAT');
+  static const SdiProblem SDI_PROBLEM_NO_KEY =
+      SdiProblem._(4, _omitEnumNames ? '' : 'SDI_PROBLEM_NO_KEY');
+
+  static const $core.List<SdiProblem> values = <SdiProblem>[
+    SDI_PROBLEM_UNSPECIFIED,
+    SDI_PROBLEM_NOT_CONNECTED,
+    SDI_PROBLEM_IN_USE,
+    SDI_PROBLEM_FORMAT,
+    SDI_PROBLEM_NO_KEY,
+  ];
+
+  static final $core.List<SdiProblem?> _byValue =
+      $pb.ProtobufEnum.$_initByValueList(values, 4);
+  static SdiProblem? valueOf($core.int value) =>
+      value < 0 || value >= _byValue.length ? null : _byValue[value];
+
+  const SdiProblem._(super.value, super.name);
+}
+
 class AudioSink extends $pb.ProtobufEnum {
   static const AudioSink AUDIO_SINK_UNSPECIFIED =
       AudioSink._(0, _omitEnumNames ? '' : 'AUDIO_SINK_UNSPECIFIED');

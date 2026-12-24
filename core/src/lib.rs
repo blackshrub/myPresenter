@@ -28,6 +28,7 @@ pub mod preview;
 pub mod music;
 pub mod rate;
 pub mod remote;
+pub mod sdi;
 pub mod secrets;
 mod segment;
 pub mod settings;

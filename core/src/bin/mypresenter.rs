@@ -55,6 +55,7 @@ struct Target {
     omt_pool: Vec<std::sync::Arc<renderer::NetworkTexture>>,
     last_omt: Option<std::sync::Arc<renderer::NetworkTexture>>,
     omt_stale: bool,
+    sdi: Option<core::sdi::SdiOut>,
     /// A display screen's window on its monitor (with --displays).
     win: Option<Win>,
     /// Mixer output whose block goes out with this screen's NDI video.
@@ -82,8 +83,23 @@ struct Win {
 
 /// Read the output window's existing hot-plug state. Do not enumerate monitors,
 /// change the route or send a Windows device path to remote operators.
-fn display_link(t: &Target) -> Option<api::pb::DisplayLink> {
-    t.screen.output.strip_prefix("display:")?;
+fn display_link(t: &Target, open_windows: bool) -> Option<api::pb::DisplayLink> {
+    if let Some(sdi) = &t.sdi {
+        use {api::pb::SdiProblem as Pb, core::sdi::Problem};
+        let link = sdi.link();
+        let (width, height) = if link.signal.is_empty() { (0, 0) } else { (t.screen.width, t.screen.height) };
+        let problem = match link.problem {
+            None => Pb::Unspecified,
+            Some(Problem::NotConnected) => Pb::NotConnected,
+            Some(Problem::InUse) => Pb::InUse,
+            Some(Problem::Format) => Pb::Format,
+            Some(Problem::NoKey) => Pb::NoKey,
+        };
+        return Some(api::pb::DisplayLink {
+            screen_id: t.screen.id.clone(), width, height, signal: link.signal, sdi_problem: problem.into(), window_failed: false,
+        });
+    }
+    t.screen.output.strip_prefix("display:").filter(|_| open_windows)?;
     let window = t.win.as_ref().and_then(|win| {
         win.display.as_ref()?;
         win.windows.windows.first()?.as_ref()
@@ -94,6 +110,7 @@ fn display_link(t: &Target) -> Option<api::pb::DisplayLink> {
         width,
         height,
         window_failed: window.is_none(),
+        ..Default::default()
     })
 }
 
@@ -145,6 +162,7 @@ fn make_target(
             let mode = display.as_ref().map(|d| format!("{:?}", d.present_mode()));
             format!("-> {on} {}", mode.unwrap_or_default())
         }
+        None if screen.output.starts_with("sdi:") => "-> SDI".into(),
         None if screen.output.starts_with("omt:") => format!("-> OMT \"{}\"", sender_name(&screen)),
         None if screen.output.starts_with("ndi:") => format!("-> NDI \"{}\"", sender_name(&screen)),
         None => "(offscreen)".into(),
@@ -158,6 +176,7 @@ fn make_target(
     );
     let omt = (screen.output.starts_with("omt:") && !screen.alpha)
         .then(|| core::omt_out::OmtOut::open(sender_name(&screen)));
+    let sdi = core::sdi::Route::of(&screen).map(core::sdi::SdiOut::open);
     Some(Target {
         screen,
         out,
@@ -167,6 +186,7 @@ fn make_target(
         omt_pool: Vec::new(),
         last_omt: None,
         omt_stale: true,
+        sdi,
         win,
         audio: None,
         drawn: None,
@@ -256,6 +276,7 @@ fn apply_screens(
             t.opacity = 1.0;
         }
         t.screen = screen; // an output that did not change draws nothing new
+        fit_sdi(&mut t);
         out.push(t);
     }
     for t in old.into_iter().flatten() {
@@ -263,6 +284,15 @@ fn apply_screens(
         close(t, ndi_out);
     }
     (out, changed)
+}
+
+/// Opens the SDI card again when its picture, card or rate is another one.
+fn fit_sdi(t: &mut Target) -> bool {
+    let route = core::sdi::Route::of(&t.screen);
+    if t.sdi.as_ref().map(|sdi| &sdi.route) == route.as_ref() { return false; }
+    t.sdi = None; // lets go of the card first
+    t.sdi = route.map(core::sdi::SdiOut::open);
+    true
 }
 
 /// An output that goes: its NDI sender leaves the network, its window closes (with `t`).
@@ -2920,6 +2950,9 @@ fn run() {
                 held.frame(&r, &target.out, w, t, core::hold::Frame { presented, still, settled, taken: changed || resized, behind });
             }
         }
+        for target in &mut targets {
+            if let Some(sdi) = &mut target.sdi { sdi.frame(&r, &target.out, target.dirty); }
+        }
         // NDI screens that changed: one GPU conversion pass and one wait for all of them (and the
         // previews due), then send. A screen that did not change sends its last frame again.
         let mut ndi_outs: Vec<(&mut renderer::Output, bool, bool)> = Vec::new();
@@ -3047,9 +3080,8 @@ fn run() {
             b.software_renderer = r.software_renderer();
             b.vulkan_video = r.hardware_video();
             b.texture_cache_mib = ((cache.image_bytes() as u64 + r.layer_cache_bytes()) >> 20) as u32;
-            if cfg!(any(windows, target_os = "macos")) && open_windows {
-                b.displays = targets.iter().filter_map(display_link).collect();
-            }
+            let windows = cfg!(any(windows, target_os = "macos")) && open_windows;
+            b.displays = targets.iter().filter_map(|t| display_link(t, windows)).collect();
             cache.video_health(&cue.show, &r, &mut b);
             if let Some(log) = &mut flight {
                 let us = |ms: f64| (ms * 1000.).round() as u32;
@@ -3092,6 +3124,7 @@ fn run() {
                 screens_changed_at = Some((t, clock.skipped, before));
                 for target in &mut targets {
                     target.screen.fps = rate.fps();
+                    fit_sdi(target);
                 }
                 std::sync::Arc::make_mut(&mut lib).screens = screens;
                 let _ = health.send(core::studio::Msg::Own(own_now(rate, &cue, &lib, library_start)));
@@ -3350,6 +3383,7 @@ fn run() {
     // Concurrent EGL and Vulkan teardown can deadlock the graphics driver.
     drop(draft_output);
     let _ = draft_worker.join();
+    targets.iter_mut().filter_map(|t| t.sdi.take()).for_each(core::sdi::SdiOut::close);
     if frames_done > TimingHistory::CAPACITY {
         println!("frame timing percentiles cover the last {} frames", TimingHistory::CAPACITY);
     }

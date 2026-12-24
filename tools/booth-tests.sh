@@ -9,5 +9,5 @@ cd "$(dirname "$0")/../ui"
 mkdir -p "$MYPRESENTER_TEST_PROFILE"
 flutter test --no-pub --reporter expanded "$@" \
   test/{install,settings,backup,palette,edit_navigation,readiness}_test.dart \
-  test/integration/{blank_rundown,booth_resume,cameras,controllers,graphic,import,health,hot_apply}_test.dart
+  test/integration/{blank_rundown,booth_resume,cameras,controllers,graphic,import,health,hot_apply,sdi}_test.dart
 flutter test --no-pub --reporter expanded test/integration/settings_test.dart --plain-name 'The booth restores'

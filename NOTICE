@@ -34,6 +34,8 @@ data/spelling/hunspell/en_US.*     English dictionary from SCOWL, terms in READM
 assets/fonts, ui/assets/fonts,     Noto Sans, Noto Sans SC, Inter and 15 more families, SIL Open Font
 marketing/assets/inter.woff2       License 1.1, with their licence files beside them
 assets/licenses                    the notices that NDI asks us to ship
+core/tests/decklink/*.h            headers of the DeckLink SDK 12.0, Copyright (c) 2021 Blackmagic Design, terms at the
+                                   top of each file. Only the tests use them; the driver of a card is not shipped
 
 marketing/assets/{audience,stage,broadcast,engine}.webp were made with an image generator for the site of
 myPresenter. The people in them do not exist.

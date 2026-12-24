@@ -288,7 +288,8 @@ class _Measurements extends StatelessWidget {
     for (final link in b.displays) {
       final screen = screens.where((x) => x.id == link.screenId).firstOrNull;
       if (screen == null) continue;
-      final state = link.windowFailed ? s.healthDisplayFailed
+      final state = link.windowFailed || link.sdiProblem != SdiProblem.SDI_PROBLEM_UNSPECIFIED ? s.healthDisplayFailed
+          : link.signal.isNotEmpty ? link.signal
           : link.width == 0 || link.height == 0 ? s.scrMonitorOff : '${link.width} × ${link.height}';
       displays.add('${liveOutputName(s, screen)} · $state');
     }

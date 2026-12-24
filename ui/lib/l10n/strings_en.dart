@@ -4707,6 +4707,35 @@ class SEn extends S {
       'The switcher puts the camera in place of this colour. Backgrounds do not show on this output.';
 
   @override
+  String get scrKeyFill => 'Key and fill';
+
+  @override
+  String get scrKeyFillHint =>
+      'The card sends the lyrics on one SDI connector and their key on the other. On an ATEM, enable “Pre Multiplied Key”. Backgrounds do not show on this output.';
+
+  @override
+  String get scrSdiOff => 'SDI card not connected';
+
+  @override
+  String scrSdiSignal(String signal) {
+    return 'SDI signal: $signal';
+  }
+
+  @override
+  String get scrSdiMissing =>
+      'Connect the card and install Desktop Video from Blackmagic, or choose a different destination.';
+
+  @override
+  String get scrSdiBusy => 'Another program uses this card. Close that program.';
+
+  @override
+  String get scrSdiFormat =>
+      'The card cannot send this size at this frame rate. Choose a different size or frame rate.';
+
+  @override
+  String get scrSdiNoKey => 'This card has only one connector. Choose lyrics on black or green.';
+
+  @override
   String get scrAddDisplay => 'Add display output';
 
   @override
@@ -5445,6 +5474,31 @@ class SEn extends S {
   @override
   String get healthDisplayWindowSteps =>
       'Check the display settings on this computer.\nWhen the service is over, restart myPresenter.\nCheck the picture on the screen.';
+
+  @override
+  String healthSdi(String screen) {
+    return 'No SDI picture for $screen';
+  }
+
+  @override
+  String get healthSdiEffect =>
+      'The video switcher gets no picture from this output. The output assignment stays the same.';
+
+  @override
+  String get healthSdiCardSteps =>
+      'Check the cable of the SDI card.\nInstall Desktop Video from Blackmagic and restart the computer.\nCheck the picture on the switcher.';
+
+  @override
+  String get healthSdiBusySteps =>
+      'Close the program that uses the card, for example OBS or Media Express.\nCheck the picture on the switcher.';
+
+  @override
+  String get healthSdiFormatSteps =>
+      'Open Outputs and select this output.\nSelect a size and a frame rate that the card can send.\nSelect Apply.\nCheck the picture on the switcher.';
+
+  @override
+  String get healthSdiKeySteps =>
+      'Open Outputs and select this output.\nAt “For a video switcher”, select lyrics on black or green.\nSelect Apply.\nCheck the picture on the switcher.';
 
   @override
   String get healthGraphics => 'Graphics';

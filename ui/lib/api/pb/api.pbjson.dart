@@ -680,6 +680,24 @@ final $typed_data.Uint8List planPositionDescriptor = $convert.base64Decode(
     'CgxQbGFuUG9zaXRpb24SHQoZUExBTl9QT1NJVElPTl9VTlNQRUNJRklFRBAAEhgKFFBMQU5fUE'
     '9TSVRJT05fQkVGT1JFEAESFwoTUExBTl9QT1NJVElPTl9BRlRFUhAC');
 
+@$core.Deprecated('Use sdiProblemDescriptor instead')
+const SdiProblem$json = {
+  '1': 'SdiProblem',
+  '2': [
+    {'1': 'SDI_PROBLEM_UNSPECIFIED', '2': 0},
+    {'1': 'SDI_PROBLEM_NOT_CONNECTED', '2': 1},
+    {'1': 'SDI_PROBLEM_IN_USE', '2': 2},
+    {'1': 'SDI_PROBLEM_FORMAT', '2': 3},
+    {'1': 'SDI_PROBLEM_NO_KEY', '2': 4},
+  ],
+};
+
+/// Descriptor for `SdiProblem`. Decode as a `google.protobuf.EnumDescriptorProto`.
+final $typed_data.Uint8List sdiProblemDescriptor = $convert.base64Decode(
+    'CgpTZGlQcm9ibGVtEhsKF1NESV9QUk9CTEVNX1VOU1BFQ0lGSUVEEAASHQoZU0RJX1BST0JMRU'
+    '1fTk9UX0NPTk5FQ1RFRBABEhYKElNESV9QUk9CTEVNX0lOX1VTRRACEhYKElNESV9QUk9CTEVN'
+    'X0ZPUk1BVBADEhYKElNESV9QUk9CTEVNX05PX0tFWRAE');
+
 @$core.Deprecated('Use audioSinkDescriptor instead')
 const AudioSink$json = {
   '1': 'AudioSink',
@@ -4200,6 +4218,14 @@ const SetupInfo$json = {
     },
     {'1': 'ndi_firewall', '3': 21, '4': 1, '5': 8, '10': 'ndiFirewall'},
     {
+      '1': 'sdi_cards',
+      '3': 23,
+      '4': 3,
+      '5': 11,
+      '6': '.mypresenter.api.v1.SdiCard',
+      '10': 'sdiCards'
+    },
+    {
       '1': 'test_library_available',
       '3': 22,
       '4': 1,
@@ -4224,8 +4250,9 @@ final $typed_data.Uint8List setupInfoDescriptor = $convert.base64Decode(
     'aW5nGAsgASgJUglsaXN0ZW5pbmcSOAoHYmFja3VwcxgMIAMoCzIeLm15cHJlc2VudGVyLmFwaS'
     '52MS5CYWNrdXBGaWxlUgdiYWNrdXBzEjcKBnVwZGF0ZRgUIAEoCzIfLm15cHJlc2VudGVyLmFw'
     'aS52MS5VcGRhdGVTdGF0ZVIGdXBkYXRlEiEKDG5kaV9maXJld2FsbBgVIAEoCFILbmRpRmlyZX'
-    'dhbGwSNAoWdGVzdF9saWJyYXJ5X2F2YWlsYWJsZRgWIAEoCFIUdGVzdExpYnJhcnlBdmFpbGFi'
-    'bGU=');
+    'dhbGwSOAoJc2RpX2NhcmRzGBcgAygLMhsubXlwcmVzZW50ZXIuYXBpLnYxLlNkaUNhcmRSCHNk'
+    'aUNhcmRzEjQKFnRlc3RfbGlicmFyeV9hdmFpbGFibGUYFiABKAhSFHRlc3RMaWJyYXJ5QXZhaW'
+    'xhYmxl');
 
 @$core.Deprecated('Use backupFileDescriptor instead')
 const BackupFile$json = {
@@ -4850,6 +4877,21 @@ final $typed_data.Uint8List audioDeviceInfoDescriptor = $convert.base64Decode(
     'Cg9BdWRpb0RldmljZUluZm8SDgoCaWQYASABKAlSAmlkEhIKBG5hbWUYAiABKAlSBG5hbWUSGg'
     'oIY2hhbm5lbHMYAyABKA1SCGNoYW5uZWxzEhIKBHJhdGUYBCABKA1SBHJhdGUSHQoKaXNfZGVm'
     'YXVsdBgFIAEoCFIJaXNEZWZhdWx0');
+
+@$core.Deprecated('Use sdiCardDescriptor instead')
+const SdiCard$json = {
+  '1': 'SdiCard',
+  '2': [
+    {'1': 'id', '3': 1, '4': 1, '5': 9, '10': 'id'},
+    {'1': 'name', '3': 2, '4': 1, '5': 9, '10': 'name'},
+    {'1': 'key_and_fill', '3': 3, '4': 1, '5': 8, '10': 'keyAndFill'},
+  ],
+};
+
+/// Descriptor for `SdiCard`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List sdiCardDescriptor = $convert.base64Decode(
+    'CgdTZGlDYXJkEg4KAmlkGAEgASgJUgJpZBISCgRuYW1lGAIgASgJUgRuYW1lEiAKDGtleV9hbm'
+    'RfZmlsbBgDIAEoCFIKa2V5QW5kRmlsbA==');
 
 @$core.Deprecated('Use displayInfoDescriptor instead')
 const DisplayInfo$json = {
@@ -11651,6 +11693,15 @@ const DisplayLink$json = {
     {'1': 'width', '3': 2, '4': 1, '5': 13, '10': 'width'},
     {'1': 'height', '3': 3, '4': 1, '5': 13, '10': 'height'},
     {'1': 'window_failed', '3': 4, '4': 1, '5': 8, '10': 'windowFailed'},
+    {'1': 'signal', '3': 5, '4': 1, '5': 9, '10': 'signal'},
+    {
+      '1': 'sdi_problem',
+      '3': 6,
+      '4': 1,
+      '5': 14,
+      '6': '.mypresenter.api.v1.SdiProblem',
+      '10': 'sdiProblem'
+    },
   ],
 };
 
@@ -11658,7 +11709,8 @@ const DisplayLink$json = {
 final $typed_data.Uint8List displayLinkDescriptor = $convert.base64Decode(
     'CgtEaXNwbGF5TGluaxIbCglzY3JlZW5faWQYASABKAlSCHNjcmVlbklkEhQKBXdpZHRoGAIgAS'
     'gNUgV3aWR0aBIWCgZoZWlnaHQYAyABKA1SBmhlaWdodBIjCg13aW5kb3dfZmFpbGVkGAQgASgI'
-    'Ugx3aW5kb3dGYWlsZWQ=');
+    'Ugx3aW5kb3dGYWlsZWQSFgoGc2lnbmFsGAUgASgJUgZzaWduYWwSPwoLc2RpX3Byb2JsZW0YBi'
+    'ABKA4yHi5teXByZXNlbnRlci5hcGkudjEuU2RpUHJvYmxlbVIKc2RpUHJvYmxlbQ==');
 
 @$core.Deprecated('Use studioSourceDescriptor instead')
 const StudioSource$json = {

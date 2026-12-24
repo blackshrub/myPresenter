@@ -445,6 +445,12 @@ HealthText healthText(S s, String locale, HealthFinding f) {
     HealthCheck.HEALTH_CHECK_RENDER_STALLED => HealthText(
       s.healthRenderStalled, s.healthRenderStalledEffect, steps: lines(s.healthRenderStalledSteps),
     ),
+    HealthCheck.HEALTH_CHECK_DISPLAY_UNAVAILABLE when const {'card', 'busy', 'format', 'key'}.contains(a) => HealthText(
+      s.healthSdi(subject), s.healthSdiEffect,
+      steps: lines(switch (a) {
+        'busy' => s.healthSdiBusySteps, 'format' => s.healthSdiFormatSteps, 'key' => s.healthSdiKeySteps, _ => s.healthSdiCardSteps,
+      }),
+    ),
     HealthCheck.HEALTH_CHECK_DISPLAY_UNAVAILABLE => HealthText(
       a == 'window' ? s.healthDisplayWindow(subject) : s.healthDisplayMissing(subject),
       s.healthDisplayEffect,

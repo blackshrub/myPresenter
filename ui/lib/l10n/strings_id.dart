@@ -4648,6 +4648,34 @@ class SId extends S {
   String get scrKeyHint => 'Switcher mengganti warna ini dengan gambar kamera. Latar tidak tampil di output ini.';
 
   @override
+  String get scrKeyFill => 'Key dan fill';
+
+  @override
+  String get scrKeyFillHint =>
+      'Kartu mengirim lirik lewat satu konektor SDI dan key-nya lewat konektor yang lain. Di ATEM, nyalakan “Pre Multiplied Key”. Latar tidak tampil di output ini.';
+
+  @override
+  String get scrSdiOff => 'Kartu SDI tidak tersambung';
+
+  @override
+  String scrSdiSignal(String signal) {
+    return 'Sinyal SDI: $signal';
+  }
+
+  @override
+  String get scrSdiMissing => 'Sambungkan kartu dan pasang Desktop Video dari Blackmagic, atau pilih tujuan lain.';
+
+  @override
+  String get scrSdiBusy => 'Program lain sedang memakai kartu ini. Tutup program itu.';
+
+  @override
+  String get scrSdiFormat =>
+      'Kartu ini tidak dapat mengirim ukuran ini pada frame rate ini. Pilih ukuran atau frame rate lain.';
+
+  @override
+  String get scrSdiNoKey => 'Kartu ini hanya punya satu konektor. Pilih lirik di atas hitam atau hijau.';
+
+  @override
   String get scrAddDisplay => 'Tambah output layar';
 
   @override
@@ -5380,6 +5408,30 @@ class SId extends S {
   @override
   String get healthDisplayWindowSteps =>
       'Periksa pengaturan layar di komputer ini.\nSetelah ibadah selesai, buka ulang myPresenter.\nPeriksa gambar di layar tujuan.';
+
+  @override
+  String healthSdi(String screen) {
+    return 'Tidak ada gambar SDI untuk $screen';
+  }
+
+  @override
+  String get healthSdiEffect => 'Switcher video tidak menerima gambar dari output ini. Tujuan output tetap sama.';
+
+  @override
+  String get healthSdiCardSteps =>
+      'Periksa kabel kartu SDI.\nPasang Desktop Video dari Blackmagic, lalu nyalakan ulang komputer.\nPeriksa gambar di switcher.';
+
+  @override
+  String get healthSdiBusySteps =>
+      'Tutup program yang memakai kartu ini, misalnya OBS atau Media Express.\nPeriksa gambar di switcher.';
+
+  @override
+  String get healthSdiFormatSteps =>
+      'Buka Output dan pilih output ini.\nPilih ukuran dan frame rate yang didukung kartu.\nPilih Terapkan.\nPeriksa gambar di switcher.';
+
+  @override
+  String get healthSdiKeySteps =>
+      'Buka Output dan pilih output ini.\nDi “Untuk switcher video”, pilih lirik di atas hitam atau hijau.\nPilih Terapkan.\nPeriksa gambar di switcher.';
 
   @override
   String get healthGraphics => 'Grafis';

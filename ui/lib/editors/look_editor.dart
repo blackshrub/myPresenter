@@ -1219,6 +1219,7 @@ String kindName(S s, ContentKind k) => switch (k) {
 /// Where an output goes, in the editors' rows: NDI "VMix" · keyed, Monitor 3, Not sent.
 String outputDestination(S s, OutputScreen o) {
   if (o.output.startsWith('ndi:')) return 'NDI “${o.output.substring(4)}”${o.alpha ? ' · ${s.edKeyed}' : ''}';
+  if (o.output.startsWith('sdi:')) return 'SDI · ${o.width} × ${o.height}';
   if (o.output.startsWith('display:')) return '${o.width} × ${o.height}';
   return s.scrNotSent;
 }

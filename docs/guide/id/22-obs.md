@@ -50,6 +50,24 @@ Switcher seperti ATEM Mini tidak menerima NDI. Hubungkan output HDMI komputer bo
 
 Jika switcher Anda hanya memiliki luma key, pilih **Lirik di atas hitam**. Latar tidak tampil di output ini.
 
+## Mengirim lirik ke switcher video lewat SDI
+
+Anda bisa memakai kartu SDI dari Blackmagic, misalnya DeckLink atau UltraStudio. Kartu dengan dua konektor SDI bisa mengirim key dan fill: lirik lewat satu konektor dan key-nya lewat konektor yang lain.
+
+1. Pasang program “Desktop Video” dari Blackmagic.
+2. Hubungkan kartu ke switcher.
+3. Di **Edit**, buka **Output**.
+4. Pilih **Tambah output**.
+5. Di **Tujuan**, pilih kartu SDI.
+6. Di **Untuk switcher video**, pilih **Key dan fill**.
+7. Pilih **Terapkan**.
+8. Di switcher, pilih kedua input sebagai fill dan key.
+9. Di ATEM, nyalakan “Pre Multiplied Key”.
+
+Sinyal kartu tampil di bawah **Tujuan**. Frame rate harus sama dengan switcher. Untuk mengubahnya, pakai **Frame rate semua output**.
+
+Jika kartu hanya punya satu konektor, pilih **Lirik di atas hijau** atau **Lirik di atas hitam**. Output SDI tidak mengirim suara.
+
 ## Jika gambar belum benar
 
 - Jika sumber tidak ada di daftar, periksa [status penerima](14-previews.md) dan jaringan.

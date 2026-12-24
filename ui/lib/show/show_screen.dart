@@ -2224,7 +2224,7 @@ class _ShowScreenState extends State<ShowScreen> {
             EditKind.outputs => ScreensScreen(
               key: ValueKey((EditKind.outputs, c.librarySession.value)),
               setup: widget.setup, previews: _previews, openLook: false,
-              outputDrafts: _outputDrafts ??= Drafts(widget.setup), inspectAlpha: _ev.inspectAlpha,
+              outputDrafts: _outputDrafts ??= Drafts(widget.setup), inspectAlpha: _ev.inspectAlpha, health: _health.report,
             ),
             EditKind.screens => ScreensScreen(key: ValueKey(c.librarySession.value), setup: widget.setup, previews: _previews),
           };

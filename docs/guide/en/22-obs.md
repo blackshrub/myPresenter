@@ -50,6 +50,24 @@ A switcher such as an ATEM Mini has no NDI. Connect an HDMI output of the booth 
 
 If your switcher has a luma key only, select **Lyrics on black**. Backgrounds do not show on this output.
 
+## Send the lyrics to a video switcher over SDI
+
+You can use an SDI card from Blackmagic, such as a DeckLink or an UltraStudio. A card with two SDI connectors can send key and fill: the lyrics on one connector and their key on the other.
+
+1. Install the “Desktop Video” program from Blackmagic.
+2. Connect the card to the switcher.
+3. In **Edit**, open **Outputs**.
+4. Select **Add output**.
+5. In **Destination**, select the SDI card.
+6. In **For a video switcher**, select **Key and fill**.
+7. Select **Apply**.
+8. On the switcher, select the two inputs as fill and key.
+9. On an ATEM, enable “Pre Multiplied Key”.
+
+The signal of the card shows below **Destination**. The frame rate must agree with the switcher. To change it, use **Frame rate for all outputs**.
+
+If the card has one connector, select **Lyrics on green** or **Lyrics on black**. The SDI output has no sound.
+
 ## If the picture is not correct
 
 - If the source is not in the list, check [the receiver status](14-previews.md) and the network.

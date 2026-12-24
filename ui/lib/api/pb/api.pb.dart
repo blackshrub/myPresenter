@@ -10667,6 +10667,7 @@ class SetupInfo extends $pb.GeneratedMessage {
     UpdateState? update,
     $core.bool? ndiFirewall,
     $core.bool? testLibraryAvailable,
+    $core.Iterable<SdiCard>? sdiCards,
   }) {
     final result = SetupInfo._();
     if (settings != null) result.settings = settings;
@@ -10686,6 +10687,7 @@ class SetupInfo extends $pb.GeneratedMessage {
     if (ndiFirewall != null) result.ndiFirewall = ndiFirewall;
     if (testLibraryAvailable != null)
       result.testLibraryAvailable = testLibraryAvailable;
+    if (sdiCards != null) result.sdiCards.addAll(sdiCards);
     return result;
   }
 
@@ -10726,6 +10728,8 @@ class SetupInfo extends $pb.GeneratedMessage {
         subBuilder: UpdateState.$_createMessage)
     ..aOB(21, _omitFieldNames ? '' : 'ndiFirewall')
     ..aOB(22, _omitFieldNames ? '' : 'testLibraryAvailable')
+    ..pPM<SdiCard>(23, _omitFieldNames ? '' : 'sdiCards',
+        subBuilder: SdiCard.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -10851,6 +10855,9 @@ class SetupInfo extends $pb.GeneratedMessage {
   $core.bool hasTestLibraryAvailable() => $_has(14);
   @$pb.TagNumber(22)
   void clearTestLibraryAvailable() => $_clearField(22);
+
+  @$pb.TagNumber(23)
+  $pb.PbList<SdiCard> get sdiCards => $_getList(15);
 }
 
 class BackupFile extends $pb.GeneratedMessage {
@@ -13218,6 +13225,87 @@ class AudioDeviceInfo extends $pb.GeneratedMessage {
   $core.bool hasIsDefault() => $_has(4);
   @$pb.TagNumber(5)
   void clearIsDefault() => $_clearField(5);
+}
+
+/// 1.89. A Blackmagic card (DeckLink, UltraStudio) that can send an output.
+class SdiCard extends $pb.GeneratedMessage {
+  factory SdiCard({
+    $core.String? id,
+    $core.String? name,
+    $core.bool? keyAndFill,
+  }) {
+    final result = SdiCard._();
+    if (id != null) result.id = id;
+    if (name != null) result.name = name;
+    if (keyAndFill != null) result.keyAndFill = keyAndFill;
+    return result;
+  }
+
+  SdiCard._();
+
+  factory SdiCard.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SdiCard()..mergeFromBuffer(data, registry);
+  factory SdiCard.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SdiCard()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'SdiCard',
+      package:
+          const $pb.PackageName(_omitMessageNames ? '' : 'mypresenter.api.v1'),
+      createEmptyInstance: SdiCard.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'id')
+    ..aOS(2, _omitFieldNames ? '' : 'name')
+    ..aOB(3, _omitFieldNames ? '' : 'keyAndFill')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SdiCard clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SdiCard copyWith(void Function(SdiCard) updates) =>
+      super.copyWith((message) => updates(message as SdiCard)) as SdiCard;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use SdiCard() / SdiCard.new instead')
+  static SdiCard create() => SdiCard._();
+  static $pb.GeneratedMessage $_createMessage() => SdiCard._();
+  @$core.override
+  SdiCard createEmptyInstance() => SdiCard._();
+  @$core.pragma('dart2js:noInline')
+  static SdiCard getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<SdiCard>(SdiCard.$_createMessage);
+  static SdiCard? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get id => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set id($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearId() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get name => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set name($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasName() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearName() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.bool get keyAndFill => $_getBF(2);
+  @$pb.TagNumber(3)
+  set keyAndFill($core.bool value) => $_setBool(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasKeyAndFill() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearKeyAndFill() => $_clearField(3);
 }
 
 class DisplayInfo extends $pb.GeneratedMessage {
@@ -34346,12 +34434,16 @@ class DisplayLink extends $pb.GeneratedMessage {
     $core.int? width,
     $core.int? height,
     $core.bool? windowFailed,
+    $core.String? signal,
+    SdiProblem? sdiProblem,
   }) {
     final result = DisplayLink._();
     if (screenId != null) result.screenId = screenId;
     if (width != null) result.width = width;
     if (height != null) result.height = height;
     if (windowFailed != null) result.windowFailed = windowFailed;
+    if (signal != null) result.signal = signal;
+    if (sdiProblem != null) result.sdiProblem = sdiProblem;
     return result;
   }
 
@@ -34373,6 +34465,9 @@ class DisplayLink extends $pb.GeneratedMessage {
     ..aI(2, _omitFieldNames ? '' : 'width', fieldType: $pb.PbFieldType.OU3)
     ..aI(3, _omitFieldNames ? '' : 'height', fieldType: $pb.PbFieldType.OU3)
     ..aOB(4, _omitFieldNames ? '' : 'windowFailed')
+    ..aOS(5, _omitFieldNames ? '' : 'signal')
+    ..aE<SdiProblem>(6, _omitFieldNames ? '' : 'sdiProblem',
+        enumValues: SdiProblem.values)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -34432,6 +34527,24 @@ class DisplayLink extends $pb.GeneratedMessage {
   $core.bool hasWindowFailed() => $_has(3);
   @$pb.TagNumber(4)
   void clearWindowFailed() => $_clearField(4);
+
+  @$pb.TagNumber(5)
+  $core.String get signal => $_getSZ(4);
+  @$pb.TagNumber(5)
+  set signal($core.String value) => $_setString(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasSignal() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearSignal() => $_clearField(5);
+
+  @$pb.TagNumber(6)
+  SdiProblem get sdiProblem => $_getN(5);
+  @$pb.TagNumber(6)
+  set sdiProblem(SdiProblem value) => $_setField(6, value);
+  @$pb.TagNumber(6)
+  $core.bool hasSdiProblem() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearSdiProblem() => $_clearField(6);
 }
 
 class StudioSource extends $pb.GeneratedMessage {

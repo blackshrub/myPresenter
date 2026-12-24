@@ -610,6 +610,7 @@ class _FirstRunSheetState extends State<FirstRunSheet> {
   String _destination(S s, OutputScreen o) {
     if (o.output.startsWith('ndi:')) return 'NDI · myPresenter ${o.name}';
     if (o.output.startsWith('omt:')) return 'OMT · myPresenter ${o.name}';
+    if (o.output.startsWith('sdi:')) return 'SDI';
     if (o.output == 'none') return s.scrNoDestination;
     final i = _info.displays.indexWhere((d) => 'display:${d.id}' == o.output);
     return i < 0 ? s.scrMonitorOff : s.frDisplayN(i + 1);

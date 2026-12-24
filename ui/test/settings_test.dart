@@ -172,6 +172,69 @@ Future<void> done(WidgetTester tester) async {
   await tester.pump(const Duration(seconds: 10));
 }
 
+/// Sends an output to an SDI card as key and fill, and reads what the page says about the card.
+Future<List<Request>> sdiOutput(WidgetTester tester) async {
+  window(tester, const Size(1920, 1032));
+  final (show, core) = await setupLoaded(tester);
+  core.protocolMinor = 89;
+  await tester.pumpWidget(app(show));
+  await settle(tester);
+  Future<void> openOutput() async {
+    await tester.tap(find.text('Outputs').first);
+    await settle(tester);
+    await tapIn(tester, 'Broadcast', within: ScreensScreen);
+    await settle(tester);
+  }
+  await tester.sendKeyEvent(LogicalKeyboardKey.f12);
+  await settle(tester);
+  await openOutput();
+  await tapIn(tester, 'NDI', within: ScreensScreen);
+  await settle(tester);
+  expect(find.textContaining('SDI'), findsNothing, reason: 'a church without a card sees nothing of it');
+  await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+  await settle(tester);
+
+  // the driver finds two cards
+  core.info = core.info.deepCopy()..sdiCards.addAll([
+    SdiCard(id: '1a2b3c4d', name: 'UltraStudio 4K Mini', keyAndFill: true), SdiCard(id: '81:0', name: 'DeckLink Mini Monitor'),
+  ]);
+  show.onEvent(Event(health: HealthReport(checkedMs: Int64(1), booth: BoothHealth())));
+  show.onEvent(Event(health: HealthReport(checkedMs: Int64(2), booth: BoothHealth(displays: [DisplayLink(screenId: _stage)]))));
+  await settle(tester);
+  Future<void> choose(String now, String next) async {
+    await tapIn(tester, now, within: ScreensScreen);
+    await settle(tester);
+    await tester.tap(find.text(next).last);
+    await settle(tester);
+  }
+  await choose('NDI', 'SDI · DeckLink Mini Monitor');
+  await tapIn(tester, 'Off', within: ScreensScreen);
+  await settle(tester);
+  expect(find.text('Key and fill'), findsNothing, reason: 'this card has one connector');
+  await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+  await settle(tester);
+  await choose('SDI · DeckLink Mini Monitor', 'SDI · UltraStudio 4K Mini');
+  await choose('Off', 'Key and fill');
+  expect(find.textContaining('Pre Multiplied Key'), findsOneWidget);
+  await tapIn(tester, 'Apply', within: ScreensScreen);
+  await settle(tester);
+  final sent = core.requests.where((r) => r.hasSetSettings()).toList();
+
+  var at = 2;
+  Future<void> report(DisplayLink link) async {
+    show.onEvent(Event(health: HealthReport(score: 100, checkedMs: Int64(++at), level: HealthLevel.HEALTH_LEVEL_OK,
+      booth: BoothHealth(displays: [link..screenId = 'bc']))));
+    await settle(tester);
+  }
+  await report(DisplayLink(width: 1920, height: 1080, signal: '1080p29.97'));
+  expect(find.text('SDI signal: 1080p29.97'), findsOneWidget);
+  if (Platform.isLinux) await expectLater(find.byType(Overlay).first, matchesGoldenFile('goldens/outputs_sdi.png'));
+  await report(DisplayLink(sdiProblem: SdiProblem.SDI_PROBLEM_IN_USE));
+  expect(find.text('Another program uses this card. Close that program.'), findsOneWidget);
+  await done(tester);
+  return sent;
+}
+
 /// Outputs, a monitor output, Advanced settings, For a video switcher: each choice once, with Apply.
 Future<List<Request>> switcherColour(WidgetTester tester) async {
   window(tester, const Size(1920, 1032));
@@ -1494,6 +1557,13 @@ void main() {
     final sent = await switcherColour(tester);
     expect([for (final r in sent) r.setSettings.settings.screens.firstWhere((o) => o.id == 'bc').key],
         [KeyColor.KEY_COLOR_BLACK, KeyColor.KEY_COLOR_GREEN, KeyColor.KEY_COLOR_OFF]);
+  });
+
+  testWidgets('Screens: an SDI card sends key and fill, and the page says what the card sends', (tester) async {
+    final sent = await sdiOutput(tester);
+    final output = sent.last.setSettings.settings.screens.firstWhere((o) => o.id == 'bc');
+    expect((output.output, output.width, output.height), ('sdi:1a2b3c4d', 1920, 1080));
+    expect((output.alpha, output.premultipliedAlpha, output.key), (true, false, KeyColor.KEY_COLOR_OFF));
   });
 
   testWidgets('Settings: a backup restored and ProPresenter imported again, both while running', (tester) async {

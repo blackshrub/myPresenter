@@ -1311,20 +1311,30 @@ pub struct Screen {
     pub id: String,
     pub name: String,
     pub stage: bool,
-    /// "ndi:<name>", "display:<name>" or "none".
+    /// "ndi:<name>", "omt:<name>", "display:<id>", "sdi:<card id>" or "none".
     pub output: String,
     pub width: u32,
     pub height: u32,
     pub fps: f64,
     pub premultiplied_alpha: bool,
     pub alpha: bool,
-    /// A monitor output that a video switcher keys: the lyrics stand on one colour, without a background.
+    /// A monitor or SDI output that a video switcher keys: the lyrics stand on one colour, without a background.
     /// `alpha` is on with it, so an older version shows the lyrics on black.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub key: Option<KeyColor>,
     /// For a stage screen: the layout it shows until a slide action changes it.
     #[serde(default)]
     pub stage_layout: Option<String>,
+}
+
+impl Screen {
+    /// An SDI output with the lyrics on one connector and their key on the other.
+    pub fn key_and_fill(&self) -> bool {
+        self.alpha && self.key.is_none() && self.output.starts_with("sdi:")
+    }
+
+    /// A video switcher puts the camera behind the lyrics.
+    pub fn for_switcher(&self) -> bool { self.key.is_some() || self.key_and_fill() }
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, Default, PartialEq)]

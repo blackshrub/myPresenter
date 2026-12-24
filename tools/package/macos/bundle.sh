@@ -106,7 +106,8 @@ for nested in "$lib"/*.dylib "$lib"/*.framework "$c/Helpers/qjs"; do
   codesign "${sign[@]}" "$nested"
 done
 # The core opens a camera behind the lyrics (core/src/cameras.rs). macOS asks in the name of the app, so both carry the right.
-codesign "${sign[@]}" --entitlements ui/macos/Runner/Release.entitlements "$core"
+# It also loads the driver of an SDI card (core/src/sdi/decklink.rs), which carries Blackmagic's signature, not ours.
+codesign "${sign[@]}" --entitlements tools/package/macos/core.entitlements "$core"
 # yt-dlp is a PyInstaller program: it unpacks Python's libraries, which carry yt-dlp's signature, not ours.
 codesign "${sign[@]}" --entitlements tools/package/macos/yt-dlp.entitlements "$c/Helpers/yt-dlp"
 codesign "${sign[@]}" --entitlements ui/macos/Runner/Release.entitlements "$app"

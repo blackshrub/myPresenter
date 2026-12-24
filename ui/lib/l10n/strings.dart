@@ -8315,6 +8315,54 @@ abstract class S {
   /// **'The switcher puts the camera in place of this colour. Backgrounds do not show on this output.'**
   String get scrKeyHint;
 
+  /// No description provided for @scrKeyFill.
+  ///
+  /// In en, this message translates to:
+  /// **'Key and fill'**
+  String get scrKeyFill;
+
+  /// No description provided for @scrKeyFillHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The card sends the lyrics on one SDI connector and their key on the other. On an ATEM, enable “Pre Multiplied Key”. Backgrounds do not show on this output.'**
+  String get scrKeyFillHint;
+
+  /// No description provided for @scrSdiOff.
+  ///
+  /// In en, this message translates to:
+  /// **'SDI card not connected'**
+  String get scrSdiOff;
+
+  /// No description provided for @scrSdiSignal.
+  ///
+  /// In en, this message translates to:
+  /// **'SDI signal: {signal}'**
+  String scrSdiSignal(String signal);
+
+  /// No description provided for @scrSdiMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect the card and install Desktop Video from Blackmagic, or choose a different destination.'**
+  String get scrSdiMissing;
+
+  /// No description provided for @scrSdiBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Another program uses this card. Close that program.'**
+  String get scrSdiBusy;
+
+  /// No description provided for @scrSdiFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'The card cannot send this size at this frame rate. Choose a different size or frame rate.'**
+  String get scrSdiFormat;
+
+  /// No description provided for @scrSdiNoKey.
+  ///
+  /// In en, this message translates to:
+  /// **'This card has only one connector. Choose lyrics on black or green.'**
+  String get scrSdiNoKey;
+
   /// No description provided for @scrAddDisplay.
   ///
   /// In en, this message translates to:
@@ -9490,6 +9538,42 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Check the display settings on this computer.\nWhen the service is over, restart myPresenter.\nCheck the picture on the screen.'**
   String get healthDisplayWindowSteps;
+
+  /// No description provided for @healthSdi.
+  ///
+  /// In en, this message translates to:
+  /// **'No SDI picture for {screen}'**
+  String healthSdi(String screen);
+
+  /// No description provided for @healthSdiEffect.
+  ///
+  /// In en, this message translates to:
+  /// **'The video switcher gets no picture from this output. The output assignment stays the same.'**
+  String get healthSdiEffect;
+
+  /// No description provided for @healthSdiCardSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the cable of the SDI card.\nInstall Desktop Video from Blackmagic and restart the computer.\nCheck the picture on the switcher.'**
+  String get healthSdiCardSteps;
+
+  /// No description provided for @healthSdiBusySteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Close the program that uses the card, for example OBS or Media Express.\nCheck the picture on the switcher.'**
+  String get healthSdiBusySteps;
+
+  /// No description provided for @healthSdiFormatSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Outputs and select this output.\nSelect a size and a frame rate that the card can send.\nSelect Apply.\nCheck the picture on the switcher.'**
+  String get healthSdiFormatSteps;
+
+  /// No description provided for @healthSdiKeySteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Outputs and select this output.\nAt “For a video switcher”, select lyrics on black or green.\nSelect Apply.\nCheck the picture on the switcher.'**
+  String get healthSdiKeySteps;
 
   /// No description provided for @healthGraphics.
   ///

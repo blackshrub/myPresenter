@@ -563,11 +563,11 @@ impl Settings {
                     .is_some_and(|n| !n.trim().is_empty())
                 || sc
                     .output
-                    .strip_prefix("display:")
+                    .strip_prefix("display:").or_else(|| sc.output.strip_prefix("sdi:"))
                     .is_some_and(|d| !d.trim().is_empty());
             if !output_ok {
                 return Err(format!(
-                    "{what}: output \"{}\" must be ndi:<name>, omt:<name>, display:<id> or none",
+                    "{what}: output \"{}\" must be ndi:<name>, omt:<name>, display:<id>, sdi:<card> or none",
                     sc.output
                 ));
             }
@@ -719,9 +719,9 @@ impl Settings {
     }
 }
 
-/// Only a monitor output has a key colour: NDI sends real transparency, and nobody keys the stage.
+/// Only a monitor or SDI output has a key colour: NDI sends real transparency, and nobody keys the stage.
 fn key(s: &api::pb::OutputScreen) -> Option<engine::model::KeyColor> {
-    if s.stage || !s.output.trim().starts_with("display:") { return None; }
+    if s.stage || !["display:", "sdi:"].iter().any(|kind| s.output.trim().starts_with(kind)) { return None; }
     match s.key() {
         api::pb::KeyColor::Off => None,
         api::pb::KeyColor::Black => Some(engine::model::KeyColor::Black),
@@ -839,6 +839,9 @@ pub fn add_machine(info: &mut api::pb::SetupInfo) {
             is_default: d.default,
         })
         .collect();
+    info.sdi_cards = crate::sdi::cards().into_iter()
+        .map(|c| api::pb::SdiCard { id: c.id, name: c.name, key_and_fill: c.key_and_fill })
+        .collect();
     info.displays = display::monitors()
         .into_iter()
         .map(|m| api::pb::DisplayInfo {
@@ -879,6 +882,17 @@ mod tests {
         let green = engine::model::KeyColor::Green;
         assert_eq!(screens.iter().map(|s| (s.key, s.alpha)).collect::<Vec<_>>(), [(Some(green), true), (None, false), (None, false)]);
         assert_eq!(super::output_screen(&screens[0]).key(), api::pb::KeyColor::Green);
+        // an SDI card sends the lyrics on a colour, or with their key beside them, and keeps that when it is saved again
+        for (key, alpha) in [(api::pb::KeyColor::Green, true), (api::pb::KeyColor::Off, true), (api::pb::KeyColor::Off, false)] {
+            let mut card = keyed.clone();
+            card.screens.truncate(1);
+            card.screens[0].output = "sdi:1a2b3c4d".into();
+            (card.screens[0].key, card.screens[0].alpha) = (key as i32, alpha);
+            let screen = &b.from_pb(&card).unwrap().screens[0];
+            assert_eq!((screen.key.is_some(), screen.key_and_fill()), (key == api::pb::KeyColor::Green, alpha && key == api::pb::KeyColor::Off));
+            assert_eq!(super::output_screen(screen).key(), key);
+            assert_eq!(super::output_screen(screen).alpha, alpha);
+        }
         // Saving another setting leaves a monitor that was transparent before as it is, so no output starts again.
         let mut before = b.clone();
         before.screens = vec![engine::model::Screen { key: None, alpha: true, ..screens[0].clone() }];

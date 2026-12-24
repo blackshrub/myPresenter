@@ -2188,7 +2188,7 @@ impl Show {
     }
 
     fn screen_background_layers(&self, screen: &Screen) -> ScreenBackground<'_> {
-        if screen.key.is_some() { return ScreenBackground::default(); } // the switcher puts the camera there
+        if screen.for_switcher() { return ScreenBackground::default(); } // the switcher puts the camera there
         if let Some(row) = self.look.as_ref().and_then(|l| l.screens.iter().find(|r| r.screen_id == screen.id)) {
             if !row.background { return ScreenBackground::default(); }
             if !self.item_background_hidden && let Some(design) = &row.design {

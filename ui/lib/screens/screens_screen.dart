@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/gestures.dart' show kPrimaryButton;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -34,8 +35,11 @@ import '../editors/stage_editor.dart';
 /// for Apply (Ctrl+Enter), with Undo after it; during a service the page is locked until "Unlock
 /// outputs" and locks again after Apply.
 class ScreensScreen extends StatefulWidget {
-  const ScreensScreen({super.key, required this.setup, required this.previews, this.outputDrafts, this.inspectAlpha, this.openLook = true, this.preset, this.onPresetCreated, this.example, this.samplePlaylist, this.onBack, this.backLabel});
+  const ScreensScreen({super.key, required this.setup, required this.previews, this.outputDrafts, this.inspectAlpha, this.openLook = true, this.preset, this.onPresetCreated, this.example, this.samplePlaylist, this.onBack, this.backLabel, this.health});
   final String? backLabel, inspectAlpha;
+
+  /// What the outputs really send, for the page of the outputs.
+  final ValueListenable<HealthReport?>? health;
   final Drafts? outputDrafts;
   final SetupController setup;
   final Previews previews;
@@ -1520,6 +1524,7 @@ class ScreensScreenState extends State<ScreensScreen> {
       final out = screen.output;
       if (out.startsWith('ndi:')) return 'NDI';
       if (out.startsWith('omt:')) return 'OMT';
+      if (out.startsWith('sdi:')) return 'SDI';
       if (out == 'none') return s.scrNoDestination;
       final index = displays.indexWhere((d) => 'display:${d.id}' == out);
       return index < 0 ? s.scrMonitorOff : s.frDisplayN(index + 1);
@@ -1591,7 +1596,7 @@ class ScreensScreenState extends State<ScreensScreen> {
             decoration: BoxDecoration(color: t.c.bgRaised, borderRadius: BorderRadius.circular(MpRadius.card),
               border: Border.all(color: t.c.strokeSubtle)),
             padding: const EdgeInsets.all(MpSpace.s3),
-            child: _OutputDetails(key: ValueKey((selected.id, _fieldRevision)), setup: setup, drafts: _drafts,
+            child: _OutputDetails(key: ValueKey((selected.id, _fieldRevision)), setup: setup, drafts: _drafts, health: widget.health,
               onEditing: _outputInput, inspectAlpha: selected.id == widget.inspectAlpha,
               screen: selected, screens: screens, base: _baseScreens, locked: locked,
               onRemoved: () => setState(() => _selectedOutput = null)));
@@ -1950,8 +1955,13 @@ String fpsName(double f) {
 
 
 /// The selected destination, its hardware settings and any current receiver status.
-/// A monitor output can feed a video switcher such as an ATEM Mini, which keys the lyrics over the camera.
-bool _keyed(OutputScreen o) => o.output.startsWith('display:') && !o.stage;
+/// A monitor or SDI output can feed a video switcher such as an ATEM Mini, which keys the lyrics over the camera.
+bool _keyed(OutputScreen o) => (o.output.startsWith('display:') || _sdi(o)) && !o.stage;
+
+bool _sdi(OutputScreen o) => o.output.startsWith('sdi:');
+
+/// The lyrics on one connector of an SDI card and their key on the other.
+bool _keyAndFill(OutputScreen o) => _sdi(o) && o.alpha && o.key == KeyColor.KEY_COLOR_OFF;
 
 String _keyName(S s, KeyColor k) => switch (k) {
   KeyColor.KEY_COLOR_BLACK => s.scrKeyBlack,
@@ -1963,8 +1973,9 @@ class _OutputDetails extends StatefulWidget {
   const _OutputDetails({
     super.key, required this.setup, required this.drafts, required this.screen,
     required this.screens, required this.base, required this.locked, required this.onRemoved, required this.onEditing,
-    required this.inspectAlpha,
+    required this.inspectAlpha, this.health,
   });
+  final ValueListenable<HealthReport?>? health;
   final SetupController setup;
   final Drafts drafts;
   final OutputScreen screen;
@@ -2004,6 +2015,27 @@ class _OutputDetailsState extends State<_OutputDetails> {
     (screens) => change(screens.firstWhere((screen) => screen.id == widget.screen.id)), widget.base,
   );
 
+  /// What the card sends now, or why it sends nothing. A draft has no signal yet.
+  Widget _signal(BuildContext context, OutputScreen o, SdiCard? card, {required bool confirmed}) => ValueListenableBuilder<HealthReport?>(
+    valueListenable: widget.health ?? ValueNotifier(null),
+    builder: (context, report, _) {
+      final s = S.of(context);
+      final t = MpTheme.of(context);
+      final link = confirmed ? report?.booth.displays.where((link) => link.screenId == o.id).firstOrNull : null;
+      if (link != null && link.signal.isNotEmpty) {
+        return Text(s.scrSdiSignal(link.signal), style: t.caption.copyWith(color: t.c.text2));
+      }
+      final problem = switch (link?.sdiProblem) {
+        SdiProblem.SDI_PROBLEM_IN_USE => s.scrSdiBusy,
+        SdiProblem.SDI_PROBLEM_FORMAT => s.scrSdiFormat,
+        SdiProblem.SDI_PROBLEM_NO_KEY => s.scrSdiNoKey,
+        SdiProblem.SDI_PROBLEM_NOT_CONNECTED => s.scrSdiMissing,
+        _ => card == null ? s.scrSdiMissing : null,
+      };
+      return problem == null ? const SizedBox.shrink() : Notice(problem, icon: MpIcons.warn, color: t.c.warn);
+    },
+  );
+
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
@@ -2014,15 +2046,18 @@ class _OutputDetailsState extends State<_OutputDetails> {
     final ndi = o.output.startsWith('ndi:');
     // Older configurations can retain alpha when a sender is disconnected.
     // A key colour for a video switcher needs no choice of alpha.
-    bool leftover(OutputScreen v) => v.alpha && v.key == KeyColor.KEY_COLOR_OFF;
+    bool leftover(OutputScreen v) => v.alpha && v.key == KeyColor.KEY_COLOR_OFF && !_sdi(v);
     final showAlpha = ndi || o.key == KeyColor.KEY_COLOR_OFF && (leftover(o) || widget.base.any((v) => v.id == o.id && leftover(v)));
     final alpha = !o.alpha ? s.scrAlphaNone : o.premultipliedAlpha ? s.scrAlphaPremultiplied : s.scrAlphaStraight;
     final state = widget.setup.show.outputs.value.where((state) => state.screenId == o.id).firstOrNull;
     final original = widget.base.where((screen) => screen.id == o.id).firstOrNull;
     final display = displays.where((d) => 'display:${d.id}' == o.output).firstOrNull;
+    final sdi = _sdi(o);
+    final cards = widget.setup.info.value?.sdiCards ?? const <SdiCard>[];
+    final card = cards.where((c) => 'sdi:${c.id}' == o.output).firstOrNull;
     final sizes = {
       if (display != null && display.width >= 16 && display.height >= 16) (display.width, display.height),
-      (1920, 1080), (1280, 720), (3840, 2160), (1024, 768), (o.width, o.height),
+      (1920, 1080), (1280, 720), (3840, 2160), if (!sdi) (1024, 768), (o.width, o.height),
     };
     final omt = o.output.startsWith('omt:');
     final destinations = [
@@ -2033,6 +2068,23 @@ class _OutputDetailsState extends State<_OutputDetails> {
         ('display:${d.id}', [s.frDisplayN(i+1), if (d.name.isNotEmpty) d.name, '${d.width} × ${d.height}', if (d.primary) s.frMain].join(' · ')),
       if (o.output.startsWith('display:') && !displays.any((d) => 'display:${d.id}' == o.output))
         (o.output, s.scrMonitorOff),
+      for (final c in cards) ('sdi:${c.id}', 'SDI · ${c.name}'),
+      if (sdi && card == null) (o.output, s.scrSdiOff),
+    ];
+    // An SDI output is there for a video switcher, so the choice stands beside its destination.
+    final switcher = [
+      FieldRow(label: s.scrKey, child: ChoiceMenu<(bool, KeyColor)>(
+        label: s.scrKey, selected: (_keyAndFill(o), o.key),
+        values: [
+          for (final k in KeyColor.values) ((false, k), _keyName(s, k)),
+          if (_keyAndFill(o) || (card?.keyAndFill ?? false)) ((true, KeyColor.KEY_COLOR_OFF), s.scrKeyFill),
+        ],
+        onSelect: locked ? null : (v) => _edit((x) => x
+          ..key = v.$2
+          ..alpha = v.$1 || v.$2 != KeyColor.KEY_COLOR_OFF),
+      )),
+      if (_keyAndFill(o)) ...[const SizedBox(height: MpSpace.s0), Para(s.scrKeyFillHint, hint: true)]
+      else if (o.key != KeyColor.KEY_COLOR_OFF) ...[const SizedBox(height: MpSpace.s0), Para(s.scrKeyHint, hint: true)],
     ];
     String? dimension(String value, int max) {
       final n = int.tryParse(value);
@@ -2057,8 +2109,12 @@ class _OutputDetailsState extends State<_OutputDetails> {
           values: destinations,
           onSelect: locked ? null : (v) => _edit((x) {
             x.output = v == 'ndi' || v == 'omt' ? '$v:${x.name}' : v;
-            if (v == 'omt' || v.startsWith('display:')) {
+            if (v == 'omt' || v.startsWith('display:') || v.startsWith('sdi:')) {
               x..alpha = false..premultipliedAlpha = false;
+            }
+            // a card sends the sizes of video only
+            if (v.startsWith('sdi:') && !const {(1920, 1080), (1280, 720), (3840, 2160)}.contains((x.width, x.height))) {
+              x..width = 1920..height = 1080;
             }
           }),
         )),
@@ -2072,7 +2128,9 @@ class _OutputDetailsState extends State<_OutputDetails> {
           if (ndi && original != null && original.output.startsWith('ndi:') && original.name != o.name)
             Notice(s.scrRenameNdi, color: t.c.warn, icon: MpIcons.warn),
           if (omt) Notice(s.scrOmtLimit),
-        ] else if (display?.primary == true)
+        ] else if (sdi)
+          _signal(context, o, card, confirmed: original == o)
+        else if (display?.primary == true)
           Notice(s.scrPrimaryWarning, icon: MpIcons.warn, color: t.c.warn)
         else if (display == null)
           Notice(s.scrReconnect, icon: MpIcons.warn, color: t.c.warn),
@@ -2099,6 +2157,7 @@ class _OutputDetailsState extends State<_OutputDetails> {
             onSelect: locked ? null : (layout) => _edit((x) => x.stageLayout = layout),
           )),
         ],
+        if (sdi && _keyed(o)) ...[const SizedBox(height: MpSpace.s1), ...switcher],
         if (!locked || showAlpha)
           Container(height: 1, color: t.c.stroke, margin: const EdgeInsets.only(top: MpSpace.s2, bottom: MpSpace.s0)),
         if (!locked || showAlpha) CallbackShortcuts(bindings: {
@@ -2106,7 +2165,7 @@ class _OutputDetailsState extends State<_OutputDetails> {
         }, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           MpTooltip(message: showAlpha ? s.advancedAlphaTip : s.advancedOutputTip, child: MpDisclosureRow(
             label: s.scrAdvancedOutput, open: _advanced, focusNode: _disclosure, onPressed: _toggleAdvanced,
-            summary: _advanced ? null : showAlpha ? '${s.scrAlpha} $alpha' : _keyed(o) && o.key != KeyColor.KEY_COLOR_OFF ? _keyName(s, o.key) : null,
+            summary: _advanced ? null : showAlpha ? '${s.scrAlpha} $alpha' : !sdi && _keyed(o) && o.key != KeyColor.KEY_COLOR_OFF ? _keyName(s, o.key) : null,
           )),
           MpReveal(visible: _advanced, keepInView: true, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             const SizedBox(height: MpSpace.s1),
@@ -2117,17 +2176,11 @@ class _OutputDetailsState extends State<_OutputDetails> {
                 onSelect: locked ? null : (v) => _edit((x) => x..alpha = v > 0..premultipliedAlpha = v == 2),
               )),
             ],
-            if (_keyed(o)) ...[
+            if (!sdi && _keyed(o)) ...[
               if (showAlpha) const SizedBox(height: MpSpace.s1),
-              FieldRow(label: s.scrKey, child: ChoiceMenu<KeyColor>(
-                label: s.scrKey, selected: o.key, values: [for (final k in KeyColor.values) (k, _keyName(s, k))],
-                onSelect: locked ? null : (v) => _edit((x) => x
-                  ..key = v
-                  ..alpha = v != KeyColor.KEY_COLOR_OFF),
-              )),
-              if (o.key != KeyColor.KEY_COLOR_OFF) ...[const SizedBox(height: MpSpace.s0), Para(s.scrKeyHint, hint: true)],
+              ...switcher,
             ],
-            if (!locked) ...[
+            if (!locked && !sdi) ...[
               const SizedBox(height: MpSpace.s1),
               LayoutBuilder(builder: (context, box) {
                 final inline = box.maxWidth >= 560 * t.textScale;

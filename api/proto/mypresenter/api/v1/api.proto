@@ -883,6 +883,7 @@ message SetupInfo {
   repeated BackupFile backups = 12;          // the library's backups in the backup folder, newest first
   UpdateState update = 20;
   bool ndi_firewall = 21;                    // Windows Firewall lets NDI receivers on the network in (AllowNdi adds the rule)
+  repeated SdiCard sdi_cards = 23;           // 1.89. Blackmagic cards with an SDI connector. Empty without a card or its driver.
   bool test_library_available = 22;          // a local tester may import the church's test library from the internal feed
 }
 
@@ -1036,14 +1037,14 @@ message OutputScreen {
   string id = 1;
   string name = 2;
   bool stage = 3;             // a stage screen (shows stage layouts)
-  string output = 4;          // "ndi:<source name>", "display:<display id>" or "none"
+  string output = 4;          // "ndi:<source name>", "omt:<source name>", "display:<display id>", 1.89 "sdi:<card id>", or "none"
   uint32 width = 5;
   uint32 height = 6;
   double fps = 7;
   bool premultiplied_alpha = 8;
-  bool alpha = 9;             // send the alpha channel (NDI)
+  bool alpha = 9;             // send the alpha channel (NDI). An SDI output without key: the fill, with its key on the second connector
   string stage_layout = 10;   // a stage screen's layout at start; empty: none
-  KeyColor key = 11;          // a monitor output for a video switcher: lyrics on one colour, no background
+  KeyColor key = 11;          // a monitor or SDI output for a video switcher: lyrics on one colour, no background
 }
 enum KeyColor {
   KEY_COLOR_OFF = 0;
@@ -1072,6 +1073,13 @@ message AudioDeviceInfo {
   uint32 rate = 4;
   bool is_default = 5;
 }
+// 1.89. A Blackmagic card (DeckLink, UltraStudio) that can send an output.
+message SdiCard {
+  string id = 1;  // the same after a restart
+  string name = 2;
+  bool key_and_fill = 3;  // it has two connectors for one output
+}
+
 message DisplayInfo {
   string id = 1;      // stable per physical monitor (screens refer to it)
   string name = 2;
@@ -3006,6 +3014,16 @@ message DisplayLink {
   uint32 width = 2; // 0 when the monitor is absent
   uint32 height = 3;
   bool window_failed = 4; // no usable window or swapchain
+  string signal = 5; // 1.89. What an SDI card sends, "1080p59.94". Empty for a monitor, or when the card sends nothing.
+  SdiProblem sdi_problem = 6; // 1.89. Why the card sends nothing
+}
+
+enum SdiProblem {
+  SDI_PROBLEM_UNSPECIFIED = 0;
+  SDI_PROBLEM_NOT_CONNECTED = 1; // no card with this id, or no driver
+  SDI_PROBLEM_IN_USE = 2; // another program has the card
+  SDI_PROBLEM_FORMAT = 3; // the card cannot send this size at this rate
+  SDI_PROBLEM_NO_KEY = 4; // the card has no second connector for the key
 }
 
 enum AudioSink {
@@ -3117,7 +3135,7 @@ enum HealthCheck {
   HEALTH_CHECK_AUDIO_SINK = 22; // the selected local device is not playing
   HEALTH_CHECK_DECODER = 23; // current video could not open or stopped decoding
   HEALTH_CHECK_RENDER_STALLED = 24; // no fresh sample
-  HEALTH_CHECK_DISPLAY_UNAVAILABLE = 25; // 1.55. subject: screen name, actual: "missing" or "window"
+  HEALTH_CHECK_DISPLAY_UNAVAILABLE = 25; // 1.55. subject: screen name, actual: "missing" or "window", since 1.89 for SDI "card", "busy", "format" or "key"
   HEALTH_CHECK_OBS_RENDER_LAG = 26; // 1.56. Percent of frames OBS could not render in time
   HEALTH_CHECK_CAMERA = 27; // 1.88. subject: cameras that a screen or preview waits for, without a picture
 }

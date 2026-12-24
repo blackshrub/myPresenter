@@ -1203,7 +1203,7 @@ pub fn check(scan: &Scan) -> (Vec<Found>, Vec<pb::NotChecked>) {
             let Some(s) = own
                 .screens
                 .iter()
-                .find(|s| s.id == link.screen_id && s.output.starts_with("display:"))
+                .find(|s| s.id == link.screen_id && (s.output.starts_with("display:") || s.output.starts_with("sdi:")))
             else {
                 continue;
             };
@@ -1214,10 +1214,15 @@ pub fn check(scan: &Scan) -> (Vec<Found>, Vec<pb::NotChecked>) {
                 false,
                 15,
                 &s.name,
-                if link.window_failed {
-                    "window"
-                } else {
-                    "missing"
+                match link.sdi_problem() {
+                    _ if link.window_failed => "window",
+                    // the card has not answered yet
+                    api::pb::SdiProblem::Unspecified if s.output.starts_with("sdi:") => continue,
+                    api::pb::SdiProblem::Unspecified => "missing",
+                    api::pb::SdiProblem::NotConnected => "card",
+                    api::pb::SdiProblem::InUse => "busy",
+                    api::pb::SdiProblem::Format => "format",
+                    api::pb::SdiProblem::NoKey => "key",
                 }
                 .into(),
                 String::new(),

@@ -1698,6 +1698,9 @@ pub struct SetupInfo {
     /// Windows Firewall lets NDI receivers on the network in (AllowNdi adds the rule)
     #[prost(bool, tag = "21")]
     pub ndi_firewall: bool,
+    /// 1.89. Blackmagic cards with an SDI connector. Empty without a card or its driver.
+    #[prost(message, repeated, tag = "23")]
+    pub sdi_cards: ::prost::alloc::vec::Vec<SdiCard>,
     /// a local tester may import the church's test library from the internal feed
     #[prost(bool, tag = "22")]
     pub test_library_available: bool,
@@ -1993,7 +1996,7 @@ pub struct OutputScreen {
     /// a stage screen (shows stage layouts)
     #[prost(bool, tag = "3")]
     pub stage: bool,
-    /// "ndi:<source name>", "display:<display id>" or "none"
+    /// "ndi:<source name>", "omt:<source name>", "display:<display id>", 1.89 "sdi:<card id>", or "none"
     #[prost(string, tag = "4")]
     pub output: ::prost::alloc::string::String,
     #[prost(uint32, tag = "5")]
@@ -2004,13 +2007,13 @@ pub struct OutputScreen {
     pub fps: f64,
     #[prost(bool, tag = "8")]
     pub premultiplied_alpha: bool,
-    /// send the alpha channel (NDI)
+    /// send the alpha channel (NDI). An SDI output without key: the fill, with its key on the second connector
     #[prost(bool, tag = "9")]
     pub alpha: bool,
     /// a stage screen's layout at start; empty: none
     #[prost(string, tag = "10")]
     pub stage_layout: ::prost::alloc::string::String,
-    /// a monitor output for a video switcher: lyrics on one colour, no background
+    /// a monitor or SDI output for a video switcher: lyrics on one colour, no background
     #[prost(enumeration = "KeyColor", tag = "11")]
     pub key: i32,
 }
@@ -2058,6 +2061,18 @@ pub struct AudioDeviceInfo {
     pub rate: u32,
     #[prost(bool, tag = "5")]
     pub is_default: bool,
+}
+/// 1.89. A Blackmagic card (DeckLink, UltraStudio) that can send an output.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SdiCard {
+    /// the same after a restart
+    #[prost(string, tag = "1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub name: ::prost::alloc::string::String,
+    /// it has two connectors for one output
+    #[prost(bool, tag = "3")]
+    pub key_and_fill: bool,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct DisplayInfo {
@@ -5425,6 +5440,12 @@ pub struct DisplayLink {
     /// no usable window or swapchain
     #[prost(bool, tag = "4")]
     pub window_failed: bool,
+    /// 1.89. What an SDI card sends, "1080p59.94". Empty for a monitor, or when the card sends nothing.
+    #[prost(string, tag = "5")]
+    pub signal: ::prost::alloc::string::String,
+    /// 1.89. Why the card sends nothing
+    #[prost(enumeration = "SdiProblem", tag = "6")]
+    pub sdi_problem: i32,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct StudioSource {
@@ -6982,6 +7003,45 @@ impl PlanPosition {
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
+pub enum SdiProblem {
+    Unspecified = 0,
+    /// no card with this id, or no driver
+    NotConnected = 1,
+    /// another program has the card
+    InUse = 2,
+    /// the card cannot send this size at this rate
+    Format = 3,
+    /// the card has no second connector for the key
+    NoKey = 4,
+}
+impl SdiProblem {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "SDI_PROBLEM_UNSPECIFIED",
+            Self::NotConnected => "SDI_PROBLEM_NOT_CONNECTED",
+            Self::InUse => "SDI_PROBLEM_IN_USE",
+            Self::Format => "SDI_PROBLEM_FORMAT",
+            Self::NoKey => "SDI_PROBLEM_NO_KEY",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "SDI_PROBLEM_UNSPECIFIED" => Some(Self::Unspecified),
+            "SDI_PROBLEM_NOT_CONNECTED" => Some(Self::NotConnected),
+            "SDI_PROBLEM_IN_USE" => Some(Self::InUse),
+            "SDI_PROBLEM_FORMAT" => Some(Self::Format),
+            "SDI_PROBLEM_NO_KEY" => Some(Self::NoKey),
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
 pub enum AudioSink {
     Unspecified = 0,
     Disabled = 1,
@@ -7143,7 +7203,7 @@ pub enum HealthCheck {
     Decoder = 23,
     /// no fresh sample
     RenderStalled = 24,
-    /// 1.55. subject: screen name, actual: "missing" or "window"
+    /// 1.55. subject: screen name, actual: "missing" or "window", since 1.89 for SDI "card", "busy", "format" or "key"
     DisplayUnavailable = 25,
     /// 1.56. Percent of frames OBS could not render in time
     ObsRenderLag = 26,
@@ -18514,6 +18574,12 @@ impl serde::Serialize for DisplayLink {
         if self.window_failed {
             len += 1;
         }
+        if !self.signal.is_empty() {
+            len += 1;
+        }
+        if self.sdi_problem != 0 {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("mypresenter.api.v1.DisplayLink", len)?;
         if !self.screen_id.is_empty() {
             struct_ser.serialize_field("screenId", &self.screen_id)?;
@@ -18526,6 +18592,14 @@ impl serde::Serialize for DisplayLink {
         }
         if self.window_failed {
             struct_ser.serialize_field("windowFailed", &self.window_failed)?;
+        }
+        if !self.signal.is_empty() {
+            struct_ser.serialize_field("signal", &self.signal)?;
+        }
+        if self.sdi_problem != 0 {
+            let v = SdiProblem::try_from(self.sdi_problem)
+                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.sdi_problem)))?;
+            struct_ser.serialize_field("sdiProblem", &v)?;
         }
         struct_ser.end()
     }
@@ -18543,6 +18617,9 @@ impl<'de> serde::Deserialize<'de> for DisplayLink {
             "height",
             "window_failed",
             "windowFailed",
+            "signal",
+            "sdi_problem",
+            "sdiProblem",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -18551,6 +18628,8 @@ impl<'de> serde::Deserialize<'de> for DisplayLink {
             Width,
             Height,
             WindowFailed,
+            Signal,
+            SdiProblem,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -18576,6 +18655,8 @@ impl<'de> serde::Deserialize<'de> for DisplayLink {
                             "width" => Ok(GeneratedField::Width),
                             "height" => Ok(GeneratedField::Height),
                             "windowFailed" | "window_failed" => Ok(GeneratedField::WindowFailed),
+                            "signal" => Ok(GeneratedField::Signal),
+                            "sdiProblem" | "sdi_problem" => Ok(GeneratedField::SdiProblem),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -18599,6 +18680,8 @@ impl<'de> serde::Deserialize<'de> for DisplayLink {
                 let mut width__ = None;
                 let mut height__ = None;
                 let mut window_failed__ = None;
+                let mut signal__ = None;
+                let mut sdi_problem__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::ScreenId => {
@@ -18629,6 +18712,18 @@ impl<'de> serde::Deserialize<'de> for DisplayLink {
                             }
                             window_failed__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Signal => {
+                            if signal__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("signal"));
+                            }
+                            signal__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::SdiProblem => {
+                            if sdi_problem__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("sdiProblem"));
+                            }
+                            sdi_problem__ = Some(map_.next_value::<SdiProblem>()? as i32);
+                        }
                     }
                 }
                 Ok(DisplayLink {
@@ -18636,6 +18731,8 @@ impl<'de> serde::Deserialize<'de> for DisplayLink {
                     width: width__.unwrap_or_default(),
                     height: height__.unwrap_or_default(),
                     window_failed: window_failed__.unwrap_or_default(),
+                    signal: signal__.unwrap_or_default(),
+                    sdi_problem: sdi_problem__.unwrap_or_default(),
                 })
             }
         }
@@ -47608,6 +47705,212 @@ impl<'de> serde::Deserialize<'de> for ScriptureHits {
         deserializer.deserialize_struct("mypresenter.api.v1.ScriptureHits", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for SdiCard {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.id.is_empty() {
+            len += 1;
+        }
+        if !self.name.is_empty() {
+            len += 1;
+        }
+        if self.key_and_fill {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("mypresenter.api.v1.SdiCard", len)?;
+        if !self.id.is_empty() {
+            struct_ser.serialize_field("id", &self.id)?;
+        }
+        if !self.name.is_empty() {
+            struct_ser.serialize_field("name", &self.name)?;
+        }
+        if self.key_and_fill {
+            struct_ser.serialize_field("keyAndFill", &self.key_and_fill)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for SdiCard {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "id",
+            "name",
+            "key_and_fill",
+            "keyAndFill",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Id,
+            Name,
+            KeyAndFill,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl serde::de::Visitor<'_> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "id" => Ok(GeneratedField::Id),
+                            "name" => Ok(GeneratedField::Name),
+                            "keyAndFill" | "key_and_fill" => Ok(GeneratedField::KeyAndFill),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = SdiCard;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct mypresenter.api.v1.SdiCard")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<SdiCard, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut id__ = None;
+                let mut name__ = None;
+                let mut key_and_fill__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Id => {
+                            if id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("id"));
+                            }
+                            id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Name => {
+                            if name__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("name"));
+                            }
+                            name__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::KeyAndFill => {
+                            if key_and_fill__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("keyAndFill"));
+                            }
+                            key_and_fill__ = Some(map_.next_value()?);
+                        }
+                    }
+                }
+                Ok(SdiCard {
+                    id: id__.unwrap_or_default(),
+                    name: name__.unwrap_or_default(),
+                    key_and_fill: key_and_fill__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("mypresenter.api.v1.SdiCard", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for SdiProblem {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        let variant = match self {
+            Self::Unspecified => "SDI_PROBLEM_UNSPECIFIED",
+            Self::NotConnected => "SDI_PROBLEM_NOT_CONNECTED",
+            Self::InUse => "SDI_PROBLEM_IN_USE",
+            Self::Format => "SDI_PROBLEM_FORMAT",
+            Self::NoKey => "SDI_PROBLEM_NO_KEY",
+        };
+        serializer.serialize_str(variant)
+    }
+}
+impl<'de> serde::Deserialize<'de> for SdiProblem {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "SDI_PROBLEM_UNSPECIFIED",
+            "SDI_PROBLEM_NOT_CONNECTED",
+            "SDI_PROBLEM_IN_USE",
+            "SDI_PROBLEM_FORMAT",
+            "SDI_PROBLEM_NO_KEY",
+        ];
+
+        struct GeneratedVisitor;
+
+        impl serde::de::Visitor<'_> for GeneratedVisitor {
+            type Value = SdiProblem;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                write!(formatter, "expected one of: {:?}", &FIELDS)
+            }
+
+            fn visit_i64<E>(self, v: i64) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                i32::try_from(v)
+                    .ok()
+                    .and_then(|x| x.try_into().ok())
+                    .ok_or_else(|| {
+                        serde::de::Error::invalid_value(serde::de::Unexpected::Signed(v), &self)
+                    })
+            }
+
+            fn visit_u64<E>(self, v: u64) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                i32::try_from(v)
+                    .ok()
+                    .and_then(|x| x.try_into().ok())
+                    .ok_or_else(|| {
+                        serde::de::Error::invalid_value(serde::de::Unexpected::Unsigned(v), &self)
+                    })
+            }
+
+            fn visit_str<E>(self, value: &str) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                match value {
+                    "SDI_PROBLEM_UNSPECIFIED" => Ok(SdiProblem::Unspecified),
+                    "SDI_PROBLEM_NOT_CONNECTED" => Ok(SdiProblem::NotConnected),
+                    "SDI_PROBLEM_IN_USE" => Ok(SdiProblem::InUse),
+                    "SDI_PROBLEM_FORMAT" => Ok(SdiProblem::Format),
+                    "SDI_PROBLEM_NO_KEY" => Ok(SdiProblem::NoKey),
+                    _ => Err(serde::de::Error::unknown_variant(value, FIELDS)),
+                }
+            }
+        }
+        deserializer.deserialize_any(GeneratedVisitor)
+    }
+}
 impl serde::Serialize for SearchLibrary {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -50855,6 +51158,9 @@ impl serde::Serialize for SetupInfo {
         if self.ndi_firewall {
             len += 1;
         }
+        if !self.sdi_cards.is_empty() {
+            len += 1;
+        }
         if self.test_library_available {
             len += 1;
         }
@@ -50901,6 +51207,9 @@ impl serde::Serialize for SetupInfo {
         if self.ndi_firewall {
             struct_ser.serialize_field("ndiFirewall", &self.ndi_firewall)?;
         }
+        if !self.sdi_cards.is_empty() {
+            struct_ser.serialize_field("sdiCards", &self.sdi_cards)?;
+        }
         if self.test_library_available {
             struct_ser.serialize_field("testLibraryAvailable", &self.test_library_available)?;
         }
@@ -50936,6 +51245,8 @@ impl<'de> serde::Deserialize<'de> for SetupInfo {
             "update",
             "ndi_firewall",
             "ndiFirewall",
+            "sdi_cards",
+            "sdiCards",
             "test_library_available",
             "testLibraryAvailable",
         ];
@@ -50956,6 +51267,7 @@ impl<'de> serde::Deserialize<'de> for SetupInfo {
             Backups,
             Update,
             NdiFirewall,
+            SdiCards,
             TestLibraryAvailable,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -50992,6 +51304,7 @@ impl<'de> serde::Deserialize<'de> for SetupInfo {
                             "backups" => Ok(GeneratedField::Backups),
                             "update" => Ok(GeneratedField::Update),
                             "ndiFirewall" | "ndi_firewall" => Ok(GeneratedField::NdiFirewall),
+                            "sdiCards" | "sdi_cards" => Ok(GeneratedField::SdiCards),
                             "testLibraryAvailable" | "test_library_available" => Ok(GeneratedField::TestLibraryAvailable),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
@@ -51026,6 +51339,7 @@ impl<'de> serde::Deserialize<'de> for SetupInfo {
                 let mut backups__ = None;
                 let mut update__ = None;
                 let mut ndi_firewall__ = None;
+                let mut sdi_cards__ = None;
                 let mut test_library_available__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
@@ -51115,6 +51429,12 @@ impl<'de> serde::Deserialize<'de> for SetupInfo {
                             }
                             ndi_firewall__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::SdiCards => {
+                            if sdi_cards__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("sdiCards"));
+                            }
+                            sdi_cards__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::TestLibraryAvailable => {
                             if test_library_available__.is_some() {
                                 return Err(serde::de::Error::duplicate_field("testLibraryAvailable"));
@@ -51138,6 +51458,7 @@ impl<'de> serde::Deserialize<'de> for SetupInfo {
                     backups: backups__.unwrap_or_default(),
                     update: update__,
                     ndi_firewall: ndi_firewall__.unwrap_or_default(),
+                    sdi_cards: sdi_cards__.unwrap_or_default(),
                     test_library_available: test_library_available__.unwrap_or_default(),
                 })
             }
