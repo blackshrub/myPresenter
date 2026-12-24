@@ -207,6 +207,8 @@ tools/demo/run
 
 The script builds the engine and the operator app, fills an empty library with a sample service and prints an address to open in your browser. It never opens your own myPresenter library.
 
+To control myPresenter from your own script, or to read what is on the screens, start with [the API example](docs/api.md).
+
 ## How it is built
 
 <picture>
