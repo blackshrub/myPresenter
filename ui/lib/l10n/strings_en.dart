@@ -15612,6 +15612,111 @@ class SEn extends S {
   }
 
   @override
+  String get setControllers => 'MIDI and OSC';
+
+  @override
+  String get findControllers =>
+      'pedal foot switch pad keyboard controller remote program change note Ableton QLab TouchOSC';
+
+  @override
+  String get ctlMidi => 'MIDI';
+
+  @override
+  String get ctlLead =>
+      'A MIDI pedal, pad or keyboard can change the slides. Connect it to this computer, then select it here.';
+
+  @override
+  String get ctlLooking => 'Looking for MIDI devices';
+
+  @override
+  String get ctlDevice => 'MIDI device';
+
+  @override
+  String get ctlDeviceTip =>
+      'MIDI device. Selects the device that changes the slides. None stops it. The screens do not change now.';
+
+  @override
+  String get ctlNoMidi => 'MIDI works on a booth computer with Windows or macOS.';
+
+  @override
+  String get ctlNoDevice => 'No MIDI device found. When you connect one, it appears here by itself.';
+
+  @override
+  String get ctlLost => 'This device is not connected. Check the cable. Its keys work again when you connect it.';
+
+  @override
+  String get ctlPress => 'Press a key on the device. It appears below, and you choose what it does.';
+
+  @override
+  String get ctlHeld => 'While this page is open, the keys do not change the screens.';
+
+  @override
+  String ctlNote(String n) {
+    return 'Note $n';
+  }
+
+  @override
+  String ctlProgram(String n) {
+    return 'Program $n';
+  }
+
+  @override
+  String ctlControl(String n) {
+    return 'Control $n';
+  }
+
+  @override
+  String get ctlChoose => 'Choose what it does';
+
+  @override
+  String get ctlAction => 'What this key does';
+
+  @override
+  String get ctlActionTip =>
+      'What this key does. Selects the action of this key. It works after you close this page. The screens do not change now.';
+
+  @override
+  String get ctlRemove => 'Remove this key';
+
+  @override
+  String get ctlRemoveTip => 'Remove this key. The key then does nothing. Press it on the device to add it again.';
+
+  @override
+  String get ctlNextCard => 'Next card';
+
+  @override
+  String get ctlPreviousCard => 'Previous card';
+
+  @override
+  String get ctlSlides => 'Slide 1, and slides 2, 3, 4 on the keys after it';
+
+  @override
+  String ctlSection(String name) {
+    return 'Next $name';
+  }
+
+  @override
+  String get ctlOsc => 'OSC';
+
+  @override
+  String get ctlOscLead =>
+      'Other programs and tablets on the network can change the slides with OSC messages, for example QLab or TouchOSC.';
+
+  @override
+  String get ctlOscOn => 'Receive OSC messages';
+
+  @override
+  String get ctlOscPort => 'UDP port';
+
+  @override
+  String get ctlOscSend =>
+      'Send /mypresenter/next to this computer for the next slide. Help lists all messages. Every device on this network can send them.';
+
+  @override
+  String get ctlOscTaken =>
+      'Another program on this computer uses this port. Choose another port here and in the program that sends.';
+
+  @override
   String get setCameras => 'Cameras';
 
   @override

@@ -9,7 +9,7 @@
 use std::net::UdpSocket;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use api::pb::{self, live_command::Cmd};
 
@@ -173,7 +173,9 @@ struct State {
     last: String,
     count: u32,
     /// While the page learns, a key does nothing else.
-    learning: Option<std::time::Instant>,
+    learning: Option<Instant>,
+    /// The devices, and when they were looked for: a learning page asks several times a second.
+    devices: Option<(Instant, Option<Vec<String>>)>,
 }
 
 struct Running(Arc<AtomicBool>);
@@ -233,7 +235,6 @@ fn listen(port: u16, send: Send) -> std::io::Result<Running> {
 }
 
 /// A MIDI message of the chosen device.
-#[cfg_attr(not(any(windows, target_os = "macos")), allow(dead_code))]
 fn received(message: &[u8], presses: &mut Presses, send: &Send) {
     let Some(input) = presses.press(message) else { return };
     let command = {
@@ -249,10 +250,12 @@ fn received(message: &[u8], presses: &mut Presses, send: &Send) {
 
 /// The answer to FindControllers. `learn`: until the page closes, the keys only say who they are.
 pub fn find(learn: bool) -> pb::ControllerList {
-    let devices = ports::names();
+    let known = state().as_ref().and_then(|s| s.devices.clone()).filter(|(at, _)| at.elapsed() < Duration::from_millis(1500));
+    let (at, devices) = known.unwrap_or_else(|| (Instant::now(), ports::names()));
     let mut guard = state();
     let state = guard.get_or_insert_default();
-    state.learning = learn.then(std::time::Instant::now);
+    state.devices = Some((at, devices.clone()));
+    state.learning = learn.then(Instant::now);
     pb::ControllerList {
         midi_available: devices.is_some(),
         devices: devices.unwrap_or_default(),
@@ -308,11 +311,28 @@ mod ports {
     }
 }
 
+/// Only for tests: with MYPRESENTER_MIDI_TEST, MIDI messages that arrive on that UDP port come from a "Test pedal".
 #[cfg(not(any(windows, target_os = "macos")))]
 mod ports {
     use super::*;
-    pub fn names() -> Option<Vec<String>> { None }
-    pub fn open(_: String, _: Send) -> Running { Running(Arc::new(AtomicBool::new(false))) }
+
+    fn port() -> Option<u16> { std::env::var("MYPRESENTER_MIDI_TEST").ok()?.parse().ok() }
+
+    pub fn names() -> Option<Vec<String>> { port().map(|_| vec!["Test pedal".into()]) }
+
+    pub fn open(_: String, send: Send) -> Running {
+        let on = Arc::new(AtomicBool::new(true));
+        let running = Running(on.clone());
+        let Some(socket) = port().and_then(|p| UdpSocket::bind(("127.0.0.1", p)).ok()) else { return running };
+        let _ = socket.set_read_timeout(Some(Duration::from_millis(100)));
+        std::thread::spawn(move || {
+            let (mut presses, mut message) = (Presses::default(), [0; 16]);
+            while on.load(Ordering::Relaxed) {
+                if let Ok(size) = socket.recv(&mut message) { received(&message[..size], &mut presses, &send); }
+            }
+        });
+        running
+    }
 }
 
 #[cfg(test)]
@@ -376,7 +396,7 @@ mod tests {
     }
 
     #[test]
-    fn a_port_listens_only_while_it_is_set() {
+    fn a_port_listens_only_while_it_is_set_and_a_learned_key_changes_nothing() {
         let (tx, rx) = std::sync::mpsc::channel();
         let send: Send = Arc::new(move |c| { let _ = tx.send(c); });
         let port = UdpSocket::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
@@ -393,5 +413,16 @@ mod tests {
         std::thread::sleep(Duration::from_millis(300));
         let _ = client.send_to(&message("/mypresenter/next", ",", &[]), ("127.0.0.1", port));
         assert!(rx.recv_timeout(Duration::from_millis(300)).is_err());
+
+        let (mut presses, pedal) = (Presses::default(), Controllers { keys: vec![key("note:60", "next")], ..Default::default() });
+        set(&pedal, &send);
+        let before = find(true).count;
+        received(&[0x90, 60, 100], &mut presses, &send);
+        assert!(rx.try_recv().is_err(), "the page learns");
+        let learned = find(false);
+        assert_eq!((learned.last_input.as_str(), learned.count), ("note:60", before + 1));
+        received(&[0x90, 60, 100], &mut presses, &send);
+        received(&[0x90, 61, 100], &mut presses, &send);
+        assert_eq!(rx.try_iter().collect::<Vec<_>>(), [Cmd::Next(pb::Empty {})], "the page is closed, and note 61 has no action");
     }
 }

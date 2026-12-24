@@ -12,7 +12,8 @@ const after = {
   'Last picture stays through a crash': '0.4.26',
   'Lyrics on green for a switcher': '0.4.26',
   '23-bring-songs': '0.4.26',
-  '24-camera': '0.4.26'
+  '24-camera': '0.4.26',
+  '25-midi-osc': '0.4.26'
 }
 
 const number = version => version.split('.').reduce((sum, part) => sum * 1000 + Number(part), 0)

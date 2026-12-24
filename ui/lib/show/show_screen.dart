@@ -1197,6 +1197,7 @@ class _ShowScreenState extends State<ShowScreen> {
                 'appearance' => '${s.setText} ${s.setMotion} ${s.setContrast}',
                 'audio' => '${s.setDevice} ${s.setTestTone} ${s.setChannels} ${s.setGain} ${s.setDelay} ${s.setNdiAudio} ${s.findAudio}',
                 'cameras' => s.findCameras,
+                'controllers' => s.findControllers,
                 'studio' => '${s.setStudioVmix} ${s.setStudioObs} ${s.setStudioPort}',
                 'backups' => '${s.setRestore} ${s.setBackupFolder} ${s.moveRoutine} ${s.moveSync} ProPresenter',
                 'remote' => 'myPlan',

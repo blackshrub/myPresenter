@@ -7,6 +7,7 @@ import 'theme.dart';
 /// Icons are SVG path data, so the
 /// Fluent UI System Icons the design recommends drop in the same way when we take them.
 enum MpIcons {
+  piano('M3 3.5h10a.5.5 0 0 1 .5.5v8a.5.5 0 0 1-.5.5H3a.5.5 0 0 1-.5-.5V4a.5.5 0 0 1 .5-.5z M5.2 3.5v5h2v-5 M8.8 3.5v5h2v-5 M6.2 8.5v4 M9.8 8.5v4'),
   song('M6 12.5V3.5l7-1.5v9 M3 12.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0 M10 11a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0'),
   book(
     'M2.5 3.5h4a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 0-1.5-1.5h-4zM13.5 3.5h-4A1.5 1.5 0 0 0 8 5v8.5A1.5 1.5 0 0 1 9.5 12h4z',
