@@ -110,7 +110,7 @@ Give a speaker a code of four characters or a QR. They open it in the app for [A
 
 A guest who brings a laptop can show it on your screens too, from Chrome or Edge, with a code and no cable.
 
-**[See all 300 features with pictures](https://mypresenter.gkbj.org/features/)**, or read [the plain list](docs/FEATURES.md).
+**[See all 301 features with pictures](https://mypresenter.gkbj.org/features/)**, or read [the plain list](docs/FEATURES.md).
 
 ## A high-performance engine of our own
 
@@ -189,7 +189,7 @@ Checked on 24 December 2026. "Not listed" means that we did not find it in the f
 
 **Can speakers move the slides from their own phone?** Yes, with [myPresenter Remote](#mypresenter-remote-the-speaker-holds-the-slides), on Android, iPhone or in the browser. Each speaker moves only their own slides, on their turn.
 
-**How do I put lyrics over the camera in OBS or vMix?** Add an NDI output with a transparent background in myPresenter, and add that NDI source in OBS or vMix. [The steps](https://mypresenter.gkbj.org/guide/lyrics-in-obs-and-vmix/).
+**How do I put lyrics over the camera in OBS or vMix?** Add an NDI output with a transparent background in myPresenter, and add that NDI source in OBS or vMix. The next version also sends the lyrics on green or black over HDMI, for a switcher such as an ATEM Mini. [The steps](https://mypresenter.gkbj.org/guide/lyrics-in-obs-and-vmix/).
 
 **Does it need the internet during a service?** No. The engine, the songs, the Bibles and the backgrounds are on the booth computer.
 

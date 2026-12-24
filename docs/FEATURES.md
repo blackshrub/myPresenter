@@ -1,6 +1,6 @@
 # Everything myPresenter does
 
-300 features in 14 chapters, in the order of the work: prepare, run, stay safe, then the content, the people and the engine. This page is written by `node marketing/readme.mjs` from `marketing/features.mjs`.
+301 features in 14 chapters, in the order of the work: prepare, run, stay safe, then the content, the people and the engine. This page is written by `node marketing/readme.mjs` from `marketing/features.mjs`.
 
 [Prepare the service](#prepare-the-service) · [Run it live](#run-it-live) · [Safety and recovery](#safety-and-recovery) · [Three screens](#three-screens) · [Songs and lyrics](#songs-and-lyrics) · [Moving backgrounds](#moving-backgrounds) · [Bible and liturgy](#bible-and-liturgy) · [Design and type](#design-and-type) · [Slides and video](#slides-and-video) · [Music and sound](#music-and-sound) · [Remote and guest speakers](#remote-and-guest-speakers) · [Planning and remote](#planning-and-remote) · [Install, update, back up](#install-update-back-up) · [Engine](#engine)
 
@@ -118,6 +118,7 @@
 - **It never covers the operator.** When a display is unplugged its output hides, and it returns with the display.
 - **Identify displays.** Show a number on each display before you assign roles.
 - **NDI with transparency.** Send Broadcast as an NDI source with an alpha channel, ready to lay over the cameras.
+- **Lyrics on green for a switcher.** Connect HDMI to a switcher such as an ATEM Mini. The lyrics show on green or black without a background, and the switcher puts the camera in place of the colour. *(In the next version.)*
 - **OMT output.** Choose OMT in place of NDI for a screen without transparency, up to 3840 × 2160.
 - **Frame rates.** Run every output at 29.97, 30, 59.94 or 60 fps from one clock.
 - **Its own size, name and role.** Add outputs, name them, and set the size and role of each one.
