@@ -1284,7 +1284,7 @@ impl Renderer {
                 dimension: wgpu::TextureDimension::D2,
                 format: FORMAT,
                 usage: wgpu::TextureUsages::TEXTURE_BINDING,
-                view_formats: &[],
+                texture_binding_view_dimension: None, view_formats: &[],
             },
             Default::default(),
             &[255, 255, 255, 255],
@@ -1459,7 +1459,7 @@ impl Renderer {
             dimension: wgpu::TextureDimension::D2,
             format,
             usage,
-            view_formats: &[],
+            texture_binding_view_dimension: None, view_formats: &[],
         })
     }
 
@@ -1619,7 +1619,7 @@ impl Renderer {
                 dimension: wgpu::TextureDimension::D2,
                 format: FORMAT,
                 usage: wgpu::TextureUsages::TEXTURE_BINDING,
-                view_formats: &[],
+                texture_binding_view_dimension: None, view_formats: &[],
             },
             Default::default(),
             rgba,
@@ -3104,7 +3104,7 @@ impl Renderer {
                     size, mip_level_count: 1, sample_count: 1, dimension: wgpu::TextureDimension::D2,
                     format: wgpu::TextureFormat::Rgba8Unorm,
                     usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
-                    view_formats: &[],
+                    texture_binding_view_dimension: None, view_formats: &[],
                 }),
                 device: self.device.clone(), queue: self.queue.clone(),
             });

@@ -147,6 +147,22 @@ The words in a speaker's material belong to the speaker (19 December 2026). myPr
 - Rendering and cues come first. Network, lyric search, preview decoding and copying run in workers with bounded queues. A poster appears first, and a moving preview plays only for the active choice. Test Windows, vMix, NDI, Stage, memory and graphics card for hours before you call a booth ready.
 - **A release needs the owner's approval** and a check of every target.
 
+## Our own engines, and the others
+
+The owner asked on 24 December 2026 to look at every engine and to build our own where it would be far better. A part becomes ours when the operator or the church would see the difference, and when we can measure it.
+
+| Part | What does the work | Our own? |
+| --- | --- | --- |
+| Text and pictures on the screens | Our renderer: letters are drawn from their curves on the graphics card, at any size | Ours. wgpu stays below it, because it speaks to Direct3D, Metal and Vulkan. We always use its newest version |
+| Search in the library | Our index: the songs of every word are ready, and "segala" finds "s'gala" | Ours. The method comes from the word index of [Mailwoot](https://github.com/blackshrub/mailwoot). That index itself finds only the beginnings of words, so it would miss songs |
+| Storing the library | SQLite | No. The library is in memory, so a slide change never waits for the store. A save takes a few milliseconds, and most of that is the disk itself |
+| Decoding video | FFmpeg and the decoder in the graphics card | No. The work happens in the chip, and a program of our own would use the same chip |
+| Sound | Our mixer, on cpal for the devices | Ours |
+| NDI | The library of the makers of NDI | No. The protocol is theirs, and only their library gives every receiver the picture |
+| OMT | The open protocol, encoded on the graphics card | Partly. `third_party/vmx` holds our copy of the encoder |
+| Operator window to engine | Our protocol, with previews through shared memory | Ours |
+| After a crash | A starter program that starts the engine again with the same slide | Ours. Next step: the last picture stays on the screens in between |
+
 ## Streaming, for a later phase
 
 - Today myPresenter sends content with alpha to the broadcast computer, and vMix or OBS mixes cameras and sound before YouTube.

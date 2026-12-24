@@ -61,7 +61,7 @@ fn main() {
         dimension: wgpu::TextureDimension::D2,
         format: wgpu::TextureFormat::Rgba8Unorm,
         usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
-        view_formats: &[],
+        texture_binding_view_dimension: None, view_formats: &[],
     });
     let view = target.create_view(&Default::default());
     let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {

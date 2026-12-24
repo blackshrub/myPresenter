@@ -1,0 +1,46 @@
+# Roadmap
+
+What we build next, in this order. Tick an item when it is on `main`, checked by `tools/check.sh`, and add the version when it is released. The owner agreed to all of it on 24 Dec 2026.
+
+The aim: a church can move to myPresenter in an afternoon, with the equipment that it already has, and the operator window stays as calm as it is now. A new source or device is chosen once in Settings and stays out of sight until then.
+
+## 1. Other churches can switch
+
+- [ ] Songs from other programs: OpenLyrics and OpenLP ([#12](https://github.com/blackshrub/myPresenter/issues/12)), OpenSong, ChordPro, EasyWorship and FreeShow. Songs already in the library are skipped, and the result says how many.
+- [ ] Bibles: add a translation from a file in the app (OSIS, USFM, Zefania XML, and the JSON of our own tool).
+- [ ] The README and the site say only what the app does today.
+- [ ] Installers on the GitHub release page, and a winget package.
+- [ ] A signed installer for Windows. Waits for the owner: it costs money and needs an identity check.
+
+## 2. Equipment of small churches
+
+- [ ] Lyrics over black or green on an HDMI output, for a switcher such as an ATEM Mini.
+- [ ] A camera or an NDI source behind the lyrics.
+
+## 3. Other equipment starts the slides
+
+- [ ] MIDI in: a note or a program change chooses a slide, a section, next, previous or clear.
+- [ ] OSC in, with the same actions.
+- [ ] A Bitfocus Companion module over the existing API, which also covers Stream Deck.
+
+## 4. SDI
+
+- [ ] A DeckLink or UltraStudio output with key and fill. We have no card, so the first version is tested against a simulated driver. It stays marked as untested on real hardware until somebody confirms it.
+
+## 5. New operators
+
+- [ ] Practice with an earlier service: the rundown runs in the operator window only, and nothing reaches the screens.
+- [ ] The benchmark against FreeShow again on Windows with the operator window, before we publish any figure.
+
+## 6. Engines
+
+[Which engines are ours, and why](decisions.md#our-own-engines-and-the-others).
+
+- [ ] The newest wgpu, with a check that says when a newer one is out.
+- [ ] Search that keeps the songs of every word ready.
+- [ ] The last picture stays on the screens when the engine crashes. A small window of the starter program lies under each output and keeps that picture until the engine is back.
+- [ ] Try the DXGI swapchain that wgpu 31 offers for Vulkan on Windows, and compare the frame times on a booth.
+
+## What we leave out
+
+These would make the app fuller without helping a service: lighting control, our own streaming encoder, chord charts for musicians, a video editor, a plugin store and the CCLI song usage report. A church that needs one of them has better separate programs for it.

@@ -142,7 +142,7 @@ impl Kit {
         let make = |entry, format| pipeline(device, &layout, &lens, &lens, entry, format);
         let empty = device.create_texture_with_data(queue, &wgpu::TextureDescriptor {
             label: Some("background empty"), size: extent(1, 1), mip_level_count: 1, sample_count: 1, dimension: wgpu::TextureDimension::D2,
-            format: RAW, usage: wgpu::TextureUsages::TEXTURE_BINDING, view_formats: &[],
+            format: RAW, usage: wgpu::TextureUsages::TEXTURE_BINDING, texture_binding_view_dimension: None, view_formats: &[],
         }, Default::default(), &[0; 4]).create_view(&Default::default());
         Self {
             trail: make("fs_trail", HDR), down: make("fs_down", HDR), mip: make("fs_mip", HDR), mip_raw: make("fs_mip", RAW),
@@ -173,7 +173,7 @@ impl Kit {
     fn texture(&self, width: u32, height: u32, levels: u32, format: wgpu::TextureFormat, views: &[wgpu::TextureFormat]) -> wgpu::Texture {
         self.device.create_texture(&wgpu::TextureDescriptor {
             label: Some("background"), size: extent(width, height), mip_level_count: levels, sample_count: 1, dimension: wgpu::TextureDimension::D2, format,
-            usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST, view_formats: views,
+            usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST, texture_binding_view_dimension: None, view_formats: views,
         })
     }
 
