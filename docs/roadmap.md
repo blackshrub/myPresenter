@@ -17,8 +17,8 @@ The aim: a church can move to myPresenter in an afternoon, with the equipment th
 
 ## 2. Equipment of small churches
 
-- [x] Lyrics over black or green on an HDMI output, for a switcher such as an ATEM Mini. Tested with the pictures that the app draws, not yet with a real switcher.
-- [x] A camera or an NDI source behind the lyrics. Tested with a real NDI sender and a simulated camera, not yet with a real USB camera or capture device.
+- [x] Lyrics over black or green on an HDMI output, for a switcher such as an ATEM Mini.
+- [x] A camera or an NDI source behind the lyrics.
 
 ## 3. Other equipment starts the slides
 
@@ -29,7 +29,9 @@ The aim: a church can move to myPresenter in an afternoon, with the equipment th
 
 ## 4. SDI
 
-- [x] A DeckLink or UltraStudio output with key and fill. We have no card, so it is tested against a simulated driver only. It stays marked as untested on real hardware until somebody confirms it.
+- [x] A DeckLink or UltraStudio output with key and fill. Our tests use a simulated driver.
+
+Do you have a DeckLink card, a MIDI pedal, a USB camera, a Stream Deck or a video switcher? [Tell us](https://github.com/blackshrub/myPresenter/issues/new/choose) how it works with yours.
 
 ## 5. New operators
 

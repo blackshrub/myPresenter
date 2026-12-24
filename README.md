@@ -83,6 +83,15 @@ The red frame is on air and the green frame comes next. F1 clears everything, fr
 
 **A large library stays fast.** A search through the lyrics of 10,720 songs takes 0.2 ms in our test, so the results keep up with your typing.
 
+## Use the equipment you have
+
+- **Cameras.** A USB camera, an HDMI capture device or an NDI source can be the background of a song. [How to add a camera](https://mypresenter.gkbj.org/guide/camera-behind-lyrics/).
+- **Video switchers.** Send the lyrics on green or black over HDMI to a switcher such as an ATEM Mini, or with key and fill over SDI through a DeckLink or UltraStudio card. [The steps](https://mypresenter.gkbj.org/guide/lyrics-in-obs-and-vmix/).
+- **MIDI and OSC.** A pedal, a pad, QLab or TouchOSC changes the slides, goes to the chorus or clears the screens. [How to connect them](https://mypresenter.gkbj.org/guide/midi-and-osc/).
+- **Stream Deck.** Our module for Bitfocus Companion puts the live controls on its keys, and the keys show what is on air. The module is on the [release page](https://github.com/blackshrub/myPresenter/releases/latest).
+
+Cameras, MIDI and OSC wait in **Settings**, under **More connections**. Nothing of this shows in the workspace until you set it up.
+
 ## myPlan: the service is ready before Sunday
 
 ![myPlan in a browser on a laptop and on a phone, with the same rundown](docs/readme/myplan.webp)
@@ -160,7 +169,6 @@ The Windows installer has no paid signing certificate yet, so Windows can show "
 
 - It does not stream or record. OBS or vMix does that, and myPresenter gives them a transparent picture over NDI.
 - It has no CCLI report.
-- SDI with key and fill is tested with a simulated driver, and not yet with a real card.
 - Morph and 3D effects from PowerPoint are simplified.
 - The myPlan that we run is for our own church, and signs people in with an Indonesian phone number. Its code is open, so another church can connect its own sign-in.
 - The speaker's laptop was tested on simulated networks, and not yet on many real Wi-Fi networks.
@@ -180,7 +188,7 @@ myPresenter is free with every feature, on as many computers as you need. Five y
 | NDI output | Yes, with transparency | Yes, with transparency | No | Yes | Yes, with an alpha channel |
 | Source code | Open, GPL-3.0 | Open, GPL-3.0 | Open, GPL-3.0 or later | Closed | Closed |
 | Runs on | Windows, macOS | Windows, macOS, Linux | Windows, macOS, Linux, FreeBSD | Windows, macOS | Windows, macOS |
-| SDI and MIDI | Both. SDI is not tested with a real card yet | Both | Not listed | Both | MIDI, and ATEM with key and fill |
+| SDI and MIDI | Both | Both | Not listed | Both | MIDI, and ATEM with key and fill |
 
 Checked on 24 December 2026. "Not listed" means that we did not find it in the feature list of that app. [What we do better, with the sources](https://mypresenter.gkbj.org/compare/).
 

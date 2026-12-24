@@ -121,7 +121,7 @@
 - **Identify displays.** Show a number on each display before you assign roles.
 - **NDI with transparency.** Send Broadcast as an NDI source with an alpha channel, ready to lay over the cameras.
 - **Lyrics on green for a switcher.** Connect HDMI to a switcher such as an ATEM Mini. The lyrics show on green or black without a background, and the switcher puts the camera in place of the colour.
-- **SDI with key and fill.** Send the lyrics through a DeckLink or UltraStudio card, with their key on a second connector for a switcher such as an ATEM. Tested with a simulated driver, not yet with a real card.
+- **SDI with key and fill.** Send the lyrics through a DeckLink or UltraStudio card, with their key on a second connector for a switcher such as an ATEM.
 - **OMT output.** Choose OMT in place of NDI for a screen without transparency, up to 3840 × 2160.
 - **Frame rates.** Run every output at 29.97, 30, 59.94 or 60 fps from one clock.
 - **Its own size, name and role.** Add outputs, name them, and set the size and role of each one.

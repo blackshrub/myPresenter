@@ -179,7 +179,7 @@ export function specs(t) {
         t('FFmpeg memisahkan audio dan video serta menangani format lain yang didukung paket. Jika akselerasi gagal saat membuka klip, engine mencoba decoder perangkat lunak. Uji setiap materi pada PC yang akan menayangkannya.',
           'FFmpeg separates audio and video and handles other formats supported by the installed build. If hardware decoding fails on startup, the engine tries software decoding. Test your clips on the presentation PC.')]
     ]],
-    ['ndi', 'broadcast', t('Layar fisik, NDI®, OMT, dan audio', 'Displays, NDI®, OMT and audio'), [
+    ['ndi', 'broadcast', t('Layar fisik, NDI®, SDI, OMT, dan audio', 'Displays, NDI®, SDI, OMT and audio'), [
       [t('Output lokal', 'Local display'),
         t('Hubungkan layar Audience, proyektor, atau monitor Stage ke PC Windows atau Mac. Tentukan tujuan dan tata letak tiap output di myPresenter.',
           'Connect the Audience screen, projector or Stage monitor to a Windows PC or Mac. Assign a destination and layout to each output in myPresenter.')],
@@ -189,12 +189,29 @@ export function specs(t) {
       [t('Transparansi', 'Transparency'),
         t('Untuk lower third, pilih alpha lurus atau premultiplied sesuai mixer. Jalur NDI memakai UYVA untuk transparansi dan UYVY untuk gambar penuh tanpa transparansi.',
           'For lower thirds, select straight or premultiplied alpha to match the mixer. The NDI path uses UYVA for transparency and UYVY for opaque frames.')],
+      [t('Switcher video', 'Video switcher'),
+        t('Lewat HDMI, lirik tampil di atas hijau atau hitam untuk switcher seperti ATEM Mini. Lewat kartu DeckLink atau UltraStudio, lirik dan key-nya keluar di dua konektor SDI.',
+          'Over HDMI, the lyrics show on green or black for a switcher such as an ATEM Mini. A DeckLink or UltraStudio card sends the lyrics and their key on two SDI connectors.')],
       ['OMT',
         t('Open Media Transport menyediakan output jaringan dengan codec VMX untuk gambar tanpa alpha. Resolusi yang dapat diatur hingga 3840 × 2160. Laju frame yang tercapai bergantung pada perangkat dan beban kerja.',
           'Open Media Transport sends opaque video with the VMX codec. Select a resolution up to 3840 × 2160. Actual frame rate depends on hardware and workload.')],
       ['Audio',
         t('Audio lokal memakai WASAPI di Windows dan Core Audio di Mac. Jalur audio jaringan memakai stereo 48 kHz dengan sampel float 32-bit planar dan penanda waktu.',
           'Local audio uses WASAPI on Windows and Core Audio on Mac. Network audio uses timestamped 48 kHz stereo blocks with planar 32-bit float samples.')]
+    ]],
+    ['alat', 'camera', t('Kamera, MIDI, OSC, dan Stream Deck', 'Cameras, MIDI, OSC and Stream Deck'), [
+      [t('Kamera di belakang lirik', 'A camera behind the lyrics'),
+        t('Pakai kamera USB, alat capture HDMI, atau sumber NDI sebagai latar lagu. Jika gambarnya berhenti, latar otomatis lagu itu menggantikannya.',
+          'Use a USB camera, an HDMI capture device or an NDI source as the background of a song. If its picture stops, the automatic background of the song takes its place.')],
+      ['MIDI',
+        t('Ganti slide dengan pedal, pad, atau keyboard MIDI. Tekan tombolnya sekali di Pengaturan, lalu pilih tugasnya, misalnya menuju refrain atau mengosongkan layar.',
+          'Change slides with a MIDI pedal, pad or keyboard. Press its key once in Settings and choose what it does, such as going to the chorus or clearing the screens.')],
+      ['OSC',
+        t('QLab, TouchOSC, dan program lain di jaringan yang sama bisa mengganti slide dengan pesan OSC.',
+          'QLab, TouchOSC and other programs on the same network can change slides with OSC messages.')],
+      ['Stream Deck',
+        t('Modul untuk Bitfocus Companion memberi Stream Deck kendali tayangan. Tombolnya menunjukkan judul dan slide yang sedang tayang. <a href="https://github.com/blackshrub/myPresenter/releases/latest">Unduh modulnya</a>.',
+          'A module for Bitfocus Companion puts the live controls on a Stream Deck. Its keys show the title and the slide on air. <a href="https://github.com/blackshrub/myPresenter/releases/latest">Download the module</a>.')]
     ]],
     ['pembicara', 'slides', t('myPresenter Remote untuk pembicara', 'myPresenter Remote for speakers'), [
       [t('Tautan atau kode QR', 'Link or QR code'),
