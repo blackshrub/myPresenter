@@ -62,13 +62,6 @@ impl Tree {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Hit {
-    pub id: String,
-    pub name: String,
-    pub library: String,
-}
-
 pub trait Store {
     /// Replaces everything with `lib` in one transaction.
     fn import(&mut self, lib: &Library) -> Result<()>;
@@ -86,30 +79,8 @@ pub trait Store {
     fn save_plan(&mut self, doc: Plan) -> Result<()>;
     /// A template or rundown id; an unknown id is no error (the core deletes what it holds).
     fn delete_plan(&mut self, id: &str) -> Result<()>;
-    /// Presentations whose title or slide text holds every word of `query` as a word or word
-    /// prefix, best first.
-    fn search(&self, query: &str, limit: usize) -> Result<Vec<Hit>>;
     /// Reads every stored byte, not only what `load` parses; for startup and the crash checks.
     fn verify(&mut self) -> Result<()>;
-}
-
-/// What search covers besides the title: the text of every text box, and the kept text of picture
-/// slides. Notes stay out (cues, not lyrics).
-pub fn slide_text(p: &Presentation) -> String {
-    let mut text = String::new();
-    for s in p.groups.iter().flat_map(|g| &g.slides) {
-        for e in &s.elements {
-            if let Element::Text(t) = e {
-                text.push_str(&t.text);
-                text.push('\n');
-            }
-        }
-        for para in s.source_text.iter().flat_map(|t| &t.paragraphs) {
-            text.push_str(para);
-            text.push('\n');
-        }
-    }
-    text
 }
 
 /// The Library without presentations and playlists, stored as one document: a field added to the
