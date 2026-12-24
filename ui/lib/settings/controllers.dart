@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 
 import '../api/client.dart';
-import '../api/pb/api.pb.dart';
+import '../api/pb/api.pb.dart' hide Align;
 import '../design/icons.dart';
 import '../design/theme.dart';
 import '../design/widgets.dart';
@@ -15,33 +15,37 @@ import 'setup.dart';
 bool hasControllers(SetupController setup) =>
     setup.canConfigureDevices && setup.core.protocolMinor >= 89 && (setup.info.value?.settings.hasControllers() ?? false);
 
-/// "note:60" as people read it on the device.
+/// "note:60" as people read it on the device. 64 is the sustain pedal of every keyboard.
 String controllerInput(S s, String input) {
   final [kind, number, ...] = [...input.split(':'), ''];
-  return switch (kind) { 'note' => s.ctlNote(number), 'program' => s.ctlProgram(number), _ => s.ctlControl(number) };
+  return switch (kind) { 'note' => s.ctlNote(number), 'program' => s.ctlProgram(number), _ => number == '64' ? s.ctlSustain : s.ctlControl(number) };
 }
 
 /// The sections that have a letter (jumpLetter in state/slides.dart), by the names of the church's songs.
-const _sections = [('V', 'Verse'), ('P', 'PreChorus'), ('C', 'Chorus'), ('B', 'Bridge'), ('R', 'Refrain'), ('T', 'Tag'), ('E', 'Ending'), ('O', 'Outro')];
+List<(String, String)> _sections(S s) => [('V', 'Verse'), ('P', 'PreChorus'), ('C', s.ctlChorus), ('B', 'Bridge'), ('R', 'Refrain'),
+  ('T', 'Tag'), ('E', 'Ending'), ('O', 'Outro')];
 
+/// What empties the screens stands last, away from the keys that are chosen most.
 List<(String, String)> controllerActions(S s) => [
   ('next', s.deckNext), ('previous', s.deckPrevious), ('next-card', s.ctlNextCard), ('previous-card', s.ctlPreviousCard),
-  ('clear-text', s.clearSlideFull), ('clear-all', s.clearAll),
   ('slides', s.ctlSlides),
-  for (final (letter, name) in _sections) ('section/$letter', s.ctlSection(name)),
+  for (final (letter, name) in _sections(s)) ('section/$letter', s.ctlSection(name)),
+  ('clear-text', s.clearSlideFull), ('clear-all', s.clearAll),
 ];
 
 String _actionName(S s, String action) => controllerActions(s).where((a) => a.$1 == action).firstOrNull?.$2 ?? switch (action.split('/')) {
-  ['slide', final number] => s.slideNumber(int.tryParse(number) ?? 0),
+  ['slide', final number] => s.ctlSlide(number),
   ['section', final name] => s.ctlSection(name),
   _ => action,
 };
 
 class ControllersPanel extends StatefulWidget {
-  const ControllersPanel({super.key, required this.setup, required this.controllers, required this.onChange});
+  const ControllersPanel({super.key, required this.setup, required this.controllers, required this.onChange, required this.onHelp});
   final SetupController setup;
   final ControllerSettings controllers;
   final Future<void> Function(void Function(Settings) edit) onChange;
+  /// Opens the guide at the OSC messages.
+  final VoidCallback onHelp;
 
   @override
   State<ControllersPanel> createState() => _ControllersPanelState();
@@ -52,28 +56,30 @@ class _ControllersPanelState extends State<ControllersPanel> {
   ControllerList? _now;
   Timer? _next, _fade;
   int? _count;
-  late String _device;
+  late (String, bool, int) _source;
   /// The key pressed last while this page is open, and whether that was just now.
   String _pressed = '';
   bool _fresh = false;
 
   ControllerSettings get _set => widget.controllers;
-  bool get _listening => _set.midiDevice.isNotEmpty;
+  bool get _listening => _set.midiDevice.isNotEmpty || _set.osc;
+
+  (String, bool, int) get _sourceNow => (_set.midiDevice, _set.osc, _set.oscPort);
 
   @override
   void initState() {
     super.initState();
-    _device = _set.midiDevice;
+    _source = _sourceNow;
     _look();
   }
 
   @override
   void didUpdateWidget(ControllersPanel old) {
     super.didUpdateWidget(old);
-    if (_device == _set.midiDevice) return;
-    // Another device: listen to it now, and forget the key of the old one.
-    _device = _set.midiDevice;
-    _pressed = '';
+    if (_source == _sourceNow) return;
+    // Another device or port: listen to it now, and forget the key of the old device.
+    if (_source.$1 != _set.midiDevice) _pressed = '';
+    _source = _sourceNow;
     unawaited(_look());
   }
 
@@ -125,9 +131,16 @@ class _ControllersPanelState extends State<ControllersPanel> {
   @override
   Widget build(BuildContext context) {
     final s = S.of(context), t = MpTheme.of(context), now = _now, device = _set.midiDevice;
-    final fresh = _listening && _pressed.isNotEmpty && !_set.keys.any((k) => k.input == _pressed);
     Widget title(String text) => Semantics(header: true, child: Text(text, style: t.subtitle));
+    Widget warning(String text) => Padding(padding: const EdgeInsets.only(top: MpSpace.s1),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Padding(padding: const EdgeInsets.only(top: 2), child: MpIcon(MpIcons.warn, color: t.c.warn)),
+        const SizedBox(width: MpSpace.s1),
+        Expanded(child: Text(text, style: t.body)),
+      ]));
     return ConstrainedBox(constraints: const BoxConstraints(maxWidth: _width), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Para(s.ctlHeld, hint: true),
+      const SizedBox(height: MpSpace.s3),
       title(s.ctlMidi),
       const SizedBox(height: MpSpace.s1),
       Para(s.ctlLead),
@@ -138,55 +151,66 @@ class _ControllersPanelState extends State<ControllersPanel> {
       else FieldRow(label: s.ctlDevice, child: ChoiceMenu<String>(label: s.ctlDevice, tooltip: s.ctlDeviceTip, selected: device,
         values: [('', s.scrNone), for (final name in {...now.devices, if (device.isNotEmpty) device}) (name, name)],
         onSelect: (v) => unawaited(_change((c) => c.midiDevice = v)))),
-      if (now != null && _listening) ...[
-        if (!now.devices.contains(device)) Padding(padding: const EdgeInsets.only(top: MpSpace.s1), child: Notice(s.ctlLost, icon: MpIcons.warn))
-        else ...[
-          const SizedBox(height: MpSpace.s3),
-          Para(s.ctlPress),
-          const SizedBox(height: MpSpace.s0),
-          Para(s.ctlHeld, hint: true),
-        ],
+      if (now != null && device.isNotEmpty) ...[
+        if (!now.devices.contains(device)) warning(s.ctlLost) else ...[const SizedBox(height: MpSpace.s2), _last(s, t, now)],
         const SizedBox(height: MpSpace.s2),
-        for (final key in _set.keys) _row(s, t, key.input, key.action),
-        if (fresh) _row(s, t, _pressed, null),
+        for (final key in _set.keys) Padding(key: ValueKey(key.input), padding: const EdgeInsets.symmetric(vertical: MpSpace.s0),
+          child: _frame(t, _fresh && key.input == _pressed, _key(s, t, key.input, key.action, saved: true))),
       ],
       const SizedBox(height: MpSpace.s5),
       title(s.ctlOsc),
       const SizedBox(height: MpSpace.s1),
       Para(s.ctlOscLead),
       const SizedBox(height: MpSpace.s2),
-      MpSwitch(value: _set.oscPort != 0, label: s.ctlOscOn, minHeight: 36,
-        onChanged: (on) => unawaited(_change((c) => c.oscPort = on ? 9000 : 0))),
-      if (_set.oscPort != 0) ...[
+      MpSwitch(value: _set.osc, label: s.ctlOscOn, minHeight: 36, onChanged: (on) => unawaited(_change((c) => c.osc = on))),
+      if (_set.osc) ...[
         const SizedBox(height: MpSpace.s1),
         FieldRow(label: s.ctlOscPort, child: CommitField(value: '${_set.oscPort}', name: s.ctlOscPort, width: 112,
           check: (v) => int.tryParse(v, radix: 10) == null ? s.setRange('1024', '65535') : numberIn(context, 1024, 65535)(v),
           onCommit: (v) => unawaited(_change((c) => c.oscPort = int.parse(v))))),
         const SizedBox(height: MpSpace.s1),
-        if (now != null && now.oscError.isNotEmpty) Notice(s.ctlOscTaken, icon: MpIcons.warn)
-        else Para(s.ctlOscSend, hint: true),
+        if (now != null && now.oscError.isNotEmpty) warning(s.ctlOscTaken)
+        else if (now != null) ...[
+          Para(now.address.isEmpty ? s.ctlOscSend : s.ctlOscSendTo(now.address, '${_set.oscPort}')),
+          const SizedBox(height: MpSpace.s1),
+          Semantics(liveRegion: true, child: Text(now.lastMessage.isEmpty ? s.ctlOscNone
+            : now.messageKnown ? s.ctlOscLast(now.lastMessage) : s.ctlOscUnknown(now.lastMessage), style: t.body.copyWith(color: t.c.text2))),
+        ],
+        const SizedBox(height: MpSpace.s1),
+        MpDisclosureRow(flush: true, label: s.ctlOscGuide, icon: MpIcons.book, onPressed: widget.onHelp),
       ],
     ]));
   }
 
-  /// One key and what it does. [action] is null for a key that was pressed and has no action yet.
-  Widget _row(S s, MpTheme t, String input, String? action) {
-    final name = controllerInput(s, input), now = _fresh && input == _pressed;
-    return Padding(key: ValueKey(input), padding: const EdgeInsets.symmetric(vertical: MpSpace.s0), child: AnimatedContainer(
-      duration: t.reducedMotion ? Duration.zero : MpMotion.durMenu, curve: MpMotion.easeOut,
-      padding: const EdgeInsets.fromLTRB(MpSpace.s2, MpSpace.s1, MpSpace.s1, MpSpace.s1),
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(MpRadius.card),
-        color: now ? t.c.bgControl : t.c.bgControl.withValues(alpha: 0), border: Border.all(color: now ? t.c.strokeStrong : t.c.strokeSubtle)),
-      child: Row(children: [
-        Expanded(child: Semantics(liveRegion: action == null, child: Text(name, style: t.bodyStrong))),
-        SizedBox(width: 336, child: ChoiceMenu<String>(label: '${s.ctlAction} · $name', tooltip: s.ctlActionTip, placeholder: s.ctlChoose,
-          searchable: false, selected: action, selectedLabel: action == null ? null : _actionName(s, action), values: controllerActions(s),
-          onSelect: (v) => _setKey(input, v))),
-        const SizedBox(width: MpSpace.s1),
-        MpButton(icon: MpIcons.trash, kind: ButtonKind.ghost, semanticLabel: '${s.ctlRemove} · $name', tooltip: s.ctlRemoveTip,
-          onPressed: action == null ? () => setState(() => _pressed = '')
-            : () => unawaited(_change((c) => c.keys.removeWhere((k) => k.input == input)))),
-      ]),
-    ));
+  /// The key pressed last, always in this place, with what it does now.
+  Widget _last(S s, MpTheme t, ControllerList now) {
+    final own = _set.keys.where((k) => k.input == _pressed).firstOrNull?.action;
+    final part = now.lastInput == _pressed ? now.lastAction : '';
+    return _frame(t, _pressed.isNotEmpty, _pressed.isEmpty
+      ? SizedBox(height: t.height(MpHeight.control), child: Align(alignment: Alignment.centerLeft, child: Text(s.ctlPress, style: t.body)))
+      : Semantics(liveRegion: true, child: _key(s, t, _pressed, own ?? (part.isEmpty ? null : part))));
+  }
+
+  Widget _frame(MpTheme t, bool marked, Widget child) => AnimatedContainer(
+    duration: t.reducedMotion ? Duration.zero : MpMotion.durMenu, curve: MpMotion.easeOut,
+    padding: const EdgeInsets.fromLTRB(MpSpace.s2, MpSpace.s1, MpSpace.s1, MpSpace.s1),
+    decoration: BoxDecoration(borderRadius: BorderRadius.circular(MpRadius.card),
+      color: t.c.bgControl.withValues(alpha: marked ? .45 : 0), border: Border.all(color: marked ? t.c.strokeStrong : t.c.strokeSubtle)),
+    child: child);
+
+  /// One key and what it does. [action] is null for a key that has no action yet.
+  Widget _key(S s, MpTheme t, String input, String? action, {bool saved = false}) {
+    final name = controllerInput(s, input);
+    return Row(children: [
+      // The menu stands below the menu of the device: the label column of FieldRow, less the frame.
+      SizedBox(width: 192 - MpSpace.s2 - 1, child: Padding(padding: const EdgeInsets.only(right: MpSpace.s1), child: Text(name, style: t.bodyStrong))),
+      Expanded(child: ChoiceMenu<String>(label: '${s.ctlAction} · $name', tooltip: s.ctlActionTip, placeholder: s.ctlChoose,
+        searchable: false, selected: action, selectedLabel: action == null ? null : _actionName(s, action), values: controllerActions(s),
+        onSelect: (v) => _setKey(input, v))),
+      const SizedBox(width: MpSpace.s1),
+      if (saved) MpButton(icon: MpIcons.trash, kind: ButtonKind.ghost, semanticLabel: '${s.ctlRemove} · $name', tooltip: s.ctlRemoveTip,
+        onPressed: () => unawaited(_change((c) => c.keys.removeWhere((k) => k.input == input))))
+      else SizedBox(width: t.height(MpHeight.control)),
+    ]);
   }
 }

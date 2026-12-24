@@ -15503,7 +15503,7 @@ class SId extends S {
 
   @override
   String get ctlDeviceTip =>
-      'Alat MIDI. Memilih alat yang mengganti slide. Pilih Tidak ada untuk menghentikannya. Layar tidak berubah sekarang.';
+      'Alat MIDI. Memilih alat yang mengganti slide. Pilih “Tidak ada” jika tidak memakai alat. Layar tidak berubah sekarang.';
 
   @override
   String get ctlNoMidi => 'MIDI bisa dipakai di komputer booth dengan Windows atau macOS.';
@@ -15512,13 +15512,15 @@ class SId extends S {
   String get ctlNoDevice => 'Belum ada alat MIDI. Alat yang baru disambungkan akan muncul sendiri di sini.';
 
   @override
-  String get ctlLost => 'Alat ini tidak tersambung. Periksa kabelnya. Tombolnya bekerja lagi setelah alat tersambung.';
+  String get ctlLost =>
+      'Alat ini tidak tersambung. Periksa kabelnya. Tombolnya berfungsi lagi setelah alat tersambung.';
 
   @override
-  String get ctlPress => 'Tekan satu tombol di alat itu. Tombolnya muncul di bawah, lalu Anda pilih fungsinya.';
+  String get ctlPress => 'Tekan tombol atau injak pedalnya. Namanya muncul di sini.';
 
   @override
-  String get ctlHeld => 'Selama halaman ini terbuka, tombolnya tidak mengubah layar.';
+  String get ctlHeld =>
+      'Selama halaman ini terbuka, alat MIDI dan pesan OSC tidak mengubah layar. Pintasan keyboard tetap berfungsi.';
 
   @override
   String ctlNote(String n) {
@@ -15543,14 +15545,14 @@ class SId extends S {
 
   @override
   String get ctlActionTip =>
-      'Fungsi tombol ini. Memilih tindakan untuk tombol ini. Tombolnya bekerja setelah halaman ini ditutup. Layar tidak berubah sekarang.';
+      'Fungsi tombol ini. Memilih tindakan untuk tombol ini. Tombolnya berfungsi setelah halaman ini ditutup. Layar tidak berubah sekarang.';
 
   @override
   String get ctlRemove => 'Hapus tombol ini';
 
   @override
   String get ctlRemoveTip =>
-      'Hapus tombol ini. Tombol itu lalu tidak berfungsi. Tekan lagi di alatnya untuk menambahkannya kembali.';
+      'Hapus tombol ini. Menghapus fungsi tombol ini. Tekan tombolnya di alat untuk memilih fungsinya lagi.';
 
   @override
   String get ctlNextCard => 'Kartu berikutnya';
@@ -15559,7 +15561,7 @@ class SId extends S {
   String get ctlPreviousCard => 'Kartu sebelumnya';
 
   @override
-  String get ctlSlides => 'Slide 1, lalu slide 2, 3, 4 di tombol berikutnya';
+  String get ctlSlides => 'Satu tombol untuk tiap slide, mulai dari slide 1';
 
   @override
   String ctlSection(String name) {
@@ -15571,7 +15573,7 @@ class SId extends S {
 
   @override
   String get ctlOscLead =>
-      'Program lain dan tablet di jaringan bisa mengganti slide dengan pesan OSC, misalnya QLab atau TouchOSC.';
+      'Program lain dan tablet di jaringan bisa mengganti slide dengan pesan OSC, misalnya QLab atau TouchOSC. Semua perangkat di jaringan ini jadi bisa mengubah layar.';
 
   @override
   String get ctlOscOn => 'Terima pesan OSC';
@@ -15580,12 +15582,43 @@ class SId extends S {
   String get ctlOscPort => 'Port UDP';
 
   @override
-  String get ctlOscSend =>
-      'Kirim /mypresenter/next ke komputer ini untuk slide berikutnya. Semua pesannya ada di Bantuan. Semua perangkat di jaringan ini bisa mengirimnya.';
+  String get ctlOscSend => 'Kirim /mypresenter/next ke komputer ini untuk menampilkan slide berikutnya.';
 
   @override
   String get ctlOscTaken =>
       'Program lain di komputer ini memakai port ini. Pilih port lain di sini dan di program yang mengirim.';
+
+  @override
+  String get ctlSustain => 'Pedal sustain (kontrol 64)';
+
+  @override
+  String get ctlChorus => 'Chorus (Reff)';
+
+  @override
+  String ctlSlide(String n) {
+    return 'Slide $n';
+  }
+
+  @override
+  String ctlOscSendTo(String address, String port) {
+    return 'Kirim /mypresenter/next ke $address, port $port, untuk menampilkan slide berikutnya.';
+  }
+
+  @override
+  String get ctlOscNone => 'Belum ada pesan yang diterima.';
+
+  @override
+  String ctlOscLast(String text) {
+    return 'Pesan terakhir: $text';
+  }
+
+  @override
+  String ctlOscUnknown(String text) {
+    return 'Pesan terakhir: $text. myPresenter tidak mengenal pesan ini.';
+  }
+
+  @override
+  String get ctlOscGuide => 'Semua pesan OSC';
 
   @override
   String get setCameras => 'Kamera';

@@ -149,7 +149,7 @@ final _alsoSent = {
   'OutputScreen.key': {for (final c in ['OFF', 'BLACK', 'GREEN']) 'OutputScreen.key.KEY_COLOR_$c'},
   'Settings.controllers': {
     'Request.findControllers', 'FindControllers.learn', 'ControllerKey.input', 'ControllerKey.action',
-    for (final f in ['midiDevice', 'keys', 'oscPort']) 'ControllerSettings.$f',
+    for (final f in ['midiDevice', 'keys', 'osc', 'oscPort']) 'ControllerSettings.$f',
   },
   'Settings.cameras': {'Request.findCameras', 'CameraSettings.list', for (final f in ['id', 'name', 'source']) 'Camera.$f'},
   'Request.importSongs': {'ImportSongs.paths'},

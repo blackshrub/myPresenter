@@ -39,12 +39,15 @@ class SettingsSheet extends StatefulWidget {
     required this.onClose,
     required this.onScreens,
     required this.onKeys,
+    required this.onGuide,
     required this.onFirstRun,
     required this.section,
     required this.onSelect,
   });
   final SetupController setup;
   final VoidCallback onClose, onScreens, onKeys;
+  /// Opens the guide with this search.
+  final ValueChanged<String> onGuide;
   final VoidCallback? onFirstRun;
   final String section;
   final ValueChanged<String> onSelect;
@@ -415,7 +418,7 @@ class _SettingsSheetState extends State<SettingsSheet> {
       ]),
       'controllers' => SheetPage(title: s.setControllers, children: [
         ...common,
-        ControllersPanel(setup: setup, controllers: st.controllers, onChange: _change),
+        ControllersPanel(setup: setup, controllers: st.controllers, onChange: _change, onHelp: () => widget.onGuide('OSC')),
       ]),
       _ => _general(context, info, st, common),
     };

@@ -15633,7 +15633,7 @@ class SEn extends S {
 
   @override
   String get ctlDeviceTip =>
-      'MIDI device. Selects the device that changes the slides. None stops it. The screens do not change now.';
+      'MIDI device. Selects the device that changes the slides. Select “None” to use no device. The screens do not change now.';
 
   @override
   String get ctlNoMidi => 'MIDI works on a booth computer with Windows or macOS.';
@@ -15645,10 +15645,11 @@ class SEn extends S {
   String get ctlLost => 'This device is not connected. Check the cable. Its keys work again when you connect it.';
 
   @override
-  String get ctlPress => 'Press a key on the device. It appears below, and you choose what it does.';
+  String get ctlPress => 'Press a key or the pedal. It appears here.';
 
   @override
-  String get ctlHeld => 'While this page is open, the keys do not change the screens.';
+  String get ctlHeld =>
+      'While this page is open, the MIDI device and OSC messages do not change the screens. Keyboard shortcuts still do.';
 
   @override
   String ctlNote(String n) {
@@ -15679,7 +15680,8 @@ class SEn extends S {
   String get ctlRemove => 'Remove this key';
 
   @override
-  String get ctlRemoveTip => 'Remove this key. The key then does nothing. Press it on the device to add it again.';
+  String get ctlRemoveTip =>
+      'Remove this key. Deletes the action of this key. Press the key on the device to select an action again.';
 
   @override
   String get ctlNextCard => 'Next card';
@@ -15688,7 +15690,7 @@ class SEn extends S {
   String get ctlPreviousCard => 'Previous card';
 
   @override
-  String get ctlSlides => 'Slide 1, and slides 2, 3, 4 on the keys after it';
+  String get ctlSlides => 'One key for each slide, from slide 1';
 
   @override
   String ctlSection(String name) {
@@ -15700,7 +15702,7 @@ class SEn extends S {
 
   @override
   String get ctlOscLead =>
-      'Other programs and tablets on the network can change the slides with OSC messages, for example QLab or TouchOSC.';
+      'Other programs and tablets on the network can change the slides with OSC messages, for example QLab or TouchOSC. Every device on this network can then change the screens.';
 
   @override
   String get ctlOscOn => 'Receive OSC messages';
@@ -15709,12 +15711,43 @@ class SEn extends S {
   String get ctlOscPort => 'UDP port';
 
   @override
-  String get ctlOscSend =>
-      'Send /mypresenter/next to this computer for the next slide. Help lists all messages. Every device on this network can send them.';
+  String get ctlOscSend => 'Send /mypresenter/next to this computer to show the next slide.';
 
   @override
   String get ctlOscTaken =>
       'Another program on this computer uses this port. Choose another port here and in the program that sends.';
+
+  @override
+  String get ctlSustain => 'Sustain pedal (control 64)';
+
+  @override
+  String get ctlChorus => 'Chorus';
+
+  @override
+  String ctlSlide(String n) {
+    return 'Slide $n';
+  }
+
+  @override
+  String ctlOscSendTo(String address, String port) {
+    return 'Send /mypresenter/next to $address, port $port, to show the next slide.';
+  }
+
+  @override
+  String get ctlOscNone => 'No message received yet.';
+
+  @override
+  String ctlOscLast(String text) {
+    return 'Last message: $text';
+  }
+
+  @override
+  String ctlOscUnknown(String text) {
+    return 'Last message: $text. myPresenter does not know this message.';
+  }
+
+  @override
+  String get ctlOscGuide => 'All OSC messages';
 
   @override
   String get setCameras => 'Cameras';
