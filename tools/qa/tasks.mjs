@@ -68,7 +68,7 @@ export default [
   {
     name: 'live-background', task: 'Choose another background for a song from Live, with the slides in view', budget: 3,
     steps: ['clickl', 'Hai Dunia Gembiralah, Lirik', 'clickl', 'Membuka semua latar di samping', 'expect', 'Buat latar',
-      'clickl', 'Gravir duri', 'expect', 'Gravir duri, dipilih'],
+      'clickl', 'Mahkota duri', 'expect', 'Mahkota duri Dipakai sekarang'],
     after: ['key', 'Escape', 'key', 'Escape', 'key', 'Control+l'],
   },
   {
