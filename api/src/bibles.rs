@@ -222,6 +222,16 @@ mod tests {
     }
 
     #[test]
+    fn the_king_james_text_has_no_marks_of_its_source_file() {
+        // The source put added words in brackets, the words of Jesus between ‹ and ›, and the Hebrew letter in the verse (#20)
+        let kjv: engine::bible::Bible = read(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../data/bibles/KJV.json")).unwrap();
+        let verses = || kjv.books.iter().flat_map(|b| b.chapters.iter().flatten());
+        assert_eq!(verses().count(), 31_102);
+        assert_eq!(verses().find(|v| v.contains(['[', ']', '‹', '›'])), None);
+        assert_eq!(kjv.books[18].chapters[118][104], "Thy word is a lamp unto my feet, and a light unto my path.");
+    }
+
+    #[test]
     fn a_bible_from_a_file_is_read_saved_replaced_and_removed() {
         let dir = std::env::temp_dir().join(format!("mp-bibles-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);

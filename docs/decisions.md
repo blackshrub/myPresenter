@@ -155,7 +155,7 @@ The words in a speaker's material belong to the speaker (19 December 2026). myPr
 - Planners sign in with a phone number and a one-time code. An administrator gives access. After the planner enters the Access ID and passcode of a booth once, myPlan remembers the booth, its private alias, the online state and the last time it was seen. Access lasts until it is revoked. An operator can disconnect one device without affecting others.
 - myPresenter on Windows, macOS and Web share a frontend. A browser reaches the booth with an Access ID of six characters and a passcode of four digits. Older codes still work. The booth has one switch, on by default, and a log of myPlan and Web access.
 - Rendering and cues come first. Network, lyric search, preview decoding and copying run in workers with bounded queues. A poster appears first, and a moving preview plays only for the active choice. Test Windows, vMix, NDI, Stage, memory and graphics card for hours before you call a booth ready.
-- **A release needs the owner's approval** and a check of every target.
+- **A finished change is released without asking the owner** (owner, 25 December 2026). Every target passes its checks first.
 
 ## Our own engines, and the others
 

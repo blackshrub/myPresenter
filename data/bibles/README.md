@@ -7,7 +7,8 @@
 
 We compared both with the public-domain texts of [eBible.org](https://ebible.org/find/) on 23 December 2026. The KJV
 has the same letters in 30,992 of 31,102 verses; most of the rest differ in headings such as the Hebrew letters of
-Psalm 119. Our CUVS keeps the names and characters of 1919 (约但河, 伯拉河, 玛代), where eBible's edition has modern ones.
+Psalm 119. On 25 December 2026 we removed the marks of the source file from the KJV: the brackets around words added by
+the translators, the marks around the words of Jesus, and the Hebrew letters of Psalm 119. Our CUVS keeps the names and characters of 1919 (约但河, 伯拉河, 玛代), where eBible's edition has modern ones.
 
 myPresenter reads every `*.json` file in this folder. To use another translation, get the publisher's
 permission, write the file in the same form and keep it on your own computers. Do not send it to this
