@@ -11,8 +11,10 @@ import '../design/theme.dart';
 import '../design/widgets.dart';
 import '../l10n/strings.dart';
 import '../platform/browser_picture_stub.dart' if (dart.library.js_interop) '../platform/browser_picture.dart';
+import '../settings/setup.dart';
 import '../state/show.dart';
 import 'keys.dart';
+import 'next_picture.dart';
 import 'output_status.dart';
 import 'playlist_pane.dart';
 import 'previews.dart';
@@ -167,11 +169,12 @@ class EditLiveCue extends StatelessWidget {
 /// stage), each named once with what its receiver reports, and what the item on air needs beside
 /// them: the arrangement of a song, or the countdown of a slide that goes on by itself.
 class MultiView extends StatelessWidget {
-  const MultiView({super.key, required this.show, required this.previews, this.setup, this.onInspect, this.onStageTimer, this.onEmergency,
+  const MultiView({super.key, required this.show, required this.previews, this.setup, this.looks, this.onInspect, this.onStageTimer, this.onEmergency,
     this.timerOpen = false, this.directInput = false});
   final VoidCallback? onStageTimer, onEmergency;
   final bool timerOpen, directInput;
   final ValueListenable<SetupInfo?>? setup;
+  final SetupController? looks;
   final ValueChanged<String>? onInspect;
   final ShowController show;
 
@@ -417,13 +420,20 @@ class MultiView extends StatelessWidget {
             // keeping their aspect ratios. A large rig can still scroll.
             final lower = broadcast != null || stage != null;
             final both = broadcast != null && stage != null;
-            final stacked = both && (box.maxWidth < 295 || box.maxHeight >= 760 * t.textScale && others.isEmpty);
+            // The next slide stands under the screens when they keep the full width of the column.
+            final nextWidth = box.maxWidth - 2 * MpSpace.s3, captionHeight = t.height(28) + 2;
+            final screensHeight = nextWidth * 9 / 16 + (nextWidth - MpSpace.s2) / 2 * 3 / 4 + 2 * headerHeight +
+                (stageClock && broadcast != null ? t.height(24) : 0) + 3 * MpSpace.s2 + MpSpace.s3;
+            final nextRoom = others.isNotEmpty || !lower || box.maxWidth < 340 ? 0.0
+                : math.min(nextWidth * 9 / 16, box.maxHeight - screensHeight - captionHeight - MpSpace.s2);
+            final nextHeight = nextRoom >= 120 ? nextRoom.floorToDouble() : 0.0;
+            final stacked = both && nextHeight == 0 && (box.maxWidth < 295 || box.maxHeight >= 760 * t.textScale && others.isEmpty);
             final pair = both && !stacked;
             final short = box.maxHeight < 340 * t.textScale;
             final dividerGap = short ? MpSpace.s0 : MpSpace.s2;
             final bottom = short ? MpSpace.s1 : MpSpace.s3;
             final extra = others.isEmpty ? 0.0 : 2 * dividerGap + 1 + others.length * t.height(40);
-            final available = box.maxHeight - gap - bottom - headerHeight - extra -
+            final available = box.maxHeight - gap - bottom - headerHeight - extra - (nextHeight == 0 ? 0 : nextHeight + captionHeight + MpSpace.s2) -
                 (stacked ? 2 * (gap + headerHeight) : receiverHeight + (lower ? gap + headerHeight : 0));
             // Leave room for the Stage name between the clock and the eye.
             final equalWidths = stageClock;
@@ -459,6 +469,12 @@ class MultiView extends StatelessWidget {
                         Expanded(flex: equalWidths ? 4 : 3, child: st),
                       ],
                     ),
+                  ],
+                  if (nextHeight > 0) ...[
+                    const SizedBox(height: MpSpace.s2),
+                    Center(child: SizedBox(width: math.min(nextWidth, nextHeight * 16 / 9), child: NextPicture(
+                      show: c, previews: previews, setup: looks, width: math.min(nextWidth, nextHeight * 16 / 9), height: nextHeight,
+                    ))),
                   ],
                   if (others.isNotEmpty) ...[
                     Container(height: 1, color: t.c.strokeSubtle, margin: EdgeInsets.symmetric(vertical: dividerGap)),

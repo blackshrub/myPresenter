@@ -2251,6 +2251,10 @@ class ShowController {
     return (id: revisedDeck ?? a.presentationId, slide: gridLiveSlide, item: liveItem);
   }
 
+  /// Everything that can change [next].
+  late final nextInputs = <Listenable>[lib, songOrderVersion, playlistId, viewed, air, cue, skipped, pending, sentShowing,
+    docsVersion, temp, advance, liveSegment, run, done, standby, core.link];
+
   /// What Space sends: the cue, else the next enabled slide, else the first slide of the next item that
   /// can go live. Null at the end of the playlist. The NEXT tag is drawn from this, so the tag and the
   /// key always agree.

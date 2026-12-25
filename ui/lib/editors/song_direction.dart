@@ -89,27 +89,31 @@ void setSongBackground(LookInfo look, String id, String value, {String slide = '
 /// The background of a card or slide on one screen, chosen from the library that every screen shares.
 Widget songBackgroundMenu(S s, SetupController setup, {required LookInfo? look, required String screen, required String label,
     required ValueChanged<String>? onSelect, VoidCallback? onFile, bool direct = false, String slide = '',
-    bool color = false, String? notice, bool alert = false, BackgroundCard? card, Key? key}) {
+    bool color = false, String? notice, bool alert = false, BackgroundCard? card, bool open = false, String file = '', Key? key}) {
   final row = look?.screens.where((v) => v.screenId == screen).firstOrNull;
   final scope = (slide.isEmpty ? _MotionLevel.card : _MotionLevel.slide, screen);
   final local = _SongOptions(look ?? LookInfo(), null, slide, 0).entry(scope)?.scene ?? '';
   final path = row?.design.backgroundPath ?? '';
   final selected = slide.isNotEmpty ? local : row?.background == false ? 'off' :
       row?.design.backgroundColor.isNotEmpty == true ? _solid :
-      inLibrary(path) ? path : path.isNotEmpty ? _file : local;
+      inLibrary(path) ? path : path.isNotEmpty ? _file :
+      // A file on the card itself is in front of the choice below it.
+      file.isEmpty ? local : inLibrary(file) ? file : _file;
+  final rules = <BackgroundRule>[
+    (value: '', label: slide.isEmpty ? s.songAuto : s.motionFollowCard, icon: MpIcons.sparkle,
+      tip: slide.isEmpty ? s.bgAutoTip : s.bgFollowCardTip),
+    (value: 'off', label: slide.isEmpty ? s.layoutUseBlack : s.edOff, icon: MpIcons.eyeOff, tip: s.bgOffTip),
+    if (color) (value: _solid, label: s.edColour, icon: MpIcons.dot, tip: s.bgSolidTip),
+    if (onFile != null) (value: _file, label: s.songFile, icon: MpIcons.doc, tip: s.songFileTip),
+  ];
+  final choose = onSelect == null ? null : (String v) {
+    if (v == _file) { onFile?.call(); return; }
+    if (v != selected) onSelect(v);
+  };
+  // Beside the slides in Live the library itself is the panel.
+  if (open) return BackgroundBrowser(key: key, setup: setup, selected: selected, rules: rules, card: card, onSelect: choose ?? (_) {});
   return BackgroundField(key: key, setup: setup, label: s.background, summary: label, selected: selected, notice: notice, alert: alert,
-    icon: direct ? MpIcons.image : null, flush: !direct, tooltip: s.songDraftTip, card: card,
-    rules: [
-      (value: '', label: slide.isEmpty ? s.songAuto : s.motionFollowCard, icon: MpIcons.sparkle,
-        tip: slide.isEmpty ? s.bgAutoTip : s.bgFollowCardTip),
-      (value: 'off', label: slide.isEmpty ? s.layoutUseBlack : s.edOff, icon: MpIcons.eyeOff, tip: s.bgOffTip),
-      if (color) (value: _solid, label: s.edColour, icon: MpIcons.dot, tip: s.bgSolidTip),
-      if (onFile != null) (value: _file, label: s.songFile, icon: MpIcons.doc, tip: s.songFileTip),
-    ],
-    onSelect: onSelect == null ? null : (v) {
-      if (v == _file) { onFile?.call(); return; }
-      if (v != selected) onSelect(v);
-    });
+    icon: direct ? MpIcons.image : null, flush: !direct, tooltip: s.songDraftTip, card: card, rules: rules, onSelect: choose);
 }
 
 /// The background of a preset, on the screens while nothing else brings one.

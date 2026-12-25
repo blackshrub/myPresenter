@@ -38,6 +38,14 @@ class OnAirTag extends StatelessWidget {
 /// A badge where the slide changes something (look, stage layout, background, prop).
 typedef Badge = ({MpIcons icon, String text});
 
+/// The words a tile shows. A verse keeps its reference in the caption, once. The slide itself and every other slide
+/// with more than one box stay as they are, including imported readings.
+String tileText(SlideRef slide, String heading) {
+  final words = slide.text;
+  return heading.isNotEmpty && words.endsWith('\n$heading') && VersePages.supported(slide.slide)
+      ? words.substring(0, words.length - heading.length - 1) : words;
+}
+
 /// The one card of the app (layout v2): a 16:9 picture (a readable re-flow of the slide's words, not a
 /// scaled-down render), the group colour bar, a caption with number and group name and change badges,
 /// and the tally frame drawn outside. Live and Edit use it with a different verb.
@@ -55,6 +63,8 @@ class SlideTile extends StatelessWidget {
     this.posters,
     this.background,
     this.pictureHeight,
+    this.words,
+    this.output,
     this.enlarge = false,
   });
 
@@ -63,6 +73,12 @@ class SlideTile extends StatelessWidget {
   final LibraryPosters? posters;
   final SlideBackground? background;
   final double? pictureHeight;
+
+  /// The size of the letters, when the grid has room for larger ones ([fitTiles]).
+  final double? words;
+
+  /// The picture of the audience screen, in place of the words.
+  final Widget? output;
   final bool enlarge;
 
   /// Identify a different card at the end of the grid.
@@ -114,13 +130,8 @@ class SlideTile extends StatelessWidget {
         ? [if (step != null) '${s.deckStepName} $step',
            if (slide.slide.elements.any((e) => e.hasVideo())) s.canvaAnimation].join(' · ')
         : pageTitle ?? slide.partName;
-    // Keep the reference in the caption, once. Leave the actual slide and
-    // all other multi-box content intact, including imported readings.
-    final words = slide.text;
     final titleIncludesHeading = nextTitle == heading || nextTitle?.startsWith('$heading (') == true;
-    final text = (nextTitle == null || titleIncludesHeading) && heading.isNotEmpty &&
-            words.endsWith('\n$heading') && VersePages.supported(slide.slide)
-        ? words.substring(0, words.length - heading.length - 1) : words;
+    final text = nextTitle == null || titleIncludesHeading ? tileText(slide, heading) : slide.text;
     final repeatsHeading = heading.isNotEmpty && (text == heading || text.startsWith('$heading\n') || text.endsWith('\n$heading'));
     String effect(Badge b) => switch (b.icon) {
       MpIcons.layers => '${s.screenAudience} · ${b.text}',
@@ -162,13 +173,14 @@ class SlideTile extends StatelessWidget {
       onPressed: onPressed,
       focusNode: focusNode,
       semanticLabel: label,
-      picture: path != null ? _page(context, path, text) : withBackground((backdrop) => text.isEmpty
+      picture: output != null ? output! : path != null ? _page(context, path, text) : withBackground((backdrop) => text.isEmpty
           ? Center(child: MpIcon(icon ?? (slide.picture ? MpIcons.image : MpIcons.doc), color: t.c.text3))
           : ExcludeSemantics(child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: MpSpace.s2, vertical: MpSpace.s1),
               child: LayoutBuilder(builder: (context, box) {
                 final hasBackground = backdrop != SlideBackdrop.none;
-                final style = t.tile.copyWith(
+                final size = words ?? MpFont.fsTile * t.textScale;
+                final style = t.words(size / t.textScale, strong: words != null && size > 16 * t.textScale).copyWith(
                   color: hasBackground ? const Color(0xffffffff) : !slide.enabled && tally == Tally.none ? t.c.text3 : t.c.text1,
                   shadows: !hasBackground ? null : const [Shadow(color: Color(0xff000000), blurRadius: 2)],
                 );
@@ -180,8 +192,8 @@ class SlideTile extends StatelessWidget {
                     message: visible,
                     child: multi ? Text.rich(TextSpan(children: [
                       for (final (i, words) in visible.split('\n').indexed)
-                        TextSpan(text: '${i == 0 ? '' : '\n'}$words', style: i % languages == 0 ?
-                            t.bodyStrong : t.tile),
+                        TextSpan(text: '${i == 0 ? '' : '\n'}$words', style: t.words(size / t.textScale, strong: i % languages == 0)
+                            .copyWith(color: i % languages == 0 ? style.color : style.color!.withValues(alpha: .82))),
                     ]), textAlign: TextAlign.center, maxLines: lines, overflow: TextOverflow.ellipsis, style: style)
                         : Text(visible, textAlign: TextAlign.center, maxLines: lines, overflow: TextOverflow.ellipsis, style: style),
                   );

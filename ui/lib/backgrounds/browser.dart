@@ -178,6 +178,15 @@ class _BackgroundBrowserState extends State<BackgroundBrowser> {
   }
 
   @override
+  void didUpdateWidget(BackgroundBrowser old) {
+    super.didUpdateWidget(old);
+    if (_picker && old.selected != widget.selected) {
+      _shown = widget.selected;
+      _rule = null;
+    }
+  }
+
+  @override
   void dispose() {
     _hover?.cancel();
     _find.dispose();
@@ -243,6 +252,7 @@ class _BackgroundBrowserState extends State<BackgroundBrowser> {
         : rule != null ? '' : groups.firstOrNull?.items.first.path ?? '';
     return TickerMode(enabled: !_making, child: LayoutBuilder(builder: (context, box) {
       final wide = box.maxWidth >= 760 * t.textScale, side = box.maxWidth >= 980 * t.textScale;
+      if (_picker && box.maxWidth < 560 * t.textScale) return _panel(s, t, c, church, all, groups, only, shown, rule, can);
       final make = MpButton(label: s.bgMake, icon: MpIcons.plus, tooltip: s.bgMakeTip, onPressed: () => _make(''));
       // The page of the library has its own title, search and button to make one.
       final inPage = widget.find != null && widget.title == null;
@@ -294,6 +304,46 @@ class _BackgroundBrowserState extends State<BackgroundBrowser> {
       ]);
     }));
   });
+
+  /// The library beside the slides of a song: what it gives the song on top, the choices under it.
+  Widget _panel(S s, MpTheme t, BackgroundCatalog c, List<BackgroundChoice> church, List<BackgroundGroup> all, List<BackgroundGroup> groups,
+      String only, String shown, BackgroundRule? rule, bool can) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    ClipRRect(borderRadius: BorderRadius.circular(MpRadius.card), child: AspectRatio(aspectRatio: 16 / 9, child: shown.isEmpty
+        ? rule?.value == 'off' ? const ColoredBox(color: Color(0xff000000))
+            : widget.card == null ? ColoredBox(color: t.c.bgMat) : IgnorePointer(child: ExcludeFocus(child: widget.card!.now(context)))
+        : _picture(s, t, church, shown, can))),
+    const SizedBox(height: MpSpace.s1),
+    // Two lines for the longest hint: nothing under it moves while the pointer goes over the pictures.
+    MpTooltip(message: shown.isEmpty ? rule?.tip ?? '' : '', child: Row(children: [
+      Expanded(child: Text(shown.isEmpty ? rule?.label ?? '' : backgroundName(s, shown, church) ?? '', style: t.bodyStrong, maxLines: 1, overflow: TextOverflow.ellipsis)),
+      if (shown.isEmpty ? rule?.value == widget.selected : shown == widget.selected) Text(s.bgInUse, style: t.caption),
+    ])),
+    const SizedBox(height: MpSpace.s0),
+    if (widget.card != null) widget.card!.hint(context),
+    const SizedBox(height: MpSpace.s2),
+    Wrap(spacing: MpSpace.s1, runSpacing: MpSpace.s1, children: [
+      for (final r in widget.rules) RestRegion(onRest: () => _lookRule(r), onLeave: () => _lookRule(null), child: MpButton(label: r.label, icon: r.icon,
+        tooltip: r.tip, kind: ButtonKind.quiet, selected: r.value == widget.selected, onPressed: () => widget.onSelect?.call(r.value))),
+      if (can) MpButton(label: s.bgMake, icon: MpIcons.plus, tooltip: s.bgMakeTip, kind: ButtonKind.quiet, onPressed: () => _make('')),
+    ]),
+    const SizedBox(height: MpSpace.s2),
+    Row(children: [
+      Expanded(flex: 3, child: MpTextField(controller: _find, focusNode: _field, name: s.bgFindName, hint: s.bgFind, onChanged: (_) => setState(() {}),
+        onEscape: () => _find.text.isEmpty ? _field.unfocus() : setState(_find.clear))),
+      const SizedBox(width: MpSpace.s1),
+      Expanded(flex: 2, child: ChoiceMenu<String>(label: s.bgCategory, selected: only,
+        values: [('', s.bgAll), for (final g in all) (g.key, g.name)], onSelect: _pick)),
+    ]),
+    const SizedBox(height: MpSpace.s2),
+    Expanded(child: groups.isEmpty ? !can ? Center(child: Text(s.songUpdateCore, style: t.body)) : NothingFound(text: s.bgNone, onClear: () => setState(_find.clear))
+        : _tiles(s, t, groups, can, widget.selected)),
+  ]);
+
+  /// The background moves as on the screens, with the words of the song on it.
+  Widget _picture(S s, MpTheme t, List<BackgroundChoice> church, String seen, bool can) => !can ? backgroundPicture(widget.setup, seen)
+      : BackgroundMotion(core: widget.setup.core, path: seen, scene: seen, words: backgroundWords(s)[_part], card: widget.card?.lyrics?.elementAtOrNull(_part),
+          part: _part, width: 640, paused: (_still || t.reducedMotion) && !isCamera(seen), still: backgroundPicture(widget.setup, seen),
+          onAir: (on) => setState(() { _onAir = on ? seen : ''; if (!on) _live = ''; }));
 
   Widget _groups(S s, MpTheme t, List<BackgroundGroup> all, String only, bool side) {
     Widget row(String label, bool selected, VoidCallback onPressed, {String? when, MpIcons? icon, String? tip, bool inUse = false}) {
@@ -402,9 +452,7 @@ class _BackgroundBrowserState extends State<BackgroundBrowser> {
     return SingleChildScrollView(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       ClipRRect(borderRadius: BorderRadius.circular(MpRadius.card), child: AspectRatio(aspectRatio: 16 / 9,
         child: !can ? backgroundPicture(widget.setup, seen) : Stack(fit: StackFit.expand, children: [
-          BackgroundMotion(core: widget.setup.core, path: seen, scene: seen,
-            words: backgroundWords(s)[_part], card: widget.card?.lyrics?.elementAtOrNull(_part), part: _part, width: 640, paused: (_still || t.reducedMotion) && !isCamera(seen), still: backgroundPicture(widget.setup, seen),
-            onAir: (on) => setState(() { _onAir = on ? seen : ''; if (!on) _live = ''; })),
+          _picture(s, t, church, seen, can),
           Positioned(top: MpSpace.s1, left: MpSpace.s1, right: MpSpace.s1, child: PeekLabel(peek.isEmpty || peek == path ? null : backgroundLabel(s, peek, church))),
         ]))),
       if (can) ...[

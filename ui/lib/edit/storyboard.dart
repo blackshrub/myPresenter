@@ -1169,7 +1169,8 @@ class EditView {
     return null;
   }
 
-  Future<void> setDisplayPreset(Set<String> ids, String? preset, S s, {Rundown? expected, DisplayPreset? layout, String? done}) async {
+  /// [ownFile] false takes the file of the card away in the same step, so a background chosen after it shows.
+  Future<void> setDisplayPreset(Set<String> ids, String? preset, S s, {Rundown? expected, DisplayPreset? layout, String? done, bool ownFile = true}) async {
     final current = activePlan;
     if (expected != null && (current?.id != expected.id || current?.revision != expected.revision)) {
       show.say(const StatusNote(Note.planChanged));
@@ -1186,6 +1187,7 @@ class EditView {
     final message = done ?? (ids.length > 1 ? s.cardBatchSaved(ids.length) : s.cardPresetSaved);
     final saved = await editSegments(this, s, message, (segments) {
       for (final item in segments.expand((segment) => segment.items).where((item) => ids.contains(item.id))) {
+        if (!ownFile && item.hasPresentation()) item.presentation.clearBackgroundPath();
         if (layout != null) {
           final copy = layout.deepCopy();
           if (copy.look.id != 'card:${item.id}') {
@@ -3466,19 +3468,42 @@ class _PlanMaterialsState extends State<_PlanMaterials> {
 
 /// Reuse the same preview, preset selector and background picker as the Edit inspector.
 /// This view stays on the chosen card while the transport moves on to another one.
-class LiveCardAppearance extends StatefulWidget {
-  const LiveCardAppearance({super.key, required this.setup, required this.planId, required this.itemId,
+class LiveCardAppearance extends StatelessWidget {
+  const LiveCardAppearance({super.key, required this.setup, required this.onClose, required this.onDesign, this.background = false});
+  final SetupController setup;
+  final VoidCallback onClose;
+  final ValueChanged<CardStyleDraft> onDesign;
+
+  /// Only the background: the library of backgrounds is the panel.
+  final bool background;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = setup.show;
+    // The panel belongs to the slides beside it. It goes with them to another card.
+    return Watch([c.viewed, c.temp, c.air, c.lib, c.playlistId, c.core.link], (context) {
+      final plan = c.viewingTemp ? null : c.lib.value.rundown(c.playlistId.value), index = c.viewed.value ?? c.liveItem;
+      final item = plan == null || index == null ? null : flat(plan).ids.elementAtOrNull(index);
+      return _CardAppearance(key: ValueKey((plan?.id, item, background)), setup: setup, planId: plan?.id ?? '',
+        itemId: item ?? '', background: background, onClose: onClose, onDesign: onDesign);
+    });
+  }
+}
+
+class _CardAppearance extends StatefulWidget {
+  const _CardAppearance({super.key, required this.setup, required this.planId, required this.itemId, required this.background,
     required this.onClose, required this.onDesign});
   final SetupController setup;
   final String planId, itemId;
+  final bool background;
   final VoidCallback onClose;
   final ValueChanged<CardStyleDraft> onDesign;
 
   @override
-  State<LiveCardAppearance> createState() => _LiveCardAppearanceState();
+  State<_CardAppearance> createState() => _CardAppearanceState();
 }
 
-class _LiveCardAppearanceState extends State<LiveCardAppearance> {
+class _CardAppearanceState extends State<_CardAppearance> {
   late final _view = EditView(widget.setup.show);
 
   @override
@@ -3488,6 +3513,20 @@ class _LiveCardAppearanceState extends State<LiveCardAppearance> {
     _view.review(widget.itemId);
     _view.cardStyle.addListener(_design);
     if (widget.setup.looks.value == null) unawaited(widget.setup.loadLooks());
+  }
+
+  /// A verse or another card without lyrics takes its background from the files.
+  bool _asked = false;
+  void _askFile() {
+    if (_asked || !widget.background) return;
+    _asked = true;
+    final c = _view.show, index = flat(c.lib.value.rundown(widget.planId)!).ids.indexOf(widget.itemId);
+    final item = c.playlist?.items.elementAtOrNull(index);
+    if (item == null || !item.hasPresentation() || {'Song', 'SING'}.contains(c.lib.value.presentations[item.presentation.presentationId]?.library)) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final at = mounted ? _view.locationFor(index, itemLabel(item, c.lib.value.presentations)) : null;
+      if (at != null) _view.openMediaPicker(at, item);
+    });
   }
 
   void _design() {
@@ -3510,7 +3549,7 @@ class _LiveCardAppearanceState extends State<LiveCardAppearance> {
     final c = _view.show;
     return MpArrive(panel: true, origin: Alignment.centerLeft, child: Column(children: [
       Padding(padding: const EdgeInsets.fromLTRB(MpSpace.s3, MpSpace.s2, MpSpace.s1, MpSpace.s1), child: Row(children: [
-        Expanded(child: Text(s.inspectorAppearance, style: t.subtitle)),
+        Expanded(child: Text(widget.background ? s.background : s.inspectorAppearance, style: t.subtitle)),
         MpButton(icon: MpIcons.x, tooltip: s.closeTip, kind: ButtonKind.quiet, large: true, onPressed: widget.onClose),
       ])),
       Expanded(child: Watch([c.lib, c.playlistId, c.core.link, _view.mediaTarget], (_) {
@@ -3520,13 +3559,14 @@ class _LiveCardAppearanceState extends State<LiveCardAppearance> {
             !c.liveControlsAvailable || !c.boothConnected) {
           return Padding(padding: const EdgeInsets.all(MpSpace.s3), child: Text(s.orderStale, style: t.body));
         }
+        _askFile();
         if (_view.mediaTarget.value != null) {
           return CallbackShortcuts(
             bindings: {const SingleActivator(LogicalKeyboardKey.escape): _view._backToCard},
             child: _LibraryTab(view: _view),
           );
         }
-        return _ItemTab(view: _view, setup: widget.setup, onLyrics: (_) {}, onPreset: (_) {}, liveCardId: widget.itemId);
+        return _ItemTab(view: _view, setup: widget.setup, onLyrics: (_) {}, onPreset: (_) {}, liveCardId: widget.itemId, backgroundOnly: widget.background);
       })),
     ]));
   }
@@ -3535,8 +3575,11 @@ class _LiveCardAppearanceState extends State<LiveCardAppearance> {
 enum _InspectorPage { card, order, options, song }
 
 class _ItemTab extends StatelessWidget {
-  const _ItemTab({required this.view, required this.setup, required this.onLyrics, required this.onPreset, this.liveCardId});
+  const _ItemTab({required this.view, required this.setup, required this.onLyrics, required this.onPreset, this.liveCardId, this.backgroundOnly = false});
   final String? liveCardId;
+
+  /// In Live, the library of backgrounds of a song without the other settings of the card.
+  final bool backgroundOnly;
   final EditView view;
   final SetupController setup;
   final ValueChanged<String> onLyrics;
@@ -4056,46 +4099,47 @@ class _ItemTab extends StatelessWidget {
             ],
           ));
         }
-        List<Widget> appearance(BuildContext controls) {
-          final room = lyrics && liveCardId == null && !presetsFailed ? programScreen(lib) : null;
-          final page = order.elementAtOrNull(firstPage)?.text.trim().isNotEmpty == true
-              ? firstPage : songPreviewPage(order);
-          final songMenu = room != null && order.isNotEmpty && c.core.protocolMinor >= 81 &&
-              location != null && activeRundown != null && doc != null;
-          Widget backgrounds(ScreenInfo room, Doc doc, ItemLocation location, Rundown activeRundown) {
-            final style = slideOutput(setup, doc.presentation, styleSource, order[page].slide, room.id);
-            Future<void> save(String value) async {
-              if (c.doc(id)?.revision != doc.revision || !view.canChange || plan.id != location.planId) {
-                c.say(const StatusNote(Note.planChanged));
-                return;
-              }
-              await view.setDisplayPreset({location.itemId}, styleSource.hasDisplayPresetId() ? styleSource.displayPresetId : null, s, expected: activeRundown, done: s.bgSongChanged(doc.presentation.name),
-                layout: view._cardBackground(location.itemId, styleSource, doc, style.look, room.id, value));
+        final room = lyrics && !presetsFailed ? programScreen(lib) : null;
+        final page = order.elementAtOrNull(firstPage)?.text.trim().isNotEmpty == true
+            ? firstPage : songPreviewPage(order);
+        final songMenu = room != null && order.isNotEmpty && c.core.protocolMinor >= 81 &&
+            location != null && activeRundown != null && doc != null;
+        Widget backgrounds(ScreenInfo room, Doc doc, ItemLocation location, Rundown activeRundown, {bool open = false}) {
+          final style = slideOutput(setup, doc.presentation, styleSource, order[page].slide, room.id);
+          Future<void> save(String value) async {
+            if (c.doc(id)?.revision != doc.revision || !view.canChange || plan.id != location.planId) {
+              c.say(const StatusNote(Note.planChanged));
+              return;
             }
-            final state = songBackgroundState(s, setup, room, style.look, styleSource, section?.media, order, page);
-            return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              songBackgroundMenu(s, setup, direct: true, screen: room.id, look: styleSource.hasDisplayOverride() ? styleSource.displayOverride.look : null,
-                key: ValueKey((location.itemId, activeRundown.revision, room.id)),
-                label: state.label, notice: state.notice, alert: state.gone,
-                card: (song: doc.presentation.name, lyrics: songLyrics(setup, doc.presentation, order, room, style.look), hint: (context) => Watch([c.liveSegment, c.air], (context) => Text(
-                    // On screen now: say before the click when it shows.
-                    c.core.protocolMinor >= 50 && c.air.value.playingMedia == null && c.liveSegment.value?.rundownId == location.planId &&
-                        c.liveSegment.value?.itemId == location.itemId ? s.bgPickLive : s.bgPickCard, style: MpTheme.of(context).body)),
-                  now: (_) => OutputPreview(setup: setup, order: order, start: page, screen: room.id, look: style.look, stage: null,
-                  background: styleSource.backgroundPath, content: (doc.presentation, styleSource), segment: section?.media,
-                  imageOnly: true, quiet: true, showEditButton: false, open: null, onSelect: (_, _) {})),
-                onFile: () => view.openMediaPicker(location, it, songFile: save), onSelect: editable ? save : null),
-              if (state.notice != null && styleSource.backgroundPath.isNotEmpty)
-                MpButton(tooltip: s.restoreBackgroundTip, kind: ButtonKind.ghost, icon: MpIcons.reset,
-                  label: s.songRemoveCardFile, onPressed: !editable ? null : () async {
-                    try {
-                      await view.setBackground(location, null, s, original: styleSource);
-                    } on CoreError catch (e) {
-                      c.say(StatusNote(Note.refused, arg: e.message));
-                    }
-                  }),
-            ]);
+            await view.setDisplayPreset({location.itemId}, styleSource.hasDisplayPresetId() ? styleSource.displayPresetId : null, s, expected: activeRundown, done: s.bgSongChanged(doc.presentation.name), ownFile: false,
+              layout: view._cardBackground(location.itemId, styleSource, doc, style.look, room.id, value));
           }
+          final state = songBackgroundState(s, setup, room, style.look, styleSource, section?.media, order, page);
+          Widget menu() => songBackgroundMenu(s, setup, open: open, file: styleSource.backgroundPath, direct: true, screen: room.id, look: styleSource.hasDisplayOverride() ? styleSource.displayOverride.look : null,
+              key: open ? ValueKey((location.itemId, room.id)) : ValueKey((location.itemId, activeRundown.revision, room.id)),
+              label: state.label, notice: state.notice, alert: state.gone,
+              card: (song: doc.presentation.name, lyrics: songLyrics(setup, doc.presentation, order, room, style.look), hint: (context) => Watch([c.liveSegment, c.air], (context) => Text(
+                  // On screen now: say before the click when it shows.
+                  c.core.protocolMinor >= 50 && c.air.value.playingMedia == null && c.liveSegment.value?.rundownId == location.planId &&
+                      c.liveSegment.value?.itemId == location.itemId ? s.bgPickLive : s.bgPickCard, style: MpTheme.of(context).body)),
+                now: (_) => OutputPreview(setup: setup, order: order, start: page, screen: room.id, look: style.look, stage: null,
+                background: styleSource.backgroundPath, content: (doc.presentation, styleSource), segment: section?.media,
+                imageOnly: true, quiet: true, showEditButton: false, open: null, onSelect: (_, _) {})),
+              onFile: () => view.openMediaPicker(location, it, songFile: save), onSelect: editable ? save : null);
+          return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            if (open) Expanded(child: menu()) else menu(),
+            if (!open && state.notice != null && styleSource.backgroundPath.isNotEmpty)
+              MpButton(tooltip: s.restoreBackgroundTip, kind: ButtonKind.ghost, icon: MpIcons.reset,
+                label: s.songRemoveCardFile, onPressed: !editable ? null : () async {
+                  try {
+                    await view.setBackground(location, null, s, original: styleSource);
+                  } on CoreError catch (e) {
+                    c.say(StatusNote(Note.refused, arg: e.message));
+                  }
+                }),
+          ]);
+        }
+        List<Widget> appearance(BuildContext controls) {
           final selected = assigned == null && !plain && !own ? '' : _displayChoice(styleSource);
           final defaultName = plainByDefault ? s.layoutDefaultName(s.cardNoPreset)
               : automatic == null ? s.layoutUseDefault : s.layoutDefaultName(presetLabel(s, automatic));
@@ -4177,6 +4221,10 @@ class _ItemTab extends StatelessWidget {
                   ),
                 );
         if (liveCardId != null) {
+          if (backgroundOnly && editable && modern && songMenu && !room.alpha) {
+            return Padding(padding: const EdgeInsets.fromLTRB(MpSpace.s3, 0, MpSpace.s3, MpSpace.s1),
+              child: backgrounds(room, doc, location, activeRundown, open: true));
+          }
           return SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: MpSpace.s3, vertical: MpSpace.s1),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

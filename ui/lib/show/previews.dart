@@ -113,7 +113,14 @@ class Previews {
     _window = null;
   }
 
+  /// The key of the picture of the next slide in [textures]: the audience screen as Space would leave it.
   static const next = 'next';
+
+  /// The pictures of the next slide that are in view: the column with the screens may have no room for one.
+  final _nextIn = <Object>{};
+  void wantNext(Object view, bool on) {
+    if (on ? _nextIn.add(view) : _nextIn.remove(view)) _update();
+  }
   final textures = ValueNotifier<Map<String, int>>(const {});
   // The grid listens for outputs being added and removed. Only the corresponding monitor
   // receives a frame, even when several outputs play motion backgrounds at once.
@@ -140,6 +147,7 @@ class Previews {
     show.core.link,
     show.playlistId,
     show.laptop,
+    if (!kIsWeb) ...[...show.nextInputs, show.backgroundOff],
     if (kIsWeb) show.hiddenOutputs,
     if (kIsWeb && show.core is CoreClient) (show.core as CoreClient).previewPacing,
     mode,
@@ -193,7 +201,8 @@ class Previews {
       requests.insert(0, entry);
     }
     final laptop = wanted == null && program != null ? _laptop(program.id) : null;
-    if (!kIsWeb) return [...requests, ?laptop];
+    // A Web client draws the next slide itself. Each new request starts its pictures again, also the one on air.
+    if (!kIsWeb) return [...requests, ?laptop, if (wanted == null && program != null) ?_next(program.id)];
     final pace = (show.core as CoreClient).previewPacing.value;
     // A booth before 1.78 refuses the whole request when the laptop is in it.
     final card = show.core.protocolMinor >= 78 ? laptop : null;
@@ -202,6 +211,12 @@ class Previews {
       detached: pin,
       hiddenOutputs: show.hiddenOutputs.value,
     );
+  }
+
+  /// What Space puts on the audience screen, or the card that waits behind a presentation.
+  (String, PreviewRequest)? _next(String screen) {
+    final go = _nextIn.isEmpty ? null : (show.next ?? show.afterBoundary)?.commands;
+    return go == null || go.isEmpty ? null : (next, PreviewRequest(screenId: screen, next: go, width: 640, height: 360, maxFps: 15));
   }
 
   /// The connected laptop as a laptop card puts it on air, so the operator sees it before taking it.

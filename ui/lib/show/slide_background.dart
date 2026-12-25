@@ -130,7 +130,8 @@ class SlideBackgrounds {
         String? file({String? onAir}) => [design?.backgroundPath, onAir, shared,
           state.path, if (!state.clear) look?.background].whereType<String>().where((s) => s.isNotEmpty).firstOrNull;
         Widget planned() {
-          if (file() case final file?) return _file(screen.id, file, compose);
+          // Imported files can hold their own lettering. The built-in backgrounds never do.
+          if (file() case final file?) return _file(screen.id, file, (picture) => compose(picture, source: inLibrary(file) ? SlideBackdrop.artwork : SlideBackdrop.media));
           if (!song || screen.alpha || state.clear) return compose(null);
           if (shown != ContentKind.CONTENT_KIND_LYRICS && !_wordless(slide)) return compose(null);
           final choice = songBackgroundChoice(look, defaults, screen.id, slide.id, state.occurrence);

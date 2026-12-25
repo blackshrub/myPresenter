@@ -1323,6 +1323,9 @@ class SId extends S {
   String get settings => 'Pengaturan';
 
   @override
+  String get tileFit => 'Pas di layar';
+
+  @override
   String get tileSmall => 'Pratinjau kecil';
 
   @override
@@ -11814,6 +11817,14 @@ class SId extends S {
   String get previewCardTip => 'Pratinjau. Menampilkan kartu ini di daftar slide. Layar tidak berubah.';
 
   @override
+  String get liveBackgroundTip =>
+      'Latar. Membuka semua latar di samping slide lagu ini. Tekan lagi untuk menutup. Layar tidak berubah.';
+
+  @override
+  String get liveApplySavedTip =>
+      'Terapkan ke Live. Menayangkan ulang slide ini dengan perubahan yang sudah disimpan. Untuk kembali, pilih lagi latar atau tampilan yang lama.';
+
+  @override
   String get liveCardAppearanceTip => 'Tampilan kartu. Membuka pengaturan tampilan kartu ini. Layar tidak berubah.';
 
   @override
@@ -12074,6 +12085,10 @@ class SId extends S {
 
   @override
   String get tileSizeTip => 'Ukuran pratinjau slide. Pilih ukuran slide di panel tengah. Tayangan tetap sama.';
+
+  @override
+  String get tileFitTip =>
+      'Pas di layar. Semua slide tampil di panel tengah dengan huruf sebesar mungkin. Tayangan tetap sama.';
 
   @override
   String get tileSmallTip => 'Pratinjau kecil. Panel tengah menampilkan slide dalam ukuran kecil. Tayangan tetap sama.';

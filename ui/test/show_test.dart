@@ -49,7 +49,8 @@ class _StampedCore extends FakeCore {
 }
 
 Tally tallyOf(WidgetTester tester, int index) =>
-    tester.widget<SlideTile>(find.byWidgetPredicate((w) => w is SlideTile && w.slide.index == index)).tally;
+    tester.widget<SlideTile>(find.descendant(of: find.byType(SlidesPane),
+        matching: find.byWidgetPredicate((w) => w is SlideTile && w.slide.index == index))).tally;
 
 Future<(ShowController, FakeCore)> showing(WidgetTester tester, {int? slide = 2, int item = 1, String id = 'a'}) async {
   window(tester, const Size(1920, 1032));
@@ -368,6 +369,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(show.cachedDoc('r'), isNull);
     core.sent.clear();
+    // Large cards: only then the grid scrolls.
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    for (var i = 0; i < 3; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.equal);
+    }
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
     core.ready.complete();
     await tester.pumpAndSettle();
     final grid = find.descendant(of: find.byType(SlidesPane), matching: find.byType(GridView));

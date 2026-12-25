@@ -129,6 +129,9 @@ class MpTheme extends InheritedWidget {
   TextStyle get caption => _style(MpFont.fsCaption, MpFont.lhCaption, MpFont.wRegular, c.text2);
   TextStyle get label => _style(MpFont.fsCaption, MpFont.lhCaption, MpFont.wStrong, c.text2);
   TextStyle get tile => _style(MpFont.fsTile, MpFont.lhTile, MpFont.wMedium, c.text2);
+
+  /// The words of a slide in the grid, as large as its tile allows.
+  TextStyle words(double size, {bool strong = true}) => _style(size, size * MpFont.lhTile / MpFont.fsTile, strong ? MpFont.wStrong : MpFont.wMedium, c.text2);
   TextStyle get body => _style(MpFont.fsBody, MpFont.lhBody, MpFont.wRegular, c.text2);
   TextStyle get bodyStrong => _style(MpFont.fsBody, MpFont.lhBody, MpFont.wStrong, c.text1);
   TextStyle get subtitle => _style(MpFont.fsSubtitle, MpFont.lhSubtitle, MpFont.wStrong, c.text1);

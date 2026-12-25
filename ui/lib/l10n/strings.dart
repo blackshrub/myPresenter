@@ -2543,6 +2543,12 @@ abstract class S {
   /// **'Settings'**
   String get settings;
 
+  /// No description provided for @tileFit.
+  ///
+  /// In en, this message translates to:
+  /// **'Fit to panel'**
+  String get tileFit;
+
   /// No description provided for @tileSmall.
   ///
   /// In en, this message translates to:
@@ -20771,6 +20777,18 @@ abstract class S {
   /// **'Preview. Shows this card in the slide list. The screens do not change.'**
   String get previewCardTip;
 
+  /// No description provided for @liveBackgroundTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Background. Opens all backgrounds beside the slides of this card. Press again to close. The screens do not change.'**
+  String get liveBackgroundTip;
+
+  /// No description provided for @liveApplySavedTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply to Live. Shows this slide again with the saved changes. To go back, select the previous background or appearance again.'**
+  String get liveApplySavedTip;
+
   /// No description provided for @liveCardAppearanceTip.
   ///
   /// In en, this message translates to:
@@ -21196,6 +21214,12 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Slide preview size. Select the size of the slides in the center panel. The screens do not change.'**
   String get tileSizeTip;
+
+  /// No description provided for @tileFitTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Fit to panel. Shows all slides in the center panel with the largest possible text. The screens do not change.'**
+  String get tileFitTip;
 
   /// No description provided for @tileSmallTip.
   ///

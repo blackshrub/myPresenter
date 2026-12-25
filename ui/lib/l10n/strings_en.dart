@@ -1325,6 +1325,9 @@ class SEn extends S {
   String get settings => 'Settings';
 
   @override
+  String get tileFit => 'Fit to panel';
+
+  @override
   String get tileSmall => 'Small previews';
 
   @override
@@ -11969,6 +11972,14 @@ class SEn extends S {
   String get previewCardTip => 'Preview. Shows this card in the slide list. The screens do not change.';
 
   @override
+  String get liveBackgroundTip =>
+      'Background. Opens all backgrounds beside the slides of this card. Press again to close. The screens do not change.';
+
+  @override
+  String get liveApplySavedTip =>
+      'Apply to Live. Shows this slide again with the saved changes. To go back, select the previous background or appearance again.';
+
+  @override
   String get liveCardAppearanceTip =>
       'Card appearance. Opens the appearance settings of this card. The screens do not change.';
 
@@ -12227,6 +12238,10 @@ class SEn extends S {
   @override
   String get tileSizeTip =>
       'Slide preview size. Select the size of the slides in the center panel. The screens do not change.';
+
+  @override
+  String get tileFitTip =>
+      'Fit to panel. Shows all slides in the center panel with the largest possible text. The screens do not change.';
 
   @override
   String get tileSmallTip => 'Small previews. Shows small slides in the center panel. The screens do not change.';

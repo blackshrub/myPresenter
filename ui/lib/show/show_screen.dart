@@ -175,7 +175,7 @@ class _ShowScreenState extends State<ShowScreen> {
   final _root = FocusScopeNode(debugLabel: 'show');
   final _messageFocus = FocusNode(debugLabel: 'message');
   final _messageText = TextEditingController();
-  final _tileSize = ValueNotifier<int>(1);
+  final _tileSize = ValueNotifier<int>(tileFit);
   final _digits = ValueNotifier<String>('');
   late final _numberScope = Listenable.merge([
     c.playlistId, c.run, c.viewed, c.temp, _mode, _search, _settings, _help.open,
@@ -1015,9 +1015,9 @@ class _ShowScreenState extends State<ShowScreen> {
       case 'undo':
         _undo();
       case 'smaller':
-        _tileSize.value = (_tileSize.value - 1).clamp(0, 2);
+        _tileSize.value = _tileSize.value == tileFit ? 1 : (_tileSize.value - 1).clamp(1, 3);
       case 'larger':
-        _tileSize.value = (_tileSize.value + 1).clamp(0, 2);
+        _tileSize.value = _tileSize.value == tileFit ? 3 : (_tileSize.value + 1).clamp(1, 3);
     }
   }
 
@@ -1597,8 +1597,7 @@ class _ShowScreenState extends State<ShowScreen> {
                         padding: false,
                         child: mode == Mode.live
                             ? ServiceStrip(show: c, open: _tool, onOpen: _openTool,
-                                nextCue: Watch([c.lib, c.songOrderVersion, _typingIn, c.playlistId, c.viewed, c.air, c.cue, c.skipped, c.pending, c.sentShowing,
-                                  c.docsVersion, c.temp, c.advance, c.liveSegment, c.run, c.done, c.standby, c.core.link, _search, _help.open, _settings, widget.setup.firstRun],
+                                nextCue: Watch([...c.nextInputs, _typingIn, _search, _help.open, _settings, widget.setup.firstRun],
                                   (_) => _outputControls(LiveNextCue(show: c, typing: _typingIn.value != null, showShortcut: _workspaceVisible,
                                     practice: _practiceHidden || c.recovery?.practiced == true ? null : _startPractice,
                                     onHidePractice: () {
@@ -1745,15 +1744,41 @@ class _ShowScreenState extends State<ShowScreen> {
     ];
   }
 
+  /// The card menus name their card: bring it to the centre, as the panel follows the card there.
   void _appearance(String plan, String item) {
-    if (_hasDraft || _songEditor) return;
+    final index = c.playlistId.value != plan ? -1 : flat(c.lib.value.rundown(plan)!).ids.indexOf(item);
+    if (index < 0) return;
+    if (c.viewingTemp || (c.viewed.value ?? c.liveItem) != index) c.viewed.value = index;
+    _cardPanel(CardPanel.appearance);
+  }
+
+  CardPanel? get _panel => switch (_quick) {
+    LiveLyricsPane() => CardPanel.lyrics,
+    LiveCardAppearance(:final background) => background ? CardPanel.background : CardPanel.appearance,
+    _ => _liveOrder.value == null ? null : CardPanel.order,
+  };
+
+  /// Opens a panel beside the slides, or closes it when it is open.
+  void _cardPanel(CardPanel panel) {
+    final open = _panel;
+    if (panel == CardPanel.order) {
+      final card = SongCard.at(c, c.playlistId.value, c.viewed.value ?? c.liveItem);
+      if (_quick != null && !_leaveQuick()) return;
+      _liveOrder.value = open == panel ? null : card;
+      return;
+    }
+    if (open == panel) {
+      _leaveQuick();
+      return;
+    }
+    if (!_canEdit || _hasDraft || _songEditor) return;
     _openQuick(LiveCardAppearance(
-      key: ValueKey((plan, item)), setup: widget.setup, planId: plan, itemId: item,
+      key: ValueKey(panel), setup: widget.setup, background: panel == CardPanel.background,
       onClose: _finishQuick, onDesign: (draft) {
         if (!_canEdit || _hasDraft || _songEditor) return;
         _finishQuick();
-        _ev.openSavedRundown(plan);
-        _ev.review(item);
+        _ev.openSavedRundown(draft.item.planId);
+        _ev.review(draft.item.itemId);
         _toEdit(EditPage.rundown);
         _ev.cardStyle.value = draft;
       },
@@ -1767,12 +1792,7 @@ class _ShowScreenState extends State<ShowScreen> {
 
   /// Keep the grid, the monitors and the Live transport mounted during a
   /// change of order. Never let an open editor follow a different song.
-  Widget _liveRail(Widget rundown) => ValueListenableBuilder<SongCard?>(
-    valueListenable: _liveOrder,
-    child: rundown,
-    builder: (context, card, child) {
-      if (card == null) return child!;
-      return Watch([c.lib, c.viewed, c.temp, c.playlistId, c.air, c.docsVersion, c.core.link, _tool], (_) {
+  Widget _orderPane(SongCard card, [Widget child = const SizedBox.shrink()]) => Watch([c.lib, c.viewed, c.temp, c.playlistId, c.air, c.docsVersion, c.core.link, _tool], (_) {
         final state = card.current;
         final song = c.doc(card.songId)?.presentation;
         if (state.item == null || state.locked || !c.boothConnected ||
@@ -1781,14 +1801,16 @@ class _ShowScreenState extends State<ShowScreen> {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (mounted && _liveOrder.value == card) _liveOrder.value = null;
           });
-          return child!;
+          return child;
         }
-        if (song == null) return child!;
+        if (song == null) return child;
         return SongOrder(song: song, card: card, onClose: _closeLiveOrder,
           onMenu: (open) => _liveMenuOpen = open);
       });
-    },
-  );
+
+  /// The rundown, or the panel that takes its place.
+  Widget _besideOr(Widget? quick, bool beside, Widget rundown) => quick ?? (beside ? rundown : ValueListenableBuilder(
+    valueListenable: _liveOrder, builder: (context, card, _) => card == null ? rundown : _orderPane(card, rundown)));
 
   bool get _canReviewCard => _canEdit && !_hasDraft && !_songEditor && _quick == null;
 
@@ -1807,8 +1829,11 @@ class _ShowScreenState extends State<ShowScreen> {
     final edge = BorderSide(color: t.c.strokeRegion);
     final canReview = _canReviewCard;
     final quick = _quick;
-    if (quick != null) {
-      final width = MediaQuery.sizeOf(context).width;
+    // A panel about the card stands beside its slides, and the rundown stays in reach. A narrow window
+    // has no room for both: there it takes the place of the rundown.
+    final width = MediaQuery.sizeOf(context).width, sideWidth = 408.0 * t.textScale;
+    final beside = width - left - right - sideWidth >= 400 * t.textScale;
+    if (quick != null && (!beside || quick is LiveAddPane)) {
       final target = quick is LiveAddPane ? 422.0 : 362.0;
       left = target.clamp(left, (width - right - 266).clamp(left, 460.0));
     }
@@ -1818,7 +1843,7 @@ class _ShowScreenState extends State<ShowScreen> {
         width: left,
         decoration: BoxDecoration(border: Border(right: edge)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Expanded(child: quick ?? _liveRail(Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Expanded(child: _besideOr(quick != null && (!beside || quick is LiveAddPane) ? quick : null, beside, Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Expanded(child: LiveShade(active: toolOpen, child: Watch([c.playlistId, _ev.plan.playlistId], (_) => RundownRail(show: c, reveal: _reveal,
               checks: _ev.plan.liveChecks,
               addActions: quickActions ? _addActions : null,
@@ -1856,9 +1881,11 @@ class _ShowScreenState extends State<ShowScreen> {
             Expanded(
               child: Stack(
                 children: [
-                  _outputControls(SlidesPane(
+                  _outputControls(ValueListenableBuilder(valueListenable: _liveOrder, builder: (context, order, _) => SlidesPane(
+                    side: !beside || quick is LiveAddPane ? null : quick ?? (order == null ? null : _orderPane(order)), sideWidth: sideWidth,
+                    panel: _panel, onPanel: !quickActions || _hasDraft || _songEditor ? null : _cardPanel,
                     show: c, setup: widget.setup, tileSize: _tileSize, toolOpen: toolOpen, onMenu: (open) => _liveMenuOpen = open,
-                    liveOrder: quick == null ? _liveOrder : null,
+                    liveOrder: quick is LiveAddPane ? null : _liveOrder,
                     slideSelection: _liveSlides,
                     onEditSong: !quickActions || _hasDraft ? null : (card, line, insert) {
                       final current = card.current;
@@ -1892,7 +1919,7 @@ class _ShowScreenState extends State<ShowScreen> {
                       messageFocus: _messageFocus, messageText: _messageText,
                       onAudio: kIsWeb ? null : () => _settings.value = 'audio',
                     ),
-                  )),
+                  ))),
                   Positioned.fill(child: WaitingSplash(ready: c.ready)),
                   Positioned(
                     left: MpSpace.s3,
@@ -1926,7 +1953,7 @@ class _ShowScreenState extends State<ShowScreen> {
     width: width,
     decoration: BoxDecoration(border: Border(left: BorderSide(color: t.c.strokeRegion))),
     child: _outputControls(Watch([_tool, _directInput, _panelBehindHelp], (_) => MultiView(
-      show: c, previews: _previews, setup: widget.setup.info,
+      show: c, previews: _previews, setup: widget.setup.info, looks: widget.setup,
       onEmergency: () => _openHelp(HelpTab.emergency),
       onStageTimer: _mode.value != Mode.live || _panelBehindHelp.value ? null : () => _openTool(StripTool.timer),
       timerOpen: _tool.value == StripTool.timer,

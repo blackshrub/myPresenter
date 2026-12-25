@@ -1,3 +1,5 @@
+import 'dart:ui' show lerpDouble;
+
 import 'package:flutter/widgets.dart';
 
 import '../api/client.dart' show Link;
@@ -26,12 +28,15 @@ import 'media_preview.dart';
 import 'previews.dart';
 import 'playlist_pane.dart';
 import 'segment_status.dart';
+import 'slide_fit.dart';
 import 'slide_background.dart';
 import 'slide_tile.dart';
 import 'slide_selection.dart';
 import 'resume_session.dart';
 
-/// S, M, L tile sizes: minimum tile widths in epx at 100 % text (adaptive.md, slide grid).
+/// The first tile size fits every slide in the centre with the largest words. The others are S, M and L: minimum
+/// tile widths in epx at 100 % text (adaptive.md, slide grid).
+const tileFit = 0;
 const tileMinWidths = [200.0, 250.0, 330.0];
 const _lyricWidths = [176.0, 212.0, 300.0];
 
@@ -96,11 +101,22 @@ class LiveShade extends StatelessWidget {
 /// cards under one header, a line when it is not the live item, and NEXT on the card Space sends,
 /// also when that is the first slide of the next item. The live and next frames move on the next
 /// frame with no transition.
+/// What the panel beside the slides changes on the card.
+enum CardPanel { background, appearance, order, lyrics }
+
 class SlidesPane extends StatefulWidget {
   const SlidesPane({super.key, required this.show, required this.tileSize, this.onMenu, this.drawer, this.toolOpen = false,
     this.preparedId, this.onEditRundown, this.materials, this.onReview, this.liveOrder, this.slideSelection, this.onEditSong, this.onAppearance,
-    this.onBoothAccess, this.previews, this.setup});
+    this.onBoothAccess, this.previews, this.setup, this.side, this.sideWidth = 0, this.panel, this.onPanel});
   final SetupController? setup;
+
+  /// A panel beside the slides, such as the backgrounds of the card. The slides give up the room and stay in use.
+  final Widget? side;
+  final double sideWidth;
+
+  /// The open panel, and what opens or closes one. A narrow window shows it in place of the rundown.
+  final CardPanel? panel;
+  final ValueChanged<CardPanel>? onPanel;
   final ShowController show;
   final ValueNotifier<int> tileSize;
   final ValueChanged<bool>? onMenu;
@@ -138,6 +154,11 @@ class _SlidesPaneState extends State<SlidesPane> {
   late SlideBackgrounds _backgrounds;
   bool _loadingLooks = false;
   bool _connected = false;
+  // The grid that is shown, and the one it comes from while a panel opens beside it.
+  TileGrid? _grid, _before;
+  int _moves = 0;
+  (int?, String, bool)? _gridOf;
+  ({String of, TileWords words})? _words;
 
   @override
   void initState() {
@@ -171,9 +192,34 @@ class _SlidesPaneState extends State<SlidesPane> {
     super.dispose();
   }
 
+  /// The lines of the slides, measured once for each text.
+  TileWords _measure(MpTheme t, List<SlideRef> order, {required bool reading}) {
+    final texts = [for (final ref in order) tileText(ref, ref.partName)];
+    final of = '$reading\u0000${texts.join('\u0000')}';
+    if (_words case final known? when known.of == of) return known.words;
+    const size = 100.0;
+    final painter = TextPainter(textDirection: TextDirection.ltr, maxLines: 1);
+    final widths = <String, double>{};
+    final style = t.words(size);
+    final words = TileWords([
+      for (final text in texts) [
+        for (final line in text.split('\n')) widths.putIfAbsent(line, () {
+          painter
+            ..text = TextSpan(text: line, style: style)
+            ..layout();
+          return painter.width / size;
+        }),
+      ],
+    ], lineHeight: style.height!, reading: reading);
+    painter.dispose();
+    _words = (of: of, words: words);
+    return words;
+  }
+
   /// Keep LIVE and NEXT together if both fit, including when a tool changes
   /// the grid height. Leave manual scrolling alone between cue changes.
-  void _follow(String id, int? item, int? live, int? next, int cols, double row, double view) {
+  void _follow(String id, int? item, int? live, int? next, TileGrid grid, double view) {
+    final cols = grid.cols, row = grid.row;
     final key = (id: id, item: item, live: live, next: next, cols: cols, row: row, view: view,
         reveal: widget.show.revealLive.value);
     if (key == _lastLiveKey) return;
@@ -200,7 +246,7 @@ class _SlidesPaneState extends State<SlidesPane> {
       }
       final at = changed ? 0.0 : _scroll.offset;
       final offset = at > top || bottom - top > view ? top : at + view < bottom ? bottom - view : at;
-      final target = offset.clamp(0.0, _scroll.position.maxScrollExtent);
+      final target = grid.fits ? 0.0 : offset.clamp(0.0, _scroll.position.maxScrollExtent);
       if (target != _scroll.offset) {
         if (followRow && (target - _scroll.offset).abs() <= row + margin) {
           _scroll.animateTo(target, duration: MpMotion.durMenu, curve: MpMotion.easeOut);
@@ -399,6 +445,7 @@ class _SlidesPaneState extends State<SlidesPane> {
                   if (quickLine != null && back == null && backToDeck == null)
                     MpButton(
                       key: ValueKey(('live-line', location!.itemId, quickLine.slide.id)),
+                      selected: widget.panel == CardPanel.lyrics,
                       label: MediaQuery.sizeOf(context).width >= 1280 * t.textScale ? s.editLyricsAction : null,
                       icon: MpIcons.pencil, kind: ButtonKind.ghost, large: true,
                       tooltip: '${s.editLyricsAction} · ${s.slideNumber(quickLine.index + 1)}',
@@ -414,6 +461,12 @@ class _SlidesPaneState extends State<SlidesPane> {
                         widget.onEditSong!(location, quickLine, false);
                       },
                     ),
+                  if (editable && widget.onPanel != null && !it!.presentation.hasSlideRange()) ...[
+                    // The panel is about this card, so its buttons stand with the name of the card.
+                    if (!doc!.presentation.hasDeck())
+                      _panelButton(context, CardPanel.background, MpIcons.image, s.background, s.liveBackgroundTip, 1500),
+                    _panelButton(context, CardPanel.appearance, MpIcons.layers, s.inspectorAppearance, s.liveCardAppearanceTip, 1700),
+                  ],
                   if (canArrange) ValueListenableBuilder<SongCard?>(
                     valueListenable: liveOrder!,
                     builder: (context, open, _) {
@@ -424,6 +477,7 @@ class _SlidesPaneState extends State<SlidesPane> {
                         selected: open != null,
                         onPressed: () {
                           if (!c.liveControlsAvailable || !c.boothConnected || card.current.locked) return;
+                          if (widget.onPanel case final panel?) return panel(CardPanel.order);
                           liveOrder.value = open == null ? card : null;
                         },
                       );
@@ -434,7 +488,7 @@ class _SlidesPaneState extends State<SlidesPane> {
                     trigger: (focus, toggle) => MpButton(icon: MpIcons.grid, kind: ButtonKind.ghost,
                       semanticLabel: s.tileSize, tooltip: s.tileSizeTip, focusNode: focus, onPressed: toggle),
                     items: (close) => [
-                      for (final (index, (label, tip)) in [(s.tileSmall, s.tileSmallTip), (s.tileMedium, s.tileMediumTip), (s.tileLarge, s.tileLargeTip)].indexed)
+                      for (final (index, (label, tip)) in [(s.tileFit, s.tileFitTip), (s.tileSmall, s.tileSmallTip), (s.tileMedium, s.tileMediumTip), (s.tileLarge, s.tileLargeTip)].indexed)
                         MpButton(label: label, tooltip: tip, kind: ButtonKind.ghost, expand: true,
                           selected: widget.tileSize.value == index, autofocus: widget.tileSize.value == index,
                           trailingIcon: widget.tileSize.value == index ? MpIcons.check : null,
@@ -490,9 +544,13 @@ class _SlidesPaneState extends State<SlidesPane> {
                   if (revisedPage)
                     Padding(
                       padding: const EdgeInsets.fromLTRB(MpSpace.s3, 0, MpSpace.s3, MpSpace.s1),
-                      child: Semantics(liveRegion: true, child: Text(
-                        s.slideTakeRevision(currentSlide + 1), style: t.caption.copyWith(color: t.c.warn),
-                      )),
+                      child: Row(children: [
+                        Expanded(child: Semantics(liveRegion: true, child: Text(
+                          s.slideTakeRevision(currentSlide + 1), style: t.caption.copyWith(color: t.c.warn),
+                        ))),
+                        if (c.liveControlsAvailable) MpButton(label: s.liveLyricsApply, tooltip: s.liveApplySavedTip, icon: MpIcons.monitor,
+                          onPressed: () => c.send(c.slideTarget(item, id, currentSlide), explicit: true)),
+                      ]),
                     ),
                   if (savedMedia)
                     _savedMedia(context, it, destination)
@@ -531,51 +589,54 @@ class _SlidesPaneState extends State<SlidesPane> {
                 slides: media ? const [] : order,
                 builder: (selection) => LayoutBuilder(
                 builder: (context, box) {
-                  const gapX = MpSpace.s3, gapY = MpSpace.s3, pad = MpSpace.s3;
+                  const gapY = MpSpace.s3, pad = MpSpace.s3;
                   // Space crosses into the next item: its first slide joins the grid as the NEXT card.
                   final across = next != null && next.item != item && !notLive && onThis && (a.slide != null || c.onAirItem != null) &&
                       (next.presentationId.isNotEmpty || c.core.protocolMinor >= 21 && next.item != null) ? next : null;
-                  final rows = lyric ? order.where((ref) => ref.slide.hasLyricLanguages()).fold<int>(0, (n, ref) {
-                    final lines = ref.text.split('\n').length;
-                    return lines > n ? lines : n;
-                  }) : 0;
-                  final widths = lyric && rows == 0 ? _lyricWidths : tileMinWidths;
-                  final min = (mediaHere ? 276.0 : widths[widget.tileSize.value] + (rows > 0 ? 42 : 0)) * t.textScale;
-                  final cols = reading ? 1 : ((box.maxWidth - 2 * pad + gapX) / (min + gapX)).floor().clamp(1, mediaHere ? 2 : 12);
-                  final w = (box.maxWidth - 2 * pad - (cols - 1) * gapX) / cols;
+                  final follows = item != null && item + 1 < (c.playlist?.items.length ?? 0);
                   final caption = t.height(28) + 2;
-                  final stacked = mediaHere && across != null && cols == 1;
-                  // Fit both media cards above the service strip. Letterbox the
-                  // pictures, preserving the caption and full-size hit targets.
-                  final half = (box.maxHeight - 2 * pad - gapY) / 2 - caption;
-                  final lyricHeight = t.height(80.0 + 12 * widget.tileSize.value) + 24 * (t.textScale - 1);
-                  final body = reading ? t.twoLines(72) : rows > 0 ?
-                      (rows.clamp(2, 8) * t.tile.fontSize! * t.tile.height! + 36 + 10 * widget.tileSize.value) * t.textScale :
-                      lyric ? (cols == 1 ? half.clamp(t.twoLines(52), lyricHeight) : lyricHeight)
-                      : stacked && half >= 72 ? half.clamp(0.0, w * 9 / 16) : w * 9 / 16;
-                  final h = body + caption;
-                  final nextIndex = across != null ? order.length :
+                  final size = widget.tileSize.value;
+                  final pictures = order.any((ref) => ref.pageImage != null || ref.text.isEmpty && ref.slide.elements.isNotEmpty);
+                  var tiles = size != tileFit || reading || media ? _fixed(t, box, order, lyric: lyric, media: mediaHere, reading: reading, across: across != null)
+                      : fitTiles(order.length + (follows ? 1 : 0), box.maxWidth - 2 * pad, box.maxHeight - 2 * pad, caption: caption, gap: gapY, scale: t.textScale,
+                          words: pictures && !lyric ? null : _measure(t, order, reading: !lyric));
+                  // It has its place from the start, so the other slides do not move when it comes.
+                  final joins = across != null && (!tiles.fits || order.length % tiles.cols > 0);
+                  final stacked = mediaHere && across != null && tiles.cols == 1;
+                  final body = lyric || reading || stacked || tiles.words > MpFont.fsTile ? tiles.body : null;
+                  final of = (item, id, widget.side != null);
+                  if (_grid != tiles) {
+                    if (_gridOf != null && _gridOf != of && (_gridOf!.$1, _gridOf!.$2) == (item, id) && !t.reducedMotion) {
+                      _before = _grid;
+                      _moves++;
+                    } else if (_gridOf == null || (_gridOf!.$1, _gridOf!.$2) != (item, id)) {
+                      _before = null;
+                    }
+                    _grid = tiles;
+                  }
+                  _gridOf = of;
+                  final nextIndex = across != null ? joins ? order.length : null :
                       next?.item == item && next?.presentationId == id ? next?.index : null;
                   // Telemetry can arrive before the document on a reconnect.
                   // An empty grid cannot scroll to the live slide yet.
                   if (order.isEmpty) {
                     _lastLiveKey = null;
                   } else {
-                    _follow(id, item, currentSlide, nextIndex, cols, h + gapY, box.maxHeight);
+                    _follow(id, item, currentSlide, nextIndex, tiles, box.maxHeight);
                   }
-                  return ColoredBox(color: t.c.bgBase, child: GridView.builder(
+                  return ColoredBox(color: t.c.bgBase, child: TweenAnimationBuilder<double>(
+                    tween: Tween(end: _moves.toDouble()), duration: t.dur(MpMotion.durDialog), curve: MpMotion.easeOut,
+                    builder: (context, at, _) {
+                    final from = _before, moved = from == null ? 1.0 : (at - _moves + 1).clamp(0.0, 1.0);
+                    final words = from == null ? tiles.words : lerpDouble(from.words, tiles.words, moved)!;
+                    return GridView.builder(
                     controller: _scroll,
                     padding: const EdgeInsets.all(pad),
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: cols,
-                      mainAxisExtent: h,
-                      crossAxisSpacing: gapX,
-                      mainAxisSpacing: gapY,
-                    ),
-                    itemCount: order.length + (across == null ? 0 : 1),
+                    gridDelegate: TileGridDelegate(tiles, from: from, t: moved),
+                    itemCount: order.length + (joins ? 1 : 0),
                     itemBuilder: (context, i) {
                       if (i == order.length) {
-                        final incoming = _acrossCard(context, across!, lyric || reading || stacked ? body : null);
+                        final incoming = _acrossCard(context, across!, body, words);
                         return selection.active ? IgnorePointer(child: Opacity(opacity: .5, child: incoming)) : incoming;
                       }
                       final sl = order[i];
@@ -624,7 +685,8 @@ class _SlidesPaneState extends State<SlidesPane> {
                         background: background?.call(i),
                         tally: tally,
                         badges: badges[i],
-                        pictureHeight: lyric || reading ? body : null,
+                        pictureHeight: body == null ? null : from == null ? body : lerpDouble(from.body, body, moved),
+                        words: tiles.words > MpFont.fsTile || words > MpFont.fsTile ? words : null,
                         onPressed: c.liveControlsAvailable ? () => selection.press(i, () => c.clickSlide(item, id, i)) : null,
                       )), actions: [
                         if (sl.enabled) ?cueAction(s, c, target),
@@ -639,7 +701,8 @@ class _SlidesPaneState extends State<SlidesPane> {
                             () => widget.onAppearance!(location.planId, location.itemId!), tip: s.liveCardAppearanceTip),
                       ]);
                     },
-                  ));
+                  );
+                  }));
                 },
               ));
               return Column(
@@ -656,7 +719,11 @@ class _SlidesPaneState extends State<SlidesPane> {
                             constraints: BoxConstraints(maxHeight: space.maxHeight - t.height(76)),
                             child: LiveShade(active: widget.toolOpen, child: SingleChildScrollView(child: heading(inline))),
                           ),
-                          Expanded(child: grid),
+                          Expanded(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                            Expanded(child: grid),
+                            if (widget.side != null) Container(width: widget.sideWidth, decoration: BoxDecoration(color: t.c.bgPanel,
+                              border: Border(left: BorderSide(color: t.c.strokeRegion), top: BorderSide(color: t.c.strokeRegion))), child: widget.side),
+                          ])),
                         ]);
                       })),
                       if (widget.drawer != null)
@@ -671,6 +738,36 @@ class _SlidesPaneState extends State<SlidesPane> {
         ],
       ),
     );
+  }
+
+  Widget _panelButton(BuildContext context, CardPanel panel, MpIcons icon, String label, String tip, double labelFrom) => MpButton(
+    key: ValueKey(panel), icon: icon, kind: ButtonKind.ghost, large: true, selected: widget.panel == panel,
+    label: MediaQuery.sizeOf(context).width >= labelFrom * MpTheme.of(context).textScale ? label : null,
+    semanticLabel: label, tooltip: tip, onPressed: () => widget.onPanel!(panel),
+  );
+
+  /// The sizes S, M and L, and the cards that are not a row of slides: media and the pages of a reading.
+  TileGrid _fixed(MpTheme t, BoxConstraints box, List<SlideRef> order, {required bool lyric, required bool media, required bool reading, required bool across}) {
+    const gap = MpSpace.s3, pad = MpSpace.s3;
+    final size = widget.tileSize.value == tileFit ? 1 : widget.tileSize.value - 1;
+    final rows = lyric ? order.where((ref) => ref.slide.hasLyricLanguages()).fold<int>(0, (n, ref) {
+      final lines = ref.text.split('\n').length;
+      return lines > n ? lines : n;
+    }) : 0;
+    final widths = lyric && rows == 0 ? _lyricWidths : tileMinWidths;
+    final min = (media ? 276.0 : widths[size] + (rows > 0 ? 42 : 0)) * t.textScale;
+    final cols = reading ? 1 : ((box.maxWidth - 2 * pad + gap) / (min + gap)).floor().clamp(1, media ? 2 : 12);
+    final w = (box.maxWidth - 2 * pad - (cols - 1) * gap) / cols;
+    final caption = t.height(28) + 2;
+    // Fit both media cards above the service strip. Letterbox the
+    // pictures, preserving the caption and full-size hit targets.
+    final half = (box.maxHeight - 2 * pad - gap) / 2 - caption;
+    final lyricHeight = t.height(80.0 + 12 * size) + 24 * (t.textScale - 1);
+    final body = reading ? t.twoLines(72) : rows > 0 ?
+        (rows.clamp(2, 8) * t.tile.fontSize! * t.tile.height! + 36 + 10 * size) * t.textScale :
+        lyric ? (cols == 1 ? half.clamp(t.twoLines(52), lyricHeight) : lyricHeight)
+        : media && across && cols == 1 && half >= 72 ? half.clamp(0.0, w * 9 / 16) : w * 9 / 16;
+    return TileGrid(cols: cols, width: w, body: body, caption: caption, gap: gap, fits: false);
   }
 
   Widget _savedMedia(BuildContext context, PlaylistItem card, Target target) {
@@ -852,7 +949,7 @@ class _SlidesPaneState extends State<SlidesPane> {
   }
 
   /// The next card keeps the usual number column. Its title replaces the group.
-  Widget _acrossCard(BuildContext context, Target next, double? pictureHeight) {
+  Widget _acrossCard(BuildContext context, Target next, double? pictureHeight, double words) {
     final c = widget.show;
     final item = next.item == null ? null : c.playlist?.items.elementAtOrNull(next.item!);
     if (next.item != null && item == null) return const SizedBox.shrink();
@@ -872,6 +969,7 @@ class _SlidesPaneState extends State<SlidesPane> {
       tally: Tally.next,
       nextTitle: name.isEmpty ? null : name,
       pictureHeight: pictureHeight,
+      words: words > MpFont.fsTile ? words : null,
       onPressed: c.liveControlsAvailable ? () => c.clickTarget(next) : null,
     );
   }
