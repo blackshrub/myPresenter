@@ -33,7 +33,7 @@ import 'package:mypresenter_ui/design/icons.dart';
 
 import 'support.dart';
 
-Finder tile(int index) => find.byWidgetPredicate((w) => w is SlideTile && w.slide.index == index && w.nextTitle == null);
+Finder tile(int index) => gridSlides(index);
 
 Future<void> close(WidgetTester tester) async {
   await tester.pumpWidget(const SizedBox());

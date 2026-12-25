@@ -186,21 +186,27 @@ To select a different slide, follow these steps.
 - Select **Insert slide after this one** to add lyrics in the same section.
 - Select **Card appearance** to change the preset or background of this card.
 
-The left pane stays on your selection when you advance the show. See [Edit lyrics](11-edit.md) for changes to a live slide.
+**Background**, **Card appearance** and **Song order** are also above the slides. Each panel opens beside the slides. The rundown and the screens stay in view.
+
+If the card that you change is on air, the screens still show the old version. Select **Apply to Live** to show the new version.
+
+The panel stays on your selection when you advance the show. See [Edit lyrics](11-edit.md) for changes to a live slide.
 
 ## Add a card during the service
 
 1. Right-click the destination segment in the rundown.
 2. Select **Add song**, **Add text** or **Add content**.
-3. Add the content in the left pane.
+3. Add the content in the panel that opens.
 
 The plus button next to the rundown name opens the same choices for the selected segment. The new card does not go on air by itself.
 
 ## Estimate the finish time
 
-The clock below the rundown name uses the booth time. The estimate includes the current card and the cards to come. It excludes skipped cards.
+If each card has a duration, the row of segments above the slides shows the time that is left, when the next segments start and the estimated finish.
 
-1. Select the clock below the rundown name.
+These times use the booth clock. A verse that you show during a sermon is part of the time of the sermon. The estimate includes the current card and the cards to come. It excludes skipped cards.
+
+1. Select **Service timing** below the rundown.
 2. If durations are missing, select **Plan card durations**.
 3. Enter the duration of each card in minutes. For 2 minutes and 30 seconds, enter 2:30.
 4. Select **Save durations**.
@@ -209,7 +215,7 @@ Before the service, the same durations are in **Edit**, under **Service details*
 
 ## Extend a sermon
 
-1. Select the clock below the rundown name.
+1. Select the estimated finish at the right of the row of segments.
 2. Select **Add 15 min**.
 
 The estimate changes only for this visit to the card. Playback, the Stage timer and the countdown stay the same.
@@ -755,7 +761,7 @@ To start music with a segment, use [Music, background & countdown](20-loops.md).
 
 ## Set the music for a segment
 
-1. In **Edit**, select **Music, background & countdown** in the segment heading.
+1. In **Edit**, select **Music, background & countdown** in the menu (⋯) of the segment.
 2. Select **Background music**.
 3. Enable **Play segment music**.
 4. Choose **Select track**.
@@ -820,6 +826,18 @@ The Bible result has **Add and cue**. This adds a new card after the live card. 
 1. Press Space.
 
 The **Scripture** preset controls the position of the verse and its reference. A long verse can use more than one slide.
+
+## Show a verse during a sermon
+
+In a sermon segment, the **Verses** panel opens beside the slides of the presentation. In other segments, select **Verses** above the slides.
+
+1. Type the reference, for example john 3 16.
+2. Press Enter to prepare the verse.
+3. Press Space to show it.
+
+Click a verse to show it immediately. Right-click it to prepare it. **Written in this file** contains the verses that the slides or the notes of the presentation name.
+
+The slides stay in view while a verse is on air. The last slide on screen has the label **Return here**. After the last page of the verse, Space goes back to that slide. You can also select a different slide.
 
 ## Return to a sermon slide
 
@@ -922,7 +940,9 @@ The verse and its banner appear together. F2 clears both. F4 clears only graphic
 1. Press F12 to open **Edit**.
 2. Under **Rundowns** on the left, select the rundown.
 
-The center shows the cards in each segment. The picture button opens the picture view.
+The center shows the first slide of each card on its background. Move the pointer across a picture to see the other slides. The screens do not change.
+
+Below the name of a segment are its start time and its duration. **Show list** shows only the names of the cards.
 
 ## Open the card menu
 
@@ -1634,11 +1654,11 @@ See [Spelling corrections](12-spelling.md) for underlined words.
 
 ## Change the song order
 
-In **Live**, the list opens on the left. The slides and the screens stay in view.
+In **Live**, the list opens beside the slides. The rundown and the screens stay in view.
 
 1. Select **Song order** next to the song title.
 2. Change the order.
-3. Press Esc to return to the rundown.
+3. Press Esc to close the list.
 
 Space still shows the next slide when the menus are closed.
 
@@ -2246,7 +2266,7 @@ In **Edit**, each segment heading shows its active settings. Cards with differen
 
 - Point to a status to see the details.
 - Select the status to change its settings.
-- To add music, a background, a logo or a countdown, select **Music, background & countdown** in the segment heading.
+- To add music, a background, a logo or a countdown, select **Music, background & countdown** in the menu (⋯) of the segment.
 
 In **Live**, the remaining time appears next to the name of the segment on air. It stays in view when you select a different card. **Music playing** means the track is running. Point to the music status to see the track name and volume.
 
@@ -2254,7 +2274,7 @@ In **Live**, the remaining time appears next to the name of the segment on air. 
 
 Pictures and slides usually stay on screen until you select another slide or press the spacebar.
 
-1. In **Edit**, select **Music, background & countdown** in the segment heading.
+1. In **Edit**, select **Music, background & countdown** in the menu (⋯) of the segment.
 2. Under **Slide & card timing**, enable **Play automatically**.
 3. Set **Seconds per slide**.
 4. To start the segment again after the last slide, enable **Repeat segment**.
@@ -2909,21 +2929,27 @@ Untuk memilih slide lain, ikuti langkah ini.
 - Pilih **Sisipkan slide setelah ini** untuk menambah lirik di bagian yang sama.
 - Pilih **Tampilan kartu** untuk mengubah preset atau latar kartu itu.
 
-Panel kiri tetap pada pilihan Anda saat tayangan berlanjut. Lihat [Mengubah lirik](11-edit.md) untuk perubahan pada slide yang sedang tayang.
+Di atas slide juga ada **Latar**, **Tampilan kartu** dan **Urutan lagu**. Panelnya terbuka di samping slide. Rundown dan layar keluaran tetap terlihat.
+
+Jika kartu yang Anda ubah sedang tayang, layar masih menampilkan versi lama. Pilih **Terapkan ke Live** untuk menampilkan versi baru.
+
+Panel tetap pada pilihan Anda saat tayangan berlanjut. Lihat [Mengubah lirik](11-edit.md) untuk perubahan pada slide yang sedang tayang.
 
 ## Menambah kartu saat ibadah
 
 1. Klik kanan segmen tujuan di rundown.
 2. Pilih **Tambah lagu**, **Tambah teks**, atau **Tambah isi**.
-3. Tambahkan isi di panel kiri.
+3. Tambahkan isi di panel yang terbuka.
 
 Tombol tambah di sebelah nama rundown membuka pilihan yang sama untuk segmen terpilih. Kartu baru tidak langsung tayang.
 
 ## Memperkirakan waktu selesai
 
-Jam di bawah nama rundown mengikuti komputer booth. Perkiraan selesai mencakup kartu tayang dan kartu berikutnya. Kartu yang dilewati tidak ikut dihitung.
+Jika setiap kartu punya durasi, baris segmen di atas slide menampilkan sisa waktu, jam mulai segmen berikutnya dan perkiraan selesai.
 
-1. Pilih jam di bawah nama rundown.
+Waktu ini mengikuti komputer booth. Ayat yang Anda tayangkan di tengah khotbah termasuk dalam waktu khotbah. Perkiraan selesai mencakup kartu tayang dan kartu berikutnya. Kartu yang dilewati tidak ikut dihitung.
+
+1. Pilih **Waktu ibadah** di bawah rundown.
 2. Jika ada durasi kosong, pilih **Atur durasi kartu**.
 3. Isi durasi setiap kartu dalam menit. Untuk 2 menit 30 detik, masukkan 2:30.
 4. Pilih **Simpan durasi**.
@@ -2932,7 +2958,7 @@ Sebelum ibadah, pengaturan yang sama ada di **Edit**, dalam **Detail ibadah** da
 
 ## Menambah waktu khotbah
 
-1. Pilih jam di bawah nama rundown.
+1. Pilih perkiraan selesai di kanan baris segmen.
 2. Pilih **Tambah 15 menit**.
 
 Perkiraan waktu hanya berubah selama kartu ini tayang. Pemutaran, timer Stage, dan hitung mundur tetap sama.
@@ -3478,7 +3504,7 @@ Untuk memulai musik bersama segmen, gunakan [Musik, latar & hitung mundur](20-lo
 
 ## Pilih musik untuk segmen
 
-1. Di **Edit**, pilih **Musik, latar & hitung mundur** di baris segmen.
+1. Di **Edit**, pilih **Musik, latar & hitung mundur** di menu (⋯) segmen.
 2. Pilih **Musik pengiring**.
 3. Aktifkan **Putar musik segmen**.
 4. Gunakan **Pilih lagu**.
@@ -3543,6 +3569,18 @@ Pada hasil dari Alkitab, **Tambah dan siapkan** menyisipkan kartu baru sesudah k
 1. Tekan Spasi.
 
 Preset **Ayat Alkitab** mengatur letak teks dan rujukan. Ayat panjang bisa memakai beberapa slide.
+
+## Menayangkan ayat saat khotbah
+
+Di segmen khotbah, panel **Ayat** terbuka di samping slide presentasi. Di segmen lain, pilih **Ayat** di atas slide.
+
+1. Ketik ayatnya, misalnya yoh 3 16.
+2. Tekan Enter untuk menyiapkannya.
+3. Tekan Spasi untuk menayangkannya.
+
+Klik sebuah ayat untuk langsung menayangkannya. Klik kanan untuk menyiapkannya. **Tertulis di file ini** berisi ayat yang disebut di slide atau catatan presentasi.
+
+Slide presentasi tetap terlihat selama ayat tayang. Slide yang terakhir tayang bertanda **Kembali ke sini**. Setelah slide terakhir ayat itu, Spasi kembali ke sana. Anda juga bisa langsung memilih slide lain.
 
 ## Kembali ke slide khotbah
 
@@ -3645,7 +3683,9 @@ Ayat dan gambarnya muncul bersama. F2 mengosongkan keduanya. F4 hanya mengosongk
 1. Tekan F12 untuk membuka **Edit**.
 2. Di bawah **Rundown** di kiri, pilih rundownnya.
 
-Bagian tengah menampilkan kartu di tiap segmen. Tombol gambar membuka tampilan gambar.
+Bagian tengah menampilkan slide pertama setiap kartu dengan latarnya. Gerakkan penunjuk di atas gambar untuk melihat slide lainnya. Layar tidak berubah.
+
+Di bawah nama segmen ada jam mulai dan durasinya. **Tampilkan daftar** hanya menampilkan nama kartu.
 
 ## Membuka menu kartu
 
@@ -4355,11 +4395,11 @@ Lihat [Perbaikan ejaan](12-spelling.md) untuk kata yang bergaris.
 
 ## Mengubah urutan lagu
 
-Di **Live**, daftar terbuka di kiri. Slide dan layar keluaran tetap terlihat.
+Di **Live**, daftar terbuka di samping slide. Rundown dan layar keluaran tetap terlihat.
 
 1. Pilih **Urutan lagu** di samping judul lagu.
 2. Ubah urutannya.
-3. Tekan Esc untuk kembali ke rundown.
+3. Tekan Esc untuk menutup daftar.
 
 Saat menu tertutup, Spasi tetap menayangkan slide berikutnya.
 
@@ -4965,7 +5005,7 @@ Di **Edit**, judul segmen menunjukkan pengaturan yang aktif. Kartu dengan waktu 
 
 - Arahkan penunjuk ke status untuk melihat detailnya.
 - Pilih status untuk membuka pengaturannya.
-- Untuk menambah musik, latar, logo, atau hitung mundur, pilih **Musik, latar & hitung mundur** di baris segmen.
+- Untuk menambah musik, latar, logo, atau hitung mundur, pilih **Musik, latar & hitung mundur** di menu (⋯) segmen.
 
 Di **Live**, waktu tersisa muncul di sebelah nama segmen yang sedang tayang. Angka itu tetap terlihat saat Anda melihat kartu lain. **Musik diputar** menunjukkan bahwa musik berjalan. Arahkan penunjuk ke status musik untuk melihat nama lagu dan volume.
 
@@ -4973,7 +5013,7 @@ Di **Live**, waktu tersisa muncul di sebelah nama segmen yang sedang tayang. Ang
 
 Biasanya gambar dan slide tetap tampil sampai Anda memilih slide lain atau menekan Spasi.
 
-1. Di **Edit**, pilih **Musik, latar & hitung mundur** di baris segmen.
+1. Di **Edit**, pilih **Musik, latar & hitung mundur** di menu (⋯) segmen.
 2. Di **Waktu slide & kartu**, aktifkan **Putar otomatis**.
 3. Isi **Detik per slide**.
 4. Untuk mengulang segmen setelah slide terakhir, aktifkan **Ulangi segmen**.
