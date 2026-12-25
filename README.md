@@ -125,7 +125,7 @@ Give a speaker a code of four characters or a QR. They open it in the app for [A
 
 A guest who brings a laptop can show it on your screens too, from Chrome or Edge, with a code and no cable.
 
-**[See all 305 features with pictures](https://mypresenter.gkbj.org/features/)**, or read [the plain list](docs/FEATURES.md).
+**[See all 310 features with pictures](https://mypresenter.gkbj.org/features/)**, or read [the plain list](docs/FEATURES.md).
 
 ## A high-performance engine of our own
 

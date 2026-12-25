@@ -15,6 +15,11 @@ const after = {
   'Camera behind the lyrics': '0.4.26',
   'MIDI and OSC': '0.4.26',
   'Stream Deck through Companion': '0.4.26',
+  'Rundown in pictures': '0.4.27',
+  'Next slide as a picture': '0.4.27',
+  'Slides fill the centre': '0.4.27',
+  'Panels beside the slides': '0.4.27',
+  'Verses of the sermon': '0.4.27',
   '23-bring-songs': '0.4.26',
   '24-camera': '0.4.26',
   '25-midi-osc': '0.4.26'

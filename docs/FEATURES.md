@@ -1,6 +1,6 @@
 # Everything myPresenter does
 
-305 features in 14 chapters, in the order of the work: prepare, run, stay safe, then the content, the people and the engine. This page is written by `node marketing/readme.mjs` from `marketing/features.mjs`.
+310 features in 14 chapters, in the order of the work: prepare, run, stay safe, then the content, the people and the engine. This page is written by `node marketing/readme.mjs` from `marketing/features.mjs`.
 
 [Prepare the service](#prepare-the-service) · [Run it live](#run-it-live) · [Safety and recovery](#safety-and-recovery) · [Three screens](#three-screens) · [Songs and lyrics](#songs-and-lyrics) · [Moving backgrounds](#moving-backgrounds) · [Bible and liturgy](#bible-and-liturgy) · [Design and type](#design-and-type) · [Slides and video](#slides-and-video) · [Music and sound](#music-and-sound) · [Remote and guest speakers](#remote-and-guest-speakers) · [Planning and remote](#planning-and-remote) · [Install, update, back up](#install-update-back-up) · [Engine](#engine)
 
@@ -20,6 +20,7 @@
 - **Move, rename, undo.** Drag a card or press Alt with an arrow. Rename a card without touching the library, and undo with Ctrl+Z.
 - **Copy a layout to other cards.** Select several cards and give them all the layout of one card.
 - **Notes for the operator.** The planner’s note shows on its card in Live.
+- **The rundown in pictures.** See the first slide of every card as the church will see it. Move the mouse across a picture to see its other slides. *(In the next version.)*
 - **Planned durations.** Give each card a length and see the estimated finish time.
 - **Archive.** Past rundowns move to an archive, out of the working list.
 - **Search everything.** Press Ctrl+K to find songs, lyric lines, Bible verses, cards, settings, help pages and actions.
@@ -36,12 +37,16 @@
 - **One click to air.** Select any slide and it goes to the screens at once. Red marks what is live and green marks what is next.
 - **A click can cue instead.** Change one setting and a click only prepares the slide. Space sends it.
 - **The next line in view.** Read the first words of the coming lyric, or the title of the next card, beside Next.
+- **The next slide as a picture.** The slide that Space will show stands on the right with its background, in a green frame. *(In the next version.)*
+- **Slides fill the centre.** The slides of a song use the whole centre, in the largest letters that fit. *(In the next version.)*
+- **Change it beside the slides.** Open the lyrics, background, look or song order beside the slides. The slides stay in view, and a click still shows them. *(In the next version.)*
 - **Jump by letter.** Press C for the next chorus, V for a verse, B for the bridge. The other parts have letters too.
 - **Go to a slide number.** Type the number and press Enter.
 - **Cue another card.** Prepare a card with a double-click or Ctrl with an arrow. The screens do not change until Space.
 - **Look without changing Next.** Open any card during the service. Space keeps its target, and Ctrl+L brings you back.
 - **A song nobody planned.** Find a song that is not in the rundown, show it, and return to the rundown after its last slide.
 - **A verse in mid-sermon.** Type the verse the speaker names, press Enter, show it, then go back to the sermon slide you left.
+- **The verses of the sermon, listed.** The verses written in the sermon slides are listed beside them. Click a verse to prepare it. *(In the next version.)*
 - **Change the song order live.** Repeat the chorus twice more or add a part after the current one, with undo.
 - **Skip and restore.** Skip a segment or a video for this service only and restore it from the same menu.
 - **End a segment early.** Go to the next destination now, or cue it for Space.
