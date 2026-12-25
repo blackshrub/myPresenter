@@ -11417,6 +11417,30 @@ abstract class S {
   /// **'done'**
   String get itemDone;
 
+  /// No description provided for @stripLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} min left'**
+  String stripLeft(String value);
+
+  /// No description provided for @stripOver.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} min over'**
+  String stripOver(String value);
+
+  /// No description provided for @stripStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts at about {time}'**
+  String stripStart(String time);
+
+  /// No description provided for @stripSpent.
+  ///
+  /// In en, this message translates to:
+  /// **'Took {value} min'**
+  String stripSpent(String value);
+
   /// No description provided for @runSheet.
   ///
   /// In en, this message translates to:

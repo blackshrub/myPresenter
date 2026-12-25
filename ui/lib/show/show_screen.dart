@@ -1876,7 +1876,7 @@ class _ShowScreenState extends State<ShowScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _outputControls(LiveShade(active: toolOpen, child: SegmentBar(
-              show: c, onMenu: _outputMenu, fallback: ServiceProgress(show: c),
+              show: c, onMenu: _outputMenu, fallback: ServiceProgress(show: c, onMenu: _outputMenu),
             ))),
             Expanded(
               child: Stack(

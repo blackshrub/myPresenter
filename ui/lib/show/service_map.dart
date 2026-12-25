@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -38,19 +40,25 @@ List<(SegmentView, SegState)> segmentStates(ShowController c, String untitled) {
   ];
 }
 
-/// A read-only timeline tied to the confirmed cue, even while the operator browses another item.
+/// A read-only timeline tied to the confirmed cue, even while the operator browses another item. Under each
+/// segment stands its time: how long it took, how long it has left, or when it starts. The end of the
+/// service closes the strip.
 class ServiceProgress extends StatelessWidget {
-  const ServiceProgress({super.key, required this.show});
+  const ServiceProgress({super.key, required this.show, this.onMenu});
   final ShowController show;
+  final ValueChanged<bool>? onMenu;
 
   @override
   Widget build(BuildContext context) {
     final t = MpTheme.of(context);
     final s = S.of(context);
-    return Watch([show.lib, show.playlistId, show.air, show.viewed, show.done, show.skipped, show.core.link], (context) {
+    return Watch([show.lib, show.playlistId, show.air, show.viewed, show.done, show.skipped, show.core.link, show.serviceClock, show.liveSegment], (context) {
       final segments = segmentStates(show, s.segmentUntitled).where((pair) => pair.$2 != SegState.skipped).toList();
       // One segment has no sequence to show. Its heading stays in the rail.
       if (segments.length < 2) return const SizedBox.shrink();
+      final times = [for (final (i, time) in segmentTimes(show, [for (final pair in segments) pair.$1.items]).indexed)
+        _timeOf(s, segments[i].$2, time)];
+      final timed = times.any((time) => time.text.isNotEmpty) || ServiceClock.inStrip(show);
       final active = segments.indexWhere((pair) => pair.$2 == SegState.current);
       final viewedItem = show.viewed.value;
       final viewedSeg = active == -1 && viewedItem != null
@@ -61,10 +69,13 @@ class ServiceProgress extends StatelessWidget {
       final lastKnown = show.core.link.value == Link.lost || show.core.link.value == Link.connecting;
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: MpSpace.s3),
-        height: t.height(MpHeight.control),
+        height: t.height(timed ? MpHeight.controlLg + MpSpace.s1 : MpHeight.control),
         decoration: BoxDecoration(border: Border(bottom: BorderSide(color: t.c.strokeRegion))),
-        child: LayoutBuilder(builder: (context, box) {
-          Widget step(SegmentView segment, SegState state) {
+        child: Row(children: [Expanded(child: LayoutBuilder(builder: (context, box) {
+          final timeStyle = t.caption.copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
+          Widget step(int at) {
+            final (segment, state) = segments[at];
+            final time = times[at];
             final isViewed = viewedSeg >= 0 && segments[viewedSeg].$1 == segment;
             final status = switch (state) {
               SegState.current => lastKnown ? s.segmentLastKnown : onAir ? s.segmentOnAir : s.cleared,
@@ -73,10 +84,10 @@ class ServiceProgress extends StatelessWidget {
               SegState.ahead => s.segmentAhead,
             };
             return MpTooltip(
-              message: '${segment.name} · $status',
+              message: [segment.name, status, if (time.tip.isNotEmpty) time.tip].join(' · '),
               excludeFromSemantics: true,
               child: Semantics(
-                label: '${segment.name}. $status.',
+                label: ['${segment.name}. $status.', if (time.tip.isNotEmpty) '${time.tip}.'].join(' '),
                 child: ExcludeSemantics(
                   child: Align(alignment: Alignment.centerLeft, child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: MpSpace.s0, vertical: MpSpace.sMinus1),
@@ -85,7 +96,8 @@ class ServiceProgress extends StatelessWidget {
                       borderRadius: BorderRadius.circular(MpRadius.control),
                       border: Border.all(color: t.c.strokeSubtle),
                     ) : null,
-                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Row(mainAxisSize: MainAxisSize.min, children: [
                     if (state == SegState.done || state == SegState.current && (onAir || lastKnown)) ...[
                       MpIcon(
                         state == SegState.done ? MpIcons.check : lastKnown ? MpIcons.warn : MpIcons.dot,
@@ -97,6 +109,9 @@ class ServiceProgress extends StatelessWidget {
                       style: state == SegState.current || isViewed
                           ? t.bodyStrong.copyWith(color: state == SegState.current ? t.c.text1 : t.c.text2)
                           : t.caption.copyWith(color: t.c.text3))),
+                    ]),
+                    if (time.text.isNotEmpty) Text(time.text, maxLines: 1, overflow: TextOverflow.ellipsis,
+                      style: timeStyle.copyWith(color: time.over ? t.c.warn : state == SegState.current ? t.c.text1 : t.c.text3)),
                     ]),
                   )),
                 ),
@@ -117,7 +132,11 @@ class ServiceProgress extends StatelessWidget {
             painter
               ..text = TextSpan(text: segment.name, style: state == SegState.current || viewed ? t.bodyStrong : t.caption)
               ..layout();
-            final width = painter.width.ceilToDouble() + 2 * MpSpace.s0 + (state == SegState.ahead ? 0 : 14 + MpSpace.s0) + (viewed ? 2 : 0);
+            final name = painter.width + (state == SegState.ahead ? 0 : 14 + MpSpace.s0);
+            painter
+              ..text = TextSpan(text: times[index].text, style: timeStyle)
+              ..layout();
+            final width = math.max(name, painter.width).ceilToDouble() + 2 * MpSpace.s0 + (viewed ? 2 : 0);
             widths.add(width);
             needed += width;
           }
@@ -134,15 +153,18 @@ class ServiceProgress extends StatelessWidget {
             return Row(children: [
               if (current != null)
                 ConstrainedBox(constraints: BoxConstraints(maxWidth: currentWidth.clamp(0.0, box.maxWidth - reserve)),
-                  child: step(current.$1, current.$2)),
+                  child: step(active)),
               if (upcoming != null) ...[
                 MpIcon(MpIcons.right, size: 14, color: t.c.text3),
                 const SizedBox(width: MpSpace.s0),
                 Expanded(
                   child: MpTooltip(
                     message: s.segmentNext(upcoming.$1.name),
-                    child: Text(upcoming.$1.name, semanticsLabel: s.segmentNext(upcoming.$1.name),
-                      style: t.caption, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(upcoming.$1.name, semanticsLabel: s.segmentNext(upcoming.$1.name),
+                        style: t.caption, maxLines: 1, overflow: TextOverflow.ellipsis),
+                      if (times[next].text.isNotEmpty) Text(times[next].text, style: timeStyle, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    ]),
                   ),
                 ),
               ],
@@ -151,20 +173,36 @@ class ServiceProgress extends StatelessWidget {
           }
           final spare = (box.maxWidth - needed) / (segments.length - 1).clamp(1, segments.length);
           return Row(children: [
-            for (final (index, (segment, state)) in segments.indexed) ...[
+            for (final index in Iterable<int>.generate(segments.length)) ...[
               if (index > 0) ...[
                 Container(width: 12 + spare, height: 1, color: t.c.strokeRegion,
                   margin: const EdgeInsets.symmetric(horizontal: MpSpace.s0)),
               ],
               SizedBox(
                 width: widths[index],
-                child: step(segment, state),
+                child: step(index),
               ),
             ],
           ]);
-        }),
+        })), if (show.playlistId.value case final id?) ServiceClock(show, id, onMenu, strip: true)]),
       );
     });
+  }
+
+  ({String text, String tip, bool over}) _timeOf(S s, SegState state, SegmentTime time) {
+    String minutes(int seconds) => '${(seconds / 60).ceil()}';
+    if (time.left case final left?) {
+      return left < 0 ? (text: s.stripOver(minutes(-left)), tip: s.stripOver(minutes(-left)), over: true)
+          : (text: s.stripLeft(minutes(left)), tip: s.stripLeft(minutes(left)), over: false);
+    }
+    if (time.spent case final spent?) {
+      return (text: s.rdMinutes(minutes(spent)), tip: s.stripSpent(minutes(spent)), over: false);
+    }
+    if (time.start case final start? when state != SegState.done) {
+      final clock = clockLabel(s, start, compact: true);
+      return (text: clock, tip: s.stripStart(clock), over: false);
+    }
+    return (text: '', tip: '', over: false);
   }
 }
 

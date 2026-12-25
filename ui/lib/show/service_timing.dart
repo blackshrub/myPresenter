@@ -1,6 +1,7 @@
 part of 'playlist_pane.dart';
 
-String _clockLabel(S s, int value, {bool compact = false}) {
+/// A booth clock in seconds as the operator reads it, 10.05.
+String clockLabel(S s, int value, {bool compact = false}) {
   final minute = (value % 86400) ~/ 60;
   final clock = '${(minute ~/ 60).toString().padLeft(2, '0')}.${(minute % 60).toString().padLeft(2, '0')}';
   return value >= 86400 ? compact ? '$clock +1' : s.runNextDay(clock) : clock;
@@ -19,33 +20,55 @@ List<String> _markIds(ShowController c, Iterable<Item> cards, bool restore) =>
 Future<bool> _omit(ShowController c, ServiceTiming visit, List<String> ids, bool restore) =>
     c.changeRun(visit, restore ? SegmentControl_Action.RESTORE_ITEMS : SegmentControl_Action.SKIP_ITEMS, cards: ids);
 
-/// A single clock in the rundown rail, including when a segment owns the
-/// media bar. Only the clock and an open timing popover listen to the tick.
-class _ServiceClock extends StatelessWidget {
-  const _ServiceClock(this.c, this.id, this.onMenu);
+/// The time of the service. It ends the strip of segments. While the tools of a segment stand there, or
+/// nothing says when the service ends, it is in the rundown rail. Only the clock and an open timing popover
+/// listen to the tick.
+class ServiceClock extends StatelessWidget {
+  const ServiceClock(this.c, this.id, this.onMenu, {super.key, this.strip = false});
   final ShowController c;
   final String id;
   final ValueChanged<bool>? onMenu;
+
+  /// At the end of the strip, in two short lines.
+  final bool strip;
+
+  /// Whether the end of the strip has it now.
+  static bool inStrip(ShowController c) => ServiceTiming.from(c)?.finish != null && !segmentHasTools(c) &&
+      segmentsOf(c.playlist?.items ?? const [], untitled: '').length > 1;
 
   @override
   Widget build(BuildContext context) {
     final t = MpTheme.of(context);
     final s = S.of(context);
     return RundownDetailsButton(key: ValueKey(id), show: c, id: id, onVisibilityChanged: onMenu,
-      timingTrigger: (open) => Watch([c.serviceClock, c.liveSegment, c.run, c.core.link], (context) {
+      timingTrigger: (open) => Watch([c.serviceClock, c.liveSegment, c.run, c.lib, c.air, c.core.link], (context) {
         final visit = ServiceTiming.from(c);
-        if (visit == null) return const SizedBox.shrink();
+        if (visit == null || inStrip(c) != strip) return const SizedBox.shrink();
         final end = visit.finish;
         final drift = visit.difference;
-        final label = end == null ? s.runSheet : s.runFinishShort(_clockLabel(s, end, compact: true));
+        final label = end == null ? s.runSheet : s.runFinishShort(clockLabel(s, end, compact: true));
         final detail = end == null ? serviceDuration(visit.elapsed) : drift == null ? '' : _drift(s, drift, compact: true);
         final warn = (drift ?? 0) >= 60;
-        final title = [s.runSheet, if (end != null) s.runFinish(_clockLabel(s, end)), if (drift != null) _drift(s, drift),
+        final title = [s.runSheet, if (end != null) s.runFinish(clockLabel(s, end)), if (drift != null) _drift(s, drift),
             s.runAfter(visit.laterSegments)].join(' · ');
-        return Padding(padding: const EdgeInsets.symmetric(horizontal: MpSpace.s1),
-          child: MpActionMenu(label: title, icon: MpIcons.clock, maxWidth: 402, large: true,
+        return Padding(padding: strip ? const EdgeInsets.only(left: MpSpace.s1) : const EdgeInsets.symmetric(horizontal: MpSpace.s1),
+          child: MpActionMenu(label: title, icon: MpIcons.clock, maxWidth: 402, large: true, alignRight: strip,
             onVisibilityChanged: onMenu,
-            trigger: (focus, toggle) => MpTooltip(message: title, child: Pressable(
+            trigger: (focus, toggle) => strip ? MpTooltip(message: title, child: Pressable(
+              focusNode: focus, onPressed: toggle, semanticLabel: title, builder: (_, st) => FocusRing(show: st.focused,
+                child: Container(
+                  constraints: BoxConstraints(minHeight: t.height(MpHeight.controlLg)),
+                  decoration: BoxDecoration(color: st.pressed ? t.c.bgControlPress : st.hovered ? t.c.bgControlHover : null,
+                    borderRadius: BorderRadius.circular(MpRadius.button)),
+                  padding: const EdgeInsets.symmetric(horizontal: MpSpace.s1),
+                  child: ExcludeSemantics(child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end,
+                    mainAxisSize: MainAxisSize.min, children: [
+                      Text(label, style: t.bodyStrong.copyWith(color: warn ? t.c.warn : t.c.text1, fontFeatures: const [FontFeature.tabularFigures()])),
+                      if (drift != null) Text(_drift(s, drift), style: t.caption.copyWith(color: warn ? t.c.warn : t.c.text3,
+                        fontFeatures: const [FontFeature.tabularFigures()])),
+                    ])),
+                )),
+            )) : MpTooltip(message: title, child: Pressable(
               focusNode: focus, onPressed: toggle, semanticLabel: title, builder: (_, st) => FocusRing(
                 show: st.focused,
                 child: Container(
@@ -241,9 +264,9 @@ class _TimingSheetState extends State<_TimingSheet> {
             Text(proposed == null || proposed > 86400 ? s.runDurationError : s.runEstimateOnly,
                 style: t.caption.copyWith(color: proposed == null || proposed > 86400 ? t.c.warn : t.c.text2)),
           ] else if (!changed) ...[
-            if (end != null) Text(s.runFinish(_clockLabel(s, end)), style: titleStyle),
+            if (end != null) Text(s.runFinish(clockLabel(s, end)), style: titleStyle),
             Wrap(spacing: MpSpace.s2, runSpacing: MpSpace.s0, children: [
-              if (deadline != null) Text(s.runDeadline(_clockLabel(s, deadline)), style: t.caption),
+              if (deadline != null) Text(s.runDeadline(clockLabel(s, deadline)), style: t.caption),
               if (difference != null) Text(_drift(s, difference), style: t.caption.copyWith(
                   color: difference >= 60 ? t.c.warn : t.c.text2)),
               Text(s.runAfter(at.laterSegments), style: t.caption),
@@ -306,7 +329,7 @@ class _TimingSheetState extends State<_TimingSheet> {
                     Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(label, maxLines: 2, overflow: TextOverflow.ellipsis, style: t.body),
                       Text(restore ? s.runOmitted : finish == null ? s.runWaitEstimate :
-                        '${s.runIfSkip} · ${_clockLabel(s, finish)}', style: t.caption),
+                        '${s.runIfSkip} · ${clockLabel(s, finish)}', style: t.caption),
                     ])),
                     const SizedBox(width: MpSpace.s1),
                     MpButton(label: restore ? s.runRestore : s.runOmitVideo, kind: ButtonKind.quiet, large: true,

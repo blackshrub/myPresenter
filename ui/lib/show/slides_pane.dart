@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/widgets.dart';
@@ -541,16 +542,11 @@ class _SlidesPaneState extends State<SlidesPane> {
                         style: t.caption.copyWith(color: t.c.warn),
                       )),
                     ),
-                  if (revisedPage)
+                  // A song shows it beside its parts, so nothing moves while a background is chosen.
+                  if (revisedPage && !lyric)
                     Padding(
                       padding: const EdgeInsets.fromLTRB(MpSpace.s3, 0, MpSpace.s3, MpSpace.s1),
-                      child: Row(children: [
-                        Expanded(child: Semantics(liveRegion: true, child: Text(
-                          s.slideTakeRevision(currentSlide + 1), style: t.caption.copyWith(color: t.c.warn),
-                        ))),
-                        if (c.liveControlsAvailable) MpButton(label: s.liveLyricsApply, tooltip: s.liveApplySavedTip, icon: MpIcons.monitor,
-                          onPressed: () => c.send(c.slideTarget(item, id, currentSlide), explicit: true)),
-                      ]),
+                      child: _revised(context, item, id, currentSlide),
                     ),
                   if (savedMedia)
                     _savedMedia(context, it, destination)
@@ -567,7 +563,7 @@ class _SlidesPaneState extends State<SlidesPane> {
                   if (!laptop && (!media || mediaHere && it.media.standalone) && onThis && a.slide != null && !id.startsWith('canva-'))
                     _VideoLine(show: c, order: order, edited: clipEdited),
                   if (lyric) _SongParts(show: c, item: item, id: id, order: order, live: currentSlide,
-                    onMenu: widget.onMenu, onOrder: canArrange ? () => liveOrder!.value = card : null),
+                    notice: revisedPage ? _revised(context, item, id, currentSlide) : null, onMenu: widget.onMenu, onOrder: canArrange ? () => liveOrder!.value = card : null),
                   if (notLive && !inline)
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: MpSpace.s3),
@@ -738,6 +734,17 @@ class _SlidesPaneState extends State<SlidesPane> {
         ],
       ),
     );
+  }
+
+  /// The screens show the slide as it was. One press shows it as it is saved now.
+  Widget _revised(BuildContext context, int? item, String id, int slide) {
+    final c = widget.show, t = MpTheme.of(context), s = S.of(context);
+    return Row(spacing: MpSpace.s2, children: [
+      Expanded(child: Semantics(liveRegion: true, child: Text(s.slideTakeRevision(slide + 1), textAlign: TextAlign.end,
+        maxLines: 2, overflow: TextOverflow.ellipsis, style: t.caption.copyWith(color: t.c.warn)))),
+      if (c.liveControlsAvailable) MpButton(label: s.liveLyricsApply, tooltip: s.liveApplySavedTip, icon: MpIcons.monitor,
+        onPressed: () => c.send(c.slideTarget(item, id, slide), explicit: true)),
+    ]);
   }
 
   Widget _panelButton(BuildContext context, CardPanel panel, MpIcons icon, String label, String tip, double labelFrom) => MpButton(
@@ -993,8 +1000,11 @@ class _MissingCamera extends StatelessWidget {
 }
 
 class _SongParts extends StatelessWidget {
-  const _SongParts({required this.show, required this.item, required this.id, required this.order, required this.live, this.onMenu, this.onOrder});
+  const _SongParts({required this.show, required this.item, required this.id, required this.order, required this.live, this.onMenu, this.onOrder, this.notice});
   final VoidCallback? onOrder;
+
+  /// Stands in the place of the hint.
+  final Widget? notice;
   final ShowController show;
   final ValueChanged<bool>? onMenu;
   final int? item, live;
@@ -1006,9 +1016,9 @@ class _SongParts extends StatelessWidget {
     final t = MpTheme.of(context);
     final s = S.of(context);
     final parts = songParts(order, live, jumpFrom: show.pendingSection(item, id));
-    final explain = !show.clickCues &&
+    final explain = notice != null || !show.clickCues &&
         parts.any((part) => part.slide != null && show.canPrepare(show.slideTarget(item, id, part.slide!)));
-    final help = Text(s.liveSongPointer, style: t.caption, textAlign: TextAlign.end);
+    final help = notice ?? Text(s.liveSongPointer, style: t.caption, textAlign: TextAlign.end);
     if (parts.length < 2) {
       return !explain ? const SizedBox.shrink() : Padding(
         padding: const EdgeInsets.symmetric(horizontal: MpSpace.s3), child: help,
@@ -1071,7 +1081,7 @@ class _SongParts extends StatelessWidget {
             ..text = TextSpan(text: s.liveSongPointer, style: t.caption)
             ..layout();
         }
-        final fitsHint = explain && normal + MpSpace.s3 + painter.width <= box.maxWidth;
+        final fitsHint = explain && normal + MpSpace.s3 + math.max(painter.width, notice == null ? 0 : 300 * t.textScale) <= box.maxWidth;
         painter.dispose();
         final compact = normal > box.maxWidth;
         if (tight <= box.maxWidth) visible = parts.length;
@@ -1407,6 +1417,25 @@ class LiveNextCue extends StatelessWidget {
 
 /// Never infer segment controls from the card being browsed. The core owns
 /// the current timer, music and playback state, including remote changes.
+/// Whether the media tools of the segment on air stand in the place of the strip.
+bool segmentHasTools(ShowController show) {
+  final state = show.liveSegment.value, link = show.core.link.value;
+  if (show.core.protocolMinor < 22 || state == null || link == Link.lost || link == Link.connecting ||
+      show.air.value.slide == null && !show.air.value.segmentOnAir) {
+    return false;
+  }
+  final media = state.media;
+  if (media.hasCountdown() || media.hasLogo() || media.musicTracks.isNotEmpty || media.backgroundPath.isNotEmpty ||
+      state.advancing || state.paused || media.advance || state.repeatingCard) {
+    return true;
+  }
+  final plan = show.lib.value.rundown(state.rundownId);
+  final saved = plan?.segments.where((g) => g.id == state.segmentId).firstOrNull;
+  return plan != null && !plan.archived && saved != null && show.air.value.playlist == plan.id &&
+      saved.items.any((item) => item.id == state.itemId) &&
+      (segmentLayersChanged(saved.media, media) || segmentTimingChanged(saved.media, media));
+}
+
 class SegmentBar extends StatelessWidget {
   const SegmentBar({super.key, required this.show, required this.fallback, this.onMenu});
   final ShowController show;

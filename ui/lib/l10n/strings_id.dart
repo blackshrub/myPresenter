@@ -6645,6 +6645,26 @@ class SId extends S {
   String get itemDone => 'selesai';
 
   @override
+  String stripLeft(String value) {
+    return 'Sisa $value menit';
+  }
+
+  @override
+  String stripOver(String value) {
+    return 'Lewat $value menit';
+  }
+
+  @override
+  String stripStart(String time) {
+    return 'Mulai sekitar $time';
+  }
+
+  @override
+  String stripSpent(String value) {
+    return 'Berlangsung $value menit';
+  }
+
+  @override
   String get runSheet => 'Waktu ibadah';
 
   @override

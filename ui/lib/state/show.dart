@@ -914,6 +914,27 @@ class ShowController {
   final laptopLink = ValueNotifier<(String, LaptopState)>(('', LaptopState.LAPTOP_STATE_WAITING));
   final liveSeconds = ValueNotifier<int?>(null);
   final serviceClock = ValueNotifier<({int second, int elapsed})?>(null);
+
+  /// How long each visit of a segment took in this run. The booth sends only the segment on air.
+  final _segmentTime = <(String, double), int>{};
+  (String, double)? _timedRun;
+
+  /// The seconds a segment was on air in this run. Null: this window did not see it.
+  int? segmentSpent(String? id) {
+    final visits = _segmentTime.entries.where((e) => e.key.$1 == id);
+    return visits.isEmpty ? null : visits.fold<int>(0, (all, e) => all + e.value);
+  }
+
+  void _keepSegmentTime(Telemetry t) {
+    final at = t.segment;
+    if (!t.hasSegment() || !at.hasRunStarted() || at.runEnded || at.started <= 0 || t.time < at.started) return;
+    final run = (at.rundownId, at.runStarted);
+    if (_timedRun != run) {
+      _timedRun = run;
+      _segmentTime.clear();
+    }
+    _segmentTime[(at.segmentId, at.started)] = (t.time - at.started).floor();
+  }
   final boothClock = ValueNotifier<int?>(null);
   int boothWallMs = 0;
   int? _boothOffsetMinutes;
@@ -1813,6 +1834,7 @@ class ShowController {
         t.progress.itemId == t.segment.itemId && t.rundown == t.segment.rundownId
         ? (second: t.boothSecond, elapsed: (t.time - t.segment.itemStarted).floor().clamp(0, 1 << 30))
         : null;
+    _keepSegmentTime(t);
     var now = Air.from(t);
     final r = t.hasRundown() ? lib.value.rundown(t.rundown) : null;
     final reported = r?.id ?? now.playlist;

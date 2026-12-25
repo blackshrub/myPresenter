@@ -24,6 +24,7 @@ import 'keys.dart' show Keys;
 import 'laptop.dart' show laptopShort;
 import 'segment_status.dart';
 import 'service_map.dart';
+import 'slides_pane.dart' show segmentHasTools;
 import 'slide_tile.dart' show OnAirTag, Standby;
 
 part 'object_menu.dart';
@@ -461,7 +462,7 @@ class _RundownRailState extends State<RundownRail> {
           ),
           // The clock appears on the first take. Keep the rundown under the pointer.
           if (rundown != null && c.core.protocolMinor >= 45)
-            _ServiceClock(c, rundown.id, widget.onPicking),
+            ServiceClock(c, rundown.id, widget.onPicking),
           if (rundown != null && widget.materials != null && widget.onReview != null)
             ReviewMaterials(materials: widget.materials!, document: rundown, open: widget.onReview!, compact: true),
         ],

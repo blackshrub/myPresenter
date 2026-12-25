@@ -82,6 +82,49 @@ class ServiceTiming {
   }
 }
 
+/// What the strip writes under a segment, in seconds: how long it took, how long it has left (below zero:
+/// too long), or the booth clock when it starts.
+typedef SegmentTime = ({int? spent, int? left, int? start});
+
+/// The times of the [groups] of rows in the open rundown. Before the service these are the planned times.
+List<SegmentTime> segmentTimes(ShowController c, List<List<int>> groups) {
+  const nothing = (spent: null, left: null, start: null);
+  final plan = c.lib.value.rundown(c.playlistId.value);
+  if (plan == null) return [for (final _ in groups) nothing];
+  final cards = {for (final g in plan.segments) for (final it in g.items) it.id: it}, ids = flat(plan).ids;
+  Item? card(int index) => cards[ids.elementAtOrNull(index)];
+  int? length(int index) {
+    final it = card(index);
+    return c.isSkipped(index) ? 0 : it == null ? null : it.hasDurationSeconds() ? it.durationSeconds : it.hasStageNote() ? 0 : null;
+  }
+  int? sum(Iterable<int?> parts) => parts.fold(0, (a, b) => a == null || b == null ? null : a + b);
+
+  final visit = ServiceTiming.from(c), live = c.liveSegment.value;
+  if (visit == null) {
+    if (live != null && !live.runEnded) return [for (final _ in groups) nothing];
+    int? at = plan.hasStartMinute() ? plan.startMinute * 60 : null;
+    return [for (final g in groups) () {
+      final start = at;
+      at = sum([at, ...g.map(length)]);
+      return (spent: null, left: null, start: start);
+    }()];
+  }
+  final row = ids.indexOf(visit.card.id), current = groups.indexWhere((g) => g.contains(row));
+  int? at;
+  return [for (final (i, g) in groups.indexed) () {
+    if (i == current) {
+      final own = visit.estimate, later = sum(g.where((r) => r > row).map(length));
+      final rest = own == null ? null : sum([(own - visit.elapsed).clamp(0, own), later]);
+      at = sum([visit.now, rest]);
+      return (spent: c.segmentSpent(visit.live.segmentId), left: rest == 0 && own != null ? own - visit.elapsed : rest, start: null);
+    }
+    if (i < current || current < 0) return (spent: c.segmentSpent(plan.segments.where((v) => v.items.any((it) => it.id == ids.elementAtOrNull(g.firstOrNull ?? -1))).firstOrNull?.id), left: null, start: null);
+    final start = at;
+    at = sum([at, ...g.map(length)]);
+    return (spent: null, left: null, start: start);
+  }()];
+}
+
 extension ServiceChanges on ShowController {
   bool isSkipped(int? index) => index != null && skipped.value.isNotEmpty &&
       skipped.value.contains(_flatShown?.ids.elementAtOrNull(index));

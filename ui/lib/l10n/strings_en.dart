@@ -6744,6 +6744,26 @@ class SEn extends S {
   String get itemDone => 'done';
 
   @override
+  String stripLeft(String value) {
+    return '$value min left';
+  }
+
+  @override
+  String stripOver(String value) {
+    return '$value min over';
+  }
+
+  @override
+  String stripStart(String time) {
+    return 'Starts at about $time';
+  }
+
+  @override
+  String stripSpent(String value) {
+    return 'Took $value min';
+  }
+
+  @override
   String get runSheet => 'Service timing';
 
   @override
