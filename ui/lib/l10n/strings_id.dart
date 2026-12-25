@@ -11838,7 +11838,7 @@ class SId extends S {
 
   @override
   String get liveBackgroundTip =>
-      'Latar. Membuka semua latar di samping slide lagu ini. Tekan lagi untuk menutup. Layar tidak berubah.';
+      'Latar. Membuka semua latar di samping slide kartu ini. Tekan lagi untuk menutup. Layar tidak berubah.';
 
   @override
   String get liveApplySavedTip =>

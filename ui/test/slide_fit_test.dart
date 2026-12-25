@@ -26,6 +26,9 @@ void main() {
     final grid = fit(4, song(4, width: 19.4));
     expect((grid.cols, grid.fits), (2, true));
     expect(grid.words, greaterThan(25));
+    final long = fit(4, song(4, width: 27)); // one line of 54 letters
+    expect((long.cols, long.fits), (2, true));
+    expect(long.words, greaterThan(18));
   });
 
   test('Too many slides scroll with words that stay readable', () {

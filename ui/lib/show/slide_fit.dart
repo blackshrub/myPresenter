@@ -12,7 +12,7 @@ class TileGrid {
 
   /// The words of a slide in the grid are never smaller, and stop growing here: past it, more slides beside each
   /// other help more than larger letters.
-  static const double minWords = 14, maxWords = 28, maxReading = 24;
+  static const double minWords = 14, goodWords = 18, maxWords = 28, maxReading = 24;
 
   final int cols;
 
@@ -69,7 +69,7 @@ double largestWords(BuildContext context, String text, double width, double heig
     return low;
   }
   final whole = fit(true, TileGrid.maxWords * scale);
-  final size = whole >= 18 * scale ? whole : math.max(whole, fit(false, TileGrid.maxReading * scale));
+  final size = whole >= TileGrid.goodWords * scale ? whole : math.max(whole, fit(false, TileGrid.maxReading * scale));
   painter.dispose();
   return size;
 }
@@ -124,10 +124,10 @@ TileGrid fitTiles(int count, double width, double height, {TileWords? words, req
     offer(cols, w, body, size);
   }
   if (offers.isNotEmpty) {
-    // Slightly larger letters are no reason to leave half of the centre empty: of the grids with nearly the largest
-    // letters, the one with the largest pictures wins.
-    final top = offers.fold(0.0, (n, g) => math.max(n, g.words));
-    return offers.where((g) => g.words >= top * .88).reduce((a, b) => b.width * b.body > a.width * a.body ? b : a);
+    // Larger letters are no reason to leave a part of the centre empty: of the grids whose letters are large enough,
+    // or nearly the largest that fit, the one with the largest pictures wins.
+    final enough = math.min(TileGrid.goodWords * scale, offers.fold(0.0, (n, g) => math.max(n, g.words)) * .88);
+    return offers.where((g) => g.words >= enough).reduce((a, b) => b.width * b.body > a.width * a.body ? b : a);
   }
 
   // Too much for one view: the smallest letters, as many slides beside each other as keep their lines.
