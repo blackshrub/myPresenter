@@ -4,20 +4,27 @@ part of 'show.dart';
 /// different item or choosing a different time zone cannot move this clock.
 class ServiceTiming {
   ServiceTiming._(this.rundown, this.live, this.card, this.segmentIndex, this.run, this.now,
-      this.elapsed, this.remaining, this.laterSegments, this.missing, this.target);
+      this.elapsed, this.remaining, this.laterSegments, this._unknown, this.target, this.timed);
 
   final Rundown rundown;
   final SegmentState live;
   final Item card;
-  final int segmentIndex, run, now, elapsed, remaining, laterSegments, missing;
+  final int segmentIndex, run, now, elapsed, remaining, laterSegments;
+
+  /// The cards that still need a planned time.
+  final Set<String> _unknown;
+  int get missing => _unknown.length;
   final int? target;
+
+  /// The card whose time runs. During a verse from beside a sermon that is still the sermon.
+  final ({String id, int? length, int elapsed}) timed;
 
   int? get planned => card.hasDurationSeconds() ? card.durationSeconds : null;
   int? get estimate => live.hasEstimatedSeconds() ? live.estimatedSeconds : planned;
   int? get finish => missing == 0 ? now + remaining : null;
   // Called for an upcoming, unskipped card. Simulating never writes the run.
   int? finishWithout(Item clip) {
-    if (clip.id == card.id || missing != (clip.hasDurationSeconds() ? 0 : 1)) return null;
+    if (clip.id == card.id || _unknown.any((id) => id != clip.id)) return null;
     return now + remaining - (clip.hasDurationSeconds() ? clip.durationSeconds : 0);
   }
   int? get difference => finish == null || target == null ? null : finish! - target!;
@@ -26,6 +33,16 @@ class ServiceTiming {
       rundown.id == other.rundown.id && rundown.revision == other.rundown.revision &&
       live.segmentId == other.live.segmentId && live.started == other.live.started &&
       card.id == other.card.id && live.itemStarted == other.live.itemStarted;
+
+  /// The planned time of a card. Stage reminders take no time unless the planner assigned some, and a
+  /// Bible reading that was added after a presentation takes the time of that presentation.
+  static int? length(ShowController c, Segment group, Item it) {
+    if (it.hasDurationSeconds()) return it.durationSeconds;
+    if (it.hasStageNote()) return 0;
+    if (!it.hasPresentation() || c.lib.value.presentations[it.presentation.presentationId]?.library != 'Ayat') return null;
+    return group.items.takeWhile((v) => v.id != it.id).any((v) => v.hasDurationSeconds() && v.hasPresentation() &&
+        c.isPresentationDeck(v.presentation.presentationId)) ? 0 : null;
+  }
 
   static ServiceTiming? from(ShowController c) {
     final clock = c.serviceClock.value;
@@ -42,25 +59,35 @@ class ServiceTiming {
     }
     final at = plan.segments.indexWhere((g) => g.id == live.segmentId);
     if (at < 0) return null;
+    final card = plan.segments[at].items.where((it) => it.id == live.itemId).firstOrNull;
+    if (card == null) return null;
+    final own = live.hasEstimatedSeconds() ? live.estimatedSeconds : length(c, plan.segments[at], card);
+    final back = c._readingReturn?.item, host = back == null ? null : c._flatShown?.ids.elementAtOrNull(back);
+    final hosting = card.hasDurationSeconds() || live.hasEstimatedSeconds() ? null
+        : plan.segments[at].items.where((it) => it.id == host).firstOrNull;
+    final kept = hosting == null ? null : c._cardTime[(live.segmentId, hosting.id)] ?? (live.started, null);
+    final timed = hosting == null ? (id: card.id, length: own, elapsed: clock.elapsed)
+        : (id: hosting.id, length: kept!.$2 ?? length(c, plan.segments[at], hosting),
+            elapsed: clock.elapsed + (live.itemStarted - kept.$1).floor());
     Item? current;
-    int remaining = 0, missing = 0, total = 0, later = 0;
+    int remaining = 0, total = 0, later = 0;
+    final unknown = <String>{};
     var complete = true;
     for (final (i, group) in plan.segments.indexed) {
       var upcoming = false;
       for (final it in group.items) {
-        // Stage reminders take no time unless the planner assigned some.
-        final duration = it.hasDurationSeconds() ? it.durationSeconds : it.hasStageNote() ? 0 : null;
+        final duration = length(c, group, it);
         total += duration ?? 0;
         complete &= duration != null;
-        final active = i == at && it.id == live.itemId;
+        final active = i == at && it.id == timed.id;
         if (active) current = it;
         if (current == null || c.skipped.value.contains(it.id)) continue;
         upcoming |= !it.hasStageNote() || duration != 0;
-        final seconds = active && live.hasEstimatedSeconds() ? live.estimatedSeconds : duration;
+        final seconds = active ? timed.length : hosting != null && it.id == card.id ? 0 : duration;
         if (seconds == null) {
-          missing++;
+          unknown.add(it.id);
         } else {
-          remaining += active ? (seconds - clock.elapsed).clamp(0, seconds) : seconds;
+          remaining += active ? (seconds - timed.elapsed).clamp(0, seconds) : seconds;
         }
       }
       if (i > at && upcoming) later++;
@@ -78,7 +105,7 @@ class ServiceTiming {
       final origin = start ?? end;
       end += ((clock.second - origin) / 86400).round() * 86400;
     }
-    return ServiceTiming._(plan, live, current, at, c.run.value, clock.second, clock.elapsed, remaining, later, missing, end);
+    return ServiceTiming._(plan, live, card, at, c.run.value, clock.second, clock.elapsed, remaining, later, unknown, end, timed);
   }
 }
 
@@ -91,11 +118,10 @@ List<SegmentTime> segmentTimes(ShowController c, List<List<int>> groups) {
   const nothing = (spent: null, left: null, start: null);
   final plan = c.lib.value.rundown(c.playlistId.value);
   if (plan == null) return [for (final _ in groups) nothing];
-  final cards = {for (final g in plan.segments) for (final it in g.items) it.id: it}, ids = flat(plan).ids;
-  Item? card(int index) => cards[ids.elementAtOrNull(index)];
+  final cards = {for (final g in plan.segments) for (final it in g.items) it.id: (g, it)}, ids = flat(plan).ids;
   int? length(int index) {
-    final it = card(index);
-    return c.isSkipped(index) ? 0 : it == null ? null : it.hasDurationSeconds() ? it.durationSeconds : it.hasStageNote() ? 0 : null;
+    final card = cards[ids.elementAtOrNull(index)];
+    return c.isSkipped(index) ? 0 : card == null ? null : ServiceTiming.length(c, card.$1, card.$2);
   }
   int? sum(Iterable<int?> parts) => parts.fold(0, (a, b) => a == null || b == null ? null : a + b);
 
@@ -109,14 +135,15 @@ List<SegmentTime> segmentTimes(ShowController c, List<List<int>> groups) {
       return (spent: null, left: null, start: start);
     }()];
   }
-  final row = ids.indexOf(visit.card.id), current = groups.indexWhere((g) => g.contains(row));
+  final row = ids.indexOf(visit.timed.id), current = groups.indexWhere((g) => g.contains(row));
   int? at;
   return [for (final (i, g) in groups.indexed) () {
     if (i == current) {
-      final own = visit.estimate, later = sum(g.where((r) => r > row).map(length));
-      final rest = own == null ? null : sum([(own - visit.elapsed).clamp(0, own), later]);
+      final own = visit.timed.length, spent = visit.timed.elapsed;
+      final later = sum(g.where((r) => r > row && ids[r] != visit.card.id).map(length));
+      final rest = own == null ? null : sum([(own - spent).clamp(0, own), later]);
       at = sum([visit.now, rest]);
-      return (spent: c.segmentSpent(visit.live.segmentId), left: rest == 0 && own != null ? own - visit.elapsed : rest, start: null);
+      return (spent: c.segmentSpent(visit.live.segmentId), left: rest == 0 && own != null ? own - spent : rest, start: null);
     }
     if (i < current || current < 0) return (spent: c.segmentSpent(plan.segments.where((v) => v.items.any((it) => it.id == ids.elementAtOrNull(g.firstOrNull ?? -1))).firstOrNull?.id), left: null, start: null);
     final start = at;

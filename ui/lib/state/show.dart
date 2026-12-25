@@ -925,6 +925,9 @@ class ShowController {
     return visits.isEmpty ? null : visits.fold<int>(0, (all, e) => all + e.value);
   }
 
+  /// When each card of this service went on air last, and its new length.
+  final _cardTime = <(String, String), (double, int?)>{};
+
   void _keepSegmentTime(Telemetry t) {
     final at = t.segment;
     if (!t.hasSegment() || !at.hasRunStarted() || at.runEnded || at.started <= 0 || t.time < at.started) return;
@@ -932,8 +935,10 @@ class ShowController {
     if (_timedRun != run) {
       _timedRun = run;
       _segmentTime.clear();
+      _cardTime.clear();
     }
     _segmentTime[(at.segmentId, at.started)] = (t.time - at.started).floor();
+    if (at.itemId.isNotEmpty) _cardTime[(at.segmentId, at.itemId)] = (at.itemStarted, at.hasEstimatedSeconds() ? at.estimatedSeconds : null);
   }
   final boothClock = ValueNotifier<int?>(null);
   int boothWallMs = 0;
@@ -1295,7 +1300,27 @@ class ShowController {
   bool get tempLive => temp.value != null && air.value.presentationId == temp.value;
 
   /// The grid shows what is on air.
-  bool get viewingLive => viewed.value == null ? (temp.value == null || tempLive) : viewed.value == liveItem;
+  bool get viewingLive => viewed.value == null ? (temp.value == null || tempLive) : viewed.value == liveItem || hostsVerse;
+
+  /// The panel with verses is open beside a presentation.
+  bool versesBeside = false;
+
+  /// The presentation in the centre while a verse from beside it is on air: the verse goes back to it.
+  bool get hostsVerse => versesBeside && viewed.value != null && viewed.value != liveItem && _readingReturn?.item == viewed.value;
+
+  /// The row of a card in the open rundown.
+  int? rowOf(String card) {
+    final row = _flatShown?.ids.indexOf(card) ?? -1;
+    return row < 0 ? null : row;
+  }
+
+  /// The Bible readings in the segment of [row].
+  List<int> readingsNear(int row) {
+    final segment = segmentOf(row)?.id;
+    return [for (final (i, item) in (playlist?.items ?? const <PlaylistItem>[]).indexed)
+      if (item.hasPresentation() && lib.value.presentations[item.presentation.presentationId]?.library == 'Ayat' &&
+          segmentOf(i)?.id == segment) i];
+  }
 
   /// The presentation the grid shows.
   String get viewedId => presentationOf(viewed.value) ?? (viewingTemp ? temp.value! : air.value.presentationId);
@@ -1913,7 +1938,9 @@ class ShowController {
           // That frame must not detach the opening card from its rundown.
           final opening = now.item == null && t.progress.run > 1 && t.progress.itemId.isEmpty &&
               t.progress.done.isEmpty && cue.value?.item == viewed.value;
-          if (!opening) viewed.value = now.item;
+          // A verse from beside a presentation leaves its slides in the centre.
+          final host = versesBeside ? _readingReturn?.item : null;
+          if (!opening) viewed.value = host != null && host == (viewed.value ?? before.item) ? host : now.item;
         }
       }
       if (now.playlist != null && playlistId.value == null) _show(now.playlist);
@@ -2841,7 +2868,7 @@ class ShowController {
   /// Makes the passage a presentation in the Ayat library, puts it in the playlist right after the
   /// live item (so the item numbers the core is playing from do not move) and makes its first slide
   /// next: Space shows it. Throws [CoreError] when the core refuses, [StateError] with no playlist.
-  Future<void> addScripture(String reference, String label, {int parts = 0, ScriptureFormat format = plainScripture}) async {
+  Future<void> addScripture(String reference, String label, {int parts = 0, ScriptureFormat format = plainScripture, bool beside = false}) async {
     final id = playlist?.id;
     if (id == null) throw StateError('no playlist');
     final session = librarySession.value;
@@ -2864,9 +2891,36 @@ class ShowController {
         ? at : items.indexWhere((item) => item.hasPresentation() && item.presentation.presentationId == p.id);
     if (index < 0) return;
     _insertedReading = _flatShown?.ids.elementAtOrNull(index);
-    viewed.value = index;
+    if (!beside) viewed.value = index;
     cue.value = itemTarget(index);
     if (cue.value != null) say(StatusNote(Note.scriptureAdded, arg: name, presentationId: p.id));
+  }
+
+  /// A verse from beside a presentation: on air at once, or next. A reading that already stands in the
+  /// segment is used again. After it the booth goes back to the slide that was on air.
+  Future<void> takeVerse(String reference, String label, {int? row, required bool live}) async {
+    final here = viewed.value ?? liveItem;
+    final name = '$label (${bible.value})';
+    row ??= here == null ? null : readingsNear(here).where((i) =>
+        lib.value.presentations[playlist!.items[i].presentation.presentationId]?.name == name).firstOrNull;
+    // A reading that has been on air is passed over afterwards. A direct take brings it back, and so must this.
+    final visit = ServiceTiming.from(this), card = row == null ? null : _flatShown?.ids.elementAtOrNull(row);
+    if (row != null && !live && isSkipped(row)) {
+      if (visit == null || card == null) {
+        row = null;
+      } else {
+        await changeRun(visit, SegmentControl_Action.RESTORE_ITEMS, cards: [card]);
+        if (_flatShown?.ids.elementAtOrNull(row) != card || isSkipped(row)) return;
+      }
+    }
+    if (row == null) {
+      await addScripture(reference, label, beside: true);
+    } else {
+      _insertedReading = _flatShown?.ids.elementAtOrNull(row);
+      cue.value = itemTarget(row);
+    }
+    final target = cue.value;
+    if (live && !clickCues && target != null) await send(target, explicit: true);
   }
 
   Future<Presentation> prepareScripture(String reference, {int parts = 0, ScriptureFormat format = plainScripture}) async {

@@ -11845,6 +11845,41 @@ class SId extends S {
       'Terapkan ke Live. Menayangkan ulang slide ini dengan perubahan yang sudah disimpan. Untuk kembali, pilih lagi latar atau tampilan yang lama.';
 
   @override
+  String get versesTitle => 'Ayat';
+
+  @override
+  String get versesTip =>
+      'Ayat. Membuka ayat Alkitab di samping slide presentasi ini. Tekan lagi untuk menutup. Layar tidak berubah.';
+
+  @override
+  String get verseFind => 'Cari ayat';
+
+  @override
+  String get verseFindHint => 'Cari ayat, misalnya yoh 3 16';
+
+  @override
+  String get versesInFile => 'Tertulis di file ini';
+
+  @override
+  String get versesInRundown => 'Sudah ada di segmen ini';
+
+  @override
+  String get versesEmpty => 'File ini tidak menyebut ayat. Ketik ayat atau beberapa katanya di atas.';
+
+  @override
+  String get versePrepare => 'Siapkan ayat ini';
+
+  @override
+  String get versePrepareTip => 'Siapkan ayat ini. Ayat ini tayang saat Anda menekan Spasi. Layar belum berubah.';
+
+  @override
+  String get verseRowTip =>
+      'Klik untuk menayangkan ayat ini. Klik kanan untuk menyiapkannya. Setelah ayat ini, Spasi kembali ke slide presentasi.';
+
+  @override
+  String get returnHere => 'Kembali ke sini';
+
+  @override
   String get liveCardAppearanceTip => 'Tampilan kartu. Membuka pengaturan tampilan kartu ini. Layar tidak berubah.';
 
   @override

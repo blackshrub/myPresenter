@@ -20813,6 +20813,72 @@ abstract class S {
   /// **'Apply to Live. Shows this slide again with the saved changes. To go back, select the previous background or appearance again.'**
   String get liveApplySavedTip;
 
+  /// No description provided for @versesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verses'**
+  String get versesTitle;
+
+  /// No description provided for @versesTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Verses. Opens Bible verses beside the slides of this presentation. Press again to close. The screens do not change.'**
+  String get versesTip;
+
+  /// No description provided for @verseFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a verse'**
+  String get verseFind;
+
+  /// No description provided for @verseFindHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a verse, for example john 3 16'**
+  String get verseFindHint;
+
+  /// No description provided for @versesInFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Written in this file'**
+  String get versesInFile;
+
+  /// No description provided for @versesInRundown.
+  ///
+  /// In en, this message translates to:
+  /// **'Already in this segment'**
+  String get versesInRundown;
+
+  /// No description provided for @versesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'This file does not name a verse. Type a verse or some of its words above.'**
+  String get versesEmpty;
+
+  /// No description provided for @versePrepare.
+  ///
+  /// In en, this message translates to:
+  /// **'Prepare this verse'**
+  String get versePrepare;
+
+  /// No description provided for @versePrepareTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Prepare this verse. The verse goes on the screens when you press Space. The screens do not change now.'**
+  String get versePrepareTip;
+
+  /// No description provided for @verseRowTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Click to show this verse. Right-click to prepare it. After this verse, Space goes back to the slide of the presentation.'**
+  String get verseRowTip;
+
+  /// No description provided for @returnHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Return here'**
+  String get returnHere;
+
   /// No description provided for @liveCardAppearanceTip.
   ///
   /// In en, this message translates to:

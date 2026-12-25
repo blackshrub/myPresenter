@@ -58,6 +58,7 @@ class SlideTile extends StatelessWidget {
     this.badges = const [],
     this.onPressed,
     this.focusNode,
+    this.returns = false,
     this.nextTitle,
     this.icon,
     this.posters,
@@ -88,6 +89,9 @@ class SlideTile extends StatelessWidget {
   final int count;
   final Tally tally;
   final List<Badge> badges;
+
+  /// The verse on air goes back to this slide.
+  final bool returns;
   final VoidCallback? onPressed;
   final FocusNode? focusNode;
 
@@ -146,7 +150,7 @@ class SlideTile extends StatelessWidget {
       if (grouped) '$pageNumber $heading' else if (part == null) s.slideOf(pageNumber, slide.sourcePages ?? count) else s.readingPosition(part.page, part.part, slide.group.slides.length),
       if (!grouped && !repeatsHeading && !titleIncludesHeading) heading,
       if (tally == Tally.live) Standby.of(context) ?? s.live,
-      if (tally == Tally.next) s.next,
+      if (returns) s.returnHere else if (tally == Tally.next) s.next,
       if (tally == Tally.sent) s.liveSending,
       if (tally == Tally.cleared) s.cleared,
       if (tally == Tally.revised) s.slideNewPage,
@@ -156,7 +160,7 @@ class SlideTile extends StatelessWidget {
     Widget withBackground(Widget Function(SlideBackdrop) content) =>
         background?.call(content, text.isNotEmpty) ?? content(SlideBackdrop.none);
     return MpCard(
-      tally: tally,
+      tally: tally, mark: returns ? s.returnHere : null,
       skipped: !slide.enabled,
       bar: slide.color,
       hoverAction: !enlarge ? null : IgnorePointer(child: DecoratedBox(
@@ -227,6 +231,7 @@ class MpCard extends StatelessWidget {
     this.bar,
     this.twoLines = false,
     this.tally = Tally.none,
+    this.mark,
     this.selected = false,
     this.selecting = false,
     this.skipped = false,
@@ -259,6 +264,8 @@ class MpCard extends StatelessWidget {
   final Widget? hoverAction;
   final VoidCallback? onPressed;
   final FocusNode? focusNode;
+  /// What the tag says in place of the state of the card.
+  final String? mark;
   final String? semanticLabel;
 
   @override
@@ -275,11 +282,11 @@ class MpCard extends StatelessWidget {
     };
     final tag = switch (tally) {
       Tally.live => const OnAirTag(),
-      Tally.next => Tag(s.next, kind: TagKind.next),
+      Tally.next => Tag(mark ?? s.next, kind: TagKind.next),
       Tally.sent => Tag(s.liveSending),
       Tally.cleared => Tag(s.cleared),
       Tally.revised => Tag(s.slideNewPage, kind: TagKind.warn),
-      Tally.none => null,
+      Tally.none => mark == null ? null : Tag(mark!),
     };
     // Pressable already announces the caption. Keep the tooltip visual and
     // leave any independent actions in the same row accessible.

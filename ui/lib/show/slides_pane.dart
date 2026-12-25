@@ -103,7 +103,7 @@ class LiveShade extends StatelessWidget {
 /// also when that is the first slide of the next item. The live and next frames move on the next
 /// frame with no transition.
 /// What the panel beside the slides changes on the card.
-enum CardPanel { background, appearance, order, lyrics }
+enum CardPanel { background, appearance, order, lyrics, verses }
 
 class SlidesPane extends StatefulWidget {
   const SlidesPane({super.key, required this.show, required this.tileSize, this.onMenu, this.drawer, this.toolOpen = false,
@@ -468,6 +468,8 @@ class _SlidesPaneState extends State<SlidesPane> {
                     ),
                   if (doc != null && room >= 380 && editable && widget.onPanel != null && !it!.presentation.hasSlideRange()) ...[
                     // The panel is about this card, so its buttons stand with the name of the card.
+                    if (c.isPresentationDeck(id))
+                      _panelButton(CardPanel.verses, MpIcons.book, s.versesTitle, s.versesTip, room >= 640),
                     if (!doc.presentation.hasDeck())
                       _panelButton(CardPanel.background, MpIcons.image, s.background, s.liveBackgroundTip, room >= 880),
                     _panelButton(CardPanel.appearance, MpIcons.layers, s.inspectorAppearance, s.liveCardAppearanceTip, room >= 1000),
@@ -684,6 +686,7 @@ class _SlidesPaneState extends State<SlidesPane> {
                         posters: _deckPosters,
                         background: background?.call(i),
                         tally: tally,
+                        returns: c.hostsVerse && c.interruptedPage?.index == i,
                         badges: badges[i],
                         pictureHeight: body == null ? null : from == null ? body : lerpDouble(from.body, body, moved),
                         words: tiles.words > MpFont.fsTile || words > MpFont.fsTile ? words : null,

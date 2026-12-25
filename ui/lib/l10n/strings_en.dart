@@ -12000,6 +12000,42 @@ class SEn extends S {
       'Apply to Live. Shows this slide again with the saved changes. To go back, select the previous background or appearance again.';
 
   @override
+  String get versesTitle => 'Verses';
+
+  @override
+  String get versesTip =>
+      'Verses. Opens Bible verses beside the slides of this presentation. Press again to close. The screens do not change.';
+
+  @override
+  String get verseFind => 'Find a verse';
+
+  @override
+  String get verseFindHint => 'Find a verse, for example john 3 16';
+
+  @override
+  String get versesInFile => 'Written in this file';
+
+  @override
+  String get versesInRundown => 'Already in this segment';
+
+  @override
+  String get versesEmpty => 'This file does not name a verse. Type a verse or some of its words above.';
+
+  @override
+  String get versePrepare => 'Prepare this verse';
+
+  @override
+  String get versePrepareTip =>
+      'Prepare this verse. The verse goes on the screens when you press Space. The screens do not change now.';
+
+  @override
+  String get verseRowTip =>
+      'Click to show this verse. Right-click to prepare it. After this verse, Space goes back to the slide of the presentation.';
+
+  @override
+  String get returnHere => 'Return here';
+
+  @override
   String get liveCardAppearanceTip =>
       'Card appearance. Opens the appearance settings of this card. The screens do not change.';
 

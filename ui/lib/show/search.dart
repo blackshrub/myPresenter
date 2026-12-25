@@ -209,6 +209,38 @@ List<PaletteEntry> rankEntries({
   return out;
 }
 
+/// What the open Bible has for [q]: a passage, or the verses with these words, or why there is nothing.
+Future<(Scripture?, List<ScriptureHit>, String?)> bibleSearch(ShowController c, String q, S s) async {
+  try {
+    if (c.bibles.value.isEmpty) await c.loadBibles();
+    // A digit means a reference ("yoh 3:16"); words otherwise. A digit that is not a reference
+    // ("1000 tahun") falls back to the word search.
+    if (RegExp(r'[0-9０-９]').hasMatch(q)) {
+      try {
+        return (await c.lookupScripture(q), const <ScriptureHit>[], null);
+      } on CoreError catch (e) {
+        if (e.code != ErrorCode.ERROR_CODE_BAD_REQUEST || !RegExp(r'[^\d\s:;,.\-]').hasMatch(q)) rethrow;
+      }
+    }
+    if (q.length < (_bibleOf(c)?.language == 'zh' ? 2 : 3)) return (null, const <ScriptureHit>[], null);
+    return (null, await c.searchScripture(q), null);
+  } on CoreError catch (e) {
+    return (null, const <ScriptureHit>[], bibleProblem(c, e, q, s));
+  }
+}
+
+BibleInfo? _bibleOf(ShowController c) => c.bibles.value.where((b) => b.abbreviation == c.bible.value).firstOrNull;
+
+String bibleProblem(ShowController c, CoreError e, String q, S s) => switch (e.code) {
+  ErrorCode.ERROR_CODE_NOT_FOUND when (_bibleOf(c)?.books ?? 66) < 66 => s.notInBible(c.bible.value, q),
+  ErrorCode.ERROR_CODE_NOT_FOUND => s.noSuchVerse(c.bible.value, q),
+  ErrorCode.ERROR_CODE_BAD_REQUEST => s.noSuchVerse(c.bible.value, q),
+  ErrorCode.ERROR_CODE_REJECTED when c.bibles.value.isEmpty => s.biblesUnavailable,
+  ErrorCode.ERROR_CODE_STALE_REVISION => s.planChanged,
+  ErrorCode.ERROR_CODE_CORE_UNAVAILABLE => s.notSent,
+  _ => s.refused(e.message),
+};
+
 /// Ctrl+K, the command palette (docs/ui/ia.md; prototype .palette): one field for playlist items, any
 /// song or reading in the library by title or lyric line, Bible passages, and actions. Enter runs the
 /// highlighted entry; nothing reaches the screens by itself (a song or passage is cued, Space shows
@@ -352,8 +384,6 @@ class _SearchPaletteState extends State<SearchPalette> {
     _asking = _ask();
   }
 
-  BibleInfo? get _info => c.bibles.value.where((b) => b.abbreviation == c.bible.value).firstOrNull;
-
   Future<void> _ask() async {
     final q = _text.text.trim();
     final n = ++_asked;
@@ -438,34 +468,9 @@ class _SearchPaletteState extends State<SearchPalette> {
     }
   }
 
-  Future<(Scripture?, List<ScriptureHit>, String?)> _bible(String q, S s) async {
-    try {
-      if (c.bibles.value.isEmpty) await c.loadBibles();
-      // A digit means a reference ("yoh 3:16"); words otherwise. A digit that is not a reference
-      // ("1000 tahun") falls back to the word search.
-      if (RegExp(r'[0-9０-９]').hasMatch(q)) {
-        try {
-          return (await c.lookupScripture(q), const <ScriptureHit>[], null);
-        } on CoreError catch (e) {
-          if (e.code != ErrorCode.ERROR_CODE_BAD_REQUEST || !RegExp(r'[^\d\s:;,.\-]').hasMatch(q)) rethrow;
-        }
-      }
-      if (q.length < (_info?.language == 'zh' ? 2 : 3)) return (null, const <ScriptureHit>[], null);
-      return (null, await c.searchScripture(q), null);
-    } on CoreError catch (e) {
-      return (null, const <ScriptureHit>[], _explain(e, q, s));
-    }
-  }
+  Future<(Scripture?, List<ScriptureHit>, String?)> _bible(String q, S s) => bibleSearch(c, q, s);
 
-  String _explain(CoreError e, String q, S s) => switch (e.code) {
-    ErrorCode.ERROR_CODE_NOT_FOUND when (_info?.books ?? 66) < 66 => s.notInBible(c.bible.value, q),
-    ErrorCode.ERROR_CODE_NOT_FOUND => s.noSuchVerse(c.bible.value, q),
-    ErrorCode.ERROR_CODE_BAD_REQUEST => s.noSuchVerse(c.bible.value, q),
-    ErrorCode.ERROR_CODE_REJECTED when c.bibles.value.isEmpty => s.biblesUnavailable,
-    ErrorCode.ERROR_CODE_STALE_REVISION => s.planChanged,
-    ErrorCode.ERROR_CODE_CORE_UNAVAILABLE => s.notSent,
-    _ => s.refused(e.message),
-  };
+  String _explain(CoreError e, String q, S s) => bibleProblem(c, e, q, s);
 
   List<PaletteEntry> _entries(S s) {
     final p = _passage;

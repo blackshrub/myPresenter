@@ -59,6 +59,7 @@ import 'slide_tile.dart' show Standby;
 import 'slides_pane.dart';
 import 'slide_selection.dart';
 import 'strip.dart';
+import 'verse_panel.dart';
 
 part 'edit_recovery.dart';
 
@@ -469,6 +470,7 @@ class _ShowScreenState extends State<ShowScreen> {
     _ev.dispose();
     _tool.dispose();
     _liveOrder.dispose();
+    _verseField.dispose();
     _reveal.dispose();
     widget.setup.openSettings = null;
     _settings.dispose();
@@ -1031,9 +1033,11 @@ class _ShowScreenState extends State<ShowScreen> {
     _root.requestFocus(); // the keys go back to the show
   }
 
-  void _openSearch() {
+  void _openSearch({bool verses = false}) {
     if (_search.value && _panelBehindHelp.value) return _closeHelp();
     if (_sheetOpen || _search.value || _menuOpen) return;
+    // Beside a sermon the key goes to the verses. The same key again opens the whole search.
+    if (verses && _verseField.context != null && !_verseField.hasFocus) return _verseField.requestFocus();
     _searchOrigin = FocusManager.instance.primaryFocus;
     _animateSearch = HardwareKeyboard.instance.logicalKeysPressed.isEmpty;
     _search.value = true;
@@ -1280,7 +1284,7 @@ class _ShowScreenState extends State<ShowScreen> {
     }, whileTyping: true, when: () => _inShow),
     _CueStep: _Act<_CueStep>((i) => c.cueStep(i.step), when: () => _inShow),
     _Simple: _Act<_Simple>(_simple),
-    _Search: _Act<_Search>((_) => _openSearch(), whileTyping: true),
+    _Search: _Act<_Search>((_) => _openSearch(verses: true), whileTyping: true),
     _Mode: _Act<_Mode>((intent) {
       if (!intent.tab || widget.setup.modeTab) _setMode(_mode.value == Mode.live ? Mode.edit : Mode.live);
     }, when: () => _workspaceExposed, whileTyping: true),
@@ -1759,8 +1763,27 @@ class _ShowScreenState extends State<ShowScreen> {
   CardPanel? get _panel => switch (_quick) {
     LiveLyricsPane() => CardPanel.lyrics,
     LiveCardAppearance(:final background) => background ? CardPanel.background : CardPanel.appearance,
-    _ => _liveOrder.value == null ? null : CardPanel.order,
+    _ => _liveOrder.value != null ? CardPanel.order : c.versesBeside ? CardPanel.verses : null,
   };
+
+  /// The operator opened or closed the verses beside this card. Without a choice they stand ready beside
+  /// the presentation of a sermon, when the window has the room.
+  (String, bool)? _versesChoice;
+  final _verseField = FocusNode(debugLabel: 'verses beside the slides');
+
+  ({String card, String presentation})? _versesFor(bool beside) {
+    if (_mode.value != Mode.live || c.viewingTemp || c.playlistId.value == null) return null;
+    final row = c.viewed.value ?? c.liveItem, id = row == null ? null : c.presentationOf(row);
+    final plan = c.lib.value.rundown(c.playlistId.value);
+    final card = row == null || plan == null ? null : flat(plan).ids.elementAtOrNull(row);
+    if (id == null || card == null || !c.isPresentationDeck(id)) return null;
+    final open = _versesChoice?.$1 == card ? _versesChoice!.$2 : beside && _sermon.hasMatch(c.segmentOf(row!)?.name ?? '');
+    return open ? (card: card, presentation: id) : null;
+  }
+
+  static final _sermon = RegExp('khotbah|kotbah|firman|renungan|sermon|message|homily|devotion|讲道|證道|证道|信息', caseSensitive: false);
+
+  void _closeVerses(String card) => setState(() => _versesChoice = (card, false));
 
   /// Opens a panel beside the slides, or closes it when it is open.
   void _cardPanel(CardPanel panel) {
@@ -1772,7 +1795,17 @@ class _ShowScreenState extends State<ShowScreen> {
       return;
     }
     if (open == panel) {
+      if (panel == CardPanel.verses) return _versesFor(true) == null ? null : _closeVerses(_versesFor(true)!.card);
       _leaveQuick();
+      return;
+    }
+    if (panel == CardPanel.verses) {
+      final plan = c.lib.value.rundown(c.playlistId.value), row = c.viewed.value ?? c.liveItem;
+      final card = plan == null || row == null ? null : flat(plan).ids.elementAtOrNull(row);
+      if (card == null || _quick != null && !_leaveQuick()) return;
+      _liveOrder.value = null;
+      setState(() => _versesChoice = (card, true));
+      WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted) _verseField.requestFocus(); });
       return;
     }
     if (!_canEdit || _hasDraft || _songEditor) return;
@@ -1812,9 +1845,26 @@ class _ShowScreenState extends State<ShowScreen> {
           onMenu: (open) => _liveMenuOpen = open);
       });
 
+  /// The panel beside the slides. The show keeps the slides of a presentation there only with its verses.
+  Widget? _sidePanel(Widget? quick, bool beside) {
+    final order = _liveOrder.value;
+    c.versesBeside = quick == null && order == null && _versesFor(beside) != null;
+    if (!beside || quick is LiveAddPane) return null;
+    return quick ?? (order == null ? _versePanel(true) : _orderPane(order));
+  }
+
   /// The rundown, or the panel that takes its place.
-  Widget _besideOr(Widget? quick, bool beside, Widget rundown) => quick ?? (beside ? rundown : ValueListenableBuilder(
-    valueListenable: _liveOrder, builder: (context, card, _) => card == null ? rundown : _orderPane(card, rundown)));
+  Widget _besideOr(Widget? quick, bool beside, Widget rundown) => quick ?? (beside ? rundown : Watch(
+    [_liveOrder, c.viewed, c.temp, c.air, c.lib, c.playlistId], (context) {
+      final card = _liveOrder.value;
+      return card != null ? _orderPane(card, rundown) : _versePanel(false) ?? rundown;
+    }));
+
+  Widget? _versePanel(bool beside) {
+    final verses = _versesFor(beside);
+    return verses == null ? null : VersePanel(key: ValueKey(verses.card), show: c, card: verses.card, presentation: verses.presentation,
+      field: _verseField, onClose: () => _closeVerses(verses.card));
+  }
 
   bool get _canReviewCard => _canEdit && !_hasDraft && !_songEditor && _quick == null;
 
@@ -1885,8 +1935,8 @@ class _ShowScreenState extends State<ShowScreen> {
             Expanded(
               child: Stack(
                 children: [
-                  _outputControls(ValueListenableBuilder(valueListenable: _liveOrder, builder: (context, order, _) => SlidesPane(
-                    side: _keepsKeys(!beside || quick is LiveAddPane ? null : quick ?? (order == null ? null : _orderPane(order))), sideWidth: sideWidth, room: width - left - right,
+                  _outputControls(Watch([_liveOrder, c.viewed, c.temp, c.air, c.lib, c.playlistId], (context) => SlidesPane(
+                    side: _keepsKeys(_sidePanel(quick, beside)), sideWidth: sideWidth, room: width - left - right,
                     panel: _panel, onPanel: !quickActions || _hasDraft || _songEditor ? null : _cardPanel,
                     show: c, setup: widget.setup, tileSize: _tileSize, toolOpen: toolOpen, onMenu: (open) => _liveMenuOpen = open,
                     liveOrder: quick is LiveAddPane ? null : _liveOrder,

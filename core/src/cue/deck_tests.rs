@@ -1282,7 +1282,9 @@ fn a_temporary_reading_returns_to_the_interrupted_song_step_without_restarting_t
     let mut cue = first(&lib);
     cue.apply(Command::GoSlideIn { item_id:"before".into(), presentation_id:"song".into(), index:1 },2.).unwrap();
     let s = cue.show.segment.as_ref().unwrap().started;
+    let card = cue.show.segment.as_ref().unwrap().item_started;
     take_reading(&mut cue);
+    assert!(cue.show.segment.as_ref().unwrap().item_started > card);
     cue.apply(Command::Next,4.).unwrap();
     cue.refresh_stage_next(4.);
     let p = cue.telemetry(4.).cue_preview.unwrap();
@@ -1310,6 +1312,7 @@ fn a_temporary_reading_returns_to_the_interrupted_song_step_without_restarting_t
     assert_eq!(moved.item_id.as_deref(), Some("verse"));
     cue.apply(Command::Next,5.).unwrap();
     assert_eq!(cue.show.segment.as_ref().unwrap().started,s);
+    assert_eq!(cue.show.segment.as_ref().unwrap().item_started,card,"the time of the card runs on during a reading");
     assert!(cue.skipped.iter().any(|id| id == "verse"));
     let mut again = cue.clone();
     again.apply(Command::GoItemId { id: "verse".into() }, 6.).unwrap();

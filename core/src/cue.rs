@@ -255,6 +255,9 @@ struct ReadingReturn {
     index: usize,
     occurrence: u32,
     revision: u64,
+    /// The time of the interrupted card runs on during the reading.
+    started: f64,
+    estimated_seconds: Option<u32>,
 }
 
 type CardOrder = (Arc<Presentation>, u64, Vec<(usize, usize)>);
@@ -1026,6 +1029,7 @@ impl Cue {
             reading: target.to_owned(), card: live.item.clone(), deck: show.presentation.id.clone(),
             slide: show.on_air()?.id.clone(), index: show.index,
             occurrence: show.current_occurrence(), revision: show.revision,
+            started: live.item_started, estimated_seconds: live.estimated_seconds,
         })
     }
 
@@ -1455,7 +1459,9 @@ impl Cue {
         // An inserted reading is a detour. Once we leave it, normal traversal
         // must pass over it, including the timer and the next preview. As with
         // any skipped card, a direct take can bring it back in this run.
+        let mut resumed = None;
         if let Some(saved) = &self.interrupted && saved.reading != id {
+            if saved.card == id { resumed = Some((saved.started, saved.estimated_seconds)); }
             if self.item_id.as_ref() == Some(&saved.reading) && !self.skipped.contains(&saved.reading) {
                 self.skipped.push(saved.reading.clone());
             }
@@ -1495,6 +1501,10 @@ impl Cue {
             // the automatic timer never target an omitted card themselves.
             self.skipped.retain(|skipped| skipped != &id);
             live.select(item, &items, &self.docs, &self.skipped, now);
+            if let Some((started, estimate)) = resumed {
+                live.item_started = started;
+                live.estimated_seconds = estimate;
+            }
             if live.music { self.show.audio = live.track_path().map(str::to_owned); }
             self.show.segment = Some(live);
         }
