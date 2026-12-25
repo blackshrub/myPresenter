@@ -22,6 +22,21 @@ void main() {
     expect(fit(24, song(24)).words, greaterThan(17));
   });
 
+  test('The next card gets a place in a small window while the slides stay large', () {
+    const width = 718.0, height = 519.0;
+    for (final words in [null, 13.0]) {
+      for (var count = 1; count <= 16; count++) {
+        final own = fit(count, words == null ? null : song(count, width: words), width: width, height: height);
+        final grid = fitWithNext(count, width, height, words: words == null ? null : song(count, width: words), caption: 30, gap: 12);
+        expect(grid == own || grid.hasPlace(count, height), isTrue, reason: '$count slides got smaller for nothing');
+        expect(grid.width * grid.body, greaterThanOrEqualTo(own.width * own.body * .6), reason: '$count slides');
+      }
+    }
+    expect(fitWithNext(4, width, height, caption: 30, gap: 12), fit(4, null, width: width, height: height));
+    expect(fitWithNext(9, width, height, words: song(9), caption: 30, gap: 12).hasPlace(9, height), isTrue);
+    expect(fit(4, song(4)).hasPlace(4, 720), isFalse);
+  });
+
   test('A short song fills the width: nearly the largest words with larger pictures', () {
     final grid = fit(4, song(4, width: 19.4));
     expect((grid.cols, grid.fits), (2, true));

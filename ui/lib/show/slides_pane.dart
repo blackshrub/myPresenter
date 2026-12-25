@@ -274,7 +274,7 @@ class _SlidesPaneState extends State<SlidesPane> {
         children: [
           ResumeSession(show: c, onReview: widget.onReview),
           Expanded(
-            child: Watch([c.lib, c.laptopLink, c.songOrderVersion, c.playlistId, c.viewed, c.revealLive, c.air, c.cue, c.skipped, c.pending, c.sentShowing, c.docsVersion, c.temp, c.advance, c.liveSegment, c.standby, c.core.link, widget.tileSize, ?widget.materials, ?widget.setup?.looks], (
+            child: Watch([?widget.previews?.nextBeside, c.lib, c.laptopLink, c.songOrderVersion, c.playlistId, c.viewed, c.revealLive, c.air, c.cue, c.skipped, c.pending, c.sentShowing, c.docsVersion, c.temp, c.advance, c.liveSegment, c.standby, c.core.link, widget.tileSize, ?widget.materials, ?widget.setup?.looks], (
               context,
             ) {
               final reconnected = !_connected && c.boothConnected;
@@ -599,11 +599,15 @@ class _SlidesPaneState extends State<SlidesPane> {
                   final caption = t.height(28) + 2;
                   final size = widget.tileSize.value;
                   final pictures = order.any((ref) => ref.pageImage != null || ref.text.isEmpty && ref.slide.elements.isNotEmpty);
-                  var tiles = size != tileFit || reading || media ? _fixed(t, box, order, lyric: lyric, media: mediaHere, reading: reading, across: across != null)
-                      : fitTiles(order.length + (follows ? 1 : 0), box.maxWidth - 2 * pad, box.maxHeight - 2 * pad, caption: caption, gap: gapY, scale: t.textScale,
-                          words: pictures && !lyric ? null : _measure(t, order, reading: !lyric));
-                  // It has its place from the start, so the other slides do not move when it comes.
-                  final joins = across != null && (!tiles.fits || order.length % tiles.cols > 0);
+                  final words = size != tileFit || reading || media || pictures && !lyric ? null : _measure(t, order, reading: !lyric);
+                  final tiles = size != tileFit || reading || media ? _fixed(t, box, order, lyric: lyric, media: mediaHere, reading: reading, across: across != null)
+                      : follows && widget.previews?.nextBeside.value != true
+                          // It has its place from the start, so the other slides do not move when it comes.
+                          ? fitWithNext(order.length, box.maxWidth - 2 * pad, box.maxHeight - 2 * pad, caption: caption, gap: gapY,
+                              scale: t.textScale, words: words)
+                          : fitTiles(order.length, box.maxWidth - 2 * pad, box.maxHeight - 2 * pad, caption: caption, gap: gapY,
+                              scale: t.textScale, words: words);
+                  final joins = across != null && (!tiles.fits || tiles.hasPlace(order.length, box.maxHeight - 2 * pad));
                   final body = tiles.body;
                   final of = (item, id, widget.side != null);
                   if (_grid != tiles) {

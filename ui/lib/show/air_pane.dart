@@ -427,6 +427,7 @@ class MultiView extends StatelessWidget {
             final nextRoom = others.isNotEmpty || !lower || box.maxWidth < 340 ? 0.0
                 : math.min(nextWidth * 9 / 16, box.maxHeight - screensHeight - captionHeight - MpSpace.s2);
             final nextHeight = nextRoom >= 120 ? nextRoom.floorToDouble() : 0.0;
+            previews.setNextBeside(nextHeight > 0);
             final stacked = both && nextHeight == 0 && (box.maxWidth < 295 || box.maxHeight >= 760 * t.textScale && others.isEmpty);
             final pair = both && !stacked;
             final short = box.maxHeight < 340 * t.textScale;

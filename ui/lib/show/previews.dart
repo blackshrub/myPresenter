@@ -121,6 +121,13 @@ class Previews {
   void wantNext(Object view, bool on) {
     if (on ? _nextIn.add(view) : _nextIn.remove(view)) _update();
   }
+
+  /// The column with the screens has room for the next slide, so the grid of slides does not need to show it as well.
+  final nextBeside = ValueNotifier<bool>(false);
+  void setNextBeside(bool on) {
+    if (nextBeside.value != on) WidgetsBinding.instance.addPostFrameCallback((_) => nextBeside.value = on);
+  }
+
   final textures = ValueNotifier<Map<String, int>>(const {});
   // The grid listens for outputs being added and removed. Only the corresponding monitor
   // receives a frame, even when several outputs play motion backgrounds at once.

@@ -25,6 +25,9 @@ class TileGrid {
   double get height => body + caption;
   double get row => height + gap;
 
+  /// One more slide after [count] stands in this height too.
+  bool hasPlace(int count, double room) => (count + cols) ~/ cols * row - gap <= room + .5;
+
   @override
   bool operator ==(Object other) => other is TileGrid && other.cols == cols && other.width == width && other.body == body &&
       other.caption == caption && other.gap == gap && other.words == words;
@@ -143,6 +146,16 @@ TileGrid fitTiles(int count, double width, double height, {TileWords? words, req
   final most = words.slides.fold(1, (n, s) => math.max(n, words.lines(s, low, w - padX)));
   return TileGrid(cols: cols, width: w, body: math.max(52.0 * scale, most * low * words.lineHeight + padY), caption: caption, gap: gap,
     words: low, fits: false);
+}
+
+/// [fitTiles] with a place after the last slide for the first slide of the next card, while the slides stay large.
+TileGrid fitWithNext(int count, double width, double height, {TileWords? words, required double caption, required double gap,
+    double scale = 1}) {
+  TileGrid fit(int n) => fitTiles(n, width, height, words: words, caption: caption, gap: gap, scale: scale);
+  final own = fit(count);
+  if (!own.fits || own.hasPlace(count, height)) return own;
+  final more = fit(count + 1);
+  return more.fits && more.width * more.body >= own.width * own.body * .6 && more.words >= own.words * .85 ? more : own;
 }
 
 /// Places the tiles of a [TileGrid]. While a panel opens beside the grid, [t] moves them from the places of [from].

@@ -335,7 +335,7 @@ void main() {
   });
 
   testWidgets('Click to prepare also protects the first card across the song boundary', (tester) async {
-    window(tester, const Size(1366, 768));
+    window(tester, const Size(1500, 800)); // no room at the side, and the grid has a place after the ninth slide
     final (show, core) = await loaded(tester);
     show.clickCues = true;
     show.onTelemetry(telemetry(id: 'b', slide: 0, item: 2));
