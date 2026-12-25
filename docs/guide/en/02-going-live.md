@@ -126,7 +126,7 @@ The plus button next to the rundown name opens the same choices for the selected
 
 ## Estimate the finish time
 
-If each card has a duration, the row of segments above the slides shows the time that is left, when the next segments start and the estimated finish.
+If each card has a duration, the row of segments above the slides shows the time that is left. It also shows when the next segments start and the estimated finish.
 
 These times use the booth clock. A verse that you show during a sermon is part of the time of the sermon. The estimate includes the current card and the cards to come. It excludes skipped cards.
 

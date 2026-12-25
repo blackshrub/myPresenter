@@ -20810,7 +20810,7 @@ abstract class S {
   /// No description provided for @liveApplySavedTip.
   ///
   /// In en, this message translates to:
-  /// **'Apply to Live. Shows this slide again with the saved changes. To go back, select the previous background or appearance again.'**
+  /// **'Apply to Live. Shows this slide again with the saved changes. To undo this, select the previous background or appearance again.'**
   String get liveApplySavedTip;
 
   /// No description provided for @versesTitle.
@@ -20870,7 +20870,7 @@ abstract class S {
   /// No description provided for @verseRowTip.
   ///
   /// In en, this message translates to:
-  /// **'Click to show this verse. Right-click to prepare it. After this verse, Space goes back to the slide of the presentation.'**
+  /// **'Click to show this verse. Right-click to prepare it. After this verse, Space shows the slide of the presentation again.'**
   String get verseRowTip;
 
   /// No description provided for @returnHere.

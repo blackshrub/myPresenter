@@ -145,7 +145,12 @@ List<SegmentTime> segmentTimes(ShowController c, List<List<int>> groups) {
       at = sum([visit.now, rest]);
       return (spent: c.segmentSpent(visit.live.segmentId), left: rest == 0 && own != null ? own - spent : rest, start: null);
     }
-    if (i < current || current < 0) return (spent: c.segmentSpent(plan.segments.where((v) => v.items.any((it) => it.id == ids.elementAtOrNull(g.firstOrNull ?? -1))).firstOrNull?.id), left: null, start: null);
+    if (i < current || current < 0) {
+      // A segment without cards has no row to find it by, and took no time.
+      final first = g.isEmpty ? null : ids.elementAtOrNull(g.first);
+      final past = first == null ? null : plan.segments.where((v) => v.items.any((it) => it.id == first)).firstOrNull;
+      return (spent: past == null ? null : c.segmentSpent(past.id), left: null, start: null);
+    }
     final start = at;
     at = sum([at, ...g.map(length)]);
     return (spent: null, left: null, start: start);

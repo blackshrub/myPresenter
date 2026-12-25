@@ -137,4 +137,18 @@ void main() {
     expect(during.finish, before.finish, reason: 'a verse of the sermon adds no time to the service');
     await _close(t);
   });
+
+  testWidgets('A segment without cards before the current one leaves Live whole', (t) async {
+    final (show, _, _) = await _open(t);
+    final plan = show.lib.value.rundown('r1')!.deepCopy();
+    plan.segments[1].items.clear();
+    show.onEvent(Event(rundownChanged: RundownChanged(id: plan.id, revision: plan.revision, rundown: plan)));
+    show.onTelemetry(_onPage(1, at: 640));
+    await t.pumpAndSettle();
+    expect(ServiceTiming.from(show), isNotNull);
+    expect(t.takeException(), isNull);
+    expect(find.byType(VersePanel), findsOneWidget);
+    expect(gridSlides(2), findsOneWidget);
+    await _close(t);
+  });
 }

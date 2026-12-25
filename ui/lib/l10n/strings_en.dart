@@ -11997,7 +11997,7 @@ class SEn extends S {
 
   @override
   String get liveApplySavedTip =>
-      'Apply to Live. Shows this slide again with the saved changes. To go back, select the previous background or appearance again.';
+      'Apply to Live. Shows this slide again with the saved changes. To undo this, select the previous background or appearance again.';
 
   @override
   String get versesTitle => 'Verses';
@@ -12030,7 +12030,7 @@ class SEn extends S {
 
   @override
   String get verseRowTip =>
-      'Click to show this verse. Right-click to prepare it. After this verse, Space goes back to the slide of the presentation.';
+      'Click to show this verse. Right-click to prepare it. After this verse, Space shows the slide of the presentation again.';
 
   @override
   String get returnHere => 'Return here';

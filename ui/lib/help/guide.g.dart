@@ -202,7 +202,7 @@ The plus button next to the rundown name opens the same choices for the selected
 
 ## Estimate the finish time
 
-If each card has a duration, the row of segments above the slides shows the time that is left, when the next segments start and the estimated finish.
+If each card has a duration, the row of segments above the slides shows the time that is left. It also shows when the next segments start and the estimated finish.
 
 These times use the booth clock. A verse that you show during a sermon is part of the time of the sermon. The estimate includes the current card and the cards to come. It excludes skipped cards.
 
@@ -835,9 +835,9 @@ In a sermon segment, the **Verses** panel opens beside the slides of the present
 2. Press Enter to prepare the verse.
 3. Press Space to show it.
 
-Click a verse to show it immediately. Right-click it to prepare it. **Written in this file** contains the verses that the slides or the notes of the presentation name.
+A click on a verse shows it immediately. A right-click prepares it. **Written in this file** contains the verses that the slides or the notes of the presentation name.
 
-The slides stay in view while a verse is on air. The last slide on screen has the label **Return here**. After the last page of the verse, Space goes back to that slide. You can also select a different slide.
+The slides stay in view while a verse is on air. The last slide on screen has the label **Return here**. After the last page of the verse, Space shows that slide again. You can also select a different slide.
 
 ## Return to a sermon slide
 
@@ -3578,7 +3578,7 @@ Di segmen khotbah, panel **Ayat** terbuka di samping slide presentasi. Di segmen
 2. Tekan Enter untuk menyiapkannya.
 3. Tekan Spasi untuk menayangkannya.
 
-Klik sebuah ayat untuk langsung menayangkannya. Klik kanan untuk menyiapkannya. **Tertulis di file ini** berisi ayat yang disebut di slide atau catatan presentasi.
+Ayat yang Anda klik langsung tayang. Dengan klik kanan, ayat itu hanya disiapkan. **Tertulis di file ini** berisi ayat yang disebut di slide atau catatan presentasi.
 
 Slide presentasi tetap terlihat selama ayat tayang. Slide yang terakhir tayang bertanda **Kembali ke sini**. Setelah slide terakhir ayat itu, Spasi kembali ke sana. Anda juga bisa langsung memilih slide lain.
 

@@ -27,9 +27,9 @@ In a sermon segment, the **Verses** panel opens beside the slides of the present
 2. Press Enter to prepare the verse.
 3. Press Space to show it.
 
-Click a verse to show it immediately. Right-click it to prepare it. **Written in this file** contains the verses that the slides or the notes of the presentation name.
+A click on a verse shows it immediately. A right-click prepares it. **Written in this file** contains the verses that the slides or the notes of the presentation name.
 
-The slides stay in view while a verse is on air. The last slide on screen has the label **Return here**. After the last page of the verse, Space goes back to that slide. You can also select a different slide.
+The slides stay in view while a verse is on air. The last slide on screen has the label **Return here**. After the last page of the verse, Space shows that slide again. You can also select a different slide.
 
 ## Return to a sermon slide
 

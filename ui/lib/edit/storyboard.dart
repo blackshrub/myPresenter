@@ -3607,8 +3607,9 @@ class _CardAppearanceState extends State<_CardAppearance> {
   void _askFile() {
     if (_asked || !widget.background) return;
     _asked = true;
-    final c = _view.show, index = flat(c.lib.value.rundown(widget.planId)!).ids.indexOf(widget.itemId);
-    final item = c.playlist?.items.elementAtOrNull(index);
+    final c = _view.show, plan = c.lib.value.rundown(widget.planId);
+    final index = plan == null ? -1 : flat(plan).ids.indexOf(widget.itemId);
+    final item = index < 0 ? null : c.playlist?.items.elementAtOrNull(index); // someone else can remove the card meanwhile
     if (item == null || !item.hasPresentation() || {'Song', 'SING'}.contains(c.lib.value.presentations[item.presentation.presentationId]?.library)) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final at = mounted ? _view.locationFor(index, itemLabel(item, c.lib.value.presentations)) : null;
