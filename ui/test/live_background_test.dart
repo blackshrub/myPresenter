@@ -725,6 +725,9 @@ void main() {
     // The booth names the background of the slide. The tile keeps the picture that it already shows.
     show.onTelemetry(telemetry(slide: 1, item: 1, background: 'latar:kenaikan-lautan-awan'));
     await tester.pumpAndSettle();
+    // A built-in background holds no lettering, so the slide on air needs no dark box behind its words.
+    expect(find.byWidgetPredicate((w) => w is DecoratedBox && w.decoration is BoxDecoration &&
+        ((w.decoration as BoxDecoration).boxShadow?.any((x) => x.color == const Color(0xe6000000)) ?? false)), findsNothing);
     scene(1, 'kenaikan-lautan-awan');
     // Another file replaces it only when its picture is ready.
     show.onTelemetry(telemetry(slide: 1, item: 1, background: '/imports/operator.mp4'));

@@ -22,6 +22,12 @@ void main() {
     expect(fit(24, song(24)).words, greaterThan(17));
   });
 
+  test('A short song fills the width: nearly the largest words with larger pictures', () {
+    final grid = fit(4, song(4, width: 19.4));
+    expect((grid.cols, grid.fits), (2, true));
+    expect(grid.words, greaterThan(25));
+  });
+
   test('Too many slides scroll with words that stay readable', () {
     final grid = fit(70, song(70, lines: 4));
     expect(grid.fits, isFalse);

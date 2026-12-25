@@ -91,13 +91,9 @@ TileGrid fitTiles(int count, double width, double height, {TileWords? words, req
     return (w, math.min(w / ratio, (height - (rows - 1) * gap) / rows - caption));
   }
 
-  TileGrid? best;
-  var top = double.negativeInfinity;
-  void offer(int cols, double w, double body, double size, double score) {
-    if (score <= top) return;
-    top = score;
-    best = TileGrid(cols: cols, width: w, body: body, caption: caption, gap: gap, words: size);
-  }
+  final offers = <TileGrid>[];
+  void offer(int cols, double w, double body, double size) =>
+      offers.add(TileGrid(cols: cols, width: w, body: body, caption: caption, gap: gap, words: size));
 
   for (var cols = 1; cols <= 12; cols++) {
     var (w, body) = tile(cols);
@@ -106,7 +102,7 @@ TileGrid fitTiles(int count, double width, double height, {TileWords? words, req
       // A page keeps its shape, so a tile is as wide as its picture.
       w = math.min(w, body * ratio);
       body = w / ratio;
-      if (w >= minPicture || count == 1) offer(cols, w, body, low, w);
+      if (w >= minPicture || count == 1) offer(cols, w, body, low);
       continue;
     }
     var size = 0.0;
@@ -125,10 +121,14 @@ TileGrid fitTiles(int count, double width, double height, {TileWords? words, req
       if (size == 0) continue;
       if (!words.reading) size = math.min(size, low); // a broken line is worse than a smaller one
     }
-    // A quarter of a pixel is no reason to prefer a narrower tile.
-    offer(cols, w, body, size, (size * 4).floorToDouble() * 1e7 + w * body);
+    offer(cols, w, body, size);
   }
-  if (best case final grid?) return grid;
+  if (offers.isNotEmpty) {
+    // Slightly larger letters are no reason to leave half of the centre empty: of the grids with nearly the largest
+    // letters, the one with the largest pictures wins.
+    final top = offers.fold(0.0, (n, g) => math.max(n, g.words));
+    return offers.where((g) => g.words >= top * .88).reduce((a, b) => b.width * b.body > a.width * a.body ? b : a);
+  }
 
   // Too much for one view: the smallest letters, as many slides beside each other as keep their lines.
   if (words == null) {

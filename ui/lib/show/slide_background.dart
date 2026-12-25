@@ -134,9 +134,10 @@ class SlideBackgrounds {
         }
         String? file({String? onAir}) => [design?.backgroundPath, onAir, shared,
           state.path, if (!state.clear) look?.background].whereType<String>().where((s) => s.isNotEmpty).firstOrNull;
+        // Imported files can hold their own lettering. The built-in backgrounds never do.
+        _Compose on(String file) => (picture) => compose(picture, source: inLibrary(file) ? SlideBackdrop.artwork : SlideBackdrop.media);
         Widget planned() {
-          // Imported files can hold their own lettering. The built-in backgrounds never do.
-          if (file() case final file?) return _file(screen.id, file, (picture) => compose(picture, source: inLibrary(file) ? SlideBackdrop.artwork : SlideBackdrop.media));
+          if (file() case final file?) return _file(screen.id, file, on(file));
           if (!song || screen.alpha || state.clear) return compose(null);
           if (shown != ContentKind.CONTENT_KIND_LYRICS && !_wordless(slide)) return compose(null);
           final choice = songBackgroundChoice(look, defaults, screen.id, slide.id, state.occurrence);
@@ -163,7 +164,7 @@ class SlideBackgrounds {
         final onAir = index == current ? air.background ?? '' : '';
         if (onAir.isEmpty || inLibrary(onAir) && file() == null) return planned();
         final now = file(onAir: onAir)!;
-        return _file(screen.id, now, compose, waiting: now == file() ? null : planned());
+        return _file(screen.id, now, on(now), waiting: now == file() ? null : planned());
       };
     };
   }
