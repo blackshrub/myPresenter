@@ -11,10 +11,11 @@ const VERTEX: &str = "@vertex fn vs(@builtin(vertex_index) i: u32) -> @builtin(p
 /// The style as saved libraries name it, and its shader. The stored names are Indonesian and stay as they are.
 macro_rules! styles { ($($key:literal => $file:literal),* $(,)?) => { &[$(($key, $file, include_str!(concat!("art/", $file, ".glsl")))),*] }; }
 const STYLES: &[(&str, &str, &str)] = styles![
-    "air" => "water", "awan" => "clouds", "balik" => "backlit", "batu" => "stone", "cakra" => "horizon", "emas" => "lines",
-    "gerhana" => "eclipse", "gradasi" => "gradient", "gravir" => "engraving", "hujan" => "rain", "kaca" => "ribbed_glass",
-    "kertas" => "paper", "lilin" => "candles", "lorong" => "hall", "patri" => "stained_glass", "titik" => "points",
-    "ubin" => "tiles",
+    "air" => "water", "arsiran" => "hatching", "awan" => "clouds", "balik" => "backlit", "batu" => "stone", "cakra" => "horizon",
+    "emas" => "lines", "gerhana" => "eclipse", "gradasi" => "gradient", "gravir" => "engraving", "hujan" => "rain",
+    "kaca" => "ribbed_glass", "kertas" => "paper", "lilin" => "candles", "lorong" => "hall", "patri" => "stained_glass",
+    "pemandangan" => "landscape", "pusaran" => "wind", "relief" => "relief", "satugaris" => "one_line", "sketsa" => "pencil",
+    "tanaman" => "foliage", "titik" => "points", "ubin" => "tiles",
 ];
 
 /// Per symbol, the distance to its outline and lines, its colours in stained glass, and a wide smooth distance.

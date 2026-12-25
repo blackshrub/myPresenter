@@ -236,7 +236,7 @@ class _BackgroundBrowserState extends State<BackgroundBrowser> {
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder(valueListenable: widget.setup.looks, builder: (context, _, _) {
-    final s = S.of(context), t = MpTheme.of(context), c = _catalog;
+    final s = S.of(context), t = MpTheme.of(context), c = _catalog?.knownTo(widget.setup.core.protocolMinor);
     if (c == null) return const SizedBox.shrink();
     final church = churchBackgrounds(widget.setup), can = canMakeBackgrounds(widget.setup);
     // A booth from before 1.84 knows only the backgrounds that it lists itself.

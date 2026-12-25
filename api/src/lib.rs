@@ -30,7 +30,7 @@ use std::sync::Arc;
 /// not additive.
 pub const PROTOCOL_MAJOR: u32 = 1;
 /// Bumped for additive changes; clients and server may differ.
-pub const PROTOCOL_MINOR: u32 = 89;
+pub const PROTOCOL_MINOR: u32 = 90;
 
 /// Why the online lyric check gave no answer. A new song can still be saved: it keeps a "not checked" mark.
 pub const LYRICS_OFFLINE: &str = "Internet connection unavailable. Reconnect and try again.";

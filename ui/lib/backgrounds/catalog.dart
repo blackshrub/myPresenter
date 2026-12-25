@@ -47,6 +47,19 @@ class BackgroundCatalog {
       ? _loading ??= rootBundle.loadString('assets/backgrounds/catalog.json').then(read) : SynchronousFuture(_now!);
   static BackgroundCatalog read(String text) => _now = BackgroundCatalog(jsonDecode(text) as Json);
 
+  /// Without what a booth of protocol 1.[minor] cannot draw: a style, symbol, colours or picture names the first one that can.
+  BackgroundCatalog knownTo(int minor) {
+    bool known(Object? item) => ((item! as Json)['since'] as int? ?? 0) <= minor;
+    if ([...artStyles.values, ...artSymbols.values, ...artPalettes.values, ...ready.values].every(known)) return this;
+    return _known[minor] ??= BackgroundCatalog({...json, 'ready': (json['ready'] as List).where(known).toList(), 'art': {...json['art'] as Json,
+      for (final part in const ['styles', 'symbols', 'palettes']) part: ((json['art'] as Json)[part] as List).where(known).toList()}});
+  }
+  final _known = <int, BackgroundCatalog>{};
+
+  /// Whether this style shows the symbol: around the lyrics only plants grow.
+  bool shows(Object? style, Object? symbol) => !picks(style) || (artStyles[style]!['symbols'] as List).contains(symbol);
+  bool picks(Object? style) => artStyles[style]?['symbols'] != null;
+
   bool isObject(Object? kind) => objects.containsKey(kind);
   /// Objects and own pictures: what a person chose to show. Three fit in one background.
   bool isPicture(Object? kind) => kind == 'gambar' || isObject(kind);

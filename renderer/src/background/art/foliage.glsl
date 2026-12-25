@@ -1,0 +1,17 @@
+// Plants in ink around the words: they grow from the sides, form a wreath or hang from the top, and move in a light wind
+float T,PX,DARK;
+vec3 sprig(vec3 c,vec2 p,vec2 base,float ang,float size,int n,float depth,float ph,vec3 g){ // draws one over what is there; ang: 0 grows up, positive to the right
+  vec2 d=p-base; if(dot(d,d)>size*size*1.15) return c; ang+=.030*sin(T*.42+ph)+.018*sin(T*.77+ph*1.7); float co=cos(ang),si=sin(ang); vec2 l=vec2(co*d.x-si*d.y,si*d.x+co*d.y)/size; if(l.y<-.02||l.y>1.) return c; l.x-=l.y*l.y*(.070*sin(T*.55+ph*1.3)+.035*sin(T*1.1+ph)); vec2 u=vec2(l.x,l.y-.458); if(max(abs(u.x),abs(u.y))>.49) return c;
+  vec3 s=Sn(u,n,0.); if(s.x*size<-.004) return c; float body=ss(-PX,PX,s.x*size),W=mix(.00095,.0015,depth); float ln=max(max(stroke(s.x*size,W,PX),stroke(s.y*size,W,PX)),stroke(s.z*size,W*.58,PX)*.70);
+  float li=clamp(.55+.9*l.x*(DIRX<0.?-1.:1.)+.35*sin(l.y*7.+ph),0.,1.),h=stripe((u.x*.62+u.y*.78)*size*150.,.22*li,150.*PX)*.42*depth; vec3 wash=mix(g*.80,g*.62+uB*(.10+.10*li),depth*(.35+.65*vn(u*5.+ph))); float edge=ss(.016,.0,s.x*size)*.35; wash*=1.+edge;
+  vec3 pen=mix(uB*.60,mix(uB,uC,.35+.65*li),depth)*(.55+.62*K)*mix(.55,1.,depth); c=mix(c,mix(wash,g*.7+uB*.015,.7*DARK),body); return mix(c,mix(pen,uB*.20,.88*DARK),max(ln,h*body)); }
+int kin(float r){ return r<.52?0:r<.76?1:r<.90?2:3; }
+void main(){ vec2 fc=gl_FragCoord.xy,uv=fc/uRes; float as=uRes.x/uRes.y,kind=uP[7]; PX=1./uRes.y; T=uT*MOTION; vec2 p=(uv-.5)*vec2(as,1.); DARK=near_words(uv,.22); float big=.62+.76*J;
+  vec2 lp=vec2(DIRX*.75,.42); float beam=exp(-length((p-lp)*vec2(.9,1.2))*1.9); float pap=fbm(p*vec2(3.1,2.6)+uSeed); vec3 g=uA*(.66+.34*pap)+uB*beam*(.06+.16*K); vec3 c=g;
+  float an=atan(p.x-lp.x,p.y-lp.y),ray=stripe(an*26.+.6*sin(T*.05),.10,26.*PX/max(length(p-lp),.05)); c=mix(c,uB*.55,ray*beam*.34*(1.-DARK)*ss(.05,.20,length(p-lp)));
+  if(kind<.5){ float sd=p.x<0.?-1.:1.; vec2 m=vec2(p.x*sd,p.y); float e=as*.5; for(int i=0;i<7;i++){ float f=float(i),r=h2(vec2(f+3.,sd*2.+uSeed)),r2=h2(vec2(f+13.,sd*5.+uSeed)); vec2 b; float a,z,dp;
+        if(i==0){ b=vec2(e+.02,.30); a=-2.15; z=.50; dp=.25; } else if(i==1){ b=vec2(e+.04,-.06); a=-.95; z=.56; dp=.30; } else if(i==2){ b=vec2(e-.12,-.53); a=.02; z=.86; dp=.35; } else if(i==3){ b=vec2(e+.03,.56); a=-2.55; z=.46; dp=.75; } else if(i==4){ b=vec2(e+.03,-.34); a=-.62; z=.66; dp=.80; } else if(i==5){ b=vec2(e-.20,-.55); a=-.30; z=.62; dp=1.; } else { b=vec2(e-.38,-.57); a=-.72; z=.42; dp=.95; }
+        float side=sd; vec2 l=m; c=sprig(c,l,b+vec2((r-.5)*.07,(r2-.5)*.05),a+(r2-.5)*.24,z*big*(.90+.22*r),kin(fract(r*7.3+r2*3.1+f*.31)),dp,f*2.1+sd,g); } }
+  else if(kind<1.5){ vec2 q=p; float sd=q.x<0.?-1.:1.; vec2 m=vec2(q.x*sd,q.y); vec2 R=vec2(.64,.345); for(int j=0;j<2;j++) for(int i=0;i<9;i++){ float f=float(i),r=h2(vec2(f+float(j)*20.,sd*3.+uSeed)); float th=(f+.02+(j==0?.5:0.))/9.*3.02; vec2 b=vec2(sin(th)*R.x,-cos(th)*R.y); vec2 tg=normalize(vec2(cos(th)*R.x,sin(th)*R.y)); float a=atan(tg.x,tg.y)+(j==0?.52:(mod(f,2.)<.5?-.30:.34)); c=sprig(c,m,b,a,(j==0?.235:.265)*big*(.92+.2*r)*(1.-.18*ss(2.,2.9,th)),kin(fract(r*5.7+f*.37)),j==0?.40:1.,f*1.7+sd*2.+float(j),g); } }
+  else for(int j=0;j<2;j++) for(int i=0;i<9;i++){ float f=float(i),r=h2(vec2(f+float(j)*20.,uSeed+4.)),x=((f+(j==0?.5:0.)+.35*(r-.5))/8.-.5)*(as+.1),z=(j==0?.36:.30)*big*(.70+.95*ss(.18,.85,abs(x))+.25*r); c=sprig(c,p,vec2(x,.525),PI+(r-.5)*.35+x*.10,z,kin(fract(r*9.1+f*.41)),j==0?.35:1.,f*2.3+float(j)*4.,g); }
+  c*=ss(1.7,.50,length(p*vec2(.55,.80))); o=finish(c,fc); }

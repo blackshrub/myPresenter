@@ -64,6 +64,9 @@ float near_words(vec2 uv,float w){ return uHasWords*ss(0.,.55,TEXT)*(1.-ss(0.,w,
 float words_band(vec2 uv,float w){ return uHasWords*ss(0.,.55,TEXT)*(1.-ss(0.,w,abs(uv.y-uWords.y)-uWords.w)); } // the same along the whole width
 vec3 limit(vec3 c,float m){ return c*min(1.,m/max(lum(c),.0001)); } // no lighter than m
 vec3 putar(vec3 c,float a){ float l=lum(c); vec3 k=vec3(.57735); c=c*cos(a)+cross(k,c)*sin(a)+k*dot(k,c)*(1.-cos(a)); c=max(c,0.); return c*l/max(lum(c),1e-4); } // same light, other hue
+// Lines at every whole v, w: half their width in v, g: how much v changes per pixel. Too fine for the screen, they become their own mean tone.
+float stripe(float v,float w,float g){ float a=max(g,1e-4)*.75,d=abs(fract(v-.5)-.5); return mix(ss(w+a,w-a,d)*ss(.0,.012,w),min(2.*w,1.),ss(.30,.75,g)); }
+float stroke(float d,float w,float px){ return ss(w+px*.75,w-px*.75,abs(d)); } // one line, d away from its middle
 vec4 finish(vec3 c,vec2 fc){ // hot lights turn white, light behind the words is held at 7.3:1 and dark parts stay as they are, fine grain
   vec2 uv=fc/uRes; c=max(c,0.); float l=lum(c)+1e-6; c=mix(c,vec3(l)*mix(vec3(1.),uC/(lum(uC)+.02),.45),ss(1.,5.,l)*.8); c/=1.+l*.22; l=lum(c)+1e-6;
 #ifdef CLOUDS

@@ -4,7 +4,8 @@
   from [Poly Haven](https://polyhaven.com/license) (CC0) or were built by hand. Each file holds the light of several
   lamps, so the program can move and colour the light while the background plays.
 - The patterns and styles are shaders written for myPresenter (`renderer/src`).
-- `art/` (from version 0.4.25): distance fields of 30 symbols of the church year, drawn as vectors for myPresenter.
+- `art/` (from version 0.4.25): distance fields of 48 symbols of the church year and daily life, drawn as vectors for
+  myPresenter.
 
 Everything here is under the licence of the program, `GPL-3.0-only`. No file comes from a source that forbids
 commercial use. No background shows Jesus.

@@ -127,11 +127,11 @@ class Recipes {
   }
 
   /// Another style with the same symbol, colours and light. Its size, place and kind come from the closest ready picture.
-  /// [symbol]: the one to bring back after a style without one.
+  /// [symbol]: the one to bring back after a style without one, or with only some of them.
   void restyle(Json art, String style, {String symbol = '', String season = ''}) {
-    if (art['symbol'] != '') symbol = art['symbol'] as String;
-    if (symbol.isEmpty) {
-      final near = _works.where((w) => w.season == season && w.art['symbol'] != '');
+    if (art['symbol'] != '' && (symbol.isEmpty || !c.picks(art['style']))) symbol = art['symbol'] as String;
+    if (symbol.isEmpty || !c.shows(style, symbol)) {
+      final near = _works.where((w) => w.season == season && w.art['symbol'] != '' && c.shows(style, w.art['symbol']));
       symbol = (near.where((w) => w.art['style'] == style).followedBy(near).firstOrNull?.art ?? artLike(style, '', ''))['symbol'] as String;
     }
     final like = artLike(style, symbol, season);
@@ -144,7 +144,7 @@ class Recipes {
     final beside = _works.where((w) => w.art['symbol'] == symbol && (w.art['others'] as List).isNotEmpty);
     final before = artLike(art['style'] as String, art['symbol'] as String, season), now = artLike(art['style'] as String, symbol, season);
     for (final key in const ['size', 'rise']) { if (art[key] == before[key]) art[key] = now[key]; }
-    art.addAll({'symbol': symbol, 'others': [...(beside.where((w) => w.season == season).followedBy(beside).firstOrNull?.art['others'] ?? const []) as List]});
+    art.addAll({'symbol': symbol, 'others': [for (final o in (beside.where((w) => w.season == season).followedBy(beside).firstOrNull?.art['others'] ?? const []) as List) if (c.shows(art['style'], o)) o]});
   }
 
   /// What a picture shows: "Crown, ribbed glass", or "Sunrise" for a style without a symbol.

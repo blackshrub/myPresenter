@@ -53,7 +53,7 @@ Future<void> openMaker(BuildContext context, SetupController setup, {String path
   entry = OverlayEntry(builder: (context) => window.wrap(EditorKeys(child: LiveKeys.over(Semantics(scopesRoute: true, namesRoute: true,
     explicitChildNodes: true, label: S.of(context).bgMaker, child: MpArrive(panel: true,
       child: FutureBuilder(future: BackgroundCatalog.load(), builder: (context, state) => state.data == null ? const SizedBox.expand()
-          : BackgroundMaker(setup: setup, catalog: state.data!, path: path, onSaved: onSaved, canUse: canUse, copy: copy, lyrics: lyrics, draft: draft, onClose: close))))))));
+          : BackgroundMaker(setup: setup, catalog: state.data!.knownTo(setup.core.protocolMinor), path: path, onSaved: onSaved, canUse: canUse, copy: copy, lyrics: lyrics, draft: draft, onClose: close))))))));
   overlay.insert(entry);
   return closed.future;
 }
@@ -277,7 +277,7 @@ class _BackgroundMakerState extends State<BackgroundMaker> {
   /// Changes the picture of the church year. A new one is called after what it shows now.
   void draw(void Function(Json art) f) => take(() {
     final art = r.art!, was = tools.artName(s, art);
-    if (art['symbol'] != '') _symbol = art['symbol'] as String;
+    if (art['symbol'] != '' && !c.picks(art['style'])) _symbol = art['symbol'] as String;
     f(art);
     final name = tools.artName(s, art);
     if (name != was) rename(name);

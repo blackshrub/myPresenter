@@ -71,6 +71,8 @@ void main() {
     Iterable<String> keys(String find) => searchBackgrounds(c, groups, find).map((g) => g.key);
     expect(keys('mountain'), contains('alam'));
     expect(keys('unta'), isNot(contains('alam')), reason: 'not in "mountain"');
+    // A search for line art finds every work that is drawn with lines, also those of a season.
+    for (final find in ['line art', 'sketsa garis']) { expect(keys(find), containsAll(['sketsa-garis', 'paskah', 'natal', 'pentakosta']), reason: find); }
     final birth = searchBackgrounds(c, groups, 'kelahiran Yesus').firstWhere((g) => g.key == 'natal').items;
     String symbol(({String path, String name}) b) => ((c.ready[backgroundId(b.path)]!['recipe'] as Json)['art'] as Json?)?['symbol'] as String? ?? '';
     expect(symbol(birth.first), isIn(['palungan', 'bintang']));
@@ -122,13 +124,25 @@ void main() {
         valid(next);
         expect(art['colors'], ['#101010', '#808080', '#f0f0f0']);
         expect(art['light'], .8);
-        if (symbol != '' && art['symbol'] != '') expect(art['symbol'], symbol);
+        expect(art['symbol'] == '' || c.shows(style, art['symbol']), isTrue);
+        expect((art['others'] as List).every((o) => c.shows(style, o)), isTrue, reason: '$art');
+        if (symbol != '' && art['symbol'] != '' && c.shows(style, symbol)) expect(art['symbol'], symbol);
       }
     }
     // Through a style without a symbol, the one from before comes back.
     final art = copyOf(works.firstWhere((r) => r.art!['symbol'] == 'mahkota')).art!;
     tools..restyle(art, 'lilin')..restyle(art, 'kaca', symbol: 'mahkota');
     expect(art['symbol'], 'mahkota');
+    // Around the lyrics only plants grow. The next style shows the symbol from before again.
+    tools.restyle(art, 'tanaman', symbol: 'mahkota');
+    expect(c.shows('tanaman', art['symbol']), isTrue);
+    tools.restyle(art, 'relief', symbol: 'mahkota');
+    expect(art['symbol'], 'mahkota');
+    // A booth from before 1.90 gets nothing that it cannot draw.
+    final old = c.knownTo(89);
+    expect((old.artStyles.length, old.artSymbols.length, old.artPalettes.length, old.ready.length), (17, 30, 26, 204));
+    expect(old.ready.values.every((b) => (b['recipe'] as Json).art == null || old.artStyles.containsKey((b['recipe'] as Json).art!['style'])), isTrue);
+    expect(identical(c.knownTo(90), c), isTrue);
     // Each symbol has its own size and height, so that a wide flame is not cut off where a tall cross stood. What was set stays.
     final lines = copyOf(c.ready['jumat-agung-gravir-salib']!['recipe'] as Json).art!;
     expect((lines['symbol'], lines['size'], lines['rise']), ('salib', 1, .42));
@@ -313,7 +327,7 @@ void main() {
   testWidgets('A picture of the church year has the same parts as every background: layers, filters, colors and the whole', (tester) async {
     window(tester, const Size(1920, 1032));
     final (show, core) = await loaded(tester);
-    core.protocolMinor = 86;
+    core.protocolMinor = 90;
     core.answer = (r) => r.hasGetLooks() ? Response(looks: LookList())
         : r.hasRenderBackground() ? Response(backgroundPicture: BackgroundPicture(pending: true))
         : r.hasEditBackground() ? Response(looks: LookList(backgrounds: [BackgroundChoice(path: 'latar:own', name: r.editBackground.name, recipe: r.editBackground.recipe)])) : null;
@@ -433,7 +447,7 @@ void main() {
     window(tester, const Size(1920, 1032));
     final c = await BackgroundCatalog.load();
     final (show, core) = await loaded(tester);
-    core.protocolMinor = 86;
+    core.protocolMinor = 90;
     var hard = false, ready = false;
     final sent = <EditBackground>[], drawn = <Json>[];
     core.answer = (r) {

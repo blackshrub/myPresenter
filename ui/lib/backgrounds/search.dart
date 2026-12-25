@@ -67,13 +67,22 @@ const _symbols = {
   'api': 'roh kudus holy spirit flame', 'triquetra': 'trinitas tiga three', 'mawar': 'bunga rose flower', 'kitab': 'alkitab firman buku bible word scripture',
   'kenaikan': 'langit sky', 'pohon': 'tumbuh grow', 'jangkar': 'laut iman sea faith', 'emaspersembahan': 'majus raja magi king',
   'kemenyan': 'majus magi', 'mur': 'majus magi',
+  'zaitun': 'daun damai leaf leaves peace', 'padi': 'sawah panen beras harvest field', 'pakis': 'daun leaf leaves', 'eukaliptus': 'daun leaf leaves',
+  'bungapadang': 'bunga flower lilies', 'perahu': 'kapal laut danau ship sea lake', 'mercusuar': 'laut terang pantai sea light shore',
+  'bahtera': 'nuh kapal pelangi janji noah ship rainbow promise', 'gereja': 'jemaat bangunan building', 'domba': 'gembala anak shepherd lamb',
+  'harpa': 'musik mazmur music psalm', 'sangkakala': 'musik music', 'pelita': 'lampu minyak api terang light', 'hati': 'kasih cinta love',
+  'tempayan': 'air kana water', 'bumi': 'dunia bangsa misi world globe nations mission', 'kupukupu': 'baru new life', 'burung': 'terbang langit fly sky',
 };
 const _artColours = {
   'es': 'putih white', 'fajar': 'ungu oranye purple orange', 'nyala': 'oranye orange', 'tembaga': 'cokelat coklat oranye brown orange',
   'sepia': 'cokelat coklat brown', 'abu': 'grey gray', 'gading': 'krem kuning cream yellow', 'perak': 'abu putih grey white', 'api': 'merah red',
   'pagi': 'kuning yellow', 'senja': 'ungu merah muda purple pink', 'langit': 'biru blue', 'lembayung': 'ungu purple', 'jingga': 'oranye', 'daun': 'hijau green',
-  'birumerah': 'oranye', 'toska': 'biru turquoise',
+  'birumerah': 'oranye', 'toska': 'biru turquoise', 'cetakbiru': 'biru blue', 'papantulis': 'hijau green', 'kraft': 'cokelat coklat brown',
+  'terakota': 'merah cokelat coklat red brown', 'nila': 'biru ungu blue purple',
 };
+
+/// These styles draw everything with lines.
+const _lineArt = {'gravir', 'emas', 'pemandangan', 'relief', 'sketsa', 'satugaris', 'tanaman', 'pusaran', 'arsiran'};
 
 final _words = <String, String>{};
 
@@ -84,7 +93,7 @@ String _both(Json? item) => (item?['name'] as List? ?? const []).join(' ');
 String _own(BackgroundCatalog c, ({String name, String path}) b) => '${b.name} ${_words[b.path] ??= () {
   final ready = c.ready[backgroundId(b.path)], recipe = ready?['recipe'] as Json?;
   if (recipe?['art'] case final Json art?) {
-    return [_both(ready), _both(c.artStyles[art['style']]), _both(c.artSymbols[art['symbol']]), _symbols[art['symbol']] ?? '',
+    return [_both(ready), _both(c.artStyles[art['style']]), if (_lineArt.contains(art['style'])) 'sketsa seni garis gambar line art sketch drawing', _both(c.artSymbols[art['symbol']]), _symbols[art['symbol']] ?? '',
       _both(c.artPalettes[art['palette']]), _artColours[art['palette']] ?? ''].join(' ');
   }
   final layers = (recipe?['layers'] as List? ?? const []).cast<Json>();

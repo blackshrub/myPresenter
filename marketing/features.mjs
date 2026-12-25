@@ -372,6 +372,8 @@ const backgrounds = [
     'A camera behind the lyrics', 'Use a camera, an HDMI capture device or an NDI source as the background of a song. If its picture stops, the automatic background of the song takes its place.'],
   ['Styles of the church year', '17 gaya untuk satu lambang', 'Kaca patri, gravir garis, kertas berlapis, lautan lilin, awan, dan lainnya. Ganti gaya, lambang, warna, dan arah cahayanya.',
     '17 styles for one symbol', 'Stained glass, line engraving, layered paper, a sea of candles, clouds and more. Change the style, symbol, colours and light.'],
+  ['Line art backgrounds', 'Sketsa dan seni garis', 'Pemandangan, relief, dan tanaman yang digambar hanya dengan garis, juga sketsa pensil, gambar satu garis, langit berputar, dan arsiran.',
+    'Sketches and line art', 'Landscapes, reliefs and plants drawn only with lines, and pencil sketches, one-line drawings, whirling skies and cross-hatching.'],
   ['Church calendar order', 'Urut kalender gereja', 'Musim hari ini tampil paling atas, dari Adven dan Natal sampai Jumat Agung, Paskah, dan Pentakosta.',
     'In church calendar order', 'The season of today comes first, from Advent and Christmas to Good Friday, Easter and Pentecost.'],
   ['Preview with your words', 'Pratinjau dengan lirik Anda', 'Arahkan pointer ke sebuah latar untuk melihatnya bergerak di belakang lirik lagu itu.',

@@ -14642,7 +14642,7 @@ class BackgroundChoice extends $pb.GeneratedMessage {
 
 /// 1.84. A background made of layers and filters. An empty id makes a new one; a deleted one comes back with its id.
 /// 1.85. Or one with "art". A core before 1.85 drops that part, so do not offer it there. A core before 1.86 refuses
-/// layers and filters beside it.
+/// layers and filters beside it. A core before 1.90 refuses what the catalogue marks with "since": 90 (line art).
 class EditBackground extends $pb.GeneratedMessage {
   factory EditBackground({
     $core.String? id,

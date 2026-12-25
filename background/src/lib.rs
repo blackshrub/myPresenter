@@ -491,7 +491,7 @@ mod tests {
 
     #[test]
     fn every_ready_background_and_every_old_key_resolves() {
-        assert_eq!(CATALOG.ready.len(), 204);
+        assert_eq!(CATALOG.ready.len(), 262);
         for r in &CATALOG.ready {
             let mut checked = r.recipe.clone();
             checked.check().unwrap_or_else(|e| panic!("{}: {e}", r.id));

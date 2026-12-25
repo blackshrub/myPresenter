@@ -297,7 +297,7 @@ class _Panel extends StatelessWidget {
             width: (box.maxWidth - 3 * MpSpace.s1) / 4 - .01, lines: 3));
         }()]))]),
       if (style['symbol'] == true) _plain(s.bgSymbol, now: c.artSymbols[shown['symbol']] == null ? '' : named(c.artSymbols[shown['symbol']]!, s), [
-        _tight(7, 1, [for (final v in c.artSymbols.values) () {
+        _tight(7, 1, [for (final v in c.artSymbols.values) if (c.shows(art['style'], v['key'])) () {
           void put(Json art) => tools.resymbol(art, v['key'] as String, season: m._season);
           return _Look(name: named(v, s), selected: v['key'] == art['symbol'], onLook: trial(put, named(v, s)), onLeave: m.unlook, onPressed: () => m.draw(put),
             child: Padding(padding: const EdgeInsets.all(MpSpace.s0), child: appPicture('assets/backgrounds/symbol/${v['key']}.webp', fit: BoxFit.contain,
