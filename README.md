@@ -65,7 +65,7 @@ There are 22 ways for lyrics to appear, by line, word or letter. The app reads t
 
 The red frame is on air and the green frame comes next. F1 clears everything, from any page of the app.
 
-![The Live screen: a rundown on the left, the slides of a song in the middle, and the three outputs on the right](docs/readme/live.webp)
+![The Live screen: a rundown on the left, the slides of a song in the middle, and the three outputs with the next slide on the right](docs/readme/live.webp)
 
 **Something goes wrong?** Press F9 and choose what you see, such as a black screen or no sound. The app checks the outputs for the cause and offers the fix. If the engine itself crashes, the last picture stays on the screens while it starts again and puts the slide back.
 

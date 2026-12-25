@@ -45,13 +45,13 @@ const leads = {
 }
 // Alternative text of the picture `assets/features/<chapter>-<language>.webp`, and its height at a width of 1920.
 const pictures = {
-  prepare: [1147, 'Ruang Edit: rundown dengan lima segmen dan pratinjau kartu yang dipilih', 'The Edit workspace: a rundown of five segments and a preview of the selected card'],
-  live: [1147, 'Ruang Live: rundown di kiri, slide lagu di tengah, dan tiga layar di kanan', 'The Live workspace: the rundown on the left, the slides of a song in the middle and three screens on the right'],
+  prepare: [1147, 'Ruang Edit: seluruh rundown sebagai gambar, dan pratinjau kartu yang dipilih', 'The Edit workspace: the whole rundown in pictures and a preview of the selected card'],
+  live: [1147, 'Ruang Live: rundown di kiri, slide lagu di tengah, dan tiga layar dengan slide berikutnya di kanan', 'The Live workspace: the rundown on the left, the slides of a song in the middle, and three screens with the next slide on the right'],
   safety: [933, 'Halaman Darurat dengan enam pilihan masalah', 'The Emergency page with six problems to choose from'],
   screens: [1147, 'Editor tata letak menampilkan slide yang sama di tiga layar', 'The layout editor with the same slide on three screens'],
   songs: [1147, 'Lirik yang ditempel, bagian lagunya, dan pratinjau slide', 'Pasted lyrics, their song sections and a preview of the slides'],
   backgrounds: [1147, 'Pustaka latar, diurutkan menurut kalender gereja', 'The background library, in the order of the church year'],
-  bible: [1147, 'Yesaya 60:1 sedang tayang, dan lagu berikutnya sudah siap', 'Isaiah 60:1 on air, with the next song ready'],
+  bible: [1147, 'Ayat di samping slide khotbah: Yohanes 1:5 sedang tayang, dan slide khotbah siap kembali', 'Verses beside the slides of the sermon: John 1:5 on air, and the slide of the sermon ready to come back'],
   design: [1147, 'Editor tata letak dengan menu untuk menambah teks, gambar, dan bentuk', 'The layout editor with a menu to add text, pictures and shapes'],
   media: [807, 'Panel untuk menyusun slide presentasi dan video', 'The panel that arranges the slides of a presentation and videos'],
   speakers: [1152, 'Tiga ponsel: menunggu giliran, tombol slide muncul, lalu slide berikutnya', 'Three phones: waiting for the turn, the slide buttons, and the next slide'],
