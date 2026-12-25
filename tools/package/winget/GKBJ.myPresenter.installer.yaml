@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.10.0.schema.json
 PackageIdentifier: GKBJ.myPresenter
-PackageVersion: 0.4.28
+PackageVersion: 0.4.29
 Platform: [Windows.Desktop]
 MinimumOSVersion: 10.0.17763.0
 InstallerType: exe
@@ -14,7 +14,7 @@ ProductCode: myPresenter.App
 ReleaseDate: 2026-12-25
 Installers:
 - Architecture: x64
-  InstallerUrl: https://github.com/blackshrub/myPresenter/releases/download/v0.4.28/myPresenter-0.4.28-Windows-x64.exe
-  InstallerSha256: 2267EB48BA98F7955BBD209D0C8A773CF6B2D898D0312E41B6F0E7E581621935
+  InstallerUrl: https://github.com/blackshrub/myPresenter/releases/download/v0.4.29/myPresenter-0.4.29-Windows-x64.exe
+  InstallerSha256: EF9B6DC1DAE49C8B219FAB76C2A94A97A1794EA0D73D0E38FA02AECB4758A18D
 ManifestType: installer
 ManifestVersion: 1.10.0
