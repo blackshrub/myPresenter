@@ -965,4 +965,4 @@ void main() {
 }
 
 Tally tallyOf(WidgetTester tester, int index) =>
-    tester.widget<SlideTile>(find.byWidgetPredicate((w) => w is SlideTile && w.slide.index == index)).tally;
+    tester.widget<SlideTile>(gridSlides(index)).tally;

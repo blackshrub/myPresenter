@@ -19,6 +19,18 @@ Pada hasil dari Alkitab, **Tambah dan siapkan** menyisipkan kartu baru sesudah k
 
 Preset **Ayat Alkitab** mengatur letak teks dan rujukan. Ayat panjang bisa memakai beberapa slide.
 
+## Menayangkan ayat saat khotbah
+
+Di segmen khotbah, panel **Ayat** terbuka di samping slide presentasi. Di segmen lain, pilih **Ayat** di atas slide.
+
+1. Ketik ayatnya, misalnya yoh 3 16.
+2. Tekan Enter untuk menyiapkannya.
+3. Tekan Spasi untuk menayangkannya.
+
+Klik sebuah ayat untuk langsung menayangkannya. Klik kanan untuk menyiapkannya. **Tertulis di file ini** berisi ayat yang disebut di slide atau catatan presentasi.
+
+Slide presentasi tetap terlihat selama ayat tayang. Slide yang terakhir tayang bertanda **Kembali ke sini**. Setelah slide terakhir ayat itu, Spasi kembali ke sana. Anda juga bisa langsung memilih slide lain.
+
 ## Kembali ke slide khotbah
 
 Saat Anda menyisipkan ayat lewat Ctrl+K, myPresenter mengingat slide presentasi terakhir yang tayang. Contoh ini memakai slide 2.

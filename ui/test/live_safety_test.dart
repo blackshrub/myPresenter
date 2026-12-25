@@ -673,6 +673,8 @@ void main() {
     show.viewed.value = null;
     await key(tester, LogicalKeyboardKey.f12);
     await tester.pumpAndSettle();
+    await editBoard(tester, pictures: false);
+    await tester.pumpAndSettle();
     Finder action(String name) => find.byWidgetPredicate((w) => w is Pressable && w.semanticLabel?.startsWith('Stage timer · ') == true &&
         w.semanticLabel!.endsWith(', $name'));
     final field = find.byWidgetPredicate((w) => w is MpTextField && w.name == 'Minutes or mm:ss');
@@ -733,6 +735,7 @@ void main() {
     List<String?> shown() => tester.widgetList<Text>(find.descendant(of: find.byType(SegmentEditor), matching: find.byType(Text)))
         .map((w) => w.data).toList();
     await press(LogicalKeyboardKey.f12);
+    await editBoard(tester, pictures: false);
     await tester.tap(find.byWidgetPredicate((w) => w is MpButton && w.semanticLabel == 'Music, background & countdown, Opening'));
     await tester.pumpAndSettle();
     await tester.tap(find.descendant(of: find.byType(SegmentEditor), matching: find.text('Countdown')));
@@ -768,6 +771,8 @@ void main() {
     show.onEvent(Event(rundownChanged: RundownChanged(id: plan.id, revision: plan.revision, rundown: plan)));
     show.viewed.value = null;
     await key(tester, LogicalKeyboardKey.f12);
+    await tester.pumpAndSettle();
+    await editBoard(tester, pictures: false);
     await tester.pumpAndSettle();
     Finder action(String label) => find.byWidgetPredicate((w) => w is MpButton && tipNamed(w.tooltip, label));
     Finder section(String text) => find.descendant(of: find.byType(Storyboard), matching: find.text(text));
@@ -2753,7 +2758,7 @@ void main() {
     expect(sequence.last.media.path, '/managed/Video donor darah.mp4');
     expect(find.text('myPlan · 2 cards to review'), findsOneWidget,
         reason: 'the inserted video inherits the note without creating another request');
-    final inserted = find.descendant(of: find.byType(Storyboard), matching: find.text('Video donor darah'));
+    final inserted = find.descendant(of: find.byType(Storyboard), matching: find.text('Video donor darah')).last;
     await tester.ensureVisible(inserted);
     await tester.tap(inserted);
     await tester.pumpAndSettle();
@@ -3436,7 +3441,7 @@ void main() {
     final (show, core, edits) = await live(tester, t);
     expect(show.liveItem, isNotNull);
     await key(tester, LogicalKeyboardKey.f12);
-    final poster = find.descendant(of: find.byType(Storyboard), matching: find.text('Pengumuman 01.jpg'));
+    final poster = find.descendant(of: find.byType(Storyboard), matching: find.text('Pengumuman 01.jpg')).last;
     await tester.ensureVisible(poster);
     await tester.tap(poster);
     await tester.pump();

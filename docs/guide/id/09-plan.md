@@ -7,7 +7,9 @@
 1. Tekan F12 untuk membuka **Edit**.
 2. Di bawah **Rundown** di kiri, pilih rundownnya.
 
-Bagian tengah menampilkan kartu di tiap segmen. Tombol gambar membuka tampilan gambar.
+Bagian tengah menampilkan slide pertama setiap kartu dengan latarnya. Gerakkan penunjuk di atas gambar untuk melihat slide lainnya. Layar tidak berubah.
+
+Di bawah nama segmen ada jam mulai dan durasinya. **Tampilkan daftar** hanya menampilkan nama kartu.
 
 ## Membuka menu kartu
 

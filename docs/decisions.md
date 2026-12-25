@@ -36,6 +36,16 @@ These are the decisions of the church that uses myPresenter every Sunday. Read t
 - **Arrange slides & videos** keeps an order for this rundown only. Open it from the presentation card or from its inserted video. Each animation step follows its slide. The operator starts the video. The **Speaker remote** is active again when the presentation continues.
 - Only the engine decides the next or previous page. Each step must match the visit of the card and the confirmed page. A change of card or a lost connection stops the remote. Never pass a remote button on to a general rundown command.
 
+- The verses of a sermon stand in a panel beside the slides, and the slides stay in the centre while a verse is on air (25 December 2026). The slide to which Space goes back has the label **Return here**. The panel reads references only from the text and notes of the file, never from speech. The time of the sermon runs on during a verse.
+
+## The workspace
+
+- The existing design stays the base: rundown left, slides in the centre, screens right (25 December 2026). Five developments came on top of it: the slides fill the centre, a panel stands beside the slides, the verses of a sermon stand there too, Edit shows pictures, and the row of segments shows the time.
+- The grid chooses the largest words with which every slide of the card is visible. A size that the operator picks with Ctrl+ or Ctrl- stays.
+- Background, card appearance, song order and lyrics open beside the slides, so the rundown stays in view. A change to the card on air reaches the screens only through **Apply to Live**.
+- Edit opens with pictures in a window of 1200 epx or more: the first slide of each card on its own background, at the size with which the whole service fits. The list stays one press away.
+- Nothing moves under the pointer in Live, because a click there is live. Panels open only through a press, or together with the card that the operator opens.
+
 ## Space in a repeated segment, and music after a cleared screen
 
 **19 December 2026.** Both came from a report at the booth.

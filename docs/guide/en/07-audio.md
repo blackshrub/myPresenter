@@ -14,7 +14,7 @@ To start music with a segment, use [Music, background & countdown](20-loops.md).
 
 ## Set the music for a segment
 
-1. In **Edit**, select **Music, background & countdown** in the segment heading.
+1. In **Edit**, select **Music, background & countdown** in the menu (⋯) of the segment.
 2. Select **Background music**.
 3. Enable **Play segment music**.
 4. Choose **Select track**.

@@ -764,6 +764,7 @@ Future<void> _speaker(WidgetTester t, _Recorder core) async {
   await t.pumpAndSettle();
   core.sent.clear();
   core.requests.clear();
+  await editBoard(t, pictures: false);
   await t.tap(find.text('Khotbah').first);
   await t.pumpAndSettle();
   for (final (label, value) in [('Speaker name', ' Pdt. Yohanes '), ('Title or topic', 'Hidup dalam kasih')]) {

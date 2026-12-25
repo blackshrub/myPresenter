@@ -83,11 +83,11 @@ Lihat [Perbaikan ejaan](12-spelling.md) untuk kata yang bergaris.
 
 ## Mengubah urutan lagu
 
-Di **Live**, daftar terbuka di kiri. Slide dan layar keluaran tetap terlihat.
+Di **Live**, daftar terbuka di samping slide. Rundown dan layar keluaran tetap terlihat.
 
 1. Pilih **Urutan lagu** di samping judul lagu.
 2. Ubah urutannya.
-3. Tekan Esc untuk kembali ke rundown.
+3. Tekan Esc untuk menutup daftar.
 
 Saat menu tertutup, Spasi tetap menayangkan slide berikutnya.
 

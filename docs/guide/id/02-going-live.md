@@ -110,21 +110,27 @@ Untuk memilih slide lain, ikuti langkah ini.
 - Pilih **Sisipkan slide setelah ini** untuk menambah lirik di bagian yang sama.
 - Pilih **Tampilan kartu** untuk mengubah preset atau latar kartu itu.
 
-Panel kiri tetap pada pilihan Anda saat tayangan berlanjut. Lihat [Mengubah lirik](11-edit.md) untuk perubahan pada slide yang sedang tayang.
+Di atas slide juga ada **Latar**, **Tampilan kartu** dan **Urutan lagu**. Panelnya terbuka di samping slide. Rundown dan layar keluaran tetap terlihat.
+
+Jika kartu yang Anda ubah sedang tayang, layar masih menampilkan versi lama. Pilih **Terapkan ke Live** untuk menampilkan versi baru.
+
+Panel tetap pada pilihan Anda saat tayangan berlanjut. Lihat [Mengubah lirik](11-edit.md) untuk perubahan pada slide yang sedang tayang.
 
 ## Menambah kartu saat ibadah
 
 1. Klik kanan segmen tujuan di rundown.
 2. Pilih **Tambah lagu**, **Tambah teks**, atau **Tambah isi**.
-3. Tambahkan isi di panel kiri.
+3. Tambahkan isi di panel yang terbuka.
 
 Tombol tambah di sebelah nama rundown membuka pilihan yang sama untuk segmen terpilih. Kartu baru tidak langsung tayang.
 
 ## Memperkirakan waktu selesai
 
-Jam di bawah nama rundown mengikuti komputer booth. Perkiraan selesai mencakup kartu tayang dan kartu berikutnya. Kartu yang dilewati tidak ikut dihitung.
+Jika setiap kartu punya durasi, baris segmen di atas slide menampilkan sisa waktu, jam mulai segmen berikutnya dan perkiraan selesai.
 
-1. Pilih jam di bawah nama rundown.
+Waktu ini mengikuti komputer booth. Ayat yang Anda tayangkan di tengah khotbah termasuk dalam waktu khotbah. Perkiraan selesai mencakup kartu tayang dan kartu berikutnya. Kartu yang dilewati tidak ikut dihitung.
+
+1. Pilih **Waktu ibadah** di bawah rundown.
 2. Jika ada durasi kosong, pilih **Atur durasi kartu**.
 3. Isi durasi setiap kartu dalam menit. Untuk 2 menit 30 detik, masukkan 2:30.
 4. Pilih **Simpan durasi**.
@@ -133,7 +139,7 @@ Sebelum ibadah, pengaturan yang sama ada di **Edit**, dalam **Detail ibadah** da
 
 ## Menambah waktu khotbah
 
-1. Pilih jam di bawah nama rundown.
+1. Pilih perkiraan selesai di kanan baris segmen.
 2. Pilih **Tambah 15 menit**.
 
 Perkiraan waktu hanya berubah selama kartu ini tayang. Pemutaran, timer Stage, dan hitung mundur tetap sama.

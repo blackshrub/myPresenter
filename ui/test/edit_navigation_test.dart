@@ -211,7 +211,7 @@ void main() {
       tester.view.physicalSize = const Size(1093, 566);
       await key(tester, LogicalKeyboardKey.f12);
       await tester.pumpAndSettle();
-      if (pictures) await tap(tester, find.byWidgetPredicate((w) => w is MpButton && tipNamed(w.tooltip, 'Show pictures')));
+      await editBoard(tester, pictures: pictures);
       final board = find.byType(Storyboard);
       final view = tester.widget<Storyboard>(board).view;
       final reading = find.descendant(of: board, matching: find.text('Bacaan Alkitab'));
@@ -965,6 +965,7 @@ void main() {
     window(tester, const Size(1366, 768));
     await key(tester, LogicalKeyboardKey.f12);
     await tester.pumpAndSettle();
+    await editBoard(tester, pictures: false);
     final board = find.byType(Storyboard);
     final panel = find.byType(EditInspector);
     Finder title(Finder area, String name) => find.descendant(of: area, matching: find.text(name)).first;
@@ -1282,7 +1283,7 @@ void main() {
     }
     receive();
     await key(tester, LogicalKeyboardKey.f12);
-    await tap(tester, find.byWidgetPredicate((w) => w is MpButton && tipNamed(w.tooltip, 'Show pictures')));
+    await editBoard(tester, pictures: true);
     final card = find.descendant(of: find.byType(Storyboard), matching: find.text('Waiting for file'));
     await tester.ensureVisible(card);
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
@@ -1507,6 +1508,7 @@ void main() {
     final (_, core, edits) = await live(tester, rundownTelemetry(slide: 0), fake: FakeCore()..protocolMinor = 56);
     window(tester, const Size(1366, 768));
     await key(tester, LogicalKeyboardKey.f12);
+    await editBoard(tester, pictures: false);
     final board = find.byType(Storyboard);
     final view = tester.widget<Storyboard>(board).view;
     final song = find.descendant(of: board, matching: find.text('Lagu Kedua')).last;
@@ -1583,7 +1585,7 @@ void main() {
     testWidgets('Edit double-click selects immediately, then opens the song once in ${pictures ? 'pictures' : 'list'}', (tester) async {
       final (_, core, edits) = await live(tester, rundownTelemetry(slide: 0), fake: FakeCore()..protocolMinor = 56);
       await key(tester, LogicalKeyboardKey.f12);
-      if (pictures) await tap(tester, find.byWidgetPredicate((w) => w is MpButton && tipNamed(w.tooltip, 'Show pictures')));
+      await editBoard(tester, pictures: pictures);
       final board = find.byType(Storyboard);
       final view = tester.widget<Storyboard>(board).view;
       final song = find.descendant(of: board, matching: find.text('Lagu Kedua')).first;
@@ -1669,7 +1671,7 @@ void main() {
     final actions = find.byWidgetPredicate((w) => w is Pressable && w.semanticLabel == 'Actions for Bacaan Alkitab');
     final remove = find.byWidgetPredicate((w) => w is Pressable && w.semanticLabel == 'Remove Bacaan Alkitab');
     for (final pictures in [false, true]) {
-      if (pictures) await tap(tester, find.byWidgetPredicate((w) => w is MpButton && tipNamed(w.tooltip, 'Show pictures')));
+      await editBoard(tester, pictures: pictures);
       final card = find.descendant(of: find.byType(Storyboard), matching: find.text('Bacaan Alkitab'));
       await tester.ensureVisible(card);
       await tester.pumpAndSettle();

@@ -2593,14 +2593,14 @@ class _SegmentRow extends StatelessWidget {
     builder: (context, over, _) => _row(context, over.any((drag) => drag!.stillCurrent())),
   );
 
-  Widget _feature(BuildContext context, SegmentFeature feature, SegmentState? live, {bool iconOnly = false}) {
+  Widget _feature(BuildContext context, SegmentFeature feature, SegmentState? live, {bool iconOnly = false, bool small = false}) {
     final s = S.of(context);
     final timer = feature.part == SegmentPart.timer && live?.countdownVisible == true;
     final paused = timer && feature.warning;
     final title = timer ? '${paused ? s.segTimerStopped : s.segTimer} · ${feature.label}' : feature.label;
     final tip = '$name · $title';
     Widget content(PressState state) => _SegmentFact(state, icon: paused ? MpIcons.pause : feature.part.icon,
-      label: iconOnly ? null : feature.label, warning: feature.warning, running: timer);
+      label: iconOnly ? null : feature.label, small: small, warning: feature.warning, running: timer);
     return MpTooltip(
       key: ValueKey(feature.part), message: tip,
       preview: SegmentPeek(show: show, saved: segment!.media, feature: feature, live: live),
@@ -2623,10 +2623,11 @@ class _SegmentRow extends StatelessWidget {
         borderRadius: BorderRadius.circular(MpRadius.card)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
         // The actions of a segment come before its cards in the Tab order.
-        SizedBox(width: block, height: t.height(pictureHeading), child: FocusTraversalGroup(policy: WidgetOrderTraversalPolicy(),
+        ConstrainedBox(constraints: BoxConstraints(minWidth: block!, maxWidth: block!, minHeight: t.height(pictureHeading)), child: FocusTraversalGroup(policy: WidgetOrderTraversalPolicy(),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              SizedBox(height: t.height(26), child: Align(alignment: Alignment.centerLeft,
+              // A name in edit needs more height than the name itself.
+              ConstrainedBox(constraints: BoxConstraints(minHeight: t.height(26)), child: Align(alignment: Alignment.centerLeft, heightFactor: 1,
                 child: Semantics(header: true, container: true, explicitChildNodes: title != null,
                   child: title ?? MpTooltip(message: name, onlyWhenClipped: true,
                     child: Text(name, style: t.subtitle, maxLines: 1, overflow: TextOverflow.ellipsis))))),
@@ -2635,7 +2636,13 @@ class _SegmentRow extends StatelessWidget {
                   Flexible(child: Text(time ?? meta, style: t.caption.copyWith(color: t.c.text2,
                     fontFeatures: const [FontFeature.tabularFigures()]), maxLines: 1, overflow: TextOverflow.ellipsis)),
                   const SizedBox(width: MpSpace.s0),
-                  for (final feature in features) _feature(context, feature, live, iconOnly: true),
+                  if (onTimer != null && segment != null && segment!.media.hasStageTimerSeconds())
+                    _StageTimerButton(segment: segment!, open: onTimer!, iconOnly: true),
+                  // An icon is enough for a plan. A problem and a running countdown need their words.
+                  for (final feature in features)
+                    if (feature.warning || feature.part == SegmentPart.timer && live?.countdownVisible == true)
+                      Flexible(child: _feature(context, feature, live, small: true))
+                    else _feature(context, feature, live, small: true, iconOnly: true),
                 ])))),
             ])),
             if (onAdd != null) MpButton(icon: MpIcons.plus, iconColor: t.c.text2, kind: ButtonKind.ghost,
@@ -2724,18 +2731,18 @@ class _SegmentRow extends StatelessWidget {
 
 /// One saved setting in a segment heading: its music, countdown, timing or Stage timer.
 class _SegmentFact extends StatelessWidget {
-  const _SegmentFact(this.state, {required this.icon, required this.label, this.warning = false, this.running = false});
+  const _SegmentFact(this.state, {required this.icon, required this.label, this.small = false, this.warning = false, this.running = false});
   final PressState state;
   final MpIcons icon;
   final String? label;
-  final bool warning, running;
+  final bool small, warning, running;
 
   @override
   Widget build(BuildContext context) {
     final t = MpTheme.of(context);
     final color = warning ? t.c.warn : running || state.hovered ? t.c.text1 : t.c.text2;
     return FocusRing(show: state.focused, child: AnimatedContainer(
-      constraints: BoxConstraints(minHeight: t.height(label == null ? 24 : MpHeight.control)),
+      constraints: BoxConstraints(minHeight: t.height(small ? 24 : MpHeight.control)),
       duration: state.pressed ? Duration.zero : t.dur(MpMotion.durPress),
       padding: EdgeInsets.symmetric(horizontal: label == null ? MpSpace.s0 : MpSpace.s1),
       decoration: BoxDecoration(
@@ -2745,7 +2752,7 @@ class _SegmentFact extends StatelessWidget {
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         MpIcon(icon, size: 14, color: color),
         if (label case final label?) ...[const SizedBox(width: MpSpace.s0),
-        Flexible(child: Text(label, style: (running ? t.subtitle : t.caption).copyWith(
+        Flexible(child: Text(label, maxLines: small ? 1 : null, overflow: small ? TextOverflow.ellipsis : null, style: (running && !small ? t.subtitle : t.caption).copyWith(
           color: color, fontFeatures: const [FontFeature.tabularFigures()])))],
       ]),
     ));

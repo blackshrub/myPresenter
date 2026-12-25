@@ -266,7 +266,7 @@ void main() {
     show.onTelemetry(rundownTelemetry(item: '', done: const [])..progress.run = 2);
     await tester.pumpAndSettle();
     expect(show.viewed.value, show.next!.item);
-    final tiles = tester.widgetList<SlideTile>(find.byType(SlideTile)).toList();
+    final tiles = tester.widgetList<SlideTile>(gridSlides()).toList();
     expect(tiles, hasLength(9));
     expect(tiles.first.tally, Tally.next);
     expect(tiles.skip(1).every((tile) => tile.tally == Tally.none), isTrue);

@@ -19,6 +19,18 @@ The Bible result has **Add and cue**. This adds a new card after the live card. 
 
 The **Scripture** preset controls the position of the verse and its reference. A long verse can use more than one slide.
 
+## Show a verse during a sermon
+
+In a sermon segment, the **Verses** panel opens beside the slides of the presentation. In other segments, select **Verses** above the slides.
+
+1. Type the reference, for example john 3 16.
+2. Press Enter to prepare the verse.
+3. Press Space to show it.
+
+Click a verse to show it immediately. Right-click it to prepare it. **Written in this file** contains the verses that the slides or the notes of the presentation name.
+
+The slides stay in view while a verse is on air. The last slide on screen has the label **Return here**. After the last page of the verse, Space goes back to that slide. You can also select a different slide.
+
 ## Return to a sermon slide
 
 When you insert a passage with Ctrl+K, myPresenter remembers the last presentation slide on screen. This example uses slide 2.

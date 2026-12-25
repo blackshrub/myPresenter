@@ -59,7 +59,7 @@ Microsoft's responsive techniques name the moves: reposition, resize, reflow, sh
 | Pane | wide / extra wide | standard | compact | short (any width) |
 | --- | --- | --- | --- | --- |
 | Playlist | full list | narrower list | **rail**: one icon per item with a red or green dot for live and next; the full list opens as a drawer over the slides (Ctrl+B, or the top icon), closes on Esc or on picking an item | unchanged |
-| Slide grid | The grid fits as many columns as the centre allows. Lyrics use minimum widths of 176, 212 or 300 epx for S, M or L. Pictures use 200, 250 or 330 epx. | Same minimum widths | A single column can shrink to fit the pane. | Keep the current slide in view when the grid changes size. |
+| Slide grid | The grid shows every slide of the card with the largest words that fit (`ui/lib/show/slide_fit.dart`). Below 14 epx the grid scrolls. Ctrl+ and Ctrl- choose a fixed size: S, M or L. | Same rule | A single column can shrink to fit the pane. | Keep the current slide in view when the grid changes size. |
 | Controls (look, stage, message, props) | four panels side by side | **tabs**, each tab label carries the current value: "Look: Lirik", "Stage: Lirik", "Message ●", "Props: 1" | tabs | tabs **collapsed to the tab row**; a tab opens its panel over the slide grid; Esc or a choice closes it |
 | Program monitor | full air width, 16:9 | full air width | full air width | shares one monitor with **tabs**: LIVE Screen (default), Next, Stage, Broadcast…; under it a one-line NEXT readout with the next slide's first line |
 | Next and stage monitors | two small monitors under the program | same | same | in the monitor tabs |

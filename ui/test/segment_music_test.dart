@@ -50,6 +50,7 @@ Future<List<Request>> segmentMusic(WidgetTester t, FakeCore core, List<Request> 
   await t.pumpAndSettle();
   await t.sendKeyEvent(LogicalKeyboardKey.f12);
   await t.pumpAndSettle();
+  await editBoard(t, pictures: false);
   requests.clear();
   Finder button(String label) => find.byWidgetPredicate((w) => w is MpButton && (w.label == label || tipNamed(w.tooltip, label)));
   Finder toggle(String label) => find.byWidgetPredicate((w) => w is MpSwitch && w.label == label);

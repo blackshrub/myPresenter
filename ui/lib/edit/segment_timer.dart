@@ -1,17 +1,20 @@
 part of 'storyboard.dart';
 
 class _StageTimerButton extends StatelessWidget {
-  const _StageTimerButton({required this.segment, required this.open});
+  const _StageTimerButton({required this.segment, required this.open, this.iconOnly = false});
   final Segment segment;
+
+  /// Under the name of a block of pictures: the time itself is in the tooltip.
+  final bool iconOnly;
   final ValueChanged<Segment> open;
 
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
     final label = '${s.liveStageTimer} · ${clipTime(segment.media.stageTimerSeconds * 1000).padLeft(5, '0')}';
-    return MpTooltip(message: s.stageTimerTip(segment.name), excludeFromSemantics: true, child: Pressable(
+    return MpTooltip(message: iconOnly ? '$label. ${s.stageTimerTip(segment.name)}' : s.stageTimerTip(segment.name), excludeFromSemantics: true, child: Pressable(
       semanticLabel: '$label, ${segment.name}', onPressed: () => open(segment),
-      builder: (_, state) => ExcludeSemantics(child: _SegmentFact(state, icon: MpIcons.clock, label: label)),
+      builder: (_, state) => ExcludeSemantics(child: _SegmentFact(state, icon: MpIcons.clock, small: iconOnly, label: iconOnly ? null : label)),
     ));
   }
 }

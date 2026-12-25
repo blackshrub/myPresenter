@@ -24,7 +24,11 @@ typedef _Compose = Widget Function(Widget? picture);
 class SlideBackgrounds {
   SlideBackgrounds(this.posters);
   final LibraryPosters posters;
-  final _plans = <(Doc, String, int), Future<List<SongCue>>>{};
+
+  /// The grid, the next slide beside it and the pictures in Edit ask for the same songs. One answer serves them all.
+  static final _shared = Expando<Map<(Doc, String, int), Future<List<SongCue>>>>();
+  Map<(Doc, String, int), Future<List<SongCue>>> get _plans => _shared[posters.core] ??= {};
+
   /// The backgrounds the church made, by their saved recipe.
   List<BackgroundChoice> church = const [];
 
@@ -139,8 +143,10 @@ class SlideBackgrounds {
           Widget artwork(Widget? picture) => compose(picture, source: SlideBackdrop.artwork);
           Widget automatic() {
             if (posters.core.protocolMinor < 81 || !show.boothConnected) return compose(null);
-            final plan = _plans.putIfAbsent((doc, sequence, choice.profile), () => _plan(p.name, order, choice.profile));
-            if (_plans.length > 12) _plans.remove(_plans.keys.first);
+            final plans = _plans, id = (doc, sequence, choice.profile);
+            final plan = plans.putIfAbsent(id, () => _plan(p.name, order, choice.profile)
+              ..then((_) {}, onError: (_) { plans.remove(id); })); // a booth that did not answer can be asked again
+            if (plans.length > 60) plans.remove(plans.keys.first);
             return FutureBuilder<List<SongCue>>(
               key: ValueKey(plan), future: plan,
               builder: (context, state) {

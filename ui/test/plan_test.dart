@@ -1554,6 +1554,8 @@ void main() {
     await tester.pumpWidget(app(show));
     await tester.pumpAndSettle();
     await key(tester, LogicalKeyboardKey.f12);
+    await tester.pumpAndSettle();
+    await editBoard(tester, pictures: false);
     final deck = plan(find.text('Add presentation'));
     await tester.ensureVisible(deck);
     final menu = plan(find.byWidgetPredicate((w) => w is MpButton && w.semanticLabel == 'Actions for Firman'));

@@ -93,7 +93,7 @@ class _VersePanelState extends State<VersePanel> {
     _read = now;
     final names = bibleReferences([
       for (final g in doc.presentation.groups) for (final slide in g.slides)
-        [...slide.sourceText.paragraphs, slide.notes].join('\n'),
+        [...slide.sourceText.paragraphs, for (final e in slide.elements) if (e.hasText()) e.text.text, slide.notes].join('\n'),
     ]).take(24);
     unawaited(() async {
       final found = await Future.wait(names.map((name) async {
@@ -192,10 +192,11 @@ class _VersePanelState extends State<VersePanel> {
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Padding(padding: const EdgeInsets.fromLTRB(MpSpace.s3, MpSpace.s1, MpSpace.s1, MpSpace.s1), child: Row(children: [
           Expanded(child: Text(s.versesTitle, style: t.subtitle)),
-          if (c.bibles.value.isNotEmpty) ChoiceMenu<String>(label: s.translation, selected: c.bible.value,
+          // The menu fills its place, so it needs one: the row gives it no width.
+          if (c.bibles.value.isNotEmpty) SizedBox(width: t.height(104), child: ChoiceMenu<String>(label: s.translation, selected: c.bible.value,
             searchHint: c.bibles.value.length > 8 ? s.layoutPickTranslation : null,
             values: [for (final b in c.bibles.value) (b.abbreviation, b.abbreviation)],
-            onSelect: (v) { c.bible.value = v; if (searching) unawaited(_find()); }),
+            onSelect: (v) { c.bible.value = v; if (searching) unawaited(_find()); })),
           const SizedBox(width: MpSpace.s1),
           MpButton(icon: MpIcons.x, tooltip: s.closeTip, kind: ButtonKind.quiet, large: true, onPressed: widget.onClose),
         ])),

@@ -6,7 +6,7 @@ In **Edit**, each segment heading shows its active settings. Cards with differen
 
 - Point to a status to see the details.
 - Select the status to change its settings.
-- To add music, a background, a logo or a countdown, select **Music, background & countdown** in the segment heading.
+- To add music, a background, a logo or a countdown, select **Music, background & countdown** in the menu (⋯) of the segment.
 
 In **Live**, the remaining time appears next to the name of the segment on air. It stays in view when you select a different card. **Music playing** means the track is running. Point to the music status to see the track name and volume.
 
@@ -14,7 +14,7 @@ In **Live**, the remaining time appears next to the name of the segment on air. 
 
 Pictures and slides usually stay on screen until you select another slide or press the spacebar.
 
-1. In **Edit**, select **Music, background & countdown** in the segment heading.
+1. In **Edit**, select **Music, background & countdown** in the menu (⋯) of the segment.
 2. Under **Slide & card timing**, enable **Play automatically**.
 3. Set **Seconds per slide**.
 4. To start the segment again after the last slide, enable **Repeat segment**.

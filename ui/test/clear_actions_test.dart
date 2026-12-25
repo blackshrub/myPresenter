@@ -7,7 +7,7 @@ import 'package:mypresenter_ui/api/pb/api.pb.dart';
 import 'package:mypresenter_ui/design/widgets.dart';
 import 'package:mypresenter_ui/show/air_pane.dart';
 import 'package:mypresenter_ui/show/playlist_pane.dart' show MpActionMenu;
-import 'package:mypresenter_ui/show/slide_tile.dart' show OnAirTag, SlideTile;
+import 'package:mypresenter_ui/show/slide_tile.dart' show OnAirTag;
 import 'package:mypresenter_ui/show/slides_pane.dart' show LiveNextCue;
 import 'package:mypresenter_ui/state/show.dart';
 
@@ -160,7 +160,7 @@ void main() {
     show.onTelemetry(rundownTelemetry(slide: 2));
     await tester.pumpWidget(app(show));
     await tester.pumpAndSettle();
-    final slide = find.descendant(of: find.byType(SlideTile), matching: find.text('4'));
+    final slide = find.descendant(of: gridSlides(), matching: find.text('4'));
     for (final (control, sent) in [
       (find.text('Clear all'), LiveCommand(clear_8: Layer.LAYER_ALL)),
       (slide, goSlide('a', 3)),

@@ -6,7 +6,7 @@ Di **Edit**, judul segmen menunjukkan pengaturan yang aktif. Kartu dengan waktu 
 
 - Arahkan penunjuk ke status untuk melihat detailnya.
 - Pilih status untuk membuka pengaturannya.
-- Untuk menambah musik, latar, logo, atau hitung mundur, pilih **Musik, latar & hitung mundur** di baris segmen.
+- Untuk menambah musik, latar, logo, atau hitung mundur, pilih **Musik, latar & hitung mundur** di menu (⋯) segmen.
 
 Di **Live**, waktu tersisa muncul di sebelah nama segmen yang sedang tayang. Angka itu tetap terlihat saat Anda melihat kartu lain. **Musik diputar** menunjukkan bahwa musik berjalan. Arahkan penunjuk ke status musik untuk melihat nama lagu dan volume.
 
@@ -14,7 +14,7 @@ Di **Live**, waktu tersisa muncul di sebelah nama segmen yang sedang tayang. Ang
 
 Biasanya gambar dan slide tetap tampil sampai Anda memilih slide lain atau menekan Spasi.
 
-1. Di **Edit**, pilih **Musik, latar & hitung mundur** di baris segmen.
+1. Di **Edit**, pilih **Musik, latar & hitung mundur** di menu (⋯) segmen.
 2. Di **Waktu slide & kartu**, aktifkan **Putar otomatis**.
 3. Isi **Detik per slide**.
 4. Untuk mengulang segmen setelah slide terakhir, aktifkan **Ulangi segmen**.

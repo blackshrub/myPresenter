@@ -604,8 +604,7 @@ class _SlidesPaneState extends State<SlidesPane> {
                           words: pictures && !lyric ? null : _measure(t, order, reading: !lyric));
                   // It has its place from the start, so the other slides do not move when it comes.
                   final joins = across != null && (!tiles.fits || order.length % tiles.cols > 0);
-                  final stacked = mediaHere && across != null && tiles.cols == 1;
-                  final body = lyric || reading || stacked || tiles.words > MpFont.fsTile ? tiles.body : null;
+                  final body = tiles.body;
                   final of = (item, id, widget.side != null);
                   if (_grid != tiles) {
                     if (_gridOf != null && _gridOf != of && (_gridOf!.$1, _gridOf!.$2) == (item, id) && !t.reducedMotion) {
@@ -654,13 +653,14 @@ class _SlidesPaneState extends State<SlidesPane> {
                               : retake && clipEdited ? Tally.none
                               : live ? Tally.live : next?.item == item ? Tally.next : Tally.none;
                           return _mediaMenu(context, tile, destination, _mediaTile(context,
-                            tile, target!, tally, stacked ? body : null, edited: clipEdited && !retake,
+                            tile, target!, tally, body, edited: clipEdited && !retake,
                             saved: retake && clipEdited ? replacement ? s.clipNewFileLive : s.clipPlaySaved : null));
                         }
                         return _mediaMenu(context, displayed!, destination, SlideTile(
                           slide: sl,
                           count: 1,
                           tally: live ? Tally.live : (next?.item == item ? Tally.next : Tally.none),
+                          pictureHeight: body,
                           icon: isVideo(displayed) ? MpIcons.film : MpIcons.image,
                           onPressed: c.liveControlsAvailable ? () => c.clickTarget(c.itemTarget(item!)!) : null,
                         ));
@@ -688,7 +688,7 @@ class _SlidesPaneState extends State<SlidesPane> {
                         tally: tally,
                         returns: c.hostsVerse && c.interruptedPage?.index == i,
                         badges: badges[i],
-                        pictureHeight: body == null ? null : from == null ? body : lerpDouble(from.body, body, moved),
+                        pictureHeight: from == null ? body : lerpDouble(from.body, body, moved),
                         words: tiles.words > MpFont.fsTile || words > MpFont.fsTile ? words : null,
                         onPressed: c.liveControlsAvailable ? () => selection.press(i, () => c.clickSlide(item, id, i)) : null,
                       )), actions: [

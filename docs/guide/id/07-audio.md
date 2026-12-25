@@ -14,7 +14,7 @@ Untuk memulai musik bersama segmen, gunakan [Musik, latar & hitung mundur](20-lo
 
 ## Pilih musik untuk segmen
 
-1. Di **Edit**, pilih **Musik, latar & hitung mundur** di baris segmen.
+1. Di **Edit**, pilih **Musik, latar & hitung mundur** di menu (⋯) segmen.
 2. Pilih **Musik pengiring**.
 3. Aktifkan **Putar musik segmen**.
 4. Gunakan **Pilih lagu**.

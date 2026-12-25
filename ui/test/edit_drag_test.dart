@@ -6,9 +6,10 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mypresenter_ui/api/pb/api.pb.dart'
     show Event, GeneratedMessageGenericExtensions, PresentationItem, RundownChanged;
-import 'package:mypresenter_ui/design/widgets.dart' show MpButton, Pressable;
+import 'package:mypresenter_ui/design/widgets.dart' show Pressable;
 import 'package:mypresenter_ui/edit/song_order.dart' show SongOrderList;
-import 'package:mypresenter_ui/edit/storyboard.dart' show ItemPicture, Storyboard;
+import 'package:mypresenter_ui/edit/story_picture.dart' show StoryPicture;
+import 'package:mypresenter_ui/edit/storyboard.dart' show Storyboard;
 
 import 'live_safety_test.dart' show done, key, live;
 import 'support.dart';
@@ -43,7 +44,7 @@ void main() {
       }
       final (_, core, edits) = await live(tester, rundownTelemetry(slide: 0), fake: FakeCore()..protocolMinor = 14);
       await key(tester, LogicalKeyboardKey.f12);
-      if (pictures) await tester.tap(find.byWidgetPredicate((w) => w is MpButton && tipNamed(w.tooltip, 'Show pictures')));
+      await editBoard(tester, pictures: pictures);
       await tester.pumpAndSettle();
       final card = _card('Bacaan Alkitab');
       await tester.ensureVisible(card);
@@ -51,7 +52,7 @@ void main() {
       final source = tester.getRect(card);
       final title = find.descendant(of: card, matching: find.text('Bacaan Alkitab'));
       final bounds = tester.getRect(title);
-      final content = pictures ? find.descendant(of: card, matching: find.byType(ItemPicture)) : title;
+      final content = pictures ? find.descendant(of: card, matching: find.byType(StoryPicture)) : title;
       final preview = tester.element(content);
       final from = Offset(source.right - 56, source.center.dy);
       final cancel = await _drag(tester, from, from - const Offset(50, 0), kind);

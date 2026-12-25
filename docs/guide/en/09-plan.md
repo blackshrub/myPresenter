@@ -7,7 +7,9 @@
 1. Press F12 to open **Edit**.
 2. Under **Rundowns** on the left, select the rundown.
 
-The center shows the cards in each segment. The picture button opens the picture view.
+The center shows the first slide of each card on its background. Move the pointer across a picture to see the other slides. The screens do not change.
+
+Below the name of a segment are its start time and its duration. **Show list** shows only the names of the cards.
 
 ## Open the card menu
 

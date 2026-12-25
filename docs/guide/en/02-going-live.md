@@ -110,21 +110,27 @@ To select a different slide, follow these steps.
 - Select **Insert slide after this one** to add lyrics in the same section.
 - Select **Card appearance** to change the preset or background of this card.
 
-The left pane stays on your selection when you advance the show. See [Edit lyrics](11-edit.md) for changes to a live slide.
+**Background**, **Card appearance** and **Song order** are also above the slides. Each panel opens beside the slides. The rundown and the screens stay in view.
+
+If the card that you change is on air, the screens still show the old version. Select **Apply to Live** to show the new version.
+
+The panel stays on your selection when you advance the show. See [Edit lyrics](11-edit.md) for changes to a live slide.
 
 ## Add a card during the service
 
 1. Right-click the destination segment in the rundown.
 2. Select **Add song**, **Add text** or **Add content**.
-3. Add the content in the left pane.
+3. Add the content in the panel that opens.
 
 The plus button next to the rundown name opens the same choices for the selected segment. The new card does not go on air by itself.
 
 ## Estimate the finish time
 
-The clock below the rundown name uses the booth time. The estimate includes the current card and the cards to come. It excludes skipped cards.
+If each card has a duration, the row of segments above the slides shows the time that is left, when the next segments start and the estimated finish.
 
-1. Select the clock below the rundown name.
+These times use the booth clock. A verse that you show during a sermon is part of the time of the sermon. The estimate includes the current card and the cards to come. It excludes skipped cards.
+
+1. Select **Service timing** below the rundown.
 2. If durations are missing, select **Plan card durations**.
 3. Enter the duration of each card in minutes. For 2 minutes and 30 seconds, enter 2:30.
 4. Select **Save durations**.
@@ -133,7 +139,7 @@ Before the service, the same durations are in **Edit**, under **Service details*
 
 ## Extend a sermon
 
-1. Select the clock below the rundown name.
+1. Select the estimated finish at the right of the row of segments.
 2. Select **Add 15 min**.
 
 The estimate changes only for this visit to the card. Playback, the Stage timer and the countdown stay the same.

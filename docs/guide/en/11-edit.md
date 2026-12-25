@@ -83,11 +83,11 @@ See [Spelling corrections](12-spelling.md) for underlined words.
 
 ## Change the song order
 
-In **Live**, the list opens on the left. The slides and the screens stay in view.
+In **Live**, the list opens beside the slides. The rundown and the screens stay in view.
 
 1. Select **Song order** next to the song title.
 2. Change the order.
-3. Press Esc to return to the rundown.
+3. Press Esc to close the list.
 
 Space still shows the next slide when the menus are closed.
 

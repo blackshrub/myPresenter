@@ -11,6 +11,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mypresenter_ui/api/client.dart';
 import 'package:mypresenter_ui/api/pb/api.pb.dart';
 import 'package:mypresenter_ui/app.dart';
+import 'package:mypresenter_ui/design/widgets.dart' show MpButton;
+import 'package:mypresenter_ui/show/slide_tile.dart';
 import 'package:mypresenter_ui/state/show.dart';
 
 /// Selawik, Microsoft's open Segoe UI substitute (OFL), stands in for Segoe UI Variable in goldens.
@@ -224,6 +226,18 @@ Telemetry telemetry({
 /// Sets the test window in epx at device pixel ratio 1, with a Windows text size.
 /// A tooltip that names [name]: tooltips say "Name. What happens." (docs/ui/copy.md#tooltips).
 bool tipNamed(String? tooltip, String name) => tooltip == name || (tooltip?.startsWith('$name. ') ?? false);
+
+/// Opens the rundown in Edit as pictures or as a list. A window of 1200 px or more starts with pictures.
+Future<void> editBoard(WidgetTester tester, {required bool pictures}) async {
+  final view = find.byWidgetPredicate((w) => w is MpButton && tipNamed(w.tooltip, pictures ? 'Show pictures' : 'Show list'));
+  if (view.evaluate().isEmpty) return;
+  await tester.tap(view);
+  await tester.pumpAndSettle();
+}
+
+/// The slides of the open card in Live, without the picture of the next slide beside them.
+Finder gridSlides([int? index]) => find.descendant(of: find.byType(GridView),
+    matching: find.byWidgetPredicate((w) => w is SlideTile && (index == null || w.slide.index == index)));
 
 void window(WidgetTester tester, Size size, {double text = 1}) {
   tester.view.physicalSize = size;
