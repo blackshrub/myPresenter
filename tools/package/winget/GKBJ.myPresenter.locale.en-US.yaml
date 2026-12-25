@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.10.0.schema.json
 PackageIdentifier: GKBJ.myPresenter
-PackageVersion: 0.4.27
+PackageVersion: 0.4.28
 PackageLocale: en-US
 Publisher: GKBJ Taman Kencana
 PublisherUrl: https://mypresenter.gkbj.org/
@@ -12,6 +12,6 @@ LicenseUrl: https://github.com/blackshrub/myPresenter/blob/main/LICENSE
 ShortDescription: Presentation software for churches, with lyrics, Bible, slides, video and NDI
 Moniker: mypresenter
 Tags: [bible, church, lyrics, ndi, presentation, worship]
-ReleaseNotesUrl: https://github.com/blackshrub/myPresenter/releases/tag/v0.4.27
+ReleaseNotesUrl: https://github.com/blackshrub/myPresenter/releases/tag/v0.4.28
 ManifestType: defaultLocale
 ManifestVersion: 1.10.0
