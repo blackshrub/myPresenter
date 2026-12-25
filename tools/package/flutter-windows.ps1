@@ -13,7 +13,7 @@ if (-not $have -or $have -ne $need) {
   $sdk = "$env:DEPS\flutter-$need"
   if (-not (Test-Path "$sdk\bin\flutter.bat")) {
     $zip = "$env:DEPS\flutter.zip"
-    curl.exe -fsSL --retry 3 -o $zip "https://storage.googleapis.com/flutter_infra_release/releases/stable/windows/flutter_windows_${need}-stable.zip"
+    curl.exe -fsSL --retry 5 --retry-all-errors --connect-timeout 20 -o $zip "https://storage.googleapis.com/flutter_infra_release/releases/stable/windows/flutter_windows_${need}-stable.zip"
     if ($LASTEXITCODE -or (Get-FileHash $zip -Algorithm SHA256).Hash -ne $flutterPin.windows_x64_sha256) { throw 'Flutter checksum mismatch' }
     tar.exe -xf $zip -C $env:DEPS
     if ($LASTEXITCODE) { throw 'Could not extract the Flutter SDK' }

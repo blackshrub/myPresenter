@@ -20,7 +20,7 @@ if [[ $(uname -sm) == 'Linux x86_64' ]]; then
   verified() { echo "$sha  $1" | sha256sum --check --status; }
   if [[ ! -x $buf ]] || ! verified "$buf"; then
     mkdir -p "$cache"
-    curl -fsSL --retry 2 --max-time 90 -o "$tmp/buf" \
+    curl -fsSL --retry 5 --retry-all-errors --max-time 90 -o "$tmp/buf" \
       "https://github.com/bufbuild/buf/releases/download/v$version/buf-Linux-x86_64"
     verified "$tmp/buf" || { echo "Buf checksum mismatch" >&2; exit 1; }
     install -m 755 "$tmp/buf" "$buf.$$"

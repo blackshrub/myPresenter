@@ -15,7 +15,7 @@ mkdir "$out"; out=$(readlink -f "$out"); work=$(mktemp -d); trap 'rm -rf "$work"
 # The same tools as windows.ps1 and macos/dependencies.sh, kept between releases
 tools=${XDG_CACHE_HOME:-$HOME/.cache}/mypresenter-vpk-$vpk_version; mkdir -p "$tools"
 fetch() { # url, sha256, name
-  [[ -s $tools/$3 ]] || { curl -fsSL "$1" -o "$tools/$3.part" && mv "$tools/$3.part" "$tools/$3"; }
+  [[ -s $tools/$3 ]] || { curl -fsSL --retry 5 --retry-all-errors --connect-timeout 20 "$1" -o "$tools/$3.part" && mv "$tools/$3.part" "$tools/$3"; }
   echo "$2  $tools/$3" | sha256sum -c --quiet
 }
 fetch https://builds.dotnet.microsoft.com/dotnet/Runtime/10.0.16/dotnet-runtime-10.0.16-linux-x64.tar.gz \

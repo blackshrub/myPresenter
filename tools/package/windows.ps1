@@ -340,7 +340,7 @@ function Get-PresenterPackTool([string]$Name, [string]$Url, [string]$Sha256) {
   $dest = "$env:DEPS\$Name"
   if (-not (Test-Path $dest)) {
     $temp = "$env:RUNNER_TEMP\$Name"
-    curl.exe -fsSL --retry 3 -o "$temp.zip" $Url
+    curl.exe -fsSL --retry 5 --retry-all-errors --connect-timeout 20 -o "$temp.zip" $Url
     if ($LASTEXITCODE -or (Get-FileHash "$temp.zip" -Algorithm SHA256).Hash -ne $Sha256) { throw "Could not verify $Name" }
     Expand-Archive "$temp.zip" -DestinationPath $temp
     Move-Item $temp $dest
@@ -359,7 +359,7 @@ function Get-PresenterTurboJpeg {
     New-Item -ItemType Directory -Path $tmp | Out-Null
     try {
       function Get-CheckedFile([string]$Name, [string]$Url, [string]$Hash) {
-        curl.exe -fsSL --retry 3 -o "$tmp\$Name" $Url
+        curl.exe -fsSL --retry 5 --retry-all-errors --connect-timeout 20 -o "$tmp\$Name" $Url
         if ($LASTEXITCODE -or (Get-FileHash "$tmp\$Name" -Algorithm SHA256).Hash -ne $Hash) { throw "Could not verify $Name" }
       }
       $tools = 'https://github.com/ip7z/7zip/releases/download/26.06'
@@ -387,7 +387,7 @@ function Install-PresenterTools {
   $lc = "$env:DEPS\libclang\libclang-18.1.1.data\platlib\clang\native" # same wheel as render-check
   if (-not (Test-Path "$lc\libclang.dll")) {
     $whl = "$env:DEPS\libclang.zip"
-    curl.exe -sSL -o $whl 'https://files.pythonhosted.org/packages/0b/2d/3f480b1e1d31eb3d6de5e3ef641954e5c67430d5ac93b7fa7e07589576c7/libclang-18.1.1-py2.py3-none-win_amd64.whl'
+    curl.exe -fsSL --retry 5 --retry-all-errors --connect-timeout 20 -o $whl 'https://files.pythonhosted.org/packages/0b/2d/3f480b1e1d31eb3d6de5e3ef641954e5c67430d5ac93b7fa7e07589576c7/libclang-18.1.1-py2.py3-none-win_amd64.whl'
     if ((Get-FileHash $whl -Algorithm SHA256).Hash -ne '4dd2d3b82fab35e2bf9ca717d7b63ac990a3519c7e312f19fa8e86dcc712f7fb') { throw 'libclang checksum mismatch' }
     Expand-Archive $whl -DestinationPath "$env:DEPS\libclang" -Force; Remove-Item $whl
   }
@@ -397,7 +397,7 @@ function Install-PresenterTools {
   if (-not (Test-Path "$pdfium\bin\pdfium.dll")) {
     New-Item -ItemType Directory -Force $pdfium | Out-Null
     $tgz = "$pdfium\pdfium.tgz"
-    curl.exe -sSL -o $tgz 'https://github.com/bblanchon/pdfium-binaries/releases/download/chromium/8206/pdfium-win-x64.tgz'
+    curl.exe -fsSL --retry 5 --retry-all-errors --connect-timeout 20 -o $tgz 'https://github.com/bblanchon/pdfium-binaries/releases/download/chromium/8206/pdfium-win-x64.tgz'
     if ((Get-FileHash $tgz -Algorithm SHA256).Hash -ne '6B24B1D1247E2471EF90042546EC8500BFFC3D6948B03C367BC148E87DD45489') { throw 'pdfium checksum mismatch' }
     tar.exe -xf $tgz -C $pdfium; Remove-Item $tgz
   }
@@ -409,14 +409,14 @@ function Install-PresenterTools {
   $ytdlp = "$env:DEPS\yt-dlp-$($pin.version)"
   if (-not (Test-Path "$ytdlp\yt-dlp.exe")) {
     New-Item -ItemType Directory -Force $ytdlp | Out-Null
-    curl.exe -sSL -o "$ytdlp\yt-dlp.download" "https://github.com/yt-dlp/yt-dlp/releases/download/$($pin.version)/yt-dlp.exe"
+    curl.exe -fsSL --retry 5 --retry-all-errors --connect-timeout 20 -o "$ytdlp\yt-dlp.download" "https://github.com/yt-dlp/yt-dlp/releases/download/$($pin.version)/yt-dlp.exe"
     if ((Get-FileHash "$ytdlp\yt-dlp.download" -Algorithm SHA256).Hash -ne $pin['yt-dlp.exe']) { throw 'yt-dlp checksum mismatch' }
     Move-Item "$ytdlp\yt-dlp.download" "$ytdlp\yt-dlp.exe"
   }
   $qjs = "$env:DEPS\quickjs-ng-0.18.0"
   if (-not (Test-Path "$qjs\qjs.exe")) {
     New-Item -ItemType Directory -Force $qjs | Out-Null
-    curl.exe -sSL -o "$qjs\qjs.download" 'https://github.com/quickjs-ng/quickjs/releases/download/v0.18.0/qjs-windows-x86_64.exe'
+    curl.exe -fsSL --retry 5 --retry-all-errors --connect-timeout 20 -o "$qjs\qjs.download" 'https://github.com/quickjs-ng/quickjs/releases/download/v0.18.0/qjs-windows-x86_64.exe'
     if ((Get-FileHash "$qjs\qjs.download" -Algorithm SHA256).Hash -ne 'FF03398D74EA6E6BD3A8E58058F7003225ABCAC229D7D57775B7AAAE812A49C7') { throw 'QuickJS checksum mismatch' }
     Move-Item "$qjs\qjs.download" "$qjs\qjs.exe"
   }
