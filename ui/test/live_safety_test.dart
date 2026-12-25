@@ -217,7 +217,8 @@ void main() {
       expect(estimate.difference, 7 * 60);
       await tester.tap(find.text(label));
       await tester.pumpAndSettle();
-      expect(find.text(id ? 'Terlambat 7 menit' : '7 min late'), findsOneWidget);
+      // The strip and the open sheet.
+      expect(find.text(id ? 'Terlambat 7 menit' : '7 min late'), findsNWidgets(2));
       expect(find.text(id ? 'Sisa 3 segmen' : '3 segments left'), findsOneWidget);
       await key(tester, LogicalKeyboardKey.space);
       expect(core.sent, isEmpty);
@@ -236,7 +237,7 @@ void main() {
       show.onTelemetry(status()..boothSecond = 19 * 3600 + 25 * 60);
       await tester.pumpAndSettle();
       final end = find.text(id ? 'Selesai sekitar 20.02' : 'Est. finish 20.02');
-      final late = find.text(id ? '+572 menit' : '+572 min');
+      final late = find.text(id ? 'Terlambat 572 menit' : '572 min late');
       expect(tester.renderObject<RenderParagraph>(end).didExceedMaxLines, isFalse);
       expect(tester.getRect(end).overlaps(tester.getRect(late)), isFalse);
       show.cueItem(flat(r).ids.indexOf('i6'));

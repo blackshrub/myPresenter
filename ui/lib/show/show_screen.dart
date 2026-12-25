@@ -208,7 +208,11 @@ class _ShowScreenState extends State<ShowScreen> {
     if (_liveSlides.currentState?.active == true || _tool.value != null) return;
     if (mounted && _workspaceExposed && !typing && _root.hasFocus && !_root.hasPrimaryFocus) _root.requestScopeFocus();
   });
-  Widget _outputControls(Widget child) => Listener(onPointerUp: (_) => _releaseKeys(), child: child);
+  Widget _outputControls(Widget child) => Listener(onPointerUp: (_) => _inPanel ? _inPanel = false : _releaseKeys(), child: child);
+
+  /// A panel beside the slides keeps the keys of its rows and fields. Its own listener hears the click first.
+  bool _inPanel = false;
+  Widget? _keepsKeys(Widget? panel) => panel == null ? null : Listener(onPointerUp: (_) => _inPanel = true, child: panel);
 
   // A menu gives focus back to its button. Only the keyboard needs it there.
   void _outputMenu(bool open) {
@@ -1882,7 +1886,7 @@ class _ShowScreenState extends State<ShowScreen> {
               child: Stack(
                 children: [
                   _outputControls(ValueListenableBuilder(valueListenable: _liveOrder, builder: (context, order, _) => SlidesPane(
-                    side: !beside || quick is LiveAddPane ? null : quick ?? (order == null ? null : _orderPane(order)), sideWidth: sideWidth,
+                    side: _keepsKeys(!beside || quick is LiveAddPane ? null : quick ?? (order == null ? null : _orderPane(order))), sideWidth: sideWidth, room: width - left - right,
                     panel: _panel, onPanel: !quickActions || _hasDraft || _songEditor ? null : _cardPanel,
                     show: c, setup: widget.setup, tileSize: _tileSize, toolOpen: toolOpen, onMenu: (open) => _liveMenuOpen = open,
                     liveOrder: quick is LiveAddPane ? null : _liveOrder,

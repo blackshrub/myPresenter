@@ -108,12 +108,15 @@ enum CardPanel { background, appearance, order, lyrics }
 class SlidesPane extends StatefulWidget {
   const SlidesPane({super.key, required this.show, required this.tileSize, this.onMenu, this.drawer, this.toolOpen = false,
     this.preparedId, this.onEditRundown, this.materials, this.onReview, this.liveOrder, this.slideSelection, this.onEditSong, this.onAppearance,
-    this.onBoothAccess, this.previews, this.setup, this.side, this.sideWidth = 0, this.panel, this.onPanel});
+    this.onBoothAccess, this.previews, this.setup, this.side, this.sideWidth = 0, this.panel, this.onPanel, this.room});
   final SetupController? setup;
 
   /// A panel beside the slides, such as the backgrounds of the card. The slides give up the room and stay in use.
   final Widget? side;
   final double sideWidth;
+
+  /// The width of the centre with the panel. It decides which buttons in the heading have a label.
+  final double? room;
 
   /// The open panel, and what opens or closes one. A narrow window shows it in place of the rundown.
   final CardPanel? panel;
@@ -427,6 +430,7 @@ class _SlidesPaneState extends State<SlidesPane> {
                   if (c.itemTarget(item) == destination && c.canPrepare(destination)) c.cueItem(item);
                 },
               );
+              final room = (widget.room ?? MediaQuery.sizeOf(context).width) / t.textScale - (notLive ? 300 : 0);
               Widget title({Widget? back, bool inline = false}) => RegionHeader(
                 displayed == null ? (doc?.presentation.name ?? '') : itemLabel(displayed, c.lib.value.presentations),
                 icon: itemIcon(displayed ?? PlaylistItem(presentation: PresentationItem(presentationId: id)), c.lib.value),
@@ -447,7 +451,7 @@ class _SlidesPaneState extends State<SlidesPane> {
                     MpButton(
                       key: ValueKey(('live-line', location!.itemId, quickLine.slide.id)),
                       selected: widget.panel == CardPanel.lyrics,
-                      label: MediaQuery.sizeOf(context).width >= 1280 * t.textScale ? s.editLyricsAction : null,
+                      label: room >= 700 && MediaQuery.sizeOf(context).width >= 1280 * t.textScale ? s.editLyricsAction : null,
                       icon: MpIcons.pencil, kind: ButtonKind.ghost, large: true,
                       tooltip: '${s.editLyricsAction} · ${s.slideNumber(quickLine.index + 1)}',
                       semanticLabel: '${s.editLyricsAction} · ${s.slideNumber(quickLine.index + 1)}',
@@ -462,16 +466,16 @@ class _SlidesPaneState extends State<SlidesPane> {
                         widget.onEditSong!(location, quickLine, false);
                       },
                     ),
-                  if (editable && widget.onPanel != null && !it!.presentation.hasSlideRange()) ...[
+                  if (doc != null && room >= 380 && editable && widget.onPanel != null && !it!.presentation.hasSlideRange()) ...[
                     // The panel is about this card, so its buttons stand with the name of the card.
-                    if (!doc!.presentation.hasDeck())
-                      _panelButton(context, CardPanel.background, MpIcons.image, s.background, s.liveBackgroundTip, 1500),
-                    _panelButton(context, CardPanel.appearance, MpIcons.layers, s.inspectorAppearance, s.liveCardAppearanceTip, 1700),
+                    if (!doc.presentation.hasDeck())
+                      _panelButton(CardPanel.background, MpIcons.image, s.background, s.liveBackgroundTip, room >= 880),
+                    _panelButton(CardPanel.appearance, MpIcons.layers, s.inspectorAppearance, s.liveCardAppearanceTip, room >= 1000),
                   ],
                   if (canArrange) ValueListenableBuilder<SongCard?>(
                     valueListenable: liveOrder!,
                     builder: (context, open, _) {
-                      final compact = MediaQuery.sizeOf(context).width < 980 * t.textScale;
+                      final compact = room < 640 || MediaQuery.sizeOf(context).width < 980 * t.textScale;
                       return MpButton(
                         icon: MpIcons.list, large: true, kind: ButtonKind.ghost,
                         label: compact ? null : s.orderForService, tooltip: s.orderForServiceTip, semanticLabel: s.orderForService,
@@ -747,9 +751,9 @@ class _SlidesPaneState extends State<SlidesPane> {
     ]);
   }
 
-  Widget _panelButton(BuildContext context, CardPanel panel, MpIcons icon, String label, String tip, double labelFrom) => MpButton(
+  Widget _panelButton(CardPanel panel, MpIcons icon, String label, String tip, bool named) => MpButton(
     key: ValueKey(panel), icon: icon, kind: ButtonKind.ghost, large: true, selected: widget.panel == panel,
-    label: MediaQuery.sizeOf(context).width >= labelFrom * MpTheme.of(context).textScale ? label : null,
+    label: named ? label : null,
     semanticLabel: label, tooltip: tip, onPressed: () => widget.onPanel!(panel),
   );
 

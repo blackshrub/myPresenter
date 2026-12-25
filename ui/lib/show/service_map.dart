@@ -56,9 +56,10 @@ class ServiceProgress extends StatelessWidget {
       final segments = segmentStates(show, s.segmentUntitled).where((pair) => pair.$2 != SegState.skipped).toList();
       // One segment has no sequence to show. Its heading stays in the rail.
       if (segments.length < 2) return const SizedBox.shrink();
+      // The strip has its second line from the start when the rundown has lengths: it never grows in a service.
+      final timed = show.lib.value.rundown(show.playlistId.value)?.segments.any((g) => g.items.any((it) => it.hasDurationSeconds())) ?? false;
       final times = [for (final (i, time) in segmentTimes(show, [for (final pair in segments) pair.$1.items]).indexed)
-        _timeOf(s, segments[i].$2, time)];
-      final timed = times.any((time) => time.text.isNotEmpty) || ServiceClock.inStrip(show);
+        timed ? _timeOf(s, segments[i].$2, time) : (text: '', tip: '', over: false)];
       final active = segments.indexWhere((pair) => pair.$2 == SegState.current);
       final viewedItem = show.viewed.value;
       final viewedSeg = active == -1 && viewedItem != null
@@ -77,6 +78,7 @@ class ServiceProgress extends StatelessWidget {
             final (segment, state) = segments[at];
             final time = times[at];
             final isViewed = viewedSeg >= 0 && segments[viewedSeg].$1 == segment;
+            final marked = state == SegState.done || state == SegState.current && (onAir || lastKnown);
             final status = switch (state) {
               SegState.current => lastKnown ? s.segmentLastKnown : onAir ? s.segmentOnAir : s.cleared,
               SegState.done => s.segmentDone,
@@ -98,7 +100,7 @@ class ServiceProgress extends StatelessWidget {
                     ) : null,
                     child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Row(mainAxisSize: MainAxisSize.min, children: [
-                    if (state == SegState.done || state == SegState.current && (onAir || lastKnown)) ...[
+                    if (marked) ...[
                       MpIcon(
                         state == SegState.done ? MpIcons.check : lastKnown ? MpIcons.warn : MpIcons.dot,
                         color: state == SegState.done ? t.c.text3 : lastKnown ? t.c.warn : t.c.live, size: 14),
@@ -110,8 +112,9 @@ class ServiceProgress extends StatelessWidget {
                           ? t.bodyStrong.copyWith(color: state == SegState.current ? t.c.text1 : t.c.text2)
                           : t.caption.copyWith(color: t.c.text3))),
                     ]),
-                    if (time.text.isNotEmpty) Text(time.text, maxLines: 1, overflow: TextOverflow.ellipsis,
-                      style: timeStyle.copyWith(color: time.over ? t.c.warn : state == SegState.current ? t.c.text1 : t.c.text3)),
+                    // Under the name, also when a mark stands before it.
+                    if (timed) Padding(padding: EdgeInsets.only(left: marked ? 14 + MpSpace.s0 : 0), child: Text(time.text, maxLines: 1, overflow: TextOverflow.ellipsis,
+                      style: timeStyle.copyWith(color: time.over ? t.c.warn : state == SegState.current ? t.c.text1 : t.c.text3))),
                     ]),
                   )),
                 ),
@@ -136,7 +139,7 @@ class ServiceProgress extends StatelessWidget {
             painter
               ..text = TextSpan(text: times[index].text, style: timeStyle)
               ..layout();
-            final width = math.max(name, painter.width).ceilToDouble() + 2 * MpSpace.s0 + (viewed ? 2 : 0);
+            final width = math.max(name, painter.width + (state == SegState.ahead ? 0 : 14 + MpSpace.s0)).ceilToDouble() + 2 * MpSpace.s0 + (viewed ? 2 : 0);
             widths.add(width);
             needed += width;
           }
@@ -176,7 +179,7 @@ class ServiceProgress extends StatelessWidget {
             for (final index in Iterable<int>.generate(segments.length)) ...[
               if (index > 0) ...[
                 Container(width: 12 + spare, height: 1, color: t.c.strokeRegion,
-                  margin: const EdgeInsets.symmetric(horizontal: MpSpace.s0)),
+                  margin: EdgeInsets.fromLTRB(MpSpace.s0, 0, MpSpace.s0, timed ? 16 * t.textScale : 0)),
               ],
               SizedBox(
                 width: widths[index],
