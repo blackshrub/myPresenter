@@ -105,6 +105,8 @@ Lagu dengan kata yang sama muncul sebelum ayat.
 
 TB2 berisi **Hanya Perjanjian Baru**.
 
+TB dan BIMK memakai nomor ayat Alkitab cetak LAI. Di Mazmur, nomor itu sering berbeda dari Alkitab bahasa Inggris. Contohnya, Mazmur 51:12 di TB sama dengan Mazmur 51:10 di NIV. Baca lagi teksnya setelah Anda mengganti terjemahan.
+
 Anda bisa mengetik referensi seperti saat mengucapkannya: “1 Kor 13”, “Mzm 23; 24:1” atau “kisah 2:1”. Esc menutup pencarian.
 
 Pilih rundown dulu. Bacaan masuk ke rundown yang sedang berjalan.

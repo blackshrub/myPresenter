@@ -105,6 +105,8 @@ Songs with the same words show before the verses.
 
 TB2 has **Matthew to Revelation only**.
 
+TB and BIMK use the verse numbers of the printed Bible from LAI. In Psalms, these numbers are frequently different from the numbers in an English Bible. For example, Psalms 51:12 in TB is Psalms 51:10 in NIV. Read the text again after you change the translation.
+
 You can type references as you say them: “1 Kor 13”, “Mzm 23; 24:1” or “kisah 2:1”. Esc closes the search.
 
 Choose a rundown first. The passage goes into the rundown that runs.

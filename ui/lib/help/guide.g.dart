@@ -913,6 +913,8 @@ Songs with the same words show before the verses.
 
 TB2 has **Matthew to Revelation only**.
 
+TB and BIMK use the verse numbers of the printed Bible from LAI. In Psalms, these numbers are frequently different from the numbers in an English Bible. For example, Psalms 51:12 in TB is Psalms 51:10 in NIV. Read the text again after you change the translation.
+
 You can type references as you say them: “1 Kor 13”, “Mzm 23; 24:1” or “kisah 2:1”. Esc closes the search.
 
 Choose a rundown first. The passage goes into the rundown that runs.
@@ -3655,6 +3657,8 @@ Lagu dengan kata yang sama muncul sebelum ayat.
 1. Pilih terjemahan di baris **Terjemahan**.
 
 TB2 berisi **Hanya Perjanjian Baru**.
+
+TB dan BIMK memakai nomor ayat Alkitab cetak LAI. Di Mazmur, nomor itu sering berbeda dari Alkitab bahasa Inggris. Contohnya, Mazmur 51:12 di TB sama dengan Mazmur 51:10 di NIV. Baca lagi teksnya setelah Anda mengganti terjemahan.
 
 Anda bisa mengetik referensi seperti saat mengucapkannya: “1 Kor 13”, “Mzm 23; 24:1” atau “kisah 2:1”. Esc menutup pencarian.
 

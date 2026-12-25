@@ -21,7 +21,8 @@ pub struct Book {
     /// 1 (Genesis) to 66 (Revelation)
     pub number: u8,
     pub name: String,
-    /// chapters[c - 1][v - 1]; an empty string is a verse this translation leaves out
+    /// chapters[c - 1][v - 1]; an empty string is a verse this translation leaves out, and "(1:6)" is
+    /// a verse whose text stands with an earlier one, as in translations that print "6-7"
     pub chapters: Vec<Vec<String>>,
 }
 
@@ -120,6 +121,12 @@ pub struct Passage {
     pub book: u8,
     pub start: (u32, u32),
     pub end: (u32, u32),
+}
+
+/// The verse whose text also holds this one: "(1:6)" is chapter 1, verse 6.
+fn joined(text: &str) -> Option<(u32, u32)> {
+    let (c, v) = text.strip_prefix('(')?.strip_suffix(')')?.split_once(':')?;
+    Some((c.parse().ok()?, v.parse().ok()?))
 }
 
 fn norm(s: &str) -> String {
@@ -310,12 +317,20 @@ impl Bible {
         }
     }
 
-    /// The verses of `p` as (chapter, verse, text), skipping verses this translation leaves out.
+    /// The last verse whose text stands at this one: 7 for verse 6 of a translation that prints "6-7".
+    fn last_joined(&self, book: u8, (c, v): (u32, u32)) -> (u32, u32) {
+        let chapter = self.book(book).and_then(|b| b.chapters.get(c as usize - 1));
+        let more = chapter.map_or(0, |ch| ch.iter().skip(v as usize).take_while(|t| joined(t) == Some((c, v))).count());
+        (c, v + more as u32)
+    }
+
+    /// The verses of `p` as (chapter, verse, text), skipping verses this translation leaves out. A
+    /// verse that stands with an earlier one brings that one, once.
     pub fn verses(&self, p: &Passage) -> Vec<(u32, u32, &str)> {
         let Some(book) = self.book(p.book) else {
             return Vec::new();
         };
-        let mut out = Vec::new();
+        let mut out: Vec<(u32, u32, &str)> = Vec::new();
         for c in p.start.0..=p.end.0.min(book.chapters.len() as u32) {
             let Some(chapter) = book.chapters.get(c as usize - 1) else {
                 break;
@@ -327,7 +342,10 @@ impl Bible {
                 chapter.len() as u32
             };
             for v in first..=last {
-                if let Some(t) = chapter.get(v as usize - 1).filter(|t| !t.is_empty()) {
+                let Some(t) = chapter.get(v as usize - 1).filter(|t| !t.is_empty()) else { continue };
+                let (c, v) = joined(t).unwrap_or((c, v));
+                if out.last().is_some_and(|l| (l.0, l.1) == (c, v)) { continue; }
+                if let Some(t) = book.chapters.get(c as usize - 1).and_then(|ch| ch.get(v as usize - 1)) {
                     out.push((c, v, t.as_str()));
                 }
             }
@@ -351,6 +369,7 @@ impl Bible {
         for b in &self.books {
             for (c, chapter) in b.chapters.iter().enumerate() {
                 for (v, t) in chapter.iter().enumerate() {
+                    if joined(t).is_some() { continue; }
                     let t = fold(t);
                     if words.iter().all(|w| t.contains(w.as_str())) {
                         hits.push((b.number, c as u32 + 1, v as u32 + 1));
@@ -652,7 +671,7 @@ pub fn scripture_presentation(
                 &Passage {
                     book: p.book,
                     start: (c, v),
-                    end: (c, v),
+                    end: bible.last_joined(p.book, (c, v)),
                 },
             ));
             let parts = if forced_parts {
@@ -779,6 +798,18 @@ mod tests {
         };
         let got = bible.verses(&parse_reference("Jn 1").unwrap()[0]);
         assert_eq!(got, [(1, 1, "a"), (1, 3, "c")]); // a verse the translation leaves out is skipped
+        // "2-3" of a translation that joins verses: verse 3 brings the joined text, once, under both numbers
+        let joined = Bible { books: vec![Book { number: 43, name: "John".into(),
+            chapters: vec![vec!["a".into(), "b and c".into(), "(1:2)".into(), "d".into()]] }], ..bible.clone() };
+        let ask = |r: &str| joined.verses(&parse_reference(r).unwrap()[0]);
+        assert_eq!(ask("Jn 1"), [(1, 1, "a"), (1, 2, "b and c"), (1, 4, "d")]);
+        assert_eq!(ask("Jn 1:3"), [(1, 2, "b and c")]);
+        assert_eq!(ask("Jn 1:3-4"), [(1, 2, "b and c"), (1, 4, "d")]);
+        assert!(joined.search("2", 9).is_empty());
+        let slides = scripture_presentation(&joined, &parse_reference("Jn 1:3-4").unwrap(), "t", "Ayat",
+            &Default::default(), &SlideOptions::default());
+        let labels: Vec<_> = slides.groups[0].slides.iter().map(|s| s.label.as_str()).collect();
+        assert!(labels[0].starts_with("John 1:2-3") && labels[1].starts_with("John 1:4"), "{labels:?}");
         let long = "One two three four five, six seven eight nine ten. Eleven twelve thirteen fourteen fifteen sixteen.";
         let parts = split_for_slides(long, 60);
         assert_eq!(parts.len(), 2);

@@ -103,6 +103,7 @@ The words in a speaker's material belong to the speaker (19 December 2026). myPr
 - Text that is added to a rundown is also kept in the library. Select the card to set its background or to open **Customize for this card**.
 - **Find Scripture** accepts references, ranges and words. Adding a verse from **Add content** opens the same search with the segment as destination. A saved verse can be used again from the library. **Verse format** controls the verse numbers in the text and the short name of the translation in the reference. Preview and saved slide use the same choice. Translations come from local data. The import keeps the position of all 31,102 verses in 66 books.
 - The preview shows how a verse is split. Measure each output in its own format. The operator can split a verse over two or three slides. The text follows the source, and each part keeps its reference. Broadcast can use a transparent PNG with two fields, verse and reference. Stage keeps its own format.
+- **Verse numbers follow the printed Bible** (owner, 25 December 2026). TB and BIMK have the chapters and numbers of LAI, where the title of a psalm counts as a verse: Psalm 51:12 there is Psalm 51:10 in an English Bible. A reference is looked up in the numbers of the chosen translation. Marks of a source file never reach a screen.
 
 ## Refine lyrics
 
