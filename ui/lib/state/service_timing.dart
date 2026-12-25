@@ -152,6 +152,20 @@ List<SegmentTime> segmentTimes(ShowController c, List<List<int>> groups) {
   }()];
 }
 
+/// When each segment starts by the plan, and how long it takes, in seconds.
+List<({int? start, int? length})> plannedSegments(ShowController c, Rundown plan) {
+  int? at = plan.hasStartMinute() ? plan.startMinute * 60 : null;
+  return [for (final g in plan.segments) () {
+    final start = at;
+    final length = g.items.fold<int?>(0, (sum, it) {
+      final own = ServiceTiming.length(c, g, it);
+      return sum == null || own == null ? null : sum + own;
+    });
+    at = at == null || length == null ? null : at! + length;
+    return (start: start, length: g.items.isEmpty ? null : length);
+  }()];
+}
+
 extension ServiceChanges on ShowController {
   bool isSkipped(int? index) => index != null && skipped.value.isNotEmpty &&
       skipped.value.contains(_flatShown?.ids.elementAtOrNull(index));

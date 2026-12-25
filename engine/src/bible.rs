@@ -163,7 +163,7 @@ pub fn find_book(name: &str) -> Result<u8, String> {
     }
 }
 
-/// Parses "Yoh 3:16-18, 20; 4:1", "1 Kor 13", "Kej 1:1-2:3", "mzm23". A part that starts with a
+/// Parses "Yoh 3:16-18, 20; 4:1", "yoh 3 16", "1 Kor 13", "Kej 1:1-2:3", "mzm23". A part that starts with a
 /// number keeps the book before it.
 pub fn parse_reference(s: &str) -> Result<Vec<Passage>, String> {
     parse_reference_with(s, find_book)
@@ -202,7 +202,12 @@ fn parse_reference_with(s: &str, find: impl Fn(&str) -> Result<u8, String>) -> R
             find(name.trim())?
         };
         book = Some(b);
-        let spec: String = spec
+        // A space between two numbers is the fastest way to type a verse: "yoh 3 16-18".
+        let spaced = spec.trim().split_once(char::is_whitespace)
+            .filter(|(c, v)| !spec.contains([':', '.']) && !c.is_empty()
+                && c.chars().all(|c| c.is_ascii_digit()) && v.trim_start().starts_with(|c: char| c.is_ascii_digit()))
+            .map(|(c, v)| format!("{c}:{v}"));
+        let spec: String = spaced.unwrap_or(spec)
             .chars()
             .filter(|c| !c.is_whitespace())
             .map(|c| if c == '.' { ':' } else { c })
@@ -730,6 +735,10 @@ mod tests {
         };
         assert_eq!(p("Yoh 3:16"), [one(43, (3, 16), (3, 16))]);
         assert_eq!(p("yoh3:16-18"), [one(43, (3, 16), (3, 18))]);
+        assert_eq!(p("yoh 3 16"), [one(43, (3, 16), (3, 16))]);
+        assert_eq!(p("1 kor 13 4 - 7"), [one(46, (13, 4), (13, 7))]);
+        assert_eq!(p("yoh 3 16, 18"), [one(43, (3, 16), (3, 16)), one(43, (3, 18), (3, 18))]);
+        assert_eq!(p("Mazmur 23 - 24"), [one(19, (23, 0), (24, u32::MAX))]);
         assert_eq!(p("1 Kor 13:4-7"), [one(46, (13, 4), (13, 7))]);
         assert_eq!(p("1kor 13"), [one(46, (13, 0), (13, u32::MAX))]);
         assert_eq!(p("Mazmur 23"), [one(19, (23, 0), (23, u32::MAX))]);

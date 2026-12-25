@@ -61,7 +61,7 @@ extension _ResumeEdit on _ShowScreenState {
     _tool.value = null;
     _root.requestFocus();
     _ev.show_(c.lib.value.template(id) != null ? EditKind.template : EditKind.rundown, id: id);
-    _ev.filmstrip.value = saved['filmstrip'] == true;
+    _ev.filmstrip.value = switch (saved['filmstrip']) { final bool chosen => chosen, _ => null };
     final plan = _ev.activePlan;
     final item = saved['item'];
     final i = plan == null || item is! String ? -1 : flat(plan).ids.indexOf(item);

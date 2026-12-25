@@ -64,6 +64,7 @@ import 'song_order.dart';
 import 'media_playback.dart';
 import 'rundown_details.dart';
 import 'segment_media.dart';
+import 'story_picture.dart';
 
 part 'card_actions.dart';
 part 'deck_browser.dart';
@@ -520,7 +521,8 @@ class EditView {
     });
     if (!_disposed) show.say(StatusNote(Note.planAdded, arg: doc.name));
   }
-  final filmstrip = ValueNotifier<bool>(false);
+  /// Pictures or a list of names. Without a choice the pictures stand there when the window has the room.
+  final filmstrip = ValueNotifier<bool?>(null);
 
   String? get openId => open.value ?? show.playlistId.value;
 
@@ -1797,6 +1799,7 @@ class _StoryboardState extends State<Storyboard> {
 
   EditView get v => widget.view;
   PlanController get plan => v.plan;
+  late final _pictures = StoryPictures(v.show.core);
 
   @override
   void initState() {
@@ -1807,6 +1810,7 @@ class _StoryboardState extends State<Storyboard> {
   @override
   void dispose() {
     widget.reveal.removeListener(_reveal);
+    _pictures.dispose();
     _cards.dispose();
     _focus.dispose();
     super.dispose();
@@ -1941,7 +1945,7 @@ class _StoryboardState extends State<Storyboard> {
         };
         Item? plannedAt(int index) => planned[ids.elementAtOrNull(index)];
         bool lockedAt(int index) => r != null && plannedAt(index)?.level == ItemLevel.ITEM_LEVEL_TEMPLATE;
-        final compact = !v.filmstrip.value;
+        final compact = !(v.filmstrip.value ?? MediaQuery.sizeOf(context).width >= 1200 * t.textScale);
         bool namingRow(int index) => compact && !v.selectingCards && v._renaming.value?.place == _NamePlace.row &&
             v._renaming.value?.document == id && v._renaming.value?.id == ids.elementAtOrNull(index);
         String? cardInfo(int i) => _cardInfo(s, plannedAt(i), items[i], c);
@@ -2308,19 +2312,29 @@ class _StoryboardState extends State<Storyboard> {
                       }
                       return KeyEventResult.handled;
                     },
-                    child: SingleChildScrollView(
+                    child: LayoutBuilder(builder: (context, area) {
+                      final times = r == null ? const <String, ({int? start, int? length})>{} : {
+                        for (final (i, time) in plannedSegments(c, r).indexed) r.segments[i].id: time};
+                      final heading = t.height(_SegmentRow.pictureHeading);
+                      final fit = compact ? null : fitStory([for (final g in segs) g.items.length],
+                        area.maxWidth - 2 * MpSpace.s2,
+                        area.maxHeight - MpSpace.s0 - MpSpace.s3 - (canEditSegments ? t.height(MpHeight.controlLg) + MpSpace.s2 : 0),
+                        heading: heading, caption: t.height(_SegmentRow.pictureCaption), scale: t.textScale);
+                      return SingleChildScrollView(
                       key: PageStorageKey(('rundown', id)),
                       controller: _cards,
                       padding: const EdgeInsets.fromLTRB(MpSpace.s2, MpSpace.s0, MpSpace.s2, MpSpace.s3),
                       child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
+                          _StoryFlow(wrap: !compact, children: [
                           for (final (k, g) in segs.indexed)
                             Padding(
                               key: _segKeys.putIfAbsent(k, GlobalKey.new),
-                              padding: EdgeInsets.only(bottom: compact ? 0 : MpSpace.s1),
+                              padding: EdgeInsets.zero,
                               child: _SegmentRow(
-                                compact: compact,
+                                compact: compact, card: fit?.card, block: fit?.blocks[k],
+                                time: g.header == null ? null : _plannedTime(s, times[ids.elementAtOrNull(g.header!)]),
                                 show: c, template: tpl != null,
                                 segment: g.header == null ? null : segmentById[ids.elementAtOrNull(g.header!)],
                                 current: r != null && r.id == c.playlistId.value && g.items.contains(c.place),
@@ -2387,7 +2401,7 @@ class _StoryboardState extends State<Storyboard> {
                                       ) : SizedBox(
                                       width: 152 * t.textScale.clamp(1.0, 1.25),
                                       child: MpCard(
-                                        twoLines: true,
+                                        twoLines: true, subtitleLines: 1,
                                         selected: v.selectingCards ? v.selectedCards.value.contains(ids.elementAtOrNull(i)) : selected == i,
                                         selecting: v.selectingCards,
                                         tally: live == i ? Tally.live : Tally.none,
@@ -2403,8 +2417,12 @@ class _StoryboardState extends State<Storyboard> {
                                                   if (items[i].hasPlaceholder() && transferAt(i) != null)
                                                     FilePreview(inbox: v.materials, file: transferAt(i)!, pictureOnly: true)
                                                   else
-                                                    ItemPicture(show: c, item: items[i], category: plannedAt(i)?.libraryCategory,
-                                                      hasIssue: openIssue(i) != null, hasNote: reviewAt(i) != null),
+                                                    StoryPicture(
+                                                      key: ValueKey(items[i].presentation.presentationId),
+                                                      show: c, setup: widget.setup, pictures: _pictures, item: items[i],
+                                                      segment: g.header == null ? null : segmentById[ids.elementAtOrNull(g.header!)],
+                                                      fallback: ItemPicture(show: c, item: items[i], category: plannedAt(i)?.libraryCategory,
+                                                        hasIssue: openIssue(i) != null, hasNote: reviewAt(i) != null)),
                                                   if (reviewAt(i) case final pending?) Positioned(
                                                     bottom: MpSpace.s0, right: MpSpace.s0,
                                                     child: PlanMark(pending: pending, overPicture: true),
@@ -2427,6 +2445,7 @@ class _StoryboardState extends State<Storyboard> {
                                 ],
                               ),
                             ),
+                          ]),
                           if (segs.isEmpty && pl == null)
                             Padding(padding: const EdgeInsets.symmetric(vertical: MpSpace.s4), child: Text(
                               s.rdStartNew, style: t.body.copyWith(color: t.c.text2),
@@ -2435,7 +2454,7 @@ class _StoryboardState extends State<Storyboard> {
                             _AddSegment(key: ValueKey(id), view: v),
                             ],
                       ),
-                    ),
+                    );}),
                   ),
                 ),
               ),
@@ -2515,9 +2534,37 @@ class RundownFindings extends StatelessWidget {
 bool _twoColumns(MpTheme t, double width) => width >= 600 * t.textScale;
 double _detailsAt(double width) => math.min(width * .42, 480);
 
+/// "11.23 · 10 menit", or only what the plan says.
+String? _plannedTime(S s, ({int? start, int? length})? time) {
+  if (time == null) return null;
+  final parts = [if (time.start case final start?) clockLabel(s, start),
+    if (time.length case final length? when length >= 60) s.rdMinutes('${(length / 60).round()}')];
+  return parts.isEmpty ? null : parts.join(' · ');
+}
+
+/// Segments under each other as a list, or side by side as blocks of pictures.
+class _StoryFlow extends StatelessWidget {
+  const _StoryFlow({required this.wrap, required this.children});
+  final bool wrap;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => wrap
+      ? Wrap(spacing: StoryGaps.segment, runSpacing: StoryGaps.row, children: children)
+      : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children);
+}
+
 class _SegmentRow extends StatelessWidget {
-  const _SegmentRow({required this.name, required this.meta, required this.selected, required this.show, required this.current, required this.segment, required this.template,
+  const _SegmentRow({this.card, this.block, this.time, required this.name, required this.meta, required this.selected, required this.show, required this.current, required this.segment, required this.template,
     required this.cards, required this.compact, required this.adding, this.title, this.menu, this.onDrop, this.onAdd, this.addLabel, this.onMedia, this.onTimer});
+
+  static const pictureHeading = 56.0, pictureCaption = 48.0;
+
+  /// The width of a card and of the whole block, when the segments stand there with pictures.
+  final double? card, block;
+
+  /// When this segment starts by the plan and how long it takes.
+  final String? time;
 
   /// A card dropped on the row (not on a card): it goes to the end of this segment.
   final ValueChanged<int>? onDrop;
@@ -2546,14 +2593,14 @@ class _SegmentRow extends StatelessWidget {
     builder: (context, over, _) => _row(context, over.any((drag) => drag!.stillCurrent())),
   );
 
-  Widget _feature(BuildContext context, SegmentFeature feature, SegmentState? live) {
+  Widget _feature(BuildContext context, SegmentFeature feature, SegmentState? live, {bool iconOnly = false}) {
     final s = S.of(context);
     final timer = feature.part == SegmentPart.timer && live?.countdownVisible == true;
     final paused = timer && feature.warning;
     final title = timer ? '${paused ? s.segTimerStopped : s.segTimer} · ${feature.label}' : feature.label;
     final tip = '$name · $title';
     Widget content(PressState state) => _SegmentFact(state, icon: paused ? MpIcons.pause : feature.part.icon,
-      label: feature.label, warning: feature.warning, running: timer);
+      label: iconOnly ? null : feature.label, warning: feature.warning, running: timer);
     return MpTooltip(
       key: ValueKey(feature.part), message: tip,
       preview: SegmentPeek(show: show, saved: segment!.media, feature: feature, live: live),
@@ -2564,7 +2611,49 @@ class _SegmentRow extends StatelessWidget {
     );
   }
 
-  Widget _row(BuildContext context, bool over) {
+  Widget _row(BuildContext context, bool over) => block == null ? _list(context, over) : _pictures(context, over);
+
+  Widget _pictures(BuildContext context, bool over) {
+    final t = MpTheme.of(context), s = S.of(context);
+    final width = card!;
+    return SizedBox(width: block, child: DecoratedBox(
+      position: DecorationPosition.foreground,
+      decoration: BoxDecoration(
+        border: Border.all(color: over || adding ? t.c.selectStroke : const Color(0x00000000)),
+        borderRadius: BorderRadius.circular(MpRadius.card)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+        // The actions of a segment come before its cards in the Tab order.
+        SizedBox(width: block, height: t.height(pictureHeading), child: FocusTraversalGroup(policy: WidgetOrderTraversalPolicy(),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              SizedBox(height: t.height(26), child: Align(alignment: Alignment.centerLeft,
+                child: Semantics(header: true, container: true, explicitChildNodes: title != null,
+                  child: title ?? MpTooltip(message: name, onlyWhenClipped: true,
+                    child: Text(name, style: t.subtitle, maxLines: 1, overflow: TextOverflow.ellipsis))))),
+              SizedBox(height: t.height(24), child: EditSegmentStatus(show: show, segment: segment, current: current, template: template,
+                builder: (features, live) => MpTooltipBoundary(child: Row(children: [
+                  Flexible(child: Text(time ?? meta, style: t.caption.copyWith(color: t.c.text2,
+                    fontFeatures: const [FontFeature.tabularFigures()]), maxLines: 1, overflow: TextOverflow.ellipsis)),
+                  const SizedBox(width: MpSpace.s0),
+                  for (final feature in features) _feature(context, feature, live, iconOnly: true),
+                ])))),
+            ])),
+            if (onAdd != null) MpButton(icon: MpIcons.plus, iconColor: t.c.text2, kind: ButtonKind.ghost,
+              tooltip: s.addToSegmentOpenTip(name), selected: adding, semanticLabel: s.editAddToSegment(name), onPressed: onAdd),
+            if (onMedia != null && block! >= 300 * t.textScale) MpButton(icon: MpIcons.segmentMedia, iconColor: t.c.text2,
+              kind: ButtonKind.ghost, tooltip: s.segmentMediaTip(name), semanticLabel: '${s.segMedia}, $name', onPressed: () => onMedia!(null)),
+            ?menu,
+          ]))),
+        if (cards.isEmpty && onAdd != null) MpButton(icon: MpIcons.plus, label: addLabel ?? s.libraryAddContent, wrapLabel: true,
+          kind: ButtonKind.ghost, iconColor: t.c.text2, tooltip: s.addToSegmentOpenTip(name), selected: adding, onPressed: onAdd)
+        else Wrap(spacing: StoryGaps.card, runSpacing: StoryGaps.card, children: [
+          for (final card in cards) SizedBox(width: width, child: card),
+        ]),
+      ]),
+    ));
+  }
+
+  Widget _list(BuildContext context, bool over) {
     final t = MpTheme.of(context);
     final s = S.of(context);
     return Container(
@@ -2575,10 +2664,6 @@ class _SegmentRow extends StatelessWidget {
         borderRadius: BorderRadius.circular(MpRadius.card),
       ),
       child: LayoutBuilder(builder: (context, box) {
-        const gap = MpSpace.s2;
-        final preferred = 152 * t.textScale.clamp(1.0, 1.25);
-        final columns = ((box.maxWidth + gap) / (preferred + gap)).floor().clamp(1, 16);
-        final width = ((box.maxWidth + gap) / columns - gap).clamp(0.0, preferred * 1.28);
         final line = BoxConstraints(minHeight: t.height(MpHeight.control));
         final name = ConstrainedBox(constraints: line, child: Align(alignment: Alignment.centerLeft, widthFactor: 1, heightFactor: 1,
           child: Semantics(header: true, container: true, explicitChildNodes: title != null,
@@ -2626,16 +2711,11 @@ class _SegmentRow extends StatelessWidget {
               },
             ),
           ),
-          if (cards.isNotEmpty) SizedBox(height: compact ? MpSpace.sMinus1 : MpSpace.s1),
-          if (compact)
-            for (final (i, card) in cards.indexed) ...[
-              if (i > 0) Container(height: 1, margin: EdgeInsets.only(left: _CompactItem.nameAt(t)), color: t.c.strokeSubtle),
-              card,
-            ]
-          else
-            Wrap(spacing: gap, runSpacing: gap, children: [
-              for (final card in cards) SizedBox(width: width, child: card),
-            ]),
+          if (cards.isNotEmpty) const SizedBox(height: MpSpace.sMinus1),
+          for (final (i, card) in cards.indexed) ...[
+            if (i > 0) Container(height: 1, margin: EdgeInsets.only(left: _CompactItem.nameAt(t)), color: t.c.strokeSubtle),
+            card,
+          ],
         ]);
       }),
     );
@@ -2647,7 +2727,7 @@ class _SegmentFact extends StatelessWidget {
   const _SegmentFact(this.state, {required this.icon, required this.label, this.warning = false, this.running = false});
   final PressState state;
   final MpIcons icon;
-  final String label;
+  final String? label;
   final bool warning, running;
 
   @override
@@ -2655,18 +2735,18 @@ class _SegmentFact extends StatelessWidget {
     final t = MpTheme.of(context);
     final color = warning ? t.c.warn : running || state.hovered ? t.c.text1 : t.c.text2;
     return FocusRing(show: state.focused, child: AnimatedContainer(
-      constraints: BoxConstraints(minHeight: t.height(MpHeight.control)),
+      constraints: BoxConstraints(minHeight: t.height(label == null ? 24 : MpHeight.control)),
       duration: state.pressed ? Duration.zero : t.dur(MpMotion.durPress),
-      padding: const EdgeInsets.symmetric(horizontal: MpSpace.s1),
+      padding: EdgeInsets.symmetric(horizontal: label == null ? MpSpace.s0 : MpSpace.s1),
       decoration: BoxDecoration(
         color: state.pressed ? t.c.bgControlPress : state.hovered ? t.c.bgControlHover : null,
         borderRadius: BorderRadius.circular(MpRadius.button),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         MpIcon(icon, size: 14, color: color),
-        const SizedBox(width: MpSpace.s0),
+        if (label case final label?) ...[const SizedBox(width: MpSpace.s0),
         Flexible(child: Text(label, style: (running ? t.subtitle : t.caption).copyWith(
-          color: color, fontFeatures: const [FontFeature.tabularFigures()]))),
+          color: color, fontFeatures: const [FontFeature.tabularFigures()])))],
       ]),
     ));
   }

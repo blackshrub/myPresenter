@@ -95,33 +95,11 @@ class SlideTile extends StatelessWidget {
   final VoidCallback? onPressed;
   final FocusNode? focusNode;
 
-  Widget _page(BuildContext context, String path, String text) {
-    final t = MpTheme.of(context);
-    final s = S.of(context);
-    final fallback = Padding(
-      padding: const EdgeInsets.symmetric(horizontal: MpSpace.s1),
-      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-        Flexible(child: Text(s.libraryPosterUnavailable, style: t.caption.copyWith(color: t.c.warn),
-          textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis)),
-        if (text.isNotEmpty) Flexible(child: Text(text, style: t.tile, textAlign: TextAlign.center,
-          maxLines: 2, overflow: TextOverflow.ellipsis)),
-      ]),
-    );
-    final image = WithLibraryPoster(
-      cache: posters!, media: MediaAsset(path: path),
-      loading: Center(child: Text(s.outputLoading, style: t.caption, maxLines: 1, overflow: TextOverflow.ellipsis)),
-      builder: (context, poster) => poster == null ? fallback : posterImage(poster, fit: BoxFit.contain, fallback: fallback),
-    );
-    return text.isEmpty || enlarge ? image : MpTooltip(message: text, child: image);
-  }
-
   @override
   Widget build(BuildContext context) {
     final t = MpTheme.of(context);
     final s = S.of(context);
     final part = slide.reading;
-    final languages = slide.slide.lyricLanguages.translations.length + 1;
-    final multi = languages > 1;
     final path = (posters?.core.protocolMinor ?? 0) >= 21 ? slide.pageImage : null;
     final title = slide.slide.label;
     final position = slide.deckPosition;
@@ -157,8 +135,6 @@ class SlideTile extends StatelessWidget {
       text.isEmpty ? (slide.picture ? s.pictureSlide : s.emptySlide) : text,
       ...effects,
     ].where((x) => x.isNotEmpty).join(', ');
-    Widget withBackground(Widget Function(SlideBackdrop) content) =>
-        background?.call(content, text.isNotEmpty) ?? content(SlideBackdrop.none);
     return MpCard(
       tally: tally, mark: returns ? s.returnHere : null,
       skipped: !slide.enabled,
@@ -177,7 +153,53 @@ class SlideTile extends StatelessWidget {
       onPressed: onPressed,
       focusNode: focusNode,
       semanticLabel: label,
-      picture: output != null ? output! : path != null ? _page(context, path, text) : withBackground((backdrop) => text.isEmpty
+      picture: output != null ? output! : SlidePicture(slide: slide, text: text, posters: posters, background: background,
+        words: words, icon: icon, enlarge: enlarge, muted: !slide.enabled && tally == Tally.none),
+      pictureHeight: pictureHeight,
+    );
+  }
+}
+
+/// The words of a slide over its own background, or the page of an imported file. Live and Edit draw the same one.
+class SlidePicture extends StatelessWidget {
+  const SlidePicture({super.key, required this.slide, required this.text, this.posters, this.background, this.words,
+    this.icon, this.enlarge = false, this.muted = false});
+  final SlideRef slide;
+  final String text;
+  final LibraryPosters? posters;
+  final SlideBackground? background;
+  final double? words;
+  final MpIcons? icon;
+  final bool enlarge, muted;
+
+  Widget _page(BuildContext context, String path, String text) {
+    final t = MpTheme.of(context);
+    final s = S.of(context);
+    final fallback = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: MpSpace.s1),
+      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+        Flexible(child: Text(s.libraryPosterUnavailable, style: t.caption.copyWith(color: t.c.warn),
+          textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis)),
+        if (text.isNotEmpty) Flexible(child: Text(text, style: t.tile, textAlign: TextAlign.center,
+          maxLines: 2, overflow: TextOverflow.ellipsis)),
+      ]),
+    );
+    final image = WithLibraryPoster(
+      cache: posters!, media: MediaAsset(path: path),
+      loading: Center(child: Text(s.outputLoading, style: t.caption, maxLines: 1, overflow: TextOverflow.ellipsis)),
+      builder: (context, poster) => poster == null ? fallback : posterImage(poster, fit: BoxFit.contain, fallback: fallback),
+    );
+    return text.isEmpty || enlarge ? image : MpTooltip(message: text, child: image);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = MpTheme.of(context);
+    final languages = slide.slide.lyricLanguages.translations.length + 1;
+    final multi = languages > 1;
+    final path = (posters?.core.protocolMinor ?? 0) >= 21 ? slide.pageImage : null;
+    if (path != null) return _page(context, path, text);
+    Widget content(SlideBackdrop backdrop) => text.isEmpty
           ? Center(child: MpIcon(icon ?? (slide.picture ? MpIcons.image : MpIcons.doc), color: t.c.text3))
           : ExcludeSemantics(child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: MpSpace.s2, vertical: MpSpace.s1),
@@ -185,7 +207,7 @@ class SlideTile extends StatelessWidget {
                 final hasBackground = backdrop != SlideBackdrop.none;
                 final size = words ?? MpFont.fsTile * t.textScale;
                 final style = t.words(size / t.textScale, strong: words != null && size > 16 * t.textScale).copyWith(
-                  color: hasBackground ? const Color(0xffffffff) : !slide.enabled && tally == Tally.none ? t.c.text3 : t.c.text1,
+                  color: hasBackground ? const Color(0xffffffff) : muted ? t.c.text3 : t.c.text1,
                   shadows: !hasBackground ? null : const [Shadow(color: Color(0xff000000), blurRadius: 2)],
                 );
                 final line = MediaQuery.textScalerOf(context).scale(style.fontSize!) * style.height!;
@@ -212,9 +234,8 @@ class SlideTile extends StatelessWidget {
                   ));
                 });
               }),
-            ))),
-      pictureHeight: pictureHeight,
-    );
+            ));
+    return background?.call(content, text.isNotEmpty) ?? content(SlideBackdrop.none);
   }
 }
 
@@ -230,6 +251,7 @@ class MpCard extends StatelessWidget {
     this.subtitle = '',
     this.bar,
     this.twoLines = false,
+    this.subtitleLines = 2,
     this.tally = Tally.none,
     this.mark,
     this.selected = false,
@@ -264,6 +286,7 @@ class MpCard extends StatelessWidget {
   final Widget? hoverAction;
   final VoidCallback? onPressed;
   final FocusNode? focusNode;
+  final int subtitleLines;
   /// What the tag says in place of the state of the card.
   final String? mark;
   final String? semanticLabel;
@@ -365,7 +388,7 @@ class MpCard extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               MpTooltip(onlyWhenClipped: true, message: title, child: Text(title, style: selected ? t.bodyStrong : t.body, maxLines: 2, overflow: TextOverflow.ellipsis)),
-                              MpTooltip(onlyWhenClipped: true, message: subtitle, child: Text(subtitle, style: t.caption, maxLines: 2, overflow: TextOverflow.ellipsis)),
+                              MpTooltip(onlyWhenClipped: true, message: subtitle, child: Text(subtitle, style: t.caption, maxLines: subtitleLines, overflow: TextOverflow.ellipsis)),
                             ],
                           ))
                         : Row(

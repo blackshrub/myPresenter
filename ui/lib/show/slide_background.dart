@@ -29,14 +29,15 @@ class SlideBackgrounds {
   List<BackgroundChoice> church = const [];
 
   SlideBackground? Function(int) cards(ShowController show, SetupController? setup, int? item,
-      Doc doc, List<SlideRef> order, {int? current}) {
+      Doc doc, List<SlideRef> order, {int? current, ({PresentationItem card, String? segment})? planned}) {
     final p = doc.presentation;
     church = setup?.looks.value?.backgrounds ?? const [];
     final screen = programScreen(show.lib.value);
-    final card = item == null ? null : show.playlist?.items.elementAtOrNull(item)?.presentation;
-    final segment = show.segmentOf(item);
-    final live = show.liveSegment.value;
-    var segmentPath = segment?.media.backgroundPath;
+    // Edit names the card itself: its rundown does not have to be the one in Live.
+    final card = planned?.card ?? (item == null ? null : show.playlist?.items.elementAtOrNull(item)?.presentation);
+    final segment = planned == null ? show.segmentOf(item) : null;
+    final live = planned == null ? show.liveSegment.value : null;
+    var segmentPath = planned == null ? segment?.media.backgroundPath : planned.segment;
     // A new segment file takes effect at the next card boundary. An unchanged
     // file stays hidden until the operator restores it, even across that boundary.
     if (live != null && live.rundownId == show.playlistId.value && live.segmentId == segment?.id &&
