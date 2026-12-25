@@ -7,8 +7,14 @@
 
 <h1 align="center">Free, open-source church presentation software</h1>
 
+<!-- download -->
 <p align="center">
-  <a href="https://mypresenter.gkbj.org/download/">Download for Windows and Mac</a> ·
+  <a href="https://github.com/blackshrub/myPresenter/releases/download/v0.4.27/myPresenter-0.4.27-Windows-x64.exe"><img src="docs/readme/download-windows.svg" alt="Download for Windows, Windows 10 or 11" width="296" height="76"></a>
+  <a href="https://mypresenter.gkbj.org/download/myPresenter-0.4.27-macOS-Universal.pkg"><img src="docs/readme/download-mac.svg" alt="Download for Mac, macOS 13 or later" width="296" height="76"></a>
+</p>
+<!-- /download -->
+
+<p align="center">
   <a href="https://mypresenter.gkbj.org/try/">Try it in the browser</a> ·
   <a href="https://mypresenter.gkbj.org/features/">All features</a> ·
   <a href="https://mypresenter.gkbj.org/guide/">Guide</a> ·
