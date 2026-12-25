@@ -39,6 +39,9 @@ class _VersePanelState extends State<VersePanel> {
   Timer? _wait;
   int _asked = 0;
   bool _busy = false;
+
+  /// The verse that the booth prepares at this moment.
+  String? _taking;
   String _query = '';
   String? _problem;
   List<_Verse> _hits = const [];
@@ -112,7 +115,7 @@ class _VersePanelState extends State<VersePanel> {
 
   Future<void> _take(_Verse v, {required bool live}) async {
     if (_busy || !c.liveControlsAvailable) return;
-    setState(() { _busy = true; _problem = null; });
+    setState(() { _busy = true; _taking = v.label; _problem = null; });
     final s = S.of(context);
     try {
       await c.takeVerse(v.reference, v.label, row: v.row, live: live);
@@ -127,7 +130,7 @@ class _VersePanelState extends State<VersePanel> {
     } on TimeoutException {
       // The booth has it. The rundown follows a moment later.
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) setState(() { _busy = false; _taking = null; });
     }
   }
 
@@ -176,7 +179,7 @@ class _VersePanelState extends State<VersePanel> {
                     child: Text('${(c.gridLiveSlide ?? 0) + 1}/$pages', style: t.caption)),
                   if (live) const OnAirTag() else if (ahead) Tag(s.next, kind: TagKind.next)
                   else if (shown) MpIcon(MpIcons.check, size: 14, color: t.c.text3),
-                  if (first) const KeyCap('Enter'),
+                  if (_taking == v.label) MpActivity(color: t.c.text1) else if (first) const KeyCap('Enter'),
                 ]),
                 Expanded(child: Text(v.text, style: t.caption.copyWith(color: t.c.text2), maxLines: 2, overflow: TextOverflow.ellipsis)),
               ])),

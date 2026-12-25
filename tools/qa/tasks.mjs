@@ -19,6 +19,11 @@ export default [
       'expect', 'Yohanes 3:17 (TB), Ayat', 'key', 'Space', 'expect', 'Layar jemaat seperti yang tayang Sebab Allah mengutus'],
   },
   {
+    name: 'live-background', task: 'Choose another background for a song from Live, with the rundown in view', budget: 3,
+    steps: ['clickl', 'Kau Rajaku', 'clickl', 'Latar.', 'expect', 'Semua latar', 'clickl', 'Salib di tirai', 'expect', 'Latar · Salib di tirai'],
+    after: ['key', 'Escape', 'key', 'Control+l'],
+  },
+  {
     name: 'message', task: 'Show a ready message on Stage', budget: 2,
     steps: ['key', 'm', 'clickl', '5 menit lagi. Menampilkan pesan ini', 'expect', 'Pesan: 5 menit lagi'],
     after: ['key', 'Escape', 'key', 'F6'],

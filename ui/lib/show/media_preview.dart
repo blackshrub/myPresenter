@@ -199,6 +199,10 @@ class LibraryPosters extends ChangeNotifier {
   LibraryPosters(this.core);
   final Core core;
   final _cache = <String, MediaPoster?>{};
+
+  /// The last picture of each file. It stays in view while a changed library asks for the file again.
+  static final _recent = Expando<Map<String, MediaPoster>>();
+  Map<String, MediaPoster> get _last => _recent[core] ??= {};
   final _waiting = <String, _PosterTicket>{};
   String? _loading;
   bool _disposed = false;
@@ -211,6 +215,7 @@ class LibraryPosters extends ChangeNotifier {
   void retry(String path) {
     if (_disposed || _waiting.containsKey(path)) return;
     _cache.remove(path);
+    _last.remove(path);
     _invalidated = path;
     notifyListeners();
     _invalidated = null;
@@ -244,6 +249,9 @@ class LibraryPosters extends ChangeNotifier {
     final entry = _waiting.entries.first;
     _loading = entry.key;
     final poster = await loadPoster(core, entry.key);
+    _last.remove(entry.key);
+    if (poster != null) _last[entry.key] = poster;
+    if (_last.length > 60) _last.remove(_last.keys.first);
     if (_disposed) return;
     _waiting.remove(entry.key);
     _cache[entry.key] = poster;
@@ -325,7 +333,7 @@ class _WithLibraryPosterState extends State<WithLibraryPoster> {
           future: _ticket!.result.future,
           // A cached page is already visible in the grid. Opening it at
           // full size must not flash a loading screen for a completed future.
-          initialData: widget.cache._cache[widget.media.path],
+          initialData: widget.cache._cache[widget.media.path] ?? widget.cache._last[widget.media.path],
           builder: (context, state) {
             if (state.connectionState == ConnectionState.waiting && !state.hasData && widget.loading != null) return widget.loading!;
             if (state.connectionState == ConnectionState.done && state.data == null && widget.unavailable != null) {

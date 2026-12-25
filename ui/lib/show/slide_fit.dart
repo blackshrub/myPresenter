@@ -79,7 +79,7 @@ const _maxTile = 712.0; // the picture of one slide alone does not have to fill 
 /// The grid that shows every slide with the largest words, or with the largest pictures when [words] is null (the
 /// pages of a presentation). When the slides do not fit at the smallest size, the grid scrolls.
 TileGrid fitTiles(int count, double width, double height, {TileWords? words, required double caption, required double gap,
-    double ratio = 16 / 9, double scale = 1, double minPicture = 200}) {
+    double ratio = 16 / 9, double scale = 1, double minPicture = 176}) {
   // The letters stay clear of the edges of the tile.
   final padX = 34.0 * scale, padY = 18.0 * scale;
   final low = TileGrid.minWords * scale, high = (words?.reading == true ? TileGrid.maxReading : TileGrid.maxWords) * scale;
@@ -132,7 +132,8 @@ TileGrid fitTiles(int count, double width, double height, {TileWords? words, req
 
   // Too much for one view: the smallest letters, as many slides beside each other as keep their lines.
   if (words == null) {
-    final cols = math.max(1, ((width + gap) / (minPicture * 1.25 + gap)).floor());
+    // Beside a panel two smaller pages are more use than one large page that hides the next one.
+    final cols = math.max(width >= 2 * minPicture + gap ? 2 : 1, ((width + gap) / (250 + gap)).floor());
     final w = (width - (cols - 1) * gap) / cols;
     return TileGrid(cols: cols, width: w, body: w / ratio, caption: caption, gap: gap, fits: false);
   }

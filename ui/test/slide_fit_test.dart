@@ -52,4 +52,11 @@ void main() {
     expect(delegate.shouldRelayout(TileGridDelegate(to, from: from, t: .4)), isTrue);
     expect(delegate.shouldRelayout(TileGridDelegate(to, from: from, t: .5)), isFalse);
   });
+
+  test('Beside a panel in a small window every page of a short presentation stays in view', () {
+    final grid = fit(5, null, width: 391, height: 560);
+    expect((grid.fits, grid.cols), (true, 2));
+    final long = fit(30, null, width: 391, height: 560);
+    expect((long.fits, long.cols), (false, 2), reason: 'two small pages beside each other, not one large page');
+  });
 }
