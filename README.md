@@ -9,8 +9,8 @@
 
 <!-- download -->
 <p align="center">
-  <a href="https://github.com/blackshrub/myPresenter/releases/download/v0.4.28/myPresenter-0.4.28-Windows-x64.exe"><img src="docs/readme/download-windows.svg" alt="Download for Windows, Windows 10 or 11" width="296" height="76"></a>
-  <a href="https://mypresenter.gkbj.org/download/myPresenter-0.4.28-macOS-Universal.pkg"><img src="docs/readme/download-mac.svg" alt="Download for Mac, macOS 13 or later" width="296" height="76"></a>
+  <a href="https://github.com/blackshrub/myPresenter/releases/download/v0.4.29/myPresenter-0.4.29-Windows-x64.exe"><img src="docs/readme/download-windows.svg" alt="Download for Windows, Windows 10 or 11" width="296" height="76"></a>
+  <a href="https://mypresenter.gkbj.org/download/myPresenter-0.4.29-macOS-Universal.pkg"><img src="docs/readme/download-mac.svg" alt="Download for Mac, macOS 13 or later" width="296" height="76"></a>
 </p>
 <!-- /download -->
 
@@ -48,7 +48,7 @@ myPresenter is made by GKBJ Taman Kencana, a church in Jakarta, for its own boot
 
 ![Twenty of the backgrounds: stained glass, paper, gold line patterns, candles, stars, crowns, lilies and a dove](docs/readme/wall.webp)
 
-204 moving backgrounds come with the app, and 122 of them follow the church year from Advent to Christ the King. Your graphics card draws them live, so there are no video loops to buy or download. Change the layers, colours and light, or make your own.
+262 moving backgrounds come with the app, and 150 of them follow the church year from Advent to Christ the King. Your graphics card draws them live, so there are no video loops to buy or download. Change the layers, colours and light, or make your own.
 
 ![The background library, sorted by the church year, with a preview behind the words of a song](docs/readme/backgrounds.webp)
 
@@ -188,7 +188,7 @@ myPresenter is free with every feature, on as many computers as you need. Five y
 | Price | **Free, with every feature** | Free | Free | $289 a year for each seat | From $210 a year, by attendance |
 | Remote for speakers | **Android, iPhone and browser. Each speaker holds their own slides, from any network** | A remote for the whole presentation and a simple slide controller, on the booth network | One remote for the whole service | One remote app for the whole presentation | One remote app for the whole service |
 | Engine that draws the screens | **Our own, in Rust, on the graphics card** | Chromium, through Electron | Python with Qt | Not listed | Not listed |
-| Moving backgrounds included | **204, drawn live, and all can be changed** | 23 effects and an editor | Not listed | 1,000 free media files | 52,100 backgrounds and media, in the Premium plan from $330 a year |
+| Moving backgrounds included | **262, drawn live, and all can be changed** | 23 effects and an editor | Not listed | 1,000 free media files | 52,100 backgrounds and media, in the Premium plan from $330 a year |
 | Check of the whole rundown before the service | **Text, contrast, files, fonts and verses** | Not listed | Not listed | Not listed | Not listed |
 | Planning from home | **myPlan, free on Android, iPhone and in a browser** | Through Planning Center or ChurchApps | Not listed | Through Planning Center or its Cloud | Planning, in beta |
 | NDI output | Yes, with transparency | Yes, with transparency | No | Yes | Yes, with an alpha channel |

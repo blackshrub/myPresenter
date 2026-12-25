@@ -198,10 +198,10 @@
 
 ## Moving backgrounds
 
-- **204 ready backgrounds.** Moving backgrounds that the app draws itself, with no video files. 122 of them are made for the church year.
+- **262 ready backgrounds.** Moving backgrounds that the app draws itself, with no video files. 150 of them are made for the church year.
 - **A camera behind the lyrics.** Use a camera, an HDMI capture device or an NDI source as the background of a song. If its picture stops, the automatic background of the song takes its place.
-- **17 styles for one symbol.** Stained glass, line engraving, layered paper, a sea of candles, clouds and more. Change the style, symbol, colours and light.
-- **Sketches and line art.** Landscapes, reliefs and plants drawn only with lines, and pencil sketches, one-line drawings, whirling skies and cross-hatching. *(In the next version.)*
+- **24 styles of drawing.** Stained glass, line engraving, layered paper, a sea of candles, clouds and more. Change the style, symbol, colours and light.
+- **Sketches and line art.** Landscapes, reliefs and plants drawn only with lines, and pencil sketches, one-line drawings, whirling skies and cross-hatching.
 - **In church calendar order.** The season of today comes first, from Advent and Christmas to Good Friday, Easter and Pentecost.
 - **Preview with your words.** Point at a background to see it move behind the words of that song.
 - **Background maker.** Combine up to 8 layers and 6 filters from 116 patterns, 50 objects and 38 filters.

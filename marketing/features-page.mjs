@@ -28,8 +28,8 @@ const leads = {
     'Edit the lyrics once. The Audience, Stage and Broadcast screens each keep their own layout and type size.'],
   songs: ['Tempel lirik. Aplikasi menemukan bait dan refreinnya, lalu membagi baris sesuai layar Anda.',
     'Paste the lyrics. The app finds the verses and the chorus and breaks the lines to fit your screens.'],
-  backgrounds: ['Kartu grafis Anda menggambar 204 latar bergerak secara langsung, dan 122 di antaranya mengikuti kalender gereja. Anda tidak perlu membeli video latar.',
-    'Your graphics card draws 204 moving backgrounds live, and 122 of them follow the church year. There are no video loops to buy.'],
+  backgrounds: ['Kartu grafis Anda menggambar 262 latar bergerak secara langsung, dan 150 di antaranya mengikuti kalender gereja. Anda tidak perlu membeli video latar.',
+    'Your graphics card draws 262 moving backgrounds live, and 150 of them follow the church year. There are no video loops to buy.'],
   bible: ['Tekan Ctrl+K, ketik kitab dan ayatnya, lalu tayangkan. Bacaan bertanggapan membedakan bagian pemimpin dan jemaat.',
     'Press Ctrl+K, type the book and verse, and put it on air. Responsive readings tell the leader’s part from the congregation’s.'],
   design: ['Atur tampilan satu kartu, atau simpan sebagai preset untuk semua lagu.', 'Design one card, or save the design as a preset for all songs.'],
@@ -62,7 +62,9 @@ const entrances = [['fokus', 'Fokus per huruf', 'Focus by letter'], ['jatuh', 'H
 const styles = [['patri', 'Kaca patri', 'Stained glass'], ['emas', 'Garis emas', 'Gold lines'], ['balik', 'Siluet bercahaya', 'Backlit silhouette'], ['kertas', 'Kertas berlapis', 'Layered paper'],
   ['lilin', 'Lautan lilin', 'Sea of candles'], ['cakra', 'Cakrawala', 'Horizon'], ['gravir', 'Gravir garis', 'Line engraving'], ['hujan', 'Hujan cahaya', 'Rain of light'],
   ['lorong', 'Lorong lengkung', 'Arched hall'], ['gerhana', 'Lingkar cahaya', 'Ring of light'], ['kaca', 'Kaca bergaris', 'Ribbed glass'], ['ubin', 'Ubin bergambar', 'Picture tiles'],
-  ['gradasi', 'Gradasi', 'Gradient'], ['awan', 'Awan', 'Clouds'], ['air', 'Pantulan air', 'Water reflection'], ['batu', 'Batu terbelah', 'Split stone'], ['titik', 'Titik cahaya', 'Points of light']]
+  ['gradasi', 'Gradasi', 'Gradient'], ['awan', 'Awan', 'Clouds'], ['air', 'Pantulan air', 'Water reflection'], ['batu', 'Batu terbelah', 'Split stone'], ['titik', 'Titik cahaya', 'Points of light'],
+  ['pemandangan', 'Pemandangan garis', 'Line landscape'], ['relief', 'Relief garis', 'Line relief'], ['sketsa', 'Sketsa tangan', 'Hand sketch'], ['satugaris', 'Satu garis', 'One line'],
+  ['tanaman', 'Tanaman bertinta', 'Plants in ink'], ['pusaran', 'Langit berputar', 'Whirling sky'], ['arsiran', 'Arsiran silang', 'Cross-hatching']]
 
 function chart(name, lang) {
   const c = charts[name], n = v => number(v, lang, c.unit), width = v => `style="width:${(v / c.max * 100).toFixed(2)}%"`, at = v => `style="left:${(v / c.max * 100).toFixed(2)}%"`
@@ -91,9 +93,9 @@ export function renderFeatures({ lang, pages, origin, app, plan, brand, download
   const extra = {
     songs: `<h3>${t('Enam dari 22 cara lirik muncul', 'Six of the 22 ways for lyrics to appear')}</h3>
       <ul class="clips">${entrances.map(([id, a, b]) => `<li>${clip('lyrics-' + id, 640, 360)}<span>${t(a, b)}</span></li>`).join('')}</ul>`,
-    backgrounds: `<h3>${t('17 gaya gambar', '17 styles of drawing')}</h3>
-      <ul class="styles">${styles.map(([id, a, b]) => `<li><img src="/assets/features/style-${id}.webp" width="480" height="270" loading="lazy" decoding="async" alt=""><span>${t(a, b)}</span></li>`).join('')}
-        <li class="own"><p>${t('Ganti lapisan, warna, dan cahayanya untuk membuat latar sendiri.', 'Change the layers, colours and light to make your own.')}</p></li></ul>`,
+    backgrounds: `<h3>${t('24 gaya gambar', '24 styles of drawing')}</h3>
+      <ul class="styles">${styles.map(([id, a, b]) => `<li><img src="/assets/features/style-${id}.webp" width="480" height="270" loading="lazy" decoding="async" alt=""><span>${t(a, b)}</span></li>`).join('')}</ul>
+      <p class="note">${t('Ganti lapisan, warna, dan cahayanya untuk membuat latar sendiri.', 'Change the layers, colours and light to make your own.')}</p>`,
     plan: `<p class="links"><a class="button" href="${stores.android}">${t('myPlan di Google Play', 'myPlan on Google Play')}</a><a class="button" href="${stores.ios}">${t('myPlan di App Store', 'myPlan on the App Store')}</a><a class="button" href="${plan}">${t('Buka myPlan di browser', 'Open myPlan in the browser')}</a></p>
       <p class="note">${t('Admin gereja memberi akses lebih dulu. Untuk saat ini masuknya memakai nomor ponsel Indonesia.', 'An administrator of the church gives access first. Signing in needs an Indonesian phone number for now.')}</p>`,
     speakers: `<p class="links"><a class="button" href="${remoteStores.android}">${t('Remote di Google Play', 'Remote on Google Play')}</a><a class="button" href="${remoteStores.ios}">${t('Remote di App Store', 'Remote on the App Store')}</a></p>

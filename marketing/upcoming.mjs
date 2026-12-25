@@ -2,7 +2,7 @@
 // promise what a visitor cannot find. The mark goes away by itself when a newer version is published.
 
 /** The public version, for texts that are written without the download feed. Raise it after each release. */
-export const released = '0.4.28'
+export const released = '0.4.29'
 
 /** The name of a feature row, or the file of a guide page, and the last public version that does not have it. */
 const after = {

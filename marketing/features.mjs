@@ -366,12 +366,12 @@ const bible = [
 ]
 
 const backgrounds = [
-  ['325 ready backgrounds', '204 latar siap pakai', 'Latar bergerak yang digambar aplikasi sendiri, tanpa berkas video. 122 di antaranya dibuat untuk kalender gereja.',
-    '204 ready backgrounds', 'Moving backgrounds that the app draws itself, with no video files. 122 of them are made for the church year.'],
+  ['325 ready backgrounds', '262 latar siap pakai', 'Latar bergerak yang digambar aplikasi sendiri, tanpa berkas video. 150 di antaranya dibuat untuk kalender gereja.',
+    '262 ready backgrounds', 'Moving backgrounds that the app draws itself, with no video files. 150 of them are made for the church year.'],
   ['Camera behind the lyrics', 'Kamera di belakang lirik', 'Pakai kamera, alat capture HDMI, atau sumber NDI sebagai latar lagu. Jika gambarnya berhenti, latar otomatis lagu itu menggantikannya.',
     'A camera behind the lyrics', 'Use a camera, an HDMI capture device or an NDI source as the background of a song. If its picture stops, the automatic background of the song takes its place.'],
-  ['Styles of the church year', '17 gaya untuk satu lambang', 'Kaca patri, gravir garis, kertas berlapis, lautan lilin, awan, dan lainnya. Ganti gaya, lambang, warna, dan arah cahayanya.',
-    '17 styles for one symbol', 'Stained glass, line engraving, layered paper, a sea of candles, clouds and more. Change the style, symbol, colours and light.'],
+  ['Styles of the church year', '24 gaya gambar', 'Kaca patri, gravir garis, kertas berlapis, lautan lilin, awan, dan lainnya. Ganti gaya, lambang, warna, dan arah cahayanya.',
+    '24 styles of drawing', 'Stained glass, line engraving, layered paper, a sea of candles, clouds and more. Change the style, symbol, colours and light.'],
   ['Line art backgrounds', 'Sketsa dan seni garis', 'Pemandangan, relief, dan tanaman yang digambar hanya dengan garis, juga sketsa pensil, gambar satu garis, langit berputar, dan arsiran.',
     'Sketches and line art', 'Landscapes, reliefs and plants drawn only with lines, and pencil sketches, one-line drawings, whirling skies and cross-hatching.'],
   ['Church calendar order', 'Urut kalender gereja', 'Musim hari ini tampil paling atas, dari Adven dan Natal sampai Jumat Agung, Paskah, dan Pentakosta.',
