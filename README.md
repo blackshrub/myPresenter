@@ -9,8 +9,8 @@
 
 <!-- download -->
 <p align="center">
-  <a href="https://github.com/blackshrub/myPresenter/releases/download/v0.4.27/myPresenter-0.4.27-Windows-x64.exe"><img src="docs/readme/download-windows.svg" alt="Download for Windows, Windows 10 or 11" width="296" height="76"></a>
-  <a href="https://mypresenter.gkbj.org/download/myPresenter-0.4.27-macOS-Universal.pkg"><img src="docs/readme/download-mac.svg" alt="Download for Mac, macOS 13 or later" width="296" height="76"></a>
+  <a href="https://github.com/blackshrub/myPresenter/releases/download/v0.4.28/myPresenter-0.4.28-Windows-x64.exe"><img src="docs/readme/download-windows.svg" alt="Download for Windows, Windows 10 or 11" width="296" height="76"></a>
+  <a href="https://mypresenter.gkbj.org/download/myPresenter-0.4.28-macOS-Universal.pkg"><img src="docs/readme/download-mac.svg" alt="Download for Mac, macOS 13 or later" width="296" height="76"></a>
 </p>
 <!-- /download -->
 

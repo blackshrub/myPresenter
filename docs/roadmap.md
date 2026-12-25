@@ -2,7 +2,7 @@
 
 What we build next, in this order. Tick an item when it is on `main`, checked by `tools/check.sh`, and add the version when it is released. The owner agreed to all of it on 24 Dec 2026.
 
-Everything that is ticked here is in version 0.4.27, unless the item says otherwise.
+Everything that is ticked here is in version 0.4.28, unless the item says otherwise.
 
 The aim: a church can move to myPresenter in an afternoon, with the equipment that it already has, and the operator window stays as calm as it is now. A new source or device is chosen once in Settings and stays out of sight until then.
 
