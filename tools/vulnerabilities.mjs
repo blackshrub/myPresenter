@@ -53,17 +53,19 @@ try {
   process.exit(0);
 }
 
+// PyPI reads Pillow and pillow as one name.
+const same = (a, b) => a.toLowerCase() === b.toLowerCase();
 let open = 0;
 for (const [key, ids] of known) {
   const [, name, version] = key.split(' ');
-  const because = accepted.find((a) => a.package === name && a.version === version && a.until >= today);
+  const because = accepted.find((a) => same(a.package, name) && a.version === version && a.until >= today);
   const left = ids.filter((id) => !because?.ids.includes(id));
   if (!left.length) continue;
   open += 1;
-  console.error(`${key}: ${left.map((id) => `https://osv.dev/${id}`).join(' ')}\n  in ${[...used.get(key)].join(', ')}`);
+  console.error(`${key}: ${left.slice(0, 3).map((id) => `https://osv.dev/${id}`).join(' ')}${left.length > 3 ? ` and ${left.length - 3} more` : ''}\n  in ${[...used.get(key)].join(', ')}`);
 }
 for (const a of accepted) {
-  if (![...known.keys()].some((key) => key.endsWith(` ${a.package} ${a.version}`))) console.log(`${a.package} ${a.version} is gone or has no finding: remove it from tools/vulnerabilities.json`);
+  if (![...known.keys()].some((key) => same(key.slice(key.indexOf(' ') + 1), `${a.package} ${a.version}`))) console.log(`${a.package} ${a.version} is gone or has no finding: remove it from tools/vulnerabilities.json`);
 }
 if (open) {
   console.error(`${open} libraries with a known vulnerability. Update them, or say in tools/vulnerabilities.json why that has to wait.`);
