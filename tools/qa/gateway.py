@@ -1,7 +1,7 @@
 """Local stand-in for presenter.gkbj.org, for tools/demo/run and tools/qa/run: serves the Web build, accepts any browser
 and plays the gateway's side of the booth tunnel, so the browser takes the real Web path (previews,
 control) to a real core. It has no file uploads, accounts or myPlan.
-usage: python3 gateway.py <data dir> <web build dir> [port]   (env CORE, BIBLES, CORE_API, CORE_AUDIO, CORE_ARGS)"""
+usage: python3 gateway.py <data dir> <web build dir> [port]   (env CORE, BIBLES, CORE_API, CORE_AUDIO, CORE_ARGS, HOST)"""
 import asyncio, json, mimetypes, os, secrets, sys, signal
 from pathlib import Path
 from aiohttp import web, WSMsgType
@@ -77,7 +77,7 @@ app.router.add_static('/', webdir)
 
 async def main():
     runner = web.AppRunner(app); await runner.setup()
-    await web.TCPSite(runner, '127.0.0.1', port).start()
+    await web.TCPSite(runner, os.environ.get('HOST', '127.0.0.1'), port).start()
     log(f'gateway http://127.0.0.1:{port}/')
     env = os.environ | {'MP_ACCESS_GATEWAY': f'ws://127.0.0.1:{port}', 'MYPRESENTER_TEST_PROFILE': str(data),
         'XDG_CONFIG_HOME': str(data), 'XDG_DATA_HOME': str(data), 'XDG_RUNTIME_DIR': str(data),
@@ -90,7 +90,8 @@ async def main():
         stdout=open(data / 'core.log', 'ab'), stderr=asyncio.subprocess.STDOUT)
     log('core pid', core.pid)
     stop = asyncio.Event()
-    for s in (signal.SIGTERM, signal.SIGINT): asyncio.get_running_loop().add_signal_handler(s, stop.set)
+    if sys.platform != 'win32':  # there Ctrl+C ends this program, and the core ends when its input closes
+        for s in (signal.SIGTERM, signal.SIGINT): asyncio.get_running_loop().add_signal_handler(s, stop.set)
     waiter = asyncio.create_task(core.wait())
     await asyncio.wait([asyncio.create_task(stop.wait()), waiter], return_when=asyncio.FIRST_COMPLETED)
     if core.returncode is None:

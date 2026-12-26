@@ -236,15 +236,17 @@ Checked on 24 December 2026. "Not listed" means that we did not find it in the f
 
 ## Run it from source
 
-Install the tools listed in [CONTRIBUTING.md](CONTRIBUTING.md#set-up), then:
+With [Docker](https://docs.docker.com/get-docker/), on Linux, macOS or Windows:
 
 ```sh
 git clone https://github.com/blackshrub/myPresenter.git
 cd myPresenter
-tools/demo/run
+docker compose -f tools/demo/compose.yaml up --build
 ```
 
-The script builds the engine and the operator app, fills an empty library with a sample service and prints an address to open in your browser. It never opens your own myPresenter library.
+This builds the engine and the operator app, fills an empty library with a sample service and prints an address to open in your browser. It never opens your own myPresenter library.
+
+To change the code, [CONTRIBUTING.md](CONTRIBUTING.md#set-up) has the setup for Windows, and for your own tools on Linux and macOS.
 
 To control myPresenter from your own script, or to read what is on the screens, start with [the API example](docs/api.md).
 

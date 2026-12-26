@@ -4,11 +4,13 @@
 #   tools/check.sh ui gateway            some parts: release gateway ui rust mac myplan remote booth companion
 #   tools/check.sh android               both phone apps on Android, when the change needs it
 #   tools/check.sh qa                    common tasks on the Web build with a real core, when a change touches a flow
-# Logs: target/check/*.log. Timing tests of the core run after the builds, alone, in their own network.
+#   tools/check.sh --fetch [parts]       only the downloads, so that the parts can run without a network after it
+# Logs: target/check/*.log. For a commit without open changes it also keeps the results: tools/status.sh shows them on GitHub. Timing tests of the core run after the builds, alone, in their own network.
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 root=$PWD logs=$PWD/target/check
 mkdir -p "$logs"
+fetch=; [[ ${1:-} == --fetch ]] && { fetch=1; shift; }
 parts=${*:-release gateway ui rust mac myplan remote booth companion}
 for p in $parts; do [[ " release gateway ui rust mac myplan remote booth companion android qa " == *" $p "* ]] || { echo "unknown part: $p" >&2; exit 2; }; done
 want() { [[ " $parts " == *" $1 "* ]]; }
@@ -17,6 +19,7 @@ if want rust || want myplan; then
   tools/api-codegen/check-compat.sh || exit 1
 fi
 if want rust; then node tools/wgpu.mjs || exit 1; fi
+if want release; then node tools/vulnerabilities.mjs || exit 1; fi
 
 # FFmpeg and Flutter: CONTRIBUTING.md says what to install. Our own server names its copies in this file.
 [[ -f tools/own-server.sh ]] && . tools/own-server.sh
@@ -39,7 +42,18 @@ if want gateway || want rust || want myplan || want remote || want booth; then
   MYPRESENTER_PDFIUM=$(dirname "$(find "$venv" -name libpdfium.so | head -1)"); export MYPRESENTER_PDFIUM
 fi
 
+if [[ -n $fetch ]]; then
+  if want rust || want mac || want myplan || want booth || want companion; then
+    for c in background engine api audio display renderer core tools/api-codegen; do cargo fetch --locked --manifest-path $c/Cargo.toml || exit 1; done
+  fi
+  if want ui || want booth; then (cd ui && flutter pub get --enforce-lockfile) || exit 1; fi
+  for a in myplan remote; do want $a && { (cd apps/$a && pnpm install --frozen-lockfile) || exit 1; }; done
+  if want companion; then (cd apps/companion && corepack yarn install --immutable) || exit 1; fi
+  exit 0
+fi
+
 release() {
+  node tools/public/english.mjs || return 1
   (cd tools/package && /usr/bin/python3 -B -m unittest test_publish_stable)
 }
 gateway() {
@@ -135,10 +149,15 @@ qa() {
 }
 
 declare -A pid
-run() { echo "$1 ..."; ( "$1" ) >"$logs/$1.log" 2>&1 & pid[$1]=$!; }
+# The result of a part counts for the commit only when the files are exactly those of the commit.
+commit=$(git rev-parse HEAD)
+unchanged() { [[ -z $(git status --porcelain --untracked-files=no) && $(git rev-parse HEAD) == "$commit" ]]; }
+unchanged || commit=
+keep() { if [[ -n $commit ]] && unchanged; then echo "$1 $2 $(<"$logs/$1.seconds")" >>"$logs/results-$commit"; fi; }
+run() { echo "$1 ..."; ( began=$SECONDS; "$1"; code=$?; echo $((SECONDS - began)) >"$logs/$1.seconds"; exit $code ) >"$logs/$1.log" 2>&1 & pid[$1]=$!; }
 wait_for_others() { while [[ ! -e $logs/quiet ]]; do sleep 1; done; }
 failed=()
-finish() { wait "${pid[$1]}" && echo "$1 ok" || { failed+=("$1"); echo "$1 FAILED, $logs/$1.log:"; grep -E '\[E\]$|FAILED|panicked|^error|failed$|^(FAIL|ERROR):' "$logs/$1.log" | head -20; tail -5 "$logs/$1.log"; }; }
+finish() { wait "${pid[$1]}" && { echo "$1 ok"; keep "$1" success; } || { failed+=("$1"); keep "$1" failure; echo "$1 FAILED, $logs/$1.log:"; grep -E '\[E\]$|FAILED|panicked|^error|failed$|^(FAIL|ERROR):' "$logs/$1.log" | head -20; tail -5 "$logs/$1.log"; }; }
 rm -f "$logs/quiet"
 for p in release gateway ui rust mac remote; do want $p && run $p; done
 for p in release gateway ui mac remote; do want $p && finish $p; done
