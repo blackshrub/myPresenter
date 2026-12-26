@@ -169,7 +169,7 @@
 - **Song order per service.** Drag, repeat or remove sections for this service. The order in the library stays the same.
 - **Saved arrangements.** Switch a card to another saved arrangement of the song.
 - **Two or more languages.** Put a translation under each line. The app suggests the language and finds the empty line.
-- **Songs in 37 languages.** Choose the language of a song from 37, from Afrikaans to Zulu. Section names such as Coro, Strophe or 副歌 start a section too. *(In the next version.)*
+- **Songs in 37 languages.** Choose the language of a song from 37, from Afrikaans to Zulu. Section names such as Coro, Strophe or 副歌 start a section too.
 - **Saves by itself.** Lyrics save as you type. A draft stays on the device for up to three days.
 - **Suggested splits.** Get a proposed slide break where the lyrics do not fit a screen.
 - **Chorus suggestion.** The app proposes which unnamed section is the chorus, from how often it repeats.
@@ -222,8 +222,8 @@
 
 - **11 translations on the computer.** Indonesian, English and Chinese translations are on the booth computer and open without internet.
 - **References as you say them.** Type “1 Kor 13” or “Mzm 23; 24:1”, the Indonesian short names, and get the verses.
-- **Chinese Bible in both scripts.** The Union Version of 1919 (和合本) comes in traditional and simplified characters. *(In the next version.)*
-- **Book names in 15 languages.** Type Juan 3:16, Johannes 3:16 or 約翰福音 3:16. The app finds the book in the translation you use. *(In the next version.)*
+- **Chinese Bible in both scripts.** The Union Version of 1919 (和合本) comes in traditional and simplified characters.
+- **Book names in 15 languages.** Type Juan 3:16, Johannes 3:16 or 約翰福音 3:16. The app finds the book in the translation you use.
 - **Bible translation from a file.** Add a translation that your church may use, from an OSIS, Zefania, OpenSong, USFM or JSON file.
 - **Search the Bible by words.** Find a verse by a few of its words.
 - **Fits every screen.** The app counts the slides a passage needs on every screen, or you choose the word where a slide breaks.
@@ -283,7 +283,7 @@
 - **Replace a file in place.** Swap the PDF or PPTX of a card, or only a page range, and keep the title, note and preset.
 - **Browse by cover.** Pick a presentation from its cover, filter by slide text, and check each slide large.
 - **ProPresenter library.** Import songs, presentations, looks and playlists from ProPresenter 7.
-- **Single ProPresenter files.** Add songs from .pro files (ProPresenter 7) or .pro6 files (ProPresenter 6) without replacing the library. Chinese, Japanese and Korean words come in too. *(In the next version.)*
+- **Single ProPresenter files.** Add songs from .pro files (ProPresenter 7) or .pro6 files (ProPresenter 6) without replacing the library. Chinese, Japanese and Korean words come in too.
 - **Songs from other programs.** Move your songs from OpenLP, EasyWorship, FreeShow, OpenSong, OpenLyrics and ChordPro. The app finds the programs on the computer and skips songs that you already have.
 
 ### Pictures and video

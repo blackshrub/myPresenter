@@ -9,8 +9,8 @@
 
 <!-- download -->
 <p align="center">
-  <a href="https://github.com/blackshrub/myPresenter/releases/download/v0.4.29/myPresenter-0.4.29-Windows-x64.exe"><img src="docs/readme/download-windows.svg" alt="Download for Windows, Windows 10 or 11" width="296" height="76"></a>
-  <a href="https://mypresenter.gkbj.org/download/myPresenter-0.4.29-macOS-Universal.pkg"><img src="docs/readme/download-mac.svg" alt="Download for Mac, macOS 13 or later" width="296" height="76"></a>
+  <a href="https://github.com/blackshrub/myPresenter/releases/download/v0.4.30/myPresenter-0.4.30-Windows-x64.exe"><img src="docs/readme/download-windows.svg" alt="Download for Windows, Windows 10 or 11" width="296" height="76"></a>
+  <a href="https://mypresenter.gkbj.org/download/myPresenter-0.4.30-macOS-Universal.pkg"><img src="docs/readme/download-mac.svg" alt="Download for Mac, macOS 13 or later" width="296" height="76"></a>
 </p>
 <!-- /download -->
 
@@ -81,11 +81,11 @@ The red frame is on air and the green frame comes next. F1 clears everything, fr
 
 ![The layout editor with the Audience, Stage and Broadcast pictures of the same slide side by side](docs/readme/screens.webp)
 
-**Find a verse while you are live.** Press Ctrl+K, type `isaiah 60:1`, and add it to the service. The King James Version and the Chinese Union Version are included, from the next version also in traditional characters. You add other translations from a file in Settings, if your church may use them.
+**Find a verse while you are live.** Press Ctrl+K, type `isaiah 60:1`, and add it to the service. The King James Version and the Chinese Union Version are included, the second in simplified and traditional characters. You add other translations from a file in Settings, if your church may use them.
 
 ![Search with a Bible reference and its verse](docs/readme/scripture.webp)
 
-**Bring what you have.** PowerPoint, PDF and Canva files become slides. A ProPresenter 7 library comes in with its songs, presentations, looks and playlists. The app also reads the songs of OpenLP, EasyWorship, FreeShow, OpenSong, OpenLyrics and ChordPro, and finds those programs on the computer by itself. The next version also adds single ProPresenter files, `.pro` and `.pro6`.
+**Bring what you have.** PowerPoint, PDF and Canva files become slides. A ProPresenter 7 library comes in with its songs, presentations, looks and playlists. The app also reads the songs of OpenLP, EasyWorship, FreeShow, OpenSong, OpenLyrics and ChordPro, and finds those programs on the computer by itself. You can also add single ProPresenter files, `.pro` and `.pro6`.
 
 **A large library stays fast.** A search through the lyrics of 10,720 songs takes 0.2 ms in our test, so the results keep up with your typing.
 
