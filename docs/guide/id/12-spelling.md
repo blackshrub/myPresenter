@@ -1,6 +1,6 @@
 # Perbaikan ejaan
 
-myPresenter memperbaiki ejaan kata yang sudah selesai Anda ketik, menurut aturan gereja. Kata yang masih Anda ketik tidak berubah. Ayat Alkitab tidak pernah berubah kata demi kata. Kata di file pembicara, seperti PDF, PowerPoint atau Canva, juga tidak berubah.
+myPresenter memperbaiki ejaan kata yang sudah selesai Anda ketik, menurut aturan gereja. Kata yang masih Anda ketik tidak berubah. Ayat Alkitab tidak pernah berubah kata demi kata. Kata di file pembicara, seperti PDF, PowerPoint atau Canva, juga tidak berubah. Aturan ini untuk bahasa Indonesia. Lagu dalam bahasa asing, misalnya Spanyol atau Vietnam, tidak berubah.
 
 ## Melihat perbaikan
 

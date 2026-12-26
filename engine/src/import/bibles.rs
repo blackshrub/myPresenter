@@ -2,12 +2,13 @@
 //! each book) and our own JSON. Notes, headings and cross references stay out. The church answers for its licence.
 
 use super::songs::text;
-use crate::bible::{BOOKS, Bible, Book, find_book};
+use crate::bible::{Bible, Book, book_name, find_book};
+use crate::book_names::NAMES;
 use roxmltree::Node;
 use std::path::Path;
 
 const MOST_BYTES: u64 = 96 << 20;
-/// Book codes in the order of [`BOOKS`]: OSIS, and USFM where it differs in more than the case.
+/// Book codes in the order of [`crate::bible::BOOKS`]: OSIS, and USFM where it differs in more than the case.
 const OSIS: [&str; 66] = [
     "gen", "exod", "lev", "num", "deut", "josh", "judg", "ruth", "1sam", "2sam", "1kgs", "2kgs", "1chr", "2chr", "ezra", "neh", "esth", "job",
     "ps", "prov", "eccl", "song", "isa", "jer", "lam", "ezek", "dan", "hos", "joel", "amos", "obad", "jonah", "mic", "nah", "hab", "zeph", "hag",
@@ -107,7 +108,26 @@ fn short(name: &str) -> String {
 
 fn finish(mut bible: Bible) -> Bible {
     let code = bible.language.split(['-', '_']).next().unwrap_or_default().to_lowercase();
-    bible.language = match code.as_str() { "ind" | "may" | "ms" => "id", "eng" => "en", "zho" | "chi" | "cmn" => "zh", c => c }.to_owned();
+    // three-letter codes, as OSIS and Zefania files have them
+    bible.language = match code.as_str() {
+        "ind" | "may" | "ms" => "id",
+        "eng" => "en",
+        "zho" | "chi" | "cmn" => "zh",
+        "spa" => "es",
+        "por" => "pt",
+        "fra" | "fre" => "fr",
+        "deu" | "ger" => "de",
+        "nld" | "dut" => "nl",
+        "ita" => "it",
+        "kor" => "ko",
+        "jpn" => "ja",
+        "vie" => "vi",
+        "tl" | "tgl" => "fil",
+        "rus" => "ru",
+        "swa" | "swh" => "sw",
+        c => c,
+    }
+    .to_owned();
     let language = bible.language.clone();
     let made = short(if bible.abbreviation.trim().is_empty() || bible.abbreviation.len() > 12 { &bible.name } else { &bible.abbreviation });
     bible.abbreviation = made;
@@ -120,13 +140,17 @@ fn finish(mut bible: Bible) -> Bible {
 }
 
 impl Bible {
-    /// Sets the language, and what depends on it: the names of the books, and no spaces in Chinese.
+    /// Sets the language, and what depends on it: the names of the books, and no spaces in Chinese and Japanese.
     pub fn speak(&mut self, language: &str) {
         self.language = language.to_owned();
         for book in &mut self.books {
-            let (id, _, en, _) = BOOKS[book.number as usize - 1];
-            if matches!(language, "id" | "en") || book.name.is_empty() { book.name = if language == "id" { id } else { en }.to_owned(); }
-            if language == "zh" { book.chapters.iter_mut().flatten().for_each(|v| *v = v.replace(' ', "")); }
+            // a name of the file itself stays, one that we gave changes with the language
+            let ours = |name: &str| name.is_empty() || ["id", "en"].iter().chain(NAMES.iter().map(|(l, _)| l)).any(|l| book_name(book.number, l) == name);
+            if matches!(language, "id" | "en") || ours(&book.name) {
+                let traditional = language == "zh" && book.chapters.iter().flatten().any(|v| v.contains(['說', '為', '來', '們', '華']));
+                book.name = book_name(book.number, if traditional { "zh-Hant" } else { language }).to_owned();
+            }
+            if matches!(language, "zh" | "ja") { book.chapters.iter_mut().flatten().for_each(|v| *v = v.replace(' ', "")); }
         }
     }
 }

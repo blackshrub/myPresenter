@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 // Files by name. They are in .gitignore too; this also catches `git add -f`.
-export const privateFile = file => /^data\/bibles\/(?!KJV|CUVS)[^/]+\.json$|(^|\/)(google-services\.json|expo-owner|own-server\.sh|local-words\.txt)$|^(notes|site)\/|^\.(?!git)[^/]+\//.test(file)
+export const privateFile = file => /^data\/bibles\/(?!(?:KJV|CUVS|CUVT)\.json$)[^/]+\.json$|(^|\/)(google-services\.json|expo-owner|own-server\.sh|local-words\.txt)$|^(notes|site)\/|^\.(?!git)[^/]+\//.test(file)
 
 // Addresses and accounts of our own servers, one per line in a file that is not in git. Someone else's clone has none.
 const words = path.join(import.meta.dirname, 'local-words.txt')

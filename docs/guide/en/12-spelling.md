@@ -1,6 +1,6 @@
 # Spelling corrections
 
-myPresenter corrects the spelling of finished words by the church's rules. It does not correct the word that you still type. It never corrects Bible verses word by word. It also does not change the words in a speaker's file, such as a PDF, PowerPoint or Canva file.
+myPresenter corrects the spelling of finished words by the church's rules. It does not correct the word that you still type. It never corrects Bible verses word by word. It also does not change the words in a speaker's file, such as a PDF, PowerPoint or Canva file. These rules are for Indonesian. A song in Spanish, Vietnamese or a different foreign language does not change.
 
 ## See a correction
 

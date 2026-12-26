@@ -1,16 +1,20 @@
-//! Bibles: book names in Indonesian (LAI) and English, references parsed the way operators type
+//! Bibles: book names in Indonesian (LAI), English and the languages of `book_names.rs`, references parsed the way operators type
 //! them ("yoh 3:16", "1 Kor 13:4-7", "Mzm 23", "Kej 1:1-2:3; 3:5"), verses looked up and searched,
 //! and verses split into scripture slides like the ones ProPresenter's Bible tool made for the
 //! church (one verse per slide, the reference on the last line).
 
+use std::sync::LazyLock;
+
 use serde::{Deserialize, Serialize};
+
+use crate::book_names::NAMES;
 
 /// A Bible as myPresenter keeps it (data/bibles/<abbreviation>.json).
 #[derive(Serialize, Deserialize, Debug, Clone, Default)]
 pub struct Bible {
     pub abbreviation: String,
     pub name: String,
-    /// "id", "en", "zh"
+    /// "id", "en", "zh", "es" and so on
     pub language: String,
     pub copyright: String,
     pub books: Vec<Book>,
@@ -131,46 +135,66 @@ fn joined(text: &str) -> Option<(u32, u32)> {
 
 fn norm(s: &str) -> String {
     s.chars()
+        .filter_map(crate::fold::letter)
         .filter(|c| c.is_alphanumeric())
         .flat_map(char::to_lowercase)
         .collect()
 }
 
-/// The book an operator means: an exact name or abbreviation (Indonesian or English), else the one
-/// book whose name starts so ("yoh" is John by its abbreviation; "kisah" is Acts).
+/// Every name of every book, as [`norm`] writes it, per language; the names of this house (Indonesian and English)
+/// stand first, without a language.
+static KNOWN: LazyLock<Vec<(&str, Vec<Vec<String>>)>> = LazyLock::new(|| {
+    let house = BOOKS.iter().map(|(id, abbr, en, ens)| [id, abbr, en].into_iter().chain(ens.iter()).map(|n| norm(n)).collect());
+    let others = NAMES.iter().map(|(l, books)| (*l, books.split('|').map(|b| b.split('=').map(norm).collect()).collect()));
+    std::iter::once(("", house.collect())).chain(others).collect()
+});
+
+/// The book an operator means: an exact name or abbreviation, else the one book whose name starts so ("yoh" is John
+/// by its abbreviation; "kisah" is Acts). A name that fits more than one book is an error, never a guess.
 pub fn find_book(name: &str) -> Result<u8, String> {
-    let n = norm(name);
+    find_book_in(name, "")
+}
+
+/// [`find_book`] for a Bible in `language`: its own names come first, then Indonesian and English, then the rest.
+fn find_book_in(name: &str, language: &str) -> Result<u8, String> {
+    let roman = ["III ", "II ", "I "].iter().find_map(|r| Some((r.len() - 1, name.trim().strip_prefix(r)?)));
+    let n = norm(&roman.map_or_else(|| name.to_owned(), |(number, rest)| format!("{number}{rest}")));
     if n.is_empty() {
         return Err("no book named".into());
     }
-    let names = |i: usize| {
-        let (id, abbr, en, ens) = BOOKS[i];
-        std::iter::once(id)
-            .chain([abbr, en])
-            .chain(ens.iter().copied())
-            .map(norm)
-            .collect::<Vec<_>>()
-    };
-    if let Some(i) = (0..66).find(|&i| names(i).contains(&n)) {
-        return Ok(i as u8 + 1);
+    let own = |l: &str| !language.is_empty() && l.split('-').next() == Some(language);
+    let steps: [&dyn Fn(&str) -> bool; 3] = [&own, &str::is_empty, &|l| !l.is_empty() && !own(l)];
+    let fits: [fn(&str, &str) -> bool; 2] = [|x, n| x == n, |x, n| x.starts_with(n)];
+    for step in steps {
+        for fit in fits {
+            let hits: Vec<usize> = (0..66)
+                .filter(|&i| KNOWN.iter().any(|(l, books)| step(l) && books[i].iter().any(|x| fit(x, &n))))
+                .collect();
+            match hits.as_slice() {
+                [] => {}
+                [i] => return Ok(*i as u8 + 1),
+                many => {
+                    let shown = if language.is_empty() { "id" } else { language };
+                    let names: Vec<_> = many.iter().map(|&i| book_name(i as u8 + 1, shown)).collect();
+                    return Err(format!("\"{name}\" could be {}", names.join(", ")));
+                }
+            }
+        }
     }
-    let hits: Vec<usize> = (0..66)
-        .filter(|&i| names(i).iter().any(|x| x.starts_with(&n)))
-        .collect();
-    match hits.as_slice() {
-        [i] => Ok(*i as u8 + 1),
-        [] => Err(format!("no book \"{name}\"")),
-        many => Err(format!(
-            "\"{name}\" could be {}",
-            many.iter()
-                .map(|&i| BOOKS[i].0)
-                .collect::<Vec<_>>()
-                .join(", ")
-        )),
+    Err(format!("no book \"{name}\""))
+}
+
+/// The name of book `n` (1 to 66) in `language`; English when we have none.
+pub fn book_name(n: u8, language: &str) -> &'static str {
+    let i = (n as usize).clamp(1, 66) - 1;
+    match NAMES.iter().find(|(l, _)| *l == language) {
+        Some((_, books)) => books.split('|').nth(i).and_then(|b| b.split('=').next()).unwrap_or(BOOKS[i].2),
+        None if language == "id" => BOOKS[i].0,
+        None => BOOKS[i].2,
     }
 }
 
-/// Parses "Yoh 3:16-18, 20; 4:1", "yoh 3 16", "1 Kor 13", "Kej 1:1-2:3", "mzm23". A part that starts with a
+/// Parses "Yoh 3:16-18, 20; 4:1", "yoh 3 16", "1 Kor 13", "Kej 1:1-2:3", "mzm23", "約翰福音 3章16節". A part that starts with a
 /// number keeps the book before it.
 pub fn parse_reference(s: &str) -> Result<Vec<Passage>, String> {
     parse_reference_with(s, find_book)
@@ -185,15 +209,15 @@ fn parse_reference_with(s: &str, find: impl Fn(&str) -> Result<u8, String>) -> R
     let mut out = Vec::new();
     let mut book = None;
     for part in normalized.split(';').map(str::trim).filter(|p| !p.is_empty()) {
-        // the book is everything before the first digit that follows a letter (a leading 1-3 is
-        // part of the name: "1 Kor", "2yoh")
+        // the book is everything before the first digit that follows a letter (a leading number is
+        // part of the name: "1 Kor", "2yoh", "5. Mose")
         let chars: Vec<char> = part.chars().collect();
-        let leading_number = chars.first().is_some_and(|c| ('1'..='3').contains(c))
+        let leading_number = chars.first().is_some_and(|c| ('1'..='5').contains(c))
             && chars
                 .iter()
-                .skip(1)
+                .skip(if chars.get(1) == Some(&'.') { 2 } else { 1 })
                 .find(|c| !c.is_whitespace())
-                .is_some_and(|c| c.is_alphabetic());
+                .is_some_and(|c| c.is_alphabetic() && !"章장篇편節节절".contains(*c));
         let names_a_book = leading_number || chars.first().is_some_and(|c| c.is_alphabetic());
         let mut i = if leading_number { 1 } else { 0 };
         let mut seen_letter = false;
@@ -209,6 +233,9 @@ fn parse_reference_with(s: &str, find: impl Fn(&str) -> Result<u8, String>) -> R
             find(name.trim())?
         };
         book = Some(b);
+        // "3章16節", "3장 16절"
+        let spec = spec.replace(['章', '장', '篇', '편'], ":").replace(['節', '节', '절'], "").replace(": ", ":");
+        let spec = spec.trim_end_matches([':', ' ']).replace(":-", "-");
         // A space between two numbers is the fastest way to type a verse: "yoh 3 16-18".
         let spaced = spec.trim().split_once(char::is_whitespace)
             .filter(|(c, v)| !spec.contains([':', '.']) && !c.is_empty()
@@ -264,10 +291,9 @@ fn parse_reference_with(s: &str, find: impl Fn(&str) -> Result<u8, String>) -> R
     Ok(out)
 }
 
-/// "Yohanes 3:16-18", "Mazmur 23", "Kejadian 1:1-2:3", with the LAI or English book name.
+/// "Yohanes 3:16-18", "Mazmur 23", "Kejadian 1:1-2:3", with the book name in `language`.
 pub fn label(p: &Passage, language: &str) -> String {
-    let (id, _, en, _) = BOOKS[(p.book as usize).clamp(1, 66) - 1];
-    label_with(p, if language == "id" { id } else { en })
+    label_with(p, book_name(p.book, language))
 }
 
 /// [`label`] with a given book name (a Bible's own: 约翰福音 3:16).
@@ -302,7 +328,7 @@ impl Bible {
         parse_reference_with(input, |name| {
             let normalized = norm(name);
             self.books.iter().find(|b| norm(&b.name) == normalized)
-                .map_or_else(|| find_book(name), |b| Ok(b.number))
+                .map_or_else(|| find_book_in(name, &self.language), |b| Ok(b.number))
         })
     }
     pub fn book(&self, number: u8) -> Option<&Book> {
@@ -357,6 +383,7 @@ impl Bible {
     pub fn search(&self, query: &str, limit: usize) -> Vec<(u8, u32, u32)> {
         let fold = |s: &str| {
             s.chars()
+                .filter_map(crate::fold::letter)
                 .filter(|c| c.is_alphanumeric() || c.is_whitespace())
                 .flat_map(char::to_lowercase)
                 .collect::<String>()
@@ -447,7 +474,7 @@ impl Bible {
                 let book_name = x["book_name"]
                     .as_str()
                     .map(str::to_owned)
-                    .unwrap_or_else(|| default_name(n, language));
+                    .unwrap_or_else(|| book_name(n, language).to_owned());
                 put(
                     n,
                     &book_name,
@@ -463,7 +490,7 @@ impl Bible {
                     for (verse, text) in verses.as_object().into_iter().flatten() {
                         put(
                             n,
-                            &default_name(n, language),
+                            &book_name(n, language).to_owned(),
                             c.parse().unwrap_or(0),
                             verse.parse().unwrap_or(0),
                             clean(text.as_str().unwrap_or("")),
@@ -484,11 +511,6 @@ impl Bible {
             books,
         })
     }
-}
-
-fn default_name(n: u8, language: &str) -> String {
-    let (id, _, en, _) = BOOKS[(n as usize).clamp(1, 66) - 1];
-    (if language == "id" { id } else { en }).to_owned()
 }
 
 /// Splits a verse longer than `max` characters into parts of similar length, at the punctuation
@@ -781,6 +803,44 @@ mod tests {
         assert_eq!(label(&p("1 kor 13:4-7")[0], "id"), "1 Korintus 13:4-7");
         assert_eq!(label(&p("kej 1:1-2:3")[0], "id"), "Kejadian 1:1-2:3");
         assert_eq!(label(&p("mzm 23")[0], "en"), "Psalms 23");
+    }
+
+    #[test]
+    fn a_book_is_found_by_its_name_in_other_languages() {
+        for (typed, book, start) in [
+            ("Juan 3:16", 43, (3, 16)), ("Génesis 1.1", 1, (1, 1)), ("genesis 1:1", 1, (1, 1)), ("João 3:16", 43, (3, 16)), ("joao 3:16", 43, (3, 16)),
+            ("1 Coríntios 13:4", 46, (13, 4)), ("Jean 3:16", 43, (3, 16)), ("1. Mose 1,1", 1, (1, 0)), ("5. Mose 6:4", 5, (6, 4)), ("Römer 8:28", 45, (8, 28)),
+            ("1. Korinther 13:4", 46, (13, 4)), ("Openbaring 1:8", 66, (1, 8)), ("Giovanni 3:16", 43, (3, 16)),
+            ("約翰福音 3:16", 43, (3, 16)), ("约 3:16", 43, (3, 16)), ("約3：16", 43, (3, 16)), ("詩篇 23:1", 19, (23, 1)), ("林前 13章4節", 46, (13, 4)),
+            ("太 5章3节", 40, (5, 3)), ("요한복음 3장 16절", 43, (3, 16)), ("고전 13:4", 46, (13, 4)), ("시편 23편", 19, (23, 0)),
+            ("ヨハネの福音書 3:16", 43, (3, 16)), ("黙示録 1:8", 66, (1, 8)), ("Giăng 3:16", 43, (3, 16)), ("giang 3:16", 43, (3, 16)),
+            ("I Cô-rinh-tô 13:4", 46, (13, 4)), ("Thi thiên 23:1", 19, (23, 1)), ("Mga Awit 23:1", 19, (23, 1)), ("От Иоанна 3:16", 43, (3, 16)),
+            ("Ин 3:16", 43, (3, 16)), ("1 Царств 3:1", 9, (3, 1)), ("Yohana 3:16", 43, (3, 16)), ("II Kor 5:17", 47, (5, 17)),
+        ] {
+            let found = parse_reference(typed).unwrap_or_else(|e| panic!("{typed}: {e}"));
+            assert_eq!((found[0].book, found[0].start), (book, start), "{typed}");
+        }
+        assert_eq!(parse_reference("요 3장 16절; 4장 1절").unwrap()[1].start, (4, 1));
+        // A short form that is open in the languages of this house stays an error; a Bible knows its own.
+        assert!(parse_reference("ez 1:1").unwrap_err().contains("could be"));
+        let bible = |language: &str| Bible { language: language.into(), ..Default::default() };
+        assert_eq!(bible("es").parse_reference("Ez 1:1").unwrap()[0].book, 26);
+        assert_eq!(bible("pt").parse_reference("Jo 3:16").unwrap_or_default().first().map(|p| p.book), Some(18), "Jó");
+        assert_eq!(label(&parse_reference("yoh 3:16").unwrap()[0], "es"), "Juan 3:16");
+        assert_eq!(label(&parse_reference("yoh 3:16").unwrap()[0], "zh-Hant"), "約翰福音 3:16");
+        assert_eq!(label(&parse_reference("yoh 3:16").unwrap()[0], "xx"), "John 3:16");
+    }
+
+    #[test]
+    fn every_language_names_66_books_without_two_of_one_name() {
+        for (language, books) in KNOWN.iter() {
+            assert_eq!(books.len(), 66, "{language}");
+            let mut seen = std::collections::HashMap::new();
+            for (i, name) in books.iter().enumerate().flat_map(|(i, names)| names.iter().map(move |n| (i, n))) {
+                assert!(!name.is_empty(), "{language} {i}");
+                assert_eq!(*seen.entry(name).or_insert(i), i, "{language} {name}");
+            }
+        }
     }
 
     #[test]

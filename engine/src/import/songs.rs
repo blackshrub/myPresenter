@@ -4,6 +4,7 @@
 
 use super::{propresenter, rtf};
 use crate::model::Element;
+use crate::sections;
 use serde_json::Value;
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -132,7 +133,7 @@ pub(super) fn text(bytes: &[u8]) -> String {
 
 /// "v1", "Verse 1a", "c", "Reff 2": the kind as the app names it, and the number with its letter.
 fn part(raw: &str) -> Option<(&'static str, String)> {
-    let raw = raw.trim().trim_matches(|c: char| "[]():".contains(c)).trim().to_lowercase();
+    let raw = sections::plain(raw).trim().trim_matches(|c: char| "[]():".contains(c)).trim().to_lowercase();
     let split = raw.find(|c: char| c.is_ascii_digit()).unwrap_or(raw.len());
     let (word, number) = raw.split_at(split);
     let number = number.trim();
@@ -140,17 +141,14 @@ fn part(raw: &str) -> Option<(&'static str, String)> {
     let word: String = word.chars().filter(|c| c.is_alphabetic()).collect();
     let kind = match word.as_str() {
         "" if !number.is_empty() => "Verse",
-        "v" | "verse" | "vers" | "bait" | "strophe" => "Verse",
-        "c" | "chorus" | "reff" | "ref" | "refrein" | "refrain" | "koor" => "Chorus",
-        "p" | "pc" | "prechorus" | "prereff" | "praref" | "prareff" => "PreChorus",
-        "b" | "bridge" | "jembatan" => "Bridge",
-        "i" | "intro" => "Intro",
-        "e" | "ending" | "end" | "penutup" | "akhir" => "Ending",
-        "t" | "tag" => "Tag",
-        "interlude" | "instrumental" | "musik" => "Interlude",
-        "outro" => "Outro",
-        "coda" => "Coda",
-        _ => return None,
+        "v" => "Verse",
+        "c" => "Chorus",
+        "p" | "pc" => "PreChorus",
+        "b" => "Bridge",
+        "i" => "Intro",
+        "e" | "end" => "Ending",
+        "t" => "Tag",
+        word => sections::kind(word, !number.is_empty())?,
     };
     Some((kind, number.to_owned()))
 }
@@ -544,6 +542,15 @@ fn database(path: &Path) -> Result<Vec<Song>, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn parts_of_other_languages_get_the_group_names_of_the_app() {
+        for (raw, kind, number) in [("v1", "Verse", "1"), ("Coro", "Chorus", ""), ("Estrofa 2", "Verse", "2"), ("第二節", "Verse", "2"),
+            ("【副歌】", "Chorus", ""), ("2. Strophe", "Verse", "2"), ("e", "Ending", ""), ("Verse 1a", "Verse", "1a")] {
+            assert_eq!(part(raw), Some((kind, number.to_owned())), "{raw}");
+        }
+        assert_eq!(part("Cantaré"), None);
+    }
 
     fn data(name: &str) -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/songs").join(name) }
     fn names(s: &Song) -> Vec<&str> { s.sections.iter().map(|s| s.name.as_str()).collect() }

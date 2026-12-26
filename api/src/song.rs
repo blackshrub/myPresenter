@@ -249,32 +249,15 @@ pub(crate) fn plan_edit(lib: &Library, edit: &mut pb::EditPresentation) -> Resul
     Ok(())
 }
 
-/// A section label the church's lyrics use, as its group name ("Reff" plays as the Chorus).
-fn kind(word: &str) -> Option<&'static str> {
-    Some(match word {
-        "verse" | "vers" | "bait" => "Verse",
-        "chorus" | "reff" | "ref" | "refrein" | "refrain" | "koor" => "Chorus",
-        "prechorus" | "prereff" | "praref" | "prareff" => "PreChorus",
-        "bridge" | "jembatan" => "Bridge",
-        "ending" | "penutup" | "akhir" => "Ending",
-        "intro" => "Intro",
-        "interlude" | "musik" => "Interlude",
-        "outro" => "Outro",
-        "coda" => "Coda",
-        "tag" => "Tag",
-        _ => return None,
-    })
-}
-
-/// A line that is only a label: "[Verse 1]", "Reff:", "REF.", "(Chorus 2x)", "Bait 2", "2.", or a label
+/// A line that is only a label: "[Verse 1]", "Reff:", "REF.", "(Chorus 2x)", "Bait 2", "2.", "副歌：", or a label
 /// with the first lyric line after a colon ("Reff: Kau baik"). Returns the group kind, its number, how
 /// many times it plays, and the lyric text on the same line.
 fn label(line: &str) -> Option<(&'static str, Option<u32>, u32, String)> {
-    let (head, rest) = match line.split_once(':') {
+    let (head, rest) = match line.split_once([':', '：']) {
         Some((h, r)) if !r.trim().is_empty() => (h, r.trim().to_owned()),
         _ => (line, String::new()),
     };
-    let t = head
+    let t = engine::sections::plain(head)
         .trim()
         .trim_matches(|c: char| "[]().:-*#".contains(c) || c.is_whitespace())
         .to_lowercase()
@@ -318,7 +301,7 @@ fn label(line: &str) -> Option<(&'static str, Option<u32>, u32, String)> {
         number(&w[prefix.len()..])
     });
     let count = words.len();
-    match (kind(&joined), n) {
+    match (engine::sections::kind(&joined, n.is_some()), n) {
         (Some(k), n) if count <= 2 + usize::from(n.is_some()) => Some((k, n, times.max(1), rest)),
         // a hymn's verse number on a line of its own
         (None, Some(n)) if joined.is_empty() && count == 1 && rest.is_empty() => {
@@ -1271,6 +1254,25 @@ mod tests {
         let (groups, order) = sections("One lyric\n\nOther lyric\n\nOne lyric\n\nOther lyric", false).unwrap();
         assert_eq!(groups.iter().map(|(name, _)| name.as_str()).collect::<Vec<_>>(), ["Section 1", "Section 2"]);
         assert_eq!(order, [0, 1, 0, 1]);
+    }
+
+    #[test]
+    fn section_names_of_other_languages_are_not_sung() {
+        for (text, names) in [
+            ("Estrofa 1\nCantaré\n\nCoro:\nGloria\n\nEstrofa 2\nVen\n\nCoro", ["Verse 1", "Chorus", "Verse 2"]),
+            ("1. Strophe\nLobe den Herren\n\nRefrain\nKyrie\n\n2. Strophe\nDer alles", ["Verse 1", "Chorus", "Verse 2"]),
+            ("Verso 1\nGrande\n\nRefrão:\nSanto\n\nPonte\nVem", ["Verse 1", "Chorus", "Bridge"]),
+            ("第一節\n奇異恩典\n\n【副歌】\n哈利路亞\n\n橋段：\n主啊", ["Verse 1", "Chorus", "Bridge"]),
+            ("1절\n나 같은 죄인\n\n후렴\n할렐루야\n\n2절\n큰 죄악", ["Verse 1", "Chorus", "Verse 2"]),
+            ("1番\nいつくしみ深き\n\nサビ\nハレルヤ\n\n2番\n友なるイエス", ["Verse 1", "Chorus", "Verse 2"]),
+            ("Câu 1\nĐêm thánh\n\nĐiệp khúc:\nHát lên\n\nCâu 2\nVô cùng", ["Verse 1", "Chorus", "Verse 2"]),
+            ("1 куплет\nСвятая ночь\n\nПрипев:\nАллилуйя\n\n2 куплет\nТихо", ["Verse 1", "Chorus", "Verse 2"]),
+        ] {
+            let (groups, _) = sections(text, false).unwrap();
+            assert_eq!(groups.iter().map(|(name, _)| name.as_str()).collect::<Vec<_>>(), names, "{text}");
+        }
+        let (groups, _) = sections("副歌：哈利路亞\n讚美主", false).unwrap();
+        assert_eq!(groups[0].1, ["哈利路亞", "讚美主"], "lyrics behind a full-width colon");
     }
 
     #[test]

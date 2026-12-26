@@ -12,6 +12,7 @@ from aiohttp.test_utils import TestClient, TestServer
 
 from access import Gateway
 from myplan import MyPlan
+from plan_languages import LANGUAGES, lyric_codes, supported
 from plan_preparation import Preparation
 
 
@@ -143,13 +144,29 @@ class PreparationEdits(unittest.TestCase):
         self.assertEqual(service.pending_payload(row, latest)["conflicts"][0]["key"], "card/prayer/liturgyText")
         with self.assertRaises(web.HTTPConflict):
             MyPlan.prepare_edit("editRundown", offer, snap | {"planProtocol": 41})
-        for item, field, value in ((prayer, "liturgyText", "a" * 20001), (song, "sungLanguage", "fr"),
+        song["sungLanguage"] = "es"
+        with self.assertRaises(web.HTTPConflict):
+            MyPlan.prepare_edit("editRundown", offer, snap)
+        cards = MyPlan.prepare_edit("editRundown", offer, snap | {"planProtocol": 91})["replace"]["segments"][0]["items"]
+        self.assertEqual(cards[1]["sungLanguage"], "es")
+        song["sungLanguage"] = "en"
+        for item, field, value in ((prayer, "liturgyText", "a" * 20001), (song, "sungLanguage", "xx"),
                                    (prayer, "sungLanguage", "zh"), (song, "liturgyText", "Text")):
             old = item.get(field, "")
             item[field] = value
             with self.assertRaises(web.HTTPBadRequest):
                 MyPlan.prepare_edit("editRundown", offer, snap)
             item[field] = old
+
+    def test_song_languages_are_those_of_the_contract(self):
+        shared = json.loads((Path(__file__).resolve().parents[1] / "contracts/myplan/languages.json").read_text())
+        self.assertEqual(LANGUAGES, {row["code"]: row["en"] for row in shared["languages"]})
+        slide = {"lyricLanguages": {"primary": "es", "source": "es", "translations": [{"language": "id", "text": "Kudus"}]}}
+        codes = lyric_codes([{"slides": [slide, {}]}])
+        self.assertEqual(codes, {"es", "id"})
+        self.assertTrue(supported({"planProtocol": 91}, *codes))
+        self.assertFalse(supported({"planProtocol": 90}, *codes))
+        self.assertTrue(supported({"planProtocol": 41}, "id", "zh"))
 
     def test_speaker_and_title_travel_with_the_card_and_conflict_per_field(self):
         base = copy.deepcopy(self.original)

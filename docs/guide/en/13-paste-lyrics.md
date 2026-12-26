@@ -35,7 +35,7 @@ myPresenter checks the wording against available references. It identifies secti
 
 The slide number follows the song order. These steps do not change the live output.
 
-A label such as Verse 1, Bait 2, Reff or Bridge starts a section. An empty line can separate sections when the text has no labels. A repeated section can appear more than once in the song order.
+A label such as Verse 1, Bait 2, Reff or Bridge starts a section. Labels in other languages, such as Coro or Strophe 2, also start a section. An empty line can separate sections when the text has no labels. A repeated section can appear more than once in the song order.
 
 To set a line limit, open **Lyric settings**. The **Lines per slide** control sets the limit.
 

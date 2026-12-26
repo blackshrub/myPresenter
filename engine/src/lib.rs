@@ -2,10 +2,13 @@
 //! process turns this model into renderer scenes.
 
 pub mod bible;
+mod book_names;
 pub mod cutover;
+pub mod fold;
 pub mod import;
 pub mod kind;
 pub mod model;
+pub mod sections;
 pub mod song_motion;
 pub mod song_subjects;
 pub mod spelling;

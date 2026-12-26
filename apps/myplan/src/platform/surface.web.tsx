@@ -141,8 +141,9 @@ export function Surface({
             });
           });
     if (content) observer?.observe(content);
+    // A field that only filters the list below it would cover that list with the keyboard of a phone.
     const first = node.querySelector<HTMLElement>(
-      'input:not([disabled],[aria-hidden="true"]),textarea:not([disabled])',
+      'input:not([disabled],[aria-hidden="true"],[type="search"]),textarea:not([disabled])',
     );
     // Do not focus a field hidden behind the pinned footer at large text sizes.
     const bottom = first?.getBoundingClientRect().bottom ?? 0;

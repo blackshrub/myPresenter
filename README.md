@@ -81,7 +81,7 @@ The red frame is on air and the green frame comes next. F1 clears everything, fr
 
 ![The layout editor with the Audience, Stage and Broadcast pictures of the same slide side by side](docs/readme/screens.webp)
 
-**Find a verse while you are live.** Press Ctrl+K, type `isaiah 60:1`, and add it to the service. The King James Version and the Chinese Union Version are included. You add other translations from a file in Settings, if your church may use them.
+**Find a verse while you are live.** Press Ctrl+K, type `isaiah 60:1`, and add it to the service. The King James Version and the Chinese Union Version are included, from the next version also in traditional characters. You add other translations from a file in Settings, if your church may use them.
 
 ![Search with a Bible reference and its verse](docs/readme/scripture.webp)
 

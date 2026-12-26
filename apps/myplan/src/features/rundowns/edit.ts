@@ -226,7 +226,7 @@ export function useEdit(tab: Tab, snapshot: PlanDoc, back: () => void, initialPa
           categoryOf(next, data.presentations)?.id === "Song"
         ) {
           next.libraryCategory = "Song";
-          next.sungLanguage = guess(next.presentation?.name || next.placeholder || "");
+          next.sungLanguage = guess(next.presentation?.name || next.placeholder || "", data.planProtocol);
         }
         return next;
       }),

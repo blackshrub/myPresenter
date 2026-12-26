@@ -371,7 +371,8 @@ function InspectorFields({ item }: { item: Item }) {
         {category?.id === "Song" && (supportsText || !!item.sungLanguage) && (
           <SungLanguage
             value={
-              item.sungLanguage || guess(entry?.name || item.presentation?.name || item.placeholder || "")
+              item.sungLanguage ||
+              guess(entry?.name || item.presentation?.name || item.placeholder || "", data.planProtocol)
             }
             change={
               readOnly || !supportsText

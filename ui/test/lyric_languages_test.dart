@@ -9,6 +9,8 @@ import 'package:mypresenter_ui/api/client.dart' show CoreError;
 import 'package:mypresenter_ui/api/pb/api.pb.dart' hide Align;
 import 'package:mypresenter_ui/design/widgets.dart';
 import 'package:mypresenter_ui/edit/lyric_languages.dart';
+import 'package:mypresenter_ui/l10n/strings_en.dart';
+import 'package:mypresenter_ui/l10n/strings_id.dart';
 import 'package:mypresenter_ui/edit/lyrics.dart' show lyricsOf;
 import 'package:mypresenter_ui/editors/draw.dart' show drawFamily;
 import 'package:mypresenter_ui/edit/storyboard.dart' show EditInspector, Storyboard;
@@ -85,6 +87,17 @@ void main() {
   });
 
   test('language suggestions include uncertain and mixed text', () {
+    final shared = jsonDecode(File('../contracts/myplan/languages.json').readAsStringSync()) as Map;
+    expect([for (final l in shared['languages']) l['code']], songLanguages);
+    for (final l in shared['languages']) {
+      expect((SEn().songLanguage(l['code']), SId().songLanguage(l['code'])), (l['en'], l['id']));
+    }
+    for (final g in shared['guesses']) {
+      expect((g['text'], detectLyricLanguage(g['text'])), (g['text'], g['code']));
+    }
+    expect(songLanguageChoices(SEn(), 90).map((c) => c.$1), ['id', 'en', 'zh']);
+    expect(songLanguageChoices(SEn(), 90, current: 'es').last, ('es', 'Spanish'));
+    expect(songLanguageChoices(SId(), 91).take(5).map((c) => c.$2), ['Indonesia', 'Inggris', 'Mandarin', 'Afrikaans', 'Batak Toba']);
     expect(detectLyricLanguage(english.join('\n')), 'en');
     expect(detectLyricLanguage(indo.join('\n')), 'id');
     expect(detectLyricLanguage('我爱你'), 'zh');
@@ -111,7 +124,7 @@ void main() {
     expect(find.byType(LyricLanguagesPane), findsOneWidget);
     final pane = tester.widget<LyricLanguagesPane>(find.byType(LyricLanguagesPane));
     expect(pane.card?.sungLanguage, 'zh');
-    expect(find.text('Mandarin'), findsWidgets);
+    expect(find.text('Chinese'), findsWidgets);
     expect(find.byWidgetPredicate((w) => w is MpButton && tipNamed(w.tooltip, 'Paste lyrics · English')), findsWidgets);
     expect(show.doc('a')!.presentation.groups.first.slides.first.hasLyricLanguages(), isFalse);
     await tester.pumpWidget(const SizedBox());
@@ -157,7 +170,7 @@ void main() {
     await tap(button('Add translation'));
     show.onTelemetry(rundownTelemetry(id: 'b', item: 'i5', slide: 0));
     await tester.pumpAndSettle();
-    await tap(find.byWidgetPredicate((w) => w is MpButton && tipNamed(w.tooltip, 'Paste lyrics · Indonesia')));
+    await tap(find.byWidgetPredicate((w) => w is MpButton && tipNamed(w.tooltip, 'Paste lyrics · Indonesian')));
     final bulk = find.descendant(of: find.byType(LyricsEditor), matching: find.byType(EditableText));
     await tester.enterText(bulk, '[Verse]\n${indo.join('\n')}');
     await tester.pumpAndSettle();
@@ -167,7 +180,7 @@ void main() {
     await tap(button('Apply'));
     tester.view.physicalSize = const Size(1024, 560);
     await tester.pumpAndSettle();
-    final row = find.byWidgetPredicate((w) => w is MpTextField && w.name == 'Indonesia line 4');
+    final row = find.byWidgetPredicate((w) => w is MpTextField && w.name == 'Indonesian line 4');
     final input = find.descendant(of: row, matching: find.byType(EditableText));
     await tester.enterText(input, '');
     await tester.pumpAndSettle();
@@ -225,30 +238,30 @@ void main() {
     await tap('Add translation');
     show.onTelemetry(rundownTelemetry(id: 'b', item: 'i5', slide: 0));
     await tester.pumpAndSettle();
-    await tap('Paste lyrics · Indonesia');
+    await tap('Paste lyrics · Indonesian');
     await apply(words);
     await tap('Add language');
     await apply(chinese);
-    final first = field('Indonesia line 1');
+    final first = field('Indonesian line 1');
     expect(tester.getSize(first).height, greaterThan(32));
-    expect(tester.getSize(first).height, tester.getSize(field('Mandarin line 1')).height);
-    await tester.showKeyboard(input('Indonesia line 1'));
+    expect(tester.getSize(first).height, tester.getSize(field('Chinese line 1')).height);
+    await tester.showKeyboard(input('Indonesian line 1'));
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
-    expect(tester.widget<EditableText>(input('Indonesia line 2')).focusNode.hasFocus, isTrue);
+    expect(tester.widget<EditableText>(input('Indonesian line 2')).focusNode.hasFocus, isTrue);
     expect(tester.widget<MpTextField>(first).controller.text, words.first);
-    await tap('Paste lyrics · Indonesia');
+    await tap('Paste lyrics · Indonesian');
     await apply(words);
     expect(find.text('2 / 21'), findsOneWidget);
     final list = find.descendant(of: find.byType(LyricLanguagesPane), matching: find.byType(ListView)).first;
-    await tester.dragUntilVisible(input('Indonesia line 19'), list, const Offset(0, -190));
-    await tester.enterText(input('Indonesia line 19'), '');
+    await tester.dragUntilVisible(input('Indonesian line 19'), list, const Offset(0, -190));
+    await tester.enterText(input('Indonesian line 19'), '');
     await tester.pumpAndSettle();
     expect(find.text('Find empty line'), findsOneWidget);
     await tester.drag(list, const Offset(0, 3000));
     await tester.pumpAndSettle();
     await tap('Find empty line');
-    final gap = input('Indonesia line 19');
+    final gap = input('Indonesian line 19');
     expect(gap.hitTestable(), findsOneWidget);
     expect(tester.widget<EditableText>(gap).focusNode.hasFocus, isTrue);
     await tester.enterText(gap, words[18]);
@@ -330,7 +343,7 @@ void main() {
     expect(tester.widget<MpButton>(button('Save changes')).onPressed, isNull);
     show.onTelemetry(rundownTelemetry(id: 'b', item: 'i5', slide: 0));
     await tester.pumpAndSettle();
-    await tap(find.byWidgetPredicate((w) => w is MpButton && tipNamed(w.tooltip, 'Paste lyrics · Indonesia')));
+    await tap(find.byWidgetPredicate((w) => w is MpButton && tipNamed(w.tooltip, 'Paste lyrics · Indonesian')));
     final bulk = find.descendant(of: find.byType(LyricsEditor), matching: find.byType(EditableText));
     await tester.enterText(bulk, indo.take(3).join('\n'));
     await tester.pumpAndSettle();
@@ -339,18 +352,18 @@ void main() {
     await tester.pumpAndSettle();
     await tap(button('Apply'));
     await tap(button('English'));
-    await tap(menu('Indonesia'));
+    await tap(menu('Indonesian'));
     await tap(button('Keep song slides'));
     await tap(menu('1 pair per slide'));
     expect(find.text('Cue text only'), findsOneWidget);
-    await tap(button('Indonesia · Main'));
+    await tap(button('Indonesian · Main'));
     final removeColor = DefaultTextStyle.of(tester.element(find.text('Remove language'))).style.color!;
     expect(removeColor.r, greaterThan(removeColor.g * 1.6));
     await tap(menu('Remove language'));
-    expect(find.text('Remove the “Indonesia” column?'), findsOneWidget);
+    expect(find.text('Remove the “Indonesian” column?'), findsOneWidget);
     expect(DefaultTextStyle.of(tester.element(find.text('Remove language'))).style.color, removeColor);
     await tap(button('Cancel'));
-    expect(find.text('Indonesia · Main'), findsOneWidget);
+    expect(find.text('Indonesian · Main'), findsOneWidget);
     await tap(button('Add language'));
     await tester.enterText(bulk, '我爱你');
     await tester.pumpAndSettle();
@@ -387,7 +400,7 @@ void main() {
     await tester.pumpAndSettle();
     await tap(button('1 pair per slide'));
     await tap(menu('Up to 2 pairs per slide'));
-    await tap(button('Indonesia'));
+    await tap(button('Indonesian'));
     await tap(menu('English'));
     await tap(button('Save changes'));
     expect(saves, hasLength(2));

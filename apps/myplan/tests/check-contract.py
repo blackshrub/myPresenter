@@ -236,7 +236,7 @@ class Traffic:
         same(doc, saved(await self.request("GET", B+"plans")))
         # Only these edits may change. Defaults, protected layers and zeroes must survive.
         singing, reading = doc["segments"][0]["items"][1:3]
-        singing.update(operatorNote="Dari PIC", sungLanguage="en")
+        singing.update(operatorNote="Dari PIC", sungLanguage="es")
         reading["liturgyText"] = "Naskah PIC\nAmin"
         doc["targetEndMinute"] = None
         await pic("editRundown", doc, "1")
@@ -244,7 +244,7 @@ class Traffic:
         doc["revision"] = "2"
         same(doc, saved(await self.operator()))
         doc["segments"][0]["items"][0]["clarification"]["answer"] = "Operator"
-        singing["sungLanguage"] = "id"
+        singing["sungLanguage"] = "ko"
         reading["liturgyText"] = "Revisi operator\nAmin"
         await self.operator({"editRundown": {"id": doc["id"], "baseRevision": "2", "replace": doc}})
         doc["revision"] = "3"

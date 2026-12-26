@@ -312,6 +312,11 @@ test("Song cards record a language on edit, keep a manual choice, and detect a n
   await button(page, "Choose from booth library").click();
   await button(page, "Nyanyian harapan").click();
   await expect.poll(song).toMatchObject({ sungLanguage: "en", presentation: { presentationId: "song" } });
+  await field.click();
+  await languages.getByRole("searchbox", { name: "Search languages" }).fill("span");
+  await languages.getByRole("button", { name: "Spanish", exact: true }).click();
+  await expect(field).toContainText("Spanish");
+  await expect.poll(song).toMatchObject({ sungLanguage: "es" });
   await page.keyboard.press("Escape");
   await button(page, "Add card to Pembukaan").click();
   await button(page, "Song").click();

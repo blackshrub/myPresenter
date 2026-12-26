@@ -232,6 +232,25 @@ mod tests {
     }
 
     #[test]
+    fn the_chinese_bibles_are_whole() {
+        // The source of the 1919 text had lost characters ("?") and verses that held only "a"
+        let read = |name: &str| -> engine::bible::Bible {
+            read(&Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("../data/bibles/{name}.json"))).unwrap()
+        };
+        let (simple, full) = (read("CUVS"), read("CUVT"));
+        assert_eq!((simple.language.as_str(), full.language.as_str()), ("zh", "zh"));
+        for bible in [&simple, &full] {
+            let verses = || bible.books.iter().flat_map(|b| b.chapters.iter().flatten());
+            assert_eq!(verses().count(), 31_103); // 3 John 15 has its own verse
+            assert_eq!(verses().find(|v| v.is_empty() || v.contains(['?', 'a', '{', '}', '\u{fffd}'])), None);
+        }
+        let john = |bible: &engine::bible::Bible| bible.books[42].chapters[2][15].clone();
+        assert!(john(&simple).contains("将他的独生子赐给他们"));
+        assert!(john(&full).contains("將他的獨生子賜給他們"));
+        assert_eq!((simple.books[1].name.as_str(), full.books[1].name.as_str()), ("出埃及记", "出埃及記"));
+    }
+
+    #[test]
     fn a_bible_from_a_file_is_read_saved_replaced_and_removed() {
         let dir = std::env::temp_dir().join(format!("mp-bibles-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);

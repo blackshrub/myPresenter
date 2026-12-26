@@ -5445,6 +5445,8 @@
   "lyricCheckLanguage": "Select the language of this column",
   "lyricDetected": "Detected · {name}",
   "@lyricDetected": {"placeholders":{"name":{"type":"String"}}},
+  "songLanguage": "{code, select, id{Indonesian} en{English} zh{Chinese} af{Afrikaans} bbc{Batak Toba} ceb{Cebuano} cs{Czech} da{Danish} de{German} es{Spanish} fi{Finnish} fil{Filipino} fr{French} hi{Hindi} hu{Hungarian} it{Italian} ja{Japanese} jv{Javanese} ko{Korean} la{Latin} ms{Malay} nia{Nias} nl{Dutch} no{Norwegian} pl{Polish} pt{Portuguese} ro{Romanian} ru{Russian} su{Sundanese} sv{Swedish} sw{Swahili} ta{Tamil} th{Thai} uk{Ukrainian} vi{Vietnamese} yo{Yoruba} zu{Zulu} other{{code}}}",
+  "@songLanguage": {"placeholders":{"code":{"type":"String"}}},
   "lyricNoSave": "Save after the song leaves the screen",
   "lyricKeepPages": "Keep song slides",
   "lyricOnePair": "1 pair per slide",

@@ -915,7 +915,7 @@ TB2 has **Matthew to Revelation only**.
 
 TB and BIMK use the verse numbers of the printed Bible from LAI. In Psalms, these numbers are frequently different from the numbers in an English Bible. For example, Psalms 51:12 in TB is Psalms 51:10 in NIV. Read the text again after you change the translation.
 
-You can type references as you say them: “1 Kor 13”, “Mzm 23; 24:1” or “kisah 2:1”. Esc closes the search.
+You can type references as you say them: “1 Kor 13”, “Mzm 23; 24:1” or “kisah 2:1”. You can also type a book name in the language of the translation, for example “Juan 3:16”. Esc closes the search.
 
 Choose a rundown first. The passage goes into the rundown that runs.
 
@@ -1876,7 +1876,7 @@ F1 to F6 clear the screens also while you type. F8 then shows the last slide aga
 '''),
   GuidePage('en', '12-spelling', r'''# Spelling corrections
 
-myPresenter corrects the spelling of finished words by the church's rules. It does not correct the word that you still type. It never corrects Bible verses word by word. It also does not change the words in a speaker's file, such as a PDF, PowerPoint or Canva file.
+myPresenter corrects the spelling of finished words by the church's rules. It does not correct the word that you still type. It never corrects Bible verses word by word. It also does not change the words in a speaker's file, such as a PDF, PowerPoint or Canva file. These rules are for Indonesian. A song in Spanish, Vietnamese or a different foreign language does not change.
 
 ## See a correction
 
@@ -1945,7 +1945,7 @@ myPresenter checks the wording against available references. It identifies secti
 
 The slide number follows the song order. These steps do not change the live output.
 
-A label such as Verse 1, Bait 2, Reff or Bridge starts a section. An empty line can separate sections when the text has no labels. A repeated section can appear more than once in the song order.
+A label such as Verse 1, Bait 2, Reff or Bridge starts a section. Labels in other languages, such as Coro or Strophe 2, also start a section. An empty line can separate sections when the text has no labels. A repeated section can appear more than once in the song order.
 
 To set a line limit, open **Lyric settings**. The **Lines per slide** control sets the limit.
 
@@ -3667,7 +3667,7 @@ TB2 berisi **Hanya Perjanjian Baru**.
 
 TB dan BIMK memakai nomor ayat Alkitab cetak LAI. Di Mazmur, nomor itu sering berbeda dari Alkitab bahasa Inggris. Contohnya, Mazmur 51:12 di TB sama dengan Mazmur 51:10 di NIV. Baca lagi teksnya setelah Anda mengganti terjemahan.
 
-Anda bisa mengetik referensi seperti saat mengucapkannya: “1 Kor 13”, “Mzm 23; 24:1” atau “kisah 2:1”. Esc menutup pencarian.
+Anda bisa mengetik referensi seperti saat mengucapkannya: “1 Kor 13”, “Mzm 23; 24:1” atau “kisah 2:1”. Nama kitab dalam bahasa terjemahan itu juga bisa, misalnya “Juan 3:16”. Esc menutup pencarian.
 
 Pilih rundown dulu. Bacaan masuk ke rundown yang sedang berjalan.
 
@@ -4624,7 +4624,7 @@ F1 sampai F6 tetap mengosongkan layar saat Anda mengetik. Setelah itu, F8 menamp
 '''),
   GuidePage('id', '12-spelling', r'''# Perbaikan ejaan
 
-myPresenter memperbaiki ejaan kata yang sudah selesai Anda ketik, menurut aturan gereja. Kata yang masih Anda ketik tidak berubah. Ayat Alkitab tidak pernah berubah kata demi kata. Kata di file pembicara, seperti PDF, PowerPoint atau Canva, juga tidak berubah.
+myPresenter memperbaiki ejaan kata yang sudah selesai Anda ketik, menurut aturan gereja. Kata yang masih Anda ketik tidak berubah. Ayat Alkitab tidak pernah berubah kata demi kata. Kata di file pembicara, seperti PDF, PowerPoint atau Canva, juga tidak berubah. Aturan ini untuk bahasa Indonesia. Lagu dalam bahasa asing, misalnya Spanyol atau Vietnam, tidak berubah.
 
 ## Melihat perbaikan
 
@@ -4693,7 +4693,7 @@ myPresenter mencocokkan kata dengan referensi yang tersedia. Aplikasi menentukan
 
 Nomor slide mengikuti urutan lagu. Langkah ini tidak mengubah tayangan langsung.
 
-Label seperti Verse 1, Bait 2, Reff, atau Bridge memulai bagian. Jika teks tidak memakai label, satu baris kosong dapat memisahkan bagian. Bagian yang berulang dapat muncul beberapa kali dalam urutan lagu.
+Label seperti Verse 1, Bait 2, Reff, atau Bridge memulai bagian. Label dalam bahasa lain, seperti Coro atau Strophe 2, juga memulai bagian. Jika teks tidak memakai label, satu baris kosong dapat memisahkan bagian. Bagian yang berulang dapat muncul beberapa kali dalam urutan lagu.
 
 Untuk mengatur batas, buka **Pengaturan lirik**. Pilihan **Baris per slide** menentukan batasnya.
 

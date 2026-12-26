@@ -8,7 +8,7 @@ import '../design/dialog.dart';
 import '../design/icons.dart';
 import '../design/theme.dart';
 import '../design/widgets.dart';
-import '../edit/lyric_languages.dart' show lyricLanguageName;
+import '../edit/lyric_languages.dart' show songLanguageChoices, songLanguages;
 import '../l10n/strings.dart';
 import '../platform/backup.dart';
 import '../plan/import.dart' show DeckProgressBar;
@@ -283,10 +283,10 @@ class _BibleImportState extends State<_BibleImport> {
             Semantics(liveRegion: same != null, child: Text(same == null ? s.bibleShortHint
                 : same.added ? s.bibleReplaces(same.abbreviation) : s.bibleExists(same.abbreviation),
               style: same?.added == false ? t.caption.copyWith(color: t.c.err) : t.caption))),
-          (s.bibleLanguage, ChoiceMenu<String>(label: s.bibleLanguage, searchable: false, selected: _language,
+          (s.bibleLanguage, ChoiceMenu<String>(label: s.bibleLanguage, selected: _language,
             values: [
-              for (final code in const ['id', 'en', 'zh']) (code, lyricLanguageName(code)),
-              (const {'id', 'en', 'zh'}.contains(read.language) ? '' : read.language, s.bibleOtherLanguage),
+              ...songLanguageChoices(s, widget.setup.core.protocolMinor),
+              (songLanguages.contains(read.language) ? '' : read.language, s.bibleOtherLanguage),
             ], onSelect: (v) => setState(() => _language = v)), null),
           (s.bibleCopyright, MpTextField(controller: _copyright, focusNode: _copyrightFocus, name: s.bibleCopyright,
             onSubmitted: (_) => _save(s)), null),

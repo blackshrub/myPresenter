@@ -43,6 +43,8 @@ pub struct Context<'a> {
     pub index: Option<&'a LineIndex>,
     /// (rule, before) pairs the operator undid for this box: never applied again.
     pub rejected: &'a [(String, String)],
+    /// The language of the whole song ([`House::song`]). None: the text alone decides.
+    pub song: Option<Lang>,
 }
 
 #[derive(serde::Deserialize, Default)]
@@ -188,7 +190,7 @@ const EN_FUNCTION: [&str; 30] = [
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-enum Lang {
+pub enum Lang {
     Indonesian,
     English,
     Foreign,
@@ -328,7 +330,8 @@ impl House {
                 push(0, "approved", at, &a.find, a.replace.clone());
             }
         }
-        if kind != Kind::Scripture {
+        let song = self.box_lang(text, cx.song);
+        if kind != Kind::Scripture && song == Lang::Indonesian {
             let lower = text.to_lowercase();
             for ph in &self.phrases {
                 if ph.rule == "lyric_spelling" && kind != Kind::Lyric {
@@ -353,7 +356,7 @@ impl House {
         self.box_rules(text, &mut push);
         let mut base = 0;
         for line in text.split('\n') {
-            self.line_rules(line, base, kind, cx, &mut push);
+            self.line_rules(line, base, kind, cx, song, &mut push);
             base += line.len() + 1;
         }
 
@@ -403,10 +406,18 @@ impl House {
         }
     }
 
-    fn line_rules(&self, line: &str, base: usize, kind: Kind, cx: &Context, push: &mut impl FnMut(u8, &str, usize, &str, String)) {
-        // Whitespace and hidden characters: every kind, every language.
+    fn line_rules(&self, line: &str, base: usize, kind: Kind, cx: &Context, song: Lang, push: &mut impl FnMut(u8, &str, usize, &str, String)) {
+        let lang = match self.lang(line) {
+            _ if !line.contains(char::is_alphabetic) => Lang::English, // no words: nobody's language
+            Lang::Indonesian if song != Lang::Indonesian => Lang::Foreign,
+            Lang::English if song == Lang::Foreign => Lang::Foreign,
+            lang => lang,
+        };
+        // Whitespace and hidden characters: every kind. Another language keeps its own: French has a hard space
+        // before "!", Persian and Hindi join letters with an invisible mark, Thai and Khmer part words with one.
         for (i, c) in line.char_indices() {
             match c {
+                _ if lang == Lang::Foreign && c != '\t' && c != '\u{FEFF}' => {}
                 '\u{00A0}' | '\u{202F}' | '\u{2000}'..='\u{200A}' | '\u{205F}' | '\u{3000}' => push(2, "char.hidden", base + i, &line[i..i + c.len_utf8()], " ".into()),
                 '\u{200B}' | '\u{200C}' | '\u{200D}' | '\u{FEFF}' | '\u{2060}' => push(2, "char.hidden", base + i, &line[i..i + c.len_utf8()], String::new()),
                 '\t' if line[..i].trim().is_empty() || line[i..].trim().is_empty() => {}
@@ -443,12 +454,14 @@ impl House {
         if kind == Kind::Scripture {
             return; // compared literally with the Bible text instead (scripture_check)
         }
+        if lang == Lang::Foreign {
+            return; // the house rules know Indonesian and English only
+        }
         self.punctuation(body, base, push);
-        let lang = self.lang(line);
         let toks: Vec<(usize, &str)> = words(line).collect();
-        // Apostrophe form, in every language: one apostrophe everywhere. On Indonesian lines the word
-        // rules carry it, so it travels with their fix ("dit'rimaNya" -> "dit’rima-Nya" in one pass).
-        if lang != Lang::Indonesian {
+        // One apostrophe everywhere. On Indonesian lines the word rules carry it, so it travels with their fix
+        // ("dit'rimaNya" -> "dit’rima-Nya" in one pass).
+        if lang == Lang::English {
             for &(at, w) in &toks {
                 if self.other_apostrophe(w) {
                     push(3, "punct.apostrophe", base + at, w, norm_apostrophe(w));
@@ -456,7 +469,7 @@ impl House {
             }
         }
         // A capital at the start of every lyric line (owner, 2026-12-11), also after an elision mark.
-        if kind == Kind::Lyric && lang != Lang::Foreign {
+        if kind == Kind::Lyric {
             for pair in toks.windows(2) {
                 let [(start, stem), (at, suffix)] = pair else { continue; };
                 if matches!(*suffix, "Mu" | "Nya" | "Mulah" | "Nyalah")
@@ -477,13 +490,11 @@ impl House {
             }
         }
         if lang != Lang::Indonesian {
-            if lang == Lang::English {
-                if let Some(en) = &self.en {
-                    for &(at, w) in &toks {
-                        let n = norm_apostrophe(w);
-                        if !en.check(&n) && !en.check(&n.to_lowercase()) && !self.names.contains_key(&n.to_lowercase()) && !self.known(&n) {
-                            push(8, "typo.en", base + at, w, w.to_owned());
-                        }
+            if let Some(en) = &self.en {
+                for &(at, w) in &toks {
+                    let n = norm_apostrophe(w);
+                    if !en.check(&n) && !en.check(&n.to_lowercase()) && !self.names.contains_key(&n.to_lowercase()) && !self.known(&n) {
+                        push(8, "typo.en", base + at, w, w.to_owned());
                     }
                 }
             }
@@ -1500,12 +1511,69 @@ fn pinyin(w: &str) -> bool {
 }
 
 impl House {
+    /// The language of `texts`, the boxes of one song. Indonesian: the dictionaries know most words of the lines that
+    /// are not plainly English, Mandarin or in another script. English: they know nearly every other word. Measured on
+    /// 594 songs of the church and on 300 passages each in eleven other languages (docs/text/spelling.md).
+    pub fn song<'t>(&self, texts: impl IntoIterator<Item = &'t str>) -> Lang {
+        let (mut known, mut all, mut english, mut others) = (0, 0, 0, 0);
+        for line in texts.into_iter().flat_map(str::lines) {
+            let maybe = self.lang(line) == Lang::Indonesian;
+            for w in words(line).map(|(_, w)| w).filter(|w| w.chars().count() > 2) {
+                if maybe {
+                    all += 1;
+                    known += usize::from(self.known_dict(w) || self.place(w));
+                } else {
+                    others += 1;
+                    english += usize::from(self.english(w));
+                }
+            }
+        }
+        // A few words can hold a typo or a name; a whole song needs a clear majority.
+        if all > 0 && known * 10 >= all * if all < 20 { 5 } else { 6 } {
+            Lang::Indonesian
+        } else if english * 4 >= others * 3 {
+            Lang::English
+        } else {
+            Lang::Foreign
+        }
+    }
+
+    /// One box: the song decides, unless the box is Indonesian beyond doubt (a translation in a foreign song).
+    fn box_lang(&self, text: &str, song: Option<Lang>) -> Lang {
+        let song = song.unwrap_or_else(|| self.song([text]));
+        if song != Lang::Indonesian {
+            let toks: Vec<&str> = words(text).map(|(_, w)| w).filter(|w| w.chars().count() > 2).collect();
+            if toks.len() >= 8 && toks.iter().filter(|w| self.known_dict(w)).count() * 4 >= toks.len() * 3 {
+                return Lang::Indonesian;
+            }
+        }
+        song
+    }
+
+    /// "dimana", "dikalvari": "di" or "ke" typed onto a place.
+    fn place(&self, w: &str) -> bool {
+        let w = w.to_lowercase();
+        w.strip_prefix("di").is_some_and(|p| self.places_di.contains(p) || self.names.contains_key(p))
+            || w.strip_prefix("ke").is_some_and(|p| self.places_ke.contains(p) || self.names.contains_key(p))
+    }
+
+    fn english(&self, w: &str) -> bool {
+        w.starts_with(APOSTROPHES) || w.starts_with('\'') || self.en.as_ref().is_some_and(|en| en.check(w) || en.check(&w.to_lowercase()))
+    }
+
     /// The language of a line: function words first, then the dictionaries for lines without them.
     fn lang(&self, line: &str) -> Lang {
         let base = detect(line);
         let toks: Vec<String> = words(line).map(|(_, w)| norm_apostrophe(w)).collect();
         if base == Lang::Foreign || toks.is_empty() {
             return base;
+        }
+        // "in", "is", "me", "will" are words of Dutch, German and Italian too.
+        if base == Lang::English {
+            let english = toks.iter().filter(|w| self.english(w)).count();
+            if english * 4 < toks.len() * 3 {
+                return Lang::Foreign;
+            }
         }
         // Pinyin lines: most words are pinyin syllables and several of them are no Indonesian words.
         let py = toks.iter().filter(|w| pinyin(w)).count();
@@ -1525,7 +1593,8 @@ impl House {
 }
 
 fn detect(line: &str) -> Lang {
-    if line.chars().any(|c| ('\u{4E00}'..='\u{9FFF}').contains(&c) || "ǎǐǒǔāīōūēěéèóòíìúùü".contains(c)) {
+    // Indonesian and English lyrics have the 26 letters; an accent or another script is another language.
+    if line.chars().any(|c| c.is_alphabetic() && !c.is_ascii() && !APOSTROPHES.contains(&c)) {
         return Lang::Foreign;
     }
     let (mut id, mut en) = (0, 0);
@@ -1875,6 +1944,38 @@ mod tests {
         // lowercase after a hyphen: God, or a slip for "memanggilmu"; only suggested
         assert_eq!(fix("yang memanggil-mu", Kind::Lyric), "Yang memanggil-mu");
         assert!(held("yang memanggil-mu", Kind::Lyric).iter().any(|h| h.0 == "god.lowercase" && h.2 == "memanggil-Mu"));
+    }
+
+    /// Churches abroad sing in their own language: no hint, no capital, no other space or mark.
+    #[test]
+    fn songs_in_another_language_are_left_alone() {
+        for song in [
+            "Santo, santo, santo, Señor omnipotente\nSiempre el labio mío loores te dará\ncantad alegres a Dios",
+            "Castelo forte é nosso Deus\nespada e bom escudo\nDeus de amor, eu te adoro",
+            "Ein feste Burg ist unser Gott\nHerr, wir preisen deine Stärke\nwir loben dich",
+            "Minuit, chrétiens !\nC'est l'heure solennelle\nQu'il est grand ton amour\u{202F}!",
+            "Tu scendi dalle stelle, o Re del cielo\ndi te ha sete l'anima mia",
+            "Bwana Mungu nashangaa kabisa\nyesu kwetu ni rafiki",
+            "Тихая ночь, дивная ночь\nсвят, свят, свят Господь",
+            "나 같은 죄인 살리신\n주 은혜 놀라워",
+            "यीशु मसीह मेरा\nक्\u{200d}षमा",
+            "خدا را می\u{200c}پرستیم",
+            "Đêm thánh vô cùng\nChúa ở cùng con",
+        ] {
+            for kind in [Kind::Lyric, Kind::Other] {
+                assert_eq!(house().findings(song, kind, &Context::default()), [], "{song}");
+            }
+            // Also one slide at a time, when the song is known.
+            for line in song.lines() {
+                let cx = Context { song: Some(house().song([song])), ..Default::default() };
+                assert_eq!(house().findings(line, Kind::Lyric, &cx), [], "{line}");
+            }
+        }
+        // A misspelled line of an Indonesian song is still Indonesian, also beside a translation.
+        let song = "Tuhan Yesus baik\nkasihNya besar\nGod is good\nYeus baek";
+        assert_eq!(house().song([song]), Lang::Indonesian);
+        assert!(!house().findings("Yeus baek", Kind::Lyric, &Context { song: Some(Lang::Indonesian), ..Default::default() }).is_empty());
+        assert_eq!(house().song(["Amazing grace, how sweet the sound", "12345", ""]), Lang::English);
     }
 
     #[test]

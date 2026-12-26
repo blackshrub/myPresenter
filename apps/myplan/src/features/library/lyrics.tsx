@@ -73,11 +73,11 @@ import {
   gap,
   guess,
   languageNames,
-  languages,
   lyricsText,
   pairLines,
   pairOptions,
   replaceGroup,
+  songLanguages,
 } from "./lyric-lines";
 import { LyricMerge } from "./lyric-merge";
 import {
@@ -257,7 +257,7 @@ export function CardLyrics({ start = "edit" }: { start?: ViewMode }) {
             song,
             order,
             (data.planProtocol ?? 0) >= 42 && data.planCategories
-              ? language || item.sungLanguage || guess(song.name)
+              ? language || item.sungLanguage || guess(song.name, data.planProtocol)
               : undefined,
           ),
         );
@@ -616,7 +616,7 @@ function LyricEditor({
   // in a draft, their order must stay with those edits until publication.
   const cardOrder = !dirty && !issue && !!cardLink && editable && !readOnly;
   const counts = words.pairedRows ?? {};
-  const translation = song && pairOptions(song, counts);
+  const translation = song && pairOptions(song, counts, data.planProtocol);
   const savedLanguages = stored && pairOptions(stored.presentation, {}).used;
   const paired = !!translation?.pair;
   const removable = translation?.pair?.translations.filter((col) => !savedLanguages?.has(col.language)) ?? [];
@@ -1067,7 +1067,11 @@ function LyricEditor({
       explainStorage(true);
       return;
     }
-    added(item, order, (newFor === active?.id && active?.sungLanguage) || guess(words.raw || item.name));
+    added(
+      item,
+      order,
+      (newFor === active?.id && active?.sungLanguage) || guess(words.raw || item.name, data.planProtocol),
+    );
   }
   async function save(useBooth = false, merged?: Song) {
     if (!song || reviewing || savingSong.current || parsed?.error) return;
@@ -1840,7 +1844,7 @@ function LyricEditor({
             </>
           ) : pairing && canPair && translation && song ? (
             <LanguageOptions
-              options={languages.filter(
+              options={songLanguages(data.planProtocol).filter(
                 (code) => code !== translation.original && !translation.used.has(code),
               )}
               select={(target) =>

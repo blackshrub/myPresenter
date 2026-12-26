@@ -10100,6 +10100,51 @@ class SId extends S {
   }
 
   @override
+  String songLanguage(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'id': 'Indonesia',
+      'en': 'Inggris',
+      'zh': 'Mandarin',
+      'af': 'Afrikaans',
+      'bbc': 'Batak Toba',
+      'ceb': 'Cebuano',
+      'cs': 'Ceko',
+      'da': 'Denmark',
+      'de': 'Jerman',
+      'es': 'Spanyol',
+      'fi': 'Finlandia',
+      'fil': 'Filipina',
+      'fr': 'Prancis',
+      'hi': 'Hindi',
+      'hu': 'Hungaria',
+      'it': 'Italia',
+      'ja': 'Jepang',
+      'jv': 'Jawa',
+      'ko': 'Korea',
+      'la': 'Latin',
+      'ms': 'Melayu',
+      'nia': 'Nias',
+      'nl': 'Belanda',
+      'no': 'Norwegia',
+      'pl': 'Polandia',
+      'pt': 'Portugis',
+      'ro': 'Rumania',
+      'ru': 'Rusia',
+      'su': 'Sunda',
+      'sv': 'Swedia',
+      'sw': 'Swahili',
+      'ta': 'Tamil',
+      'th': 'Thai',
+      'uk': 'Ukraina',
+      'vi': 'Vietnam',
+      'yo': 'Yoruba',
+      'zu': 'Zulu',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get lyricNoSave => 'Simpan setelah lagu selesai tayang';
 
   @override

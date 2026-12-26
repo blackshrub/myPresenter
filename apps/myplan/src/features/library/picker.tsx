@@ -72,7 +72,11 @@ export function LibraryPicker({
   const type = categories.find((option) => option.id === category);
   function select(item: Presentation) {
     if (item.id !== selected) feedback("select");
-    onPick(item, undefined, song ? guess(hits.get(item.id)?.line || item.name) : undefined);
+    onPick(
+      item,
+      undefined,
+      song ? guess(hits.get(item.id)?.line || item.name, data.planProtocol) : undefined,
+    );
   }
   if (preview)
     return (

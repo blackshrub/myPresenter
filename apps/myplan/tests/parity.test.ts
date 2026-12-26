@@ -1,3 +1,4 @@
+import { guess, languageNames, recognised, songLanguages } from "@/features/library/lyric-lines";
 import {
   appendLyric,
   breakAt,
@@ -7,8 +8,10 @@ import {
 } from "@/features/library/lyric-pages";
 import { finishTime } from "@/features/rundowns/finish-time";
 import { details, items, itemType, playbackSections, titleOf } from "@/features/rundowns/model";
+import indonesian from "@/i18n/id.json";
 import type { LibrarySlides, PlanDoc, Song, SongGroup, SongSlide } from "@/services/api/routes";
 import { replaceBody, untitled, validDraft } from "@/services/sync/draft-body";
+import shared from "../../../contracts/myplan/languages.json";
 import additions from "../../../contracts/myplan/lyric-additions.json";
 import merge from "../../../contracts/myplan/lyric-merge.json";
 import song from "../../../contracts/myplan/lyrics.json";
@@ -37,7 +40,7 @@ it("reopens and submits the whole operator document with only the PIC changes", 
   expect(finishTime(draft, visit)).toMatchObject({ end: 86662, diff: 4, next: { id: "team" } });
   expect(finishTime(draft, { ...visit, second: 43080 })?.diff).toBe(724);
   singing.operatorNote = "Dari PIC";
-  singing.sungLanguage = "en";
+  singing.sungLanguage = "es";
   reading.liturgyText = "Naskah PIC\nAmin";
   const talk = items(draft).find((i) => i.id === "deck");
   expect([talk?.speaker, talk?.topic]).toEqual(["Pdt. Yohanes", "Hidup dalam kasih"]);
@@ -51,7 +54,7 @@ it("reopens and submits the whole operator document with only the PIC changes", 
   const sent = JSON.parse(JSON.stringify(replaceBody(record)));
   const expected = JSON.parse(JSON.stringify(example));
   expected.segments[0].items[1].operatorNote = "Dari PIC";
-  expected.segments[0].items[1].sungLanguage = "en";
+  expected.segments[0].items[1].sungLanguage = "es";
   expected.segments[0].items[2].liturgyText = "Naskah PIC\nAmin";
   expected.segments[2].items[3].topic = "Kasih yang memulihkan";
   expected.segments[2].items[4].laptop = "Laptop Ibu Maria";
@@ -122,6 +125,14 @@ it("uses the same custom order and authored indices as myPresenter", () => {
   ]);
   slides[0].enabled = false;
   expect(playbackSections(source).flatMap((g) => g.slides.map((s) => s.index))).toEqual([1, 2, 3, 1]);
+});
+
+it("offers and recognises the same song languages as myPresenter", () => {
+  expect(languageNames).toEqual(Object.fromEntries(shared.languages.map((l) => [l.code, l.en])));
+  for (const l of shared.languages) expect(indonesian[l.en as keyof typeof indonesian]).toBe(l.id);
+  for (const { text, code } of shared.guesses) expect([text, recognised(text)]).toEqual([text, code]);
+  expect(songLanguages(90)).toEqual(["id", "en", "zh"]);
+  expect([guess("거룩 거룩 거룩", 90), guess("거룩 거룩 거룩", 91)]).toEqual(["id", "ko"]);
 });
 
 it("preserves Unicode verse cuts across source pages before the next section", () => {

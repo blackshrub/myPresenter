@@ -2944,6 +2944,7 @@
   "lyricLineCount": "{total} dari {lines} baris",
   "lyricCheckLanguage": "Pilih bahasa kolom ini",
   "lyricDetected": "Terdeteksi · {name}",
+  "songLanguage": "{code, select, id{Indonesia} en{Inggris} zh{Mandarin} af{Afrikaans} bbc{Batak Toba} ceb{Cebuano} cs{Ceko} da{Denmark} de{Jerman} es{Spanyol} fi{Finlandia} fil{Filipina} fr{Prancis} hi{Hindi} hu{Hungaria} it{Italia} ja{Jepang} jv{Jawa} ko{Korea} la{Latin} ms{Melayu} nia{Nias} nl{Belanda} no{Norwegia} pl{Polandia} pt{Portugis} ro{Rumania} ru{Rusia} su{Sunda} sv{Swedia} sw{Swahili} ta{Tamil} th{Thai} uk{Ukraina} vi{Vietnam} yo{Yoruba} zu{Zulu} other{{code}}}",
   "lyricNoSave": "Simpan setelah lagu selesai tayang",
   "lyricKeepPages": "Ikuti slide lagu",
   "lyricOnePair": "1 pasangan per slide",

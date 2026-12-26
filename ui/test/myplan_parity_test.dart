@@ -73,7 +73,7 @@ void main() {
     expect(grown.orderForItem(singing.presentation).map((s) => s.slide.id), ['c1', 'blank', 'v1', 'v2', 'v3', 'c1', 'blank']);
 
     singing.operatorNote = 'Dari PIC';
-    singing.sungLanguage = 'en';
+    singing.sungLanguage = 'es';
     final reading = cards.firstWhere((i) => i.libraryCategory == 'Liturgi');
     reading.liturgyText = 'Naskah PIC\nAmin';
     final talk = cards.firstWhere((i) => i.id == 'deck');
@@ -85,7 +85,7 @@ void main() {
     plan.clearTargetEndMinute();
     final saved = Rundown.fromBuffer(plan.writeToBuffer());
     payload['segments'][0]['items'][1]['operatorNote'] = 'Dari PIC';
-    payload['segments'][0]['items'][1]['sungLanguage'] = 'en';
+    payload['segments'][0]['items'][1]['sungLanguage'] = 'es';
     payload['segments'][0]['items'][2]['liturgyText'] = 'Naskah PIC\nAmin';
     payload['segments'][2]['items'][3]['speaker'] = 'Pdt. Yohanes Wibowo';
     payload['segments'][2]['items'][4]['laptop'] = 'Laptop Ibu Maria';

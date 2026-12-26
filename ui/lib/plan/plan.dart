@@ -1093,10 +1093,20 @@ class PlanController {
   }
 }
 
-// U+00C0..U+017F with their accents taken off ('\u0000': no single letter, kept), as api/src/search.rs.
+// U+00C0..U+024F and U+1E00..U+1EFF with their accents taken off ('\u0000': no single letter, kept), as
+// engine/src/fold.rs.
 const _latin =
     'aaaaaa\u0000ceeeeiiiidnooooo\u0000ouuuuy\u0000\u0000aaaaaa\u0000ceeeeiiiidnooooo\u0000ouuuuy\u0000y'
-    'aaaaaaccccccccddddeeeeeeeeeegggggggghhhhiiiiiiiiii\u0000\u0000jjkkkllllllllllnnnnnnnnnoooooo\u0000\u0000rrrrrrssssssssttttttuuuuuuuuuuuuwwyyyzzzzzzs';
+    'aaaaaaccccccccddddeeeeeeeeeegggggggghhhhiiiiiiiiii\u0000\u0000jjkkkllllllllllnnnnnnnnnoooooo\u0000\u0000rrrrrrssssssssttttttuuuuuuuuuuuuwwyyyzzzzzzs'
+    'bbbb\u0000\u0000\u0000\u0000\u0000dddd\u0000\u0000\u0000\u0000ffg\u0000\u0000\u0000ikkl\u0000\u0000nn\u0000oo\u0000\u0000pp\u0000\u0000\u0000\u0000\u0000ttttuu\u0000vyyzz\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000aaiioouuuuuuuuuu\u0000aaaa\u0000\u0000ggggkkoooo\u0000\u0000j\u0000\u0000\u0000gg\u0000\u0000nnaa\u0000\u0000\u0000\u0000aaaaeeeeiiiioooorrrruuuusstt\u0000\u0000hh\u0000\u0000\u0000\u0000\u0000\u0000aaeeooooooooyy\u0000\u0000\u0000\u0000\u0000\u0000accltsz\u0000\u0000bu\u0000eejj\u0000\u0000rryy';
+const _latinMore =
+    'aabbbbbbccddddddddddeeeeeeeeeeffgghhhhhhhhhhiiiikkkkkkllllllllmmmmmmnnnnnnnnoooooooopppprrrrrrrrssssssssssttttttttuuuuuuuuuuvvvvwwwwwwwwwwxxxxyyzzzzzzhtwy\u0000\u0000\u0000\u0000\u0000\u0000aaaaaaaaaaaaaaaaaaaaaaaaeeeeeeeeeeeeeeeeiiiioooooooooooooooooooooooouuuuuuuuuuuuuuyyyyyyyy\u0000\u0000\u0000\u0000\u0000\u0000';
+
+int _plain(int c) {
+  final folded = c >= 0xC0 && c <= 0x24F ? _latin.codeUnitAt(c - 0xC0) : c >= 0x1E00 && c <= 0x1EFF ? _latinMore.codeUnitAt(c - 0x1E00)
+      : c == 0x401 || c == 0x451 ? 0x435 : 0;
+  return folded == 0 ? c : folded;
+}
 
 final _letter = RegExp(r'\p{L}', unicode: true);
 
@@ -1108,9 +1118,8 @@ final _letter = RegExp(r'\p{L}', unicode: true);
   final from = <int>[];
   var space = true, letter = false;
   for (var i = 0; i < s.length; i++) {
-    var c = s.codeUnitAt(i);
+    final c = _plain(s.codeUnitAt(i));
     if (c >= 0x300 && c <= 0x36F) continue;
-    if (c >= 0xC0 && c <= 0x17F && _latin.codeUnitAt(c - 0xC0) != 0) c = _latin.codeUnitAt(c - 0xC0);
     final wasLetter = letter;
     letter = _letter.hasMatch(String.fromCharCode(c));
     if (const [0x27, 0x2019, 0x2018, 0x60, 0xB4, 0x2BC].contains(c)) {

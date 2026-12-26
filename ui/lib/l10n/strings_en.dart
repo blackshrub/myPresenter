@@ -10227,6 +10227,51 @@ class SEn extends S {
   }
 
   @override
+  String songLanguage(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'id': 'Indonesian',
+      'en': 'English',
+      'zh': 'Chinese',
+      'af': 'Afrikaans',
+      'bbc': 'Batak Toba',
+      'ceb': 'Cebuano',
+      'cs': 'Czech',
+      'da': 'Danish',
+      'de': 'German',
+      'es': 'Spanish',
+      'fi': 'Finnish',
+      'fil': 'Filipino',
+      'fr': 'French',
+      'hi': 'Hindi',
+      'hu': 'Hungarian',
+      'it': 'Italian',
+      'ja': 'Japanese',
+      'jv': 'Javanese',
+      'ko': 'Korean',
+      'la': 'Latin',
+      'ms': 'Malay',
+      'nia': 'Nias',
+      'nl': 'Dutch',
+      'no': 'Norwegian',
+      'pl': 'Polish',
+      'pt': 'Portuguese',
+      'ro': 'Romanian',
+      'ru': 'Russian',
+      'su': 'Sundanese',
+      'sv': 'Swedish',
+      'sw': 'Swahili',
+      'ta': 'Tamil',
+      'th': 'Thai',
+      'uk': 'Ukrainian',
+      'vi': 'Vietnamese',
+      'yo': 'Yoruba',
+      'zu': 'Zulu',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get lyricNoSave => 'Save after the song leaves the screen';
 
   @override

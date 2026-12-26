@@ -1,6 +1,6 @@
 # Everything myPresenter does
 
-312 features in 14 chapters, in the order of the work: prepare, run, stay safe, then the content, the people and the engine. This page is written by `node marketing/readme.mjs` from `marketing/features.mjs`.
+315 features in 14 chapters, in the order of the work: prepare, run, stay safe, then the content, the people and the engine. This page is written by `node marketing/readme.mjs` from `marketing/features.mjs`.
 
 [Prepare the service](#prepare-the-service) · [Run it live](#run-it-live) · [Safety and recovery](#safety-and-recovery) · [Three screens](#three-screens) · [Songs and lyrics](#songs-and-lyrics) · [Moving backgrounds](#moving-backgrounds) · [Bible and liturgy](#bible-and-liturgy) · [Design and type](#design-and-type) · [Slides and video](#slides-and-video) · [Music and sound](#music-and-sound) · [Remote and guest speakers](#remote-and-guest-speakers) · [Planning and remote](#planning-and-remote) · [Install, update, back up](#install-update-back-up) · [Engine](#engine)
 
@@ -168,7 +168,8 @@
 - **Section markers.** Write [Verse 1] to start a section and leave a line empty to start a slide.
 - **Song order per service.** Drag, repeat or remove sections for this service. The order in the library stays the same.
 - **Saved arrangements.** Switch a card to another saved arrangement of the song.
-- **Two or more languages.** Put a translation under each line. The app suggests the language (Indonesian, English or Mandarin) and finds the empty line.
+- **Two or more languages.** Put a translation under each line. The app suggests the language and finds the empty line.
+- **Songs in 37 languages.** Choose the language of a song from 37, from Afrikaans to Zulu. Section names such as Coro, Strophe or 副歌 start a section too. *(In the next version.)*
 - **Saves by itself.** Lyrics save as you type. A draft stays on the device for up to three days.
 - **Suggested splits.** Get a proposed slide break where the lyrics do not fit a screen.
 - **Chorus suggestion.** The app proposes which unnamed section is the chorus, from how often it repeats.
@@ -221,6 +222,8 @@
 
 - **11 translations on the computer.** Indonesian, English and Chinese translations are on the booth computer and open without internet.
 - **References as you say them.** Type “1 Kor 13” or “Mzm 23; 24:1”, the Indonesian short names, and get the verses.
+- **Chinese Bible in both scripts.** The Union Version of 1919 (和合本) comes in traditional and simplified characters. *(In the next version.)*
+- **Book names in 15 languages.** Type Juan 3:16, Johannes 3:16 or 約翰福音 3:16. The app finds the book in the translation you use. *(In the next version.)*
 - **Bible translation from a file.** Add a translation that your church may use, from an OSIS, Zefania, OpenSong, USFM or JSON file.
 - **Search the Bible by words.** Find a verse by a few of its words.
 - **Fits every screen.** The app counts the slides a passage needs on every screen, or you choose the word where a slide breaks.

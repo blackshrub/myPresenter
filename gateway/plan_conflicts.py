@@ -1,4 +1,5 @@
 """Merge PIC edits using stable segment and card IDs on a confirmed booth version."""
+from plan_languages import LANGUAGES
 
 CARD_KINDS = frozenset(("presentation", "placeholder", "media", "cue", "stageNote", "laptop"))
 
@@ -29,7 +30,7 @@ def _display(value, key, items):
     if value is None or value == "":
         return "Empty"
     if key.endswith("/sungLanguage"):
-        return {"id": "Indonesian", "en": "English", "zh": "Chinese"}.get(value, value)
+        return LANGUAGES.get(value, value) if isinstance(value, str) else value
     if key.endswith("/libraryCategory"):
         return {"Liturgi": "Liturgy", "Song": "Song", "Ayat": "Bible passage", "PPT": "Presentation",
                 "Media": "Announcements and media", "Teks rundown": "Welcome and transitions"}.get(value, value)

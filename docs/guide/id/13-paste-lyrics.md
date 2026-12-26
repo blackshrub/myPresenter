@@ -35,7 +35,7 @@ myPresenter mencocokkan kata dengan referensi yang tersedia. Aplikasi menentukan
 
 Nomor slide mengikuti urutan lagu. Langkah ini tidak mengubah tayangan langsung.
 
-Label seperti Verse 1, Bait 2, Reff, atau Bridge memulai bagian. Jika teks tidak memakai label, satu baris kosong dapat memisahkan bagian. Bagian yang berulang dapat muncul beberapa kali dalam urutan lagu.
+Label seperti Verse 1, Bait 2, Reff, atau Bridge memulai bagian. Label dalam bahasa lain, seperti Coro atau Strophe 2, juga memulai bagian. Jika teks tidak memakai label, satu baris kosong dapat memisahkan bagian. Bagian yang berulang dapat muncul beberapa kali dalam urutan lagu.
 
 Untuk mengatur batas, buka **Pengaturan lirik**. Pilihan **Baris per slide** menentukan batasnya.
 

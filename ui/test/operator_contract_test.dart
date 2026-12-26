@@ -673,7 +673,7 @@ Future<void> _deleteRequest(WidgetTester t, _Recorder core) async {
 
 Future<void> _instruction(WidgetTester t, _Recorder core, {required bool reading}) async {
   window(t, const Size(1366, 768));
-  core.protocolMinor = 71;
+  core.protocolMinor = 91;
   final snap = sundayRundownSnapshot();
   final plan = snap.rundowns.first;
   final card = reading
@@ -726,9 +726,11 @@ Future<void> _instruction(WidgetTester t, _Recorder core, {required bool reading
     expect(find.text(expected.liturgyText), findsWidgets);
   } else {
     await tap(find.text('Sung in · English'));
-    await tap(find.text('Mandarin'));
-    expected.sungLanguage = 'zh';
-    expect(find.text('Sung in · Mandarin'), findsOneWidget);
+    await t.enterText(find.byType(EditableText).last, 'span');
+    await t.pumpAndSettle();
+    await tap(find.text('Spanish'));
+    expected.sungLanguage = 'es';
+    expect(find.text('Sung in · Spanish'), findsOneWidget);
   }
   final sent = core.requests.where((r) => r.hasEditRundown()).single.editRundown;
   expect(sent.baseRevision, Int64.ONE);

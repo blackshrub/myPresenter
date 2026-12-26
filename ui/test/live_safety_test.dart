@@ -3177,7 +3177,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(review, findsOneWidget);
     expect(find.text(message), findsNothing);
-    expect(find.text('Sung in · Indonesia'), findsOneWidget);
+    expect(find.text('Sung in · Indonesian'), findsOneWidget);
     expect(show.doc('b')!.presentation.groups.first.slides.first.lyricLanguages.primary, 'id');
     expect(changed.segments[4].items.single.sungLanguage, isEmpty);
     await tester.tap(find.text('Mark as reviewed'));

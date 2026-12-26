@@ -1,6 +1,7 @@
 import { locale, t } from "@/i18n";
 import type { Item, LibrarySlides, PlanDoc, Snapshot } from "@/services/api/routes";
 import { receiptLabel, receiptTime } from "../attachments/receipt";
+import { languageNames } from "../library/lyric-lines";
 import {
   attachmentsFor,
   categoryOf,
@@ -15,9 +16,8 @@ import {
   titleOf,
 } from "./model";
 
-const languages = { id: "Indonesian", en: "English", zh: "Chinese" };
 function sung(item: Item) {
-  return item.sungLanguage ? t(languages[item.sungLanguage]) : "";
+  return item.sungLanguage ? t(languageNames[item.sungLanguage]) : "";
 }
 function at(row?: { time: number | null; uncertain: boolean }) {
   return (row?.uncertain && row.time != null ? "≈ " : "") + clock(row?.time, true);

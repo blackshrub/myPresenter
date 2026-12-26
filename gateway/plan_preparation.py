@@ -10,6 +10,7 @@ import time
 from aiohttp import web
 
 from access import object_body
+from plan_languages import song_language
 from plan_materials import materials, page_number
 
 
@@ -295,7 +296,7 @@ class Preparation:
                         or any(not isinstance(c, dict) or set(c) != {"language", "text"} for c in pair["translations"])):
                     raise web.HTTPBadRequest()
                 codes = [pair["source"], *(c["language"] for c in pair["translations"])]
-                if (any(code not in ("id", "zh", "en") for code in codes)
+                if (not all(map(song_language, codes))
                         or len(set(codes)) != len(codes) or pair["primary"] not in codes):
                     raise web.HTTPBadRequest()
                 self.plan.check_columns(len(words[0].splitlines()), [*words, *(c["text"] for c in pair["translations"])])

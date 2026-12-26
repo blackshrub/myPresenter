@@ -20,14 +20,7 @@ use std::sync::{Arc, Mutex, Weak};
 const LIMIT: usize = 200;
 const MAX_LIMIT: usize = 5000;
 
-// U+00C0..=U+00FF and U+0100..=U+017F with their accents taken off (0: no single letter, kept).
-const LATIN1: &[u8; 64] =
-    b"aaaaaa\0ceeeeiiiidnooooo\0ouuuuy\0\0aaaaaa\0ceeeeiiiidnooooo\0ouuuuy\0y";
-const LATIN_EXT_A: &[u8; 128] = b"aaaaaaccccccccddddeeeeeeeeeegggggggghhhhiiiiiiiiii\0\0jjkkkllllllllllnnnnnnnnnoooooo\0\0rrrrrrssssssssttttttuuuuuuuuuuuuwwyyyzzzzzzs";
-
 /// Lowercase, accents off, apostrophes gone, hyphens and runs of space as one space.
-/// shortcut: folds Latin-1 and Latin Extended-A (and combining accents) only; take the
-/// unicode-normalization crate if lyrics in other scripts need folding.
 pub fn fold(s: &str) -> String {
     fold_as(s, false)
 }
@@ -40,12 +33,7 @@ fn fold_as(s: &str, elided_e: bool) -> String {
     let mut letter = false; // the character before was a letter
     let mut chars = s.chars().peekable();
     while let Some(c) = chars.next() {
-        let c = match c as u32 {
-            0x300..=0x36F => continue, // combining accents
-            n @ 0xC0..=0xFF => latin(LATIN1[n as usize - 0xC0], c),
-            n @ 0x100..=0x17F => latin(LATIN_EXT_A[n as usize - 0x100], c),
-            _ => c,
-        };
+        let Some(c) = engine::fold::letter(c) else { continue };
         let was_letter = std::mem::replace(&mut letter, c.is_alphabetic());
         match c {
             c if apostrophe(c) => {
@@ -75,10 +63,6 @@ fn apostrophe(c: char) -> bool {
         c,
         '\'' | '\u{2019}' | '\u{2018}' | '`' | '\u{B4}' | '\u{2BC}'
     )
-}
-
-fn latin(folded: u8, c: char) -> char {
-    if folded == 0 { c } else { folded as char }
 }
 
 fn push_space(out: &mut String, space: &mut bool) {
@@ -682,6 +666,7 @@ mod tests {
         assert_eq!(fold("  Café — Noël "), "cafe noel");
         assert_eq!(fold("Ŝtupo Łódź"), "stupo lodz");
         assert_eq!(fold("e\u{301}"), "e"); // a decomposed accent
+        assert_eq!(fold("Đấng Cứu Thế"), "dang cuu the"); // Vietnamese
         assert_eq!(fold("Straße"), "straße"); // ß has no single-letter fold; it stays
         assert_eq!(fold("约翰福音"), "约翰福音");
     }

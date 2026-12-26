@@ -17681,6 +17681,12 @@ abstract class S {
   /// **'Detected · {name}'**
   String lyricDetected(String name);
 
+  /// No description provided for @songLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, id{Indonesian} en{English} zh{Chinese} af{Afrikaans} bbc{Batak Toba} ceb{Cebuano} cs{Czech} da{Danish} de{German} es{Spanish} fi{Finnish} fil{Filipino} fr{French} hi{Hindi} hu{Hungarian} it{Italian} ja{Japanese} jv{Javanese} ko{Korean} la{Latin} ms{Malay} nia{Nias} nl{Dutch} no{Norwegian} pl{Polish} pt{Portuguese} ro{Romanian} ru{Russian} su{Sundanese} sv{Swedish} sw{Swahili} ta{Tamil} th{Thai} uk{Ukrainian} vi{Vietnamese} yo{Yoruba} zu{Zulu} other{{code}}}'**
+  String songLanguage(String code);
+
   /// No description provided for @lyricNoSave.
   ///
   /// In en, this message translates to:

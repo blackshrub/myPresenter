@@ -192,7 +192,7 @@ Future<void> importBible(WidgetTester tester, FakeCore core, {String language = 
   await type(s.bibleCopyright, 'LAI 2023');
   await tester.tap(find.text(s.bibleOtherLanguage));
   await settle(tester);
-  await tester.tap(find.text('Indonesia').last);
+  await tester.tap(find.text(s.songLanguage('id')).last);
   await settle(tester);
   await shot?.call(tester, 'bible-names');
   await press(tester, s.bibleAdd);

@@ -8,6 +8,7 @@ import time
 from aiohttp import web
 
 from plan_preparation import bibles_loading, lyric_boxes, sections_of, slides_of
+from plan_languages import lyric_codes, supported
 
 
 class TitleConflict(Exception):
@@ -197,6 +198,8 @@ class LibraryQueue:
                     raise TitleConflict()
             if snapshot.get("planProtocol", 0) < 41 and any(
                     s.get("lyricLanguages") for g in doc["groups"] for s in g["slides"]):
+                raise web.HTTPServiceUnavailable()
+            if not supported(snapshot, *lyric_codes(doc["groups"])):
                 raise web.HTTPServiceUnavailable()
             return self.plan.song_update(row["booth"], doc, stored.get("revision", 0), deleted_ids=deleted)
         try:

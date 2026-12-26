@@ -269,7 +269,10 @@ export function AddCard({ copy, dismiss }: { copy?: FormCopy; dismiss: () => voi
       ? ({ category: category.id, epoch: data.epoch } as const)
       : undefined;
   const song = category?.id === "Song" && data.planCategories && (data.planProtocol ?? 0) >= 42;
-  const language = draft.sungLanguage || draft.detectedLanguage || guess(draft.linked?.name || draft.title);
+  const language =
+    draft.sungLanguage ||
+    draft.detectedLanguage ||
+    guess(draft.linked?.name || draft.title, data.planProtocol);
   const reading = category?.id === "Liturgi" && (data.planProtocol ?? 0) >= 42;
   const talk = deck && !multiple && speakerFields(data);
   // The speaker brings the slides on a laptop: no file and no library link.
@@ -288,7 +291,7 @@ export function AddCard({ copy, dismiss }: { copy?: FormCopy; dismiss: () => voi
       id: uid(),
       durationSeconds: seconds,
       operatorNote: draft.notes.trim(),
-      ...(song ? { sungLanguage: multiple ? guess(title) : language } : {}),
+      ...(song ? { sungLanguage: multiple ? guess(title, data.planProtocol) : language } : {}),
       ...(reading && !multiple && draft.liturgyText?.trim() ? { liturgyText: draft.liturgyText.trim() } : {}),
       ...(talk && draft.speaker?.trim() ? { speaker: draft.speaker.trim() } : {}),
       ...(talk && draft.topic?.trim() ? { topic: draft.topic.trim() } : {}),

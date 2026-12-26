@@ -12,7 +12,7 @@ import 'package:flutter/widgets.dart';
 import '../api/client.dart' show CoreError, DeckRequests, Link;
 import '../api/saved.dart' show sameSavedValue;
 import '../show/output_status.dart' show liveOutputName, screenLabel;
-import 'lyric_languages.dart' show lyricLanguageName;
+import 'lyric_languages.dart' show songLanguageChoices;
 import '../platform/recovery.dart';
 import '../api/pb/api.pb.dart' hide Align, Image;
 import '../api/pb/api.pb.dart' as media_pb show Image, Element;
@@ -3484,16 +3484,16 @@ class _PlanMaterialsState extends State<_PlanMaterials> {
                 key: const ValueKey('sungLanguage'), label: s.planSung, selected: sung.isEmpty ? null : sung,
                 tooltip: s.planSungTip, disclosure: optional,
                 placeholder: optional ? s.valueNone : s.planSung,
-                selectedLabel: sung.isEmpty ? null : optional ? lyricLanguageName(sung) : '${s.planSung} · ${lyricLanguageName(sung)}',
-                searchable: false, icon: optional ? MpIcons.song : null,
+                selectedLabel: sung.isEmpty ? null : optional ? s.songLanguage(sung) : '${s.planSung} · ${s.songLanguage(sung)}',
+                icon: optional ? MpIcons.song : null,
                 kind: ButtonKind.quiet,
-                values: [for (final code in const ['id', 'en', 'zh']) (code, lyricLanguageName(code))],
+                values: songLanguageChoices(s, materials.view.show.core.protocolMinor, current: sung),
                 onSelect: (code) {
                   if (sung != code) _saveInstruction(materials, s, materials.card, language: code);
                 },
               )
             else
-              Text('${s.planSung} · ${lyricLanguageName(sung)}', style: t.bodyStrong),
+              Text('${s.planSung} · ${s.songLanguage(sung)}', style: t.bodyStrong),
             if (sung.isNotEmpty && widget.card.hasPresentation() && widget.view.show.doc(widget.card.presentation.presentationId)
                 ?.presentation.groups.expand((g) => g.slides).any((v) => v.hasLyricLanguages() && v.lyricLanguages.primary != sung) == true)
               Text(s.planLanguageCheck, style: t.caption.copyWith(color: t.c.warn)),

@@ -1559,7 +1559,11 @@ components:
         enabled: {type: boolean}
         publicKey: {type: string}
     Kind: {enum: [editRundown, editTemplate]}
-    Language: {enum: [en, id, zh]}
+    Language:
+      description: The languages of languages.json. Codes other than en, id and zh need booth protocol 91.
+      enum: [
+        id, en, zh, af, bbc, ceb, cs, da, de, es, fi, fil, fr, hi, hu, it, ja, jv, ko, la, ms, nia, nl, 'no',
+        pl, pt, ro, ru, su, sv, sw, ta, th, uk, vi, yo, zu]
     Category: {enum: [Song, Liturgi, Ayat, PPT, Media, Teks rundown]}
     Choices: {type: object, additionalProperties: {enum: [booth, draft]}}
     Revision:
@@ -1857,7 +1861,9 @@ components:
         laptop: {type: string, maxLength: 160}
         operatorNote: {type: string}
         liturgyText: {type: string}
-        sungLanguage: {enum: [en, id, zh, '']}
+        sungLanguage: {enum: [
+          id, en, zh, af, bbc, ceb, cs, da, de, es, fi, fil, fr, hi, hu, it, ja, jv, ko, la, ms, nia, nl, 'no',
+          pl, pt, ro, ru, su, sv, sw, ta, th, uk, vi, yo, zu, '']}
         durationSeconds: {anyOf: [{type: integer, minimum: 0, maximum: 86400}, {type: 'null'}]}
         placement: {anyOf: [{$ref: '#/components/schemas/Placement'}, {type: 'null'}]}
         libraryCategory: {enum: [Song, Liturgi, Ayat, PPT, Media, Teks rundown, '']}

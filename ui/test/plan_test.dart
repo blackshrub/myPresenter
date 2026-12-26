@@ -234,6 +234,9 @@ void main() {
     expect(matchIn('Besar setia-Mu Tuhan', 'setia mu'), (6, 14));
     expect(matchIn('Café Noël', 'noel'), (5, 9));
     expect(matchIn('Kasih', 'tidak'), isNull);
+    expect(matchIn('Ðấng Chúa Trời', 'dang chua troi'), (0, 14));
+    expect(matchIn('Tình yêu Đức Chúa', 'duc'), (9, 12));
+    expect(matchIn('Święty Łaska', 'swiety laska'), (0, 12));
   });
 
   test('an item keeps its place through playlist edits, as the core keeps its live item', () {

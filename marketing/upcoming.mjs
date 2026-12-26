@@ -22,6 +22,9 @@ const after = {
   'Verses of the sermon': '0.4.27',
   'Line art backgrounds': '0.4.28',
   'Single ProPresenter files': '0.4.29',
+  'Songs in 37 languages': '0.4.29',
+  'Chinese Bible in both scripts': '0.4.29',
+  'Book names in 15 languages': '0.4.29',
   '23-bring-songs': '0.4.26',
   '24-camera': '0.4.26',
   '25-midi-osc': '0.4.26'

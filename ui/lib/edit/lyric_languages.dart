@@ -28,13 +28,52 @@ import 'lyrics.dart' show lyricBox, newId, textBox, textSlides;
 import 'paste.dart' show closeTextDraft, draftClose;
 import 'song_order.dart' show SongCard;
 
-const _languages = {'id': 'Indonesia', 'en': 'English', 'zh': 'Mandarin'};
-String lyricLanguageName(String code) => _languages[code] ?? code;
+/// The languages a song can have, as contracts/myplan/languages.json lists them for every client.
+const songLanguages = [
+  'id', 'en', 'zh', 'af', 'bbc', 'ceb', 'cs', 'da', 'de', 'es', 'fi', 'fil', 'fr', 'hi', 'hu', 'it', 'ja', 'jv',
+  'ko', 'la', 'ms', 'nia', 'nl', 'no', 'pl', 'pt', 'ro', 'ru', 'su', 'sv', 'sw', 'ta', 'th', 'uk', 'vi', 'yo',
+  'zu',
+];
+
+/// The first three come first, the rest by name. A booth before protocol 91 knows only those three.
+List<(String, String)> songLanguageChoices(S s, int protocol, {String? current}) {
+  final known = protocol >= 91 ? songLanguages : songLanguages.take(3);
+  final rest = [for (final code in known.skip(3)) (code, s.songLanguage(code))]..sort((a, b) => a.$2.compareTo(b.$2));
+  return [
+    for (final code in known.take(3)) (code, s.songLanguage(code)),
+    ...rest,
+    if (current != null && current.isNotEmpty && !known.contains(current)) (current, s.songLanguage(current)),
+  ];
+}
 
 bool hasLyricLanguages(Presentation p) => p.groups.expand((g) => g.slides).any((s) => s.hasLyricLanguages());
 
+// Scripts that one language uses, and everyday words that separate the languages of Europe. myPlan has the same
+// (lyric-lines.ts); contracts/myplan/languages.json holds the examples that both must read alike.
+final _scripts = [
+  ('ja', RegExp(r'[\u3040-\u30ff]')),
+  ('ko', RegExp(r'[\uac00-\ud7af]')),
+  ('th', RegExp(r'[\u0e00-\u0e7f]')),
+  ('hi', RegExp(r'[\u0900-\u097f]')),
+  ('ta', RegExp(r'[\u0b80-\u0bff]')),
+  ('uk', RegExp('[іїєґІЇЄҐ]')),
+  ('ru', RegExp(r'[\u0400-\u04ff]')),
+  ('vi', RegExp(r'[ơưđƠƯĐ\u1ea0-\u1ef9]')),
+];
+final _europe = [
+  ('es', 'el los las y eres mi tu yo con dios señor es en por para corazón del te'),
+  ('pt', 'o os as e és meu tu eu com deus senhor é em por para coração do te não'),
+  ('fr', 'le les la et es mon tu je avec dieu seigneur est en pour cœur du te dans pas'),
+  ('de', 'der die das und bist mein du ich mit gott herr ist in für herz dich nicht dem'),
+  ('nl', 'de het een en bent mijn u ik met god heer is in voor hart van niet zijn'),
+  ('it', 'il gli la e sei mio tu io con dio signore è in per cuore del ti non nel'),
+].map((l) => (l.$1, l.$2.split(' ').toSet())).toList();
+
 /// A suggestion only. Unknown or mixed passages keep the operator's choice.
 String? detectLyricLanguage(String text) {
+  for (final (code, letters) in _scripts) {
+    if (letters.allMatches(text).length >= 2) return code;
+  }
   final han = RegExp(r'[\u3400-\u9fff]').allMatches(text).length;
   final words = RegExp('[a-z]+').allMatches(text.toLowerCase()).map((m) => m.group(0)!).toSet();
   if (han >= 2) return words.length < 3 ? 'zh' : null;
@@ -97,8 +136,11 @@ String? detectLyricLanguage(String text) {
     'ini',
     'satu',
   };
+  final accented = RegExp(r'\p{L}+', unicode: true).allMatches(text.toLowerCase()).map((m) => m.group(0)!).toSet();
+  final others = [for (final (code, list) in _europe) (code, accented.intersection(list).length)]..sort((a, b) => b.$2 - a.$2);
   final en = words.intersection(english).length;
   final id = words.where((w) => indonesia.contains(w) || w.length > 3 && RegExp(r'(ku|mu|nya)$').hasMatch(w)).length;
+  if (others[0].$2 >= 3 && others[0].$2 > others[1].$2 && others[0].$2 > en * 2 && others[0].$2 > id * 2) return others[0].$1;
   return en >= 2 && en > id * 2
       ? 'en'
       : id >= 2 && id > en * 2
@@ -112,8 +154,8 @@ class _Column {
   _Column(this.code, Iterable<String> words)
     : fields = [for (final v in words) (text: TextEditingController(text: v), focus: FocusNode())];
   String code;
+  String label(S s) => s.songLanguage(code);
   final List<({TextEditingController text, FocusNode focus})> fields;
-  String get label => _languages[code]!;
   String value(int start, int end, {bool preview = false}) =>
       fields.getRange(start, end).map((f) => preview && f.text.text.trim().isEmpty ? '…' : f.text.text).join('\n');
   void dispose() {
@@ -233,6 +275,8 @@ class LyricLanguagesPaneState extends State<LyricLanguagesPane> {
     return doc;
   }
 
+  List<(String, String)> _choices(S s, [String? current]) =>
+      songLanguageChoices(s, widget.setup.core.protocolMinor, current: current);
   int get _lines => _columns.first.fields.length;
   List<_Column> get _order {
     final order = [..._columns];
@@ -600,7 +644,7 @@ class LyricLanguagesPaneState extends State<LyricLanguagesPane> {
     if (column.fields.any((f) => f.text.text.isNotEmpty) &&
         !await confirm(
           Overlay.of(context),
-          title: s.lyricRemoveTitle(column.label),
+          title: s.lyricRemoveTitle(column.label(s)),
           body: s.lyricRemoveDetails,
           keep: s.editCancel,
           act: s.lyricRemove, destructive: true,
@@ -656,8 +700,8 @@ class LyricLanguagesPaneState extends State<LyricLanguagesPane> {
               label: s.lyricCheckLanguage,
               width: 155 * t.textScale,
               values: [
-                for (final entry in _languages.entries)
-                  if (!_columns.any((c) => c != column && c.code == entry.key)) (entry.key, entry.value),
+                for (final choice in _choices(s))
+                  if (!_columns.any((c) => c != column && c.code == choice.$1)) choice,
               ],
               selected: _pendingCode!,
               onSelect: (v) => setState(() {
@@ -666,7 +710,7 @@ class LyricLanguagesPaneState extends State<LyricLanguagesPane> {
                 _pendingCode = v;
               }),
             ),
-            if (_detected != null) Text(s.lyricDetected(_languages[_detected]!), style: t.caption),
+            if (_detected != null) Text(s.lyricDetected(s.songLanguage(_detected!)), style: t.caption),
           ],
         ),
         const SizedBox(height: MpSpace.s1),
@@ -677,7 +721,7 @@ class LyricLanguagesPaneState extends State<LyricLanguagesPane> {
             focus: _pasteFocus,
             name: s.lyricPasteColumn,
             onEscape: requestClose,
-            hint: column.label,
+            hint: column.label(s),
           ),
         ),
         Text(
@@ -786,11 +830,11 @@ class LyricLanguagesPaneState extends State<LyricLanguagesPane> {
                   label: s.lyricCheckLanguage,
                   iconFor: (code) => code == '@remove' ? MpIcons.trash : null,
                   values: [
-                    for (final v in _languages.entries) (v.key, v.value),
+                    ..._choices(s, c.code),
                     if (c != _columns.first) ('@remove', s.lyricRemove),
                   ],
                   selected: c.code,
-                  selectedLabel: width > 222 * t.textScale ? '${c.label} · $label' : c.label,
+                  selectedLabel: width > 222 * t.textScale ? '${c.label(s)} · $label' : c.label(s),
                   kind: ButtonKind.ghost,
                   onSelect: (code) {
                     if (code == '@remove') {
@@ -805,8 +849,8 @@ class LyricLanguagesPaneState extends State<LyricLanguagesPane> {
                 label: width >= 305 * t.textScale ? s.lyricPasteColumn : null,
                 icon: MpIcons.doc,
                 kind: ButtonKind.ghost,
-                tooltip: s.lyricPasteTip(c.label),
-                semanticLabel: '${s.lyricPasteColumn} · ${c.label}',
+                tooltip: s.lyricPasteTip(c.label(s)),
+                semanticLabel: '${s.lyricPasteColumn} · ${c.label(s)}',
                 onPressed: () => _pasteInto(c),
               ),
             ],
@@ -819,10 +863,10 @@ class LyricLanguagesPaneState extends State<LyricLanguagesPane> {
             key: ObjectKey(f.text),
             controller: f.text,
             focusNode: f.focus,
-            name: s.lyricField(c.label, i + 1),
+            name: s.lyricField(c.label(s), i + 1),
             wrapLines: stack ? lines(c, i) : counts[i],
             onEscape: requestClose,
-            hint: c.label,
+            hint: c.label(s),
             onChanged: (_) => setState(() => _at = i),
             onSubmitted: (_) {
               if (i + 1 < _lines) _goTo(c, i + 1, pages);
@@ -1117,7 +1161,7 @@ class LyricLanguagesPaneState extends State<LyricLanguagesPane> {
               const SizedBox(width: MpSpace.s1),
               ChoiceMenu<_Column>(
                 label: s.lyricSung,
-                values: [for (final c in _columns) (c, c.label)],
+                values: [for (final c in _columns) (c, c.label(s))],
                 width: 143 * t.textScale,
                 selected: _lead,
                 onSelect: (c) => setState(() => _lead = c),
@@ -1142,7 +1186,7 @@ class LyricLanguagesPaneState extends State<LyricLanguagesPane> {
             kind: ButtonKind.ghost,
             icon: MpIcons.plus,
             onPressed: () {
-              final code = _languages.keys.firstWhere((k) => _columns.every((c) => c.code != k));
+              final code = songLanguages.firstWhere((k) => _columns.every((c) => c.code != k));
               setState(() => _add(code, List.filled(_lines, '')));
               _provisional = _columns.last;
               _pasteInto(_columns.last);

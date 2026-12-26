@@ -4,7 +4,7 @@
 //! text back and is remembered for that text box. Scripture is never corrected word by word: it is
 //! compared with the Bible, and a difference becomes a suggestion with the Bible's wording.
 
-use super::{scripture_check, Change, Context, House, Kind, LineIndex, Scripture};
+use super::{scripture_check, Change, Context, House, Kind, Lang, LineIndex, Scripture};
 use crate::bible::{parse_reference, Bible, Passage};
 use crate::model::{Correction, Element, Library, LyricReference, Presentation, Rejection, SpellingLog};
 
@@ -139,6 +139,15 @@ fn record(log: &mut SpellingLog, mut c: Correction) -> Correction {
     c
 }
 
+/// The language of the texts of `p` together: one misspelled line cannot tell, the song can.
+fn song(net: &Net, p: &Presentation) -> Option<Lang> {
+    let texts = p.groups.iter().flat_map(|g| &g.slides).flat_map(|s| &s.elements).filter_map(|e| match e {
+        Element::Text(t) => Some(t.text.as_str()),
+        _ => None,
+    });
+    Some(net.house.song(texts))
+}
+
 /// Runs the automatic rules on one text box and records what they changed. `live`: the box is being
 /// typed in, so its unfinished tail stays as typed. Scripture boxes are never changed here.
 pub fn correct_box(net: &Net, p: &mut Presentation, slide_id: &str, element: u32, live: bool, bibles: &[&Bible]) -> Vec<Correction> {
@@ -152,7 +161,7 @@ pub fn correct_box(net: &Net, p: &mut Presentation, slide_id: &str, element: u32
     }
     let rejected = rejected_in(&p.spelling, slide_id, element);
     let protect = if live { unfinished_tail(&text) } else { 0 };
-    let cx = Context { rejected: &rejected, ..Default::default() };
+    let cx = Context { rejected: &rejected, song: song(net, p), ..Default::default() };
     let reference = p.reference.clone().unwrap_or_default();
     let mut cur = text;
     // (rule, at in the current text, before, after) for every change so far
@@ -310,6 +319,7 @@ fn compose_review(original: &str, first: Vec<Change>, last: &str, pass: Vec<Chan
 
 /// Independent changes anchored to the exact text the operator reviewed.
 pub fn lyric_review(net: &Net, p: &Presentation, reference: &LyricReference) -> Vec<Correction> {
+    let song = song(net, p);
     let mut result = Vec::new();
     for s in p.groups.iter().flat_map(|g| &g.slides).filter(|s| s.enabled) {
         for (i, e) in s.elements.iter().enumerate() {
@@ -317,7 +327,7 @@ pub fn lyric_review(net: &Net, p: &Presentation, reference: &LyricReference) -> 
             if kind_of(p, &t.text, &[]) != Kind::Lyric { continue; }
             let element = i as u32;
             let rejected = rejected_in(&p.spelling, &s.id, element);
-            let mut context = Context { index: Some(&net.index), rejected: &rejected };
+            let mut context = Context { index: Some(&net.index), rejected: &rejected, song };
             let allowed = |c: &Change| !rejected.iter().any(|(r, b)| *r == c.rule && *b == c.before);
             let mut changes = preferred(&net.house, reference, &s.id, element, &t.text);
             changes.sort_by_key(|c| c.at);
@@ -585,6 +595,7 @@ pub fn suggestions(net: &Net, p: &Presentation, bibles: &[&Bible]) -> Vec<Correc
     if speakers_own(p) {
         return out;
     }
+    let song = song(net, p);
     for g in &p.groups {
         for s in &g.slides {
             for (i, e) in s.elements.iter().enumerate() {
@@ -599,7 +610,7 @@ pub fn suggestions(net: &Net, p: &Presentation, bibles: &[&Bible]) -> Vec<Correc
                     continue;
                 }
                 let rejected = rejected_in(&p.spelling, &s.id, element);
-                let cx = Context { index: Some(&net.index), rejected: &rejected };
+                let cx = Context { index: Some(&net.index), rejected: &rejected, song };
                 let reference = p.reference.clone().unwrap_or_default();
                 let private = private_text(kind, &t.text);
                 for c in net.house.findings(&t.text, kind, &cx).into_iter().filter(|c| !c.auto && (house_style(&c.rule) || !kept(&reference, &c.before))) {

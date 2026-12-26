@@ -339,6 +339,28 @@ other editable documents and imports.
   --data data --write` (without `--write` it only counts). The core must not be running.
 - paste calls the same `engine::spelling::net::correct_presentation`.
 
+### One language per song
+
+The rules read Indonesian, so `House::song` first decides the language of the whole song. A short line cannot
+tell: "Yo canto" or "Tu mérites" have no word that only one language has. The song is Indonesian when at least
+60 % of its words are known to the Indonesian list (50 % in a text below 20 words). It is English when three of
+four other words are English. All other songs are foreign and
+keep their words, capitals, spaces and marks: French has a hard space before "!", and Thai and Hindi use invisible marks
+between or inside words. Only tabs, double spaces, spaces at the end of a line and an open bracket are reported.
+A box that is clearly Indonesian, such as a translation, still follows the Indonesian rules.
+
+Measured on 26 December 2026. The church's library has 6,722 findings. The change removed 21 and added none: dots
+in two Latin songs, the word "slido", and hidden characters in one English song. Then 300 passages of four verses
+from a public-domain Bible for each of 12 languages:
+
+| Language | Read as Indonesian | Language | Read as Indonesian |
+| --- | --- | --- | --- |
+| Czech | 14 | Hawaiian | 1 |
+| Spanish | 11 | Portuguese | 1 |
+| Vietnamese | 2 | Chinese, Dutch, French, German, Italian, Romanian, Swahili | 0 |
+
+Malay still counts as Indonesian: the two share most of their words.
+
 Scripture is never corrected word by word. A box is scripture when it has a reference line or reads like a
 verse of its presentation's reference; MakeScripture's slides always end with their reference, so its TB
 wording is stored as it came. A scripture box that differs from its Bible gets a suggestion with that

@@ -16,9 +16,9 @@ grants no right to use them as trademarks. You may say that your work is based o
 version that you distribute its own name and icon.
 
 Bible texts. data/bibles/KJV.json is the King James Version. It is in the public domain in most countries; in
-the United Kingdom the Crown holds rights in it. data/bibles/CUVS.json is the Chinese Union Version of 1919 in
-simplified characters, in the public domain. Other translations belong to their publishers and are not in this
-repository.
+the United Kingdom the Crown holds rights in it. data/bibles/CUVS.json and CUVT.json are the Chinese Union Version
+of 1919 in simplified and traditional characters, in the public domain. Other translations belong to their
+publishers and are not in this repository.
 
 
 Material in this repository under its own terms

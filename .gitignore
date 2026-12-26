@@ -10,6 +10,7 @@ out/
 /data/bibles/*.json
 !/data/bibles/KJV.json
 !/data/bibles/CUVS.json
+!/data/bibles/CUVT.json
 /apps/myplan/google-services.json
 /apps/remote/google-services.json
 /apps/*/expo-owner

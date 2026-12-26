@@ -27,6 +27,7 @@ from plan_sync import FileSync
 from plan_canva import CanvaPackages
 from plan_conflicts import CARD_KINDS, merge_plan
 from plan_preparation import Preparation, lyric_boxes, slides_of
+from plan_languages import check_booth, lyric_codes, song_language
 from plan_library import PlanLibrary
 from rehearsal import Rehearsal
 from speakers import Speakers
@@ -1406,8 +1407,10 @@ class MyPlan:
                         new["presentation"] = new["presentation"] | {"groupOrder": order}
                 if "sungLanguage" in item or "sungLanguage" in old:
                     code = item.get("sungLanguage", old.get("sungLanguage", ""))
-                    if code not in ("", "en", "id", "zh") or code and new.get("libraryCategory") != "Song":
+                    if code and not song_language(code) or code and new.get("libraryCategory") != "Song":
                         raise web.HTTPBadRequest(text="Check the song language. Only song cards can have a language.")
+                    if code != old.get("sungLanguage"):
+                        check_booth(snapshot, code)
                     if snapshot.get("planProtocol", 0) >= 42:
                         new["sungLanguage"] = code
                     elif code or old.get("sungLanguage"):
@@ -1713,6 +1716,7 @@ class MyPlan:
         def update(snapshot):
             if paired and snapshot.get("planProtocol", 0) < 41:
                 raise web.HTTPConflict(text="Update myPresenter at the booth to save translations.")
+            check_booth(snapshot, *lyric_codes(groups))
             if not base and self.duplicate_song(doc, snapshot.get("presentations", [])):
                 raise web.HTTPConflict(text="A song with this title already exists. Select it or enter a different title.")
             return self.song_update(booth, original | doc, revision, deleted_ids=deleted)
@@ -1770,7 +1774,7 @@ class MyPlan:
                 limit, root = pair.get("pairsPerSlide", 0), pair.get("continuationOf", "")
                 primary = pair.get("primary")
                 if (type(limit) is not int or limit not in (0, 1, 2)
-                        or len(codes) not in (2, 3) or any(code not in ("en", "id", "zh") for code in codes)
+                        or len(codes) not in (2, 3) or not all(map(song_language, codes))
                         or len(set(codes)) != len(codes) or primary not in codes
                         or (profile and profile != (codes, primary, limit))
                         or not isinstance(root, str) or (root and (not limit or root not in roots))
@@ -1979,7 +1983,7 @@ class MyPlan:
                         raise web.HTTPBadRequest()
                     codes.append(column.get("language"))
                 known = [t["language"] for t in previous.get("translations", [])]
-                if (len(codes) not in (2, 3) or any(code not in ("en", "id", "zh") for code in codes)
+                if (len(codes) not in (2, 3) or not all(map(song_language, codes))
                         or len(set(codes)) != len(codes) or not set(known).issubset(codes[1:])
                         or pair.get("primary") != previous.get("primary", codes[0])
                         or previous.get("source", codes[0]) != codes[0]

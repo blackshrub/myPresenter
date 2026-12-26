@@ -614,9 +614,16 @@ pub struct LyricStyle {
     pub all_caps: bool,
 }
 
+/// The languages a song can have, as contracts/myplan/languages.json lists them for every client.
+pub const SONG_LANGUAGES: [&str; 37] = [
+    "id", "en", "zh", "af", "bbc", "ceb", "cs", "da", "de", "es", "fi", "fil", "fr", "hi", "hu", "it", "ja",
+    "jv", "ko", "la", "ms", "nia", "nl", "no", "pl", "pt", "ro", "ru", "su", "sv", "sw", "ta", "th", "uk",
+    "vi", "yo", "zu",
+];
+
 impl LyricLanguages {
     pub fn validate(&self, source: &str) -> Result<(), &'static str> {
-        let known = |id: &str| matches!(id, "en" | "id" | "zh");
+        let known = |id: &str| SONG_LANGUAGES.contains(&id);
         let mut ids = std::collections::HashSet::from([self.source.as_str()]);
         if !known(&self.source) || self.translations.is_empty()
             || self.translations.iter().any(|t| !known(&t.language) || !ids.insert(&t.language))
@@ -1708,4 +1715,14 @@ pub enum StageLink {
     VideoRemaining,
     /// A link this app does not show yet (chord chart, CCLI, ...), by its ProPresenter name.
     Other { name: String },
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn song_languages_are_those_of_the_contract() {
+        let shared: serde_json::Value = serde_json::from_str(include_str!("../../contracts/myplan/languages.json")).unwrap();
+        let codes: Vec<_> = shared["languages"].as_array().unwrap().iter().map(|l| l["code"].as_str().unwrap()).collect();
+        assert_eq!(codes, super::SONG_LANGUAGES);
+    }
 }

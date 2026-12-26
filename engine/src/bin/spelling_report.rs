@@ -73,6 +73,10 @@ fn main() {
         index.add(b.3);
     }
 
+    let mut texts: HashMap<&String, Vec<&str>> = HashMap::new();
+    boxes.iter().for_each(|b| texts.entry(&b.0.id).or_default().push(b.3));
+    let songs: HashMap<_, _> = texts.into_iter().map(|(id, t)| (id, house.song(t))).collect();
+
     let mut f = std::fs::File::create(out.join("findings.jsonl")).expect("findings");
     let mut per_rule: BTreeMap<String, RuleTally> = BTreeMap::new();
     let mut boxes_auto = 0usize;
@@ -91,7 +95,7 @@ fn main() {
             Kind::Other => "other",
         })
         .or_default() += 1;
-        let cx = Context { index: Some(&index), rejected: &[] };
+        let cx = Context { index: Some(&index), song: Some(songs[&p.id]), ..Default::default() };
         let t = Instant::now();
         let found = house.findings(text, *kind, &cx);
         // Chains: fixes that apply only after another one (pass 2 and later), keyed by the rule they follow.

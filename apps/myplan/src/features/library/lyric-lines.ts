@@ -1,6 +1,45 @@
 import type { Correction, Language, Song, SongGroup, SongSlide } from "@/services/api/routes";
 
-export const languageNames = { id: "Indonesian", en: "English", zh: "Chinese" };
+// The languages of contracts/myplan/languages.json: these three first, the rest by code.
+export const languageNames: Record<Language, string> = {
+  id: "Indonesian",
+  en: "English",
+  zh: "Chinese",
+  af: "Afrikaans",
+  bbc: "Batak Toba",
+  ceb: "Cebuano",
+  cs: "Czech",
+  da: "Danish",
+  de: "German",
+  es: "Spanish",
+  fi: "Finnish",
+  fil: "Filipino",
+  fr: "French",
+  hi: "Hindi",
+  hu: "Hungarian",
+  it: "Italian",
+  ja: "Japanese",
+  jv: "Javanese",
+  ko: "Korean",
+  la: "Latin",
+  ms: "Malay",
+  nia: "Nias",
+  nl: "Dutch",
+  no: "Norwegian",
+  pl: "Polish",
+  pt: "Portuguese",
+  ro: "Romanian",
+  ru: "Russian",
+  su: "Sundanese",
+  sv: "Swedish",
+  sw: "Swahili",
+  ta: "Tamil",
+  th: "Thai",
+  uk: "Ukrainian",
+  vi: "Vietnamese",
+  yo: "Yoruba",
+  zu: "Zulu",
+};
 export const languages = Object.keys(languageNames) as Language[];
 export type Counts = Record<string, number>;
 const lines = (text: string) => text.replace(/\r\n?/g, "\n").replace(/\n$/, "").split("\n");
@@ -114,7 +153,7 @@ export function applyCorrection(group: SongGroup, entries: Correction[], correct
   };
 }
 
-export function pairOptions(song: Song, counts: Counts) {
+export function pairOptions(song: Song, counts: Counts, protocol?: number) {
   const words = song.groups
     .flatMap((g) => g.slides)
     .filter((s) => s.lyricLanguages || textBox(s)?.text.trim());
@@ -153,7 +192,7 @@ export function pairOptions(song: Song, counts: Counts) {
     total,
     supported,
     used,
-    original: pair?.source ?? guess(words.map((s) => textBox(s)?.text).join("\n")),
+    original: pair?.source ?? guess(words.map((s) => textBox(s)?.text).join("\n"), protocol),
   };
 }
 export function pairLines(song: Song, source: Language, target: Language) {
@@ -228,8 +267,38 @@ export function setLine(
     }),
   };
 }
+/** A booth before protocol 91 knows only the first three. */
+export function songLanguages(protocol = 0) {
+  return protocol >= 91 ? languages : languages.slice(0, 3);
+}
+// Scripts that one language uses, and everyday words that separate the languages of Europe
+// (ui/lib/edit/lyric_languages.dart has the same).
+const scripts: [Language, RegExp][] = [
+  ["ja", /[\u3040-\u30ff]/g],
+  ["ko", /[\uac00-\ud7af]/g],
+  ["th", /[\u0e00-\u0e7f]/g],
+  ["hi", /[\u0900-\u097f]/g],
+  ["ta", /[\u0b80-\u0bff]/g],
+  ["uk", /[іїєґІЇЄҐ]/g],
+  ["ru", /[\u0400-\u04ff]/g],
+  ["vi", /[ơưđƠƯĐ\u1ea0-\u1ef9]/g],
+];
+const europe: [Language, string][] = [
+  ["es", "el los las y eres mi tu yo con dios señor es en por para corazón del te"],
+  ["pt", "o os as e és meu tu eu com deus senhor é em por para coração do te não"],
+  ["fr", "le les la et es mon tu je avec dieu seigneur est en pour cœur du te dans pas"],
+  ["de", "der die das und bist mein du ich mit gott herr ist in für herz dich nicht dem"],
+  ["nl", "de het een en bent mijn u ik met god heer is in voor hart van niet zijn"],
+  ["it", "il gli la e sei mio tu io con dio signore è in per cuore del ti non nel"],
+];
 // Same conservative guesses as the operator's editor. PIC can correct the suggestion.
-export function guess(text: string): Language {
+export function guess(text: string, protocol = 0): Language {
+  const code = recognised(text);
+  return songLanguages(protocol).includes(code) ? code : "id";
+}
+export function recognised(text: string): Language {
+  const script = scripts.find(([, letters]) => (text.match(letters) ?? []).length >= 2);
+  if (script) return script[0];
   const words = new Set(text.toLowerCase().match(/[a-z]+/g) ?? []);
   const han = (text.match(/[\u3400-\u9fff]/g) ?? []).length;
   if (han >= 2 && han >= words.size) return "zh";
@@ -245,5 +314,16 @@ export function guess(text: string): Language {
   const indonesian = [...words].filter(
     (w) => id.includes(w) || (w.length > 3 && /(ku|mu|nya)$/.test(w)),
   ).length;
+  const accented = new Set(text.toLowerCase().match(/\p{L}+/gu) ?? []);
+  const [first, second] = europe
+    .map(([code, list]) => ({ code, count: list.split(" ").filter((w) => accented.has(w)).length }))
+    .sort((a, b) => b.count - a.count);
+  if (
+    first.count >= 3 &&
+    first.count > second.count &&
+    first.count > english * 2 &&
+    first.count > indonesian * 2
+  )
+    return first.code;
   return english >= 2 && english > indonesian * 2 ? "en" : "id";
 }

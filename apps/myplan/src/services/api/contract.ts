@@ -880,8 +880,11 @@ export interface components {
         };
         /** @enum {unknown} */
         Kind: "editRundown" | "editTemplate";
-        /** @enum {unknown} */
-        Language: "en" | "id" | "zh";
+        /**
+         * @description The languages of languages.json. Codes other than en, id and zh need booth protocol 91.
+         * @enum {unknown}
+         */
+        Language: "id" | "en" | "zh" | "af" | "bbc" | "ceb" | "cs" | "da" | "de" | "es" | "fi" | "fil" | "fr" | "hi" | "hu" | "it" | "ja" | "jv" | "ko" | "la" | "ms" | "nia" | "nl" | "no" | "pl" | "pt" | "ro" | "ru" | "su" | "sv" | "sw" | "ta" | "th" | "uk" | "vi" | "yo" | "zu";
         /** @enum {unknown} */
         Category: "Song" | "Liturgi" | "Ayat" | "PPT" | "Media" | "Teks rundown";
         Choices: {
@@ -1111,7 +1114,7 @@ export interface components {
             operatorNote?: string;
             liturgyText?: string;
             /** @enum {unknown} */
-            sungLanguage?: "en" | "id" | "zh" | "";
+            sungLanguage?: "id" | "en" | "zh" | "af" | "bbc" | "ceb" | "cs" | "da" | "de" | "es" | "fi" | "fil" | "fr" | "hi" | "hu" | "it" | "ja" | "jv" | "ko" | "la" | "ms" | "nia" | "nl" | "no" | "pl" | "pt" | "ro" | "ru" | "su" | "sv" | "sw" | "ta" | "th" | "uk" | "vi" | "yo" | "zu" | "";
             durationSeconds?: number | null;
             placement?: components["schemas"]["Placement"] | null;
             /** @enum {unknown} */
