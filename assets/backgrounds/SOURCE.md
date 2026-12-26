@@ -7,6 +7,8 @@
 - `art/` (from version 0.4.25): distance fields of 48 symbols of the church year and daily life, drawn as vectors for
   myPresenter.
 
+The programs that draw the objects and the symbols are in `tools/background-art`.
+
 Everything here is under the licence of the program, `GPL-3.0-only`. No file comes from a source that forbids
 commercial use. No background shows Jesus.
 
