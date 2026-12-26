@@ -220,7 +220,7 @@
 
 ## Bible and liturgy
 
-- **11 translations on the computer.** Indonesian, English and Chinese translations are on the booth computer and open without internet.
+- **12 translations on the computer.** Indonesian, English and Chinese translations are on the booth computer and open without internet. The installer on GitHub has the King James and Chinese Union Versions.
 - **References as you say them.** Type “1 Kor 13” or “Mzm 23; 24:1”, the Indonesian short names, and get the verses.
 - **Chinese Bible in both scripts.** The Union Version of 1919 (和合本) comes in traditional and simplified characters.
 - **Book names in 15 languages.** Type Juan 3:16, Johannes 3:16 or 約翰福音 3:16. The app finds the book in the translation you use.
@@ -330,7 +330,7 @@
 
 - **One app on Web, iPhone, iPad and Android.** Plan a service on any device with the same screens and data.
 - **Plan while the booth is off.** Build the rundown at home. The booth receives it when it connects, outside a live service.
-- **Songs, lyrics and verses.** Search and edit the church’s songs, set their order and add readings from 11 translations.
+- **Songs, lyrics and verses.** Search and edit the church’s songs, set their order and add readings from the translations on the booth.
 - **Attach files to a card.** Send PDF, PPTX, pictures and video from the device, a Drive link or a Canva link.
 - **Uploads that resume.** An interrupted upload goes on from the last saved part and is checked with SHA-256.
 - **Virus scan.** The server scans each uploaded file before a booth gets it.

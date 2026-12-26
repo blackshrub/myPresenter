@@ -1,5 +1,4 @@
-import { remoteLinks } from './features-page.mjs'
-import { since } from './upcoming.mjs'
+import { guideHome, remoteLinks } from './features-page.mjs'
 // One source for the links under the stage and the matching import instructions.
 export function formats(t) {
   return [
@@ -124,15 +123,35 @@ export function specs(t) {
       [t('Lagu dan medley', 'Songs and medleys'),
         t('Tempel lirik, periksa pembagian bait dan refrein, lalu susun urutan untuk ibadah ini. Tampilkan terjemahan di bawah lirik dan atur gaya tiap bahasa per layar.',
           'Paste lyrics, review verses and choruses, then set the order for this service. Add a translation under the lyrics and style each language per display.')],
+      [t('Lagu dalam 37 bahasa', 'Songs in 37 languages'),
+        t('Pilih bahasa lagu, dari Afrikaans sampai Zulu, termasuk Mandarin, Jepang, Korea, Thai, Hindi, dan Tamil. Aplikasi menebak bahasanya saat lirik ditempel dan mengenali judul bagian seperti Coro, Strophe, 副歌, dan 후렴.',
+          'Choose the language of a song, from Afrikaans to Zulu, with Chinese, Japanese, Korean, Thai, Hindi and Tamil among them. The app suggests it when you paste the lyrics, and knows section names such as Coro, Strophe, 副歌 and 후렴.')],
       [t('Ayat Alkitab', 'Scripture'),
         t('Cari dengan referensi atau kata kunci, pilih terjemahan yang tersedia, dan pisahkan ayat panjang. Sisipkan bacaan saat khotbah lalu kembali ke slide sebelumnya.',
           'Search by reference or keyword, choose an available translation and split long verses. Bring up a passage during a sermon, then return to the previous slide.')],
+      [t('Alkitab Mandarin', 'Chinese Bible'),
+        t('Union Version 1919 (和合本) sudah ada di aplikasi, dalam aksara tradisional dan sederhana. Pencarian mengenali nama kitab dalam 15 bahasa, jadi Anda bisa mengetik 約翰福音 3:16 atau Juan 3:16.',
+          'The Union Version of 1919 (和合本) comes with the app in traditional and simplified characters. The search knows the books in 15 languages, so you can type 約翰福音 3:16 or Juan 3:16.')],
       [t('Liturgi dan teks', 'Liturgy and text'),
         t('Siapkan bacaan bersama, doa, dan pengumuman. Bagi teks panjang untuk ruang siaran yang lebih sempit. Periksa ejaan sebelum tayang.',
           'Prepare readings, prayers and announcements. Split long text to fit the broadcast layout. Check spelling before the service.')],
       [t('Materi khotbah', 'Sermon slides'),
         t('Pilih materi dari pustaka atau impor presentasi. Lihat panduan untuk <a href="#canva">Canva</a>, <a href="#drive">Google Drive</a>, <a href="#pptx">PowerPoint</a>, dan <a href="#pdf">PDF</a>.',
           'Select a presentation in the library or import one. See instructions for <a href="#canva">Canva</a>, <a href="#drive">Google Drive</a>, <a href="#pptx">PowerPoint</a> and <a href="#pdf">PDF</a>.')]
+    ]],
+    ['impor', 'download', t('Pindah dari aplikasi lain', 'Moving from another program'), [
+      ['ProPresenter 7',
+        t(`Impor satu pustaka sekaligus: lagu, presentasi, tampilan, dan playlist. Pustaka ini menggantikan isi myPresenter, jadi lakukan paling awal. <a href="${guideHome.id}pindah-dari-propresenter/">Lihat apa yang sama dan apa yang berbeda</a>.`,
+          `Import a full library at once: songs, presentations, looks and playlists. It replaces the library in myPresenter, so do this first. <a href="${guideHome.en}from-propresenter/">See what stays the same and what is different</a>.`)],
+      [t('Berkas .pro dan .pro6', '.pro and .pro6 files'),
+        t('Tambahkan lagu dari berkas ProPresenter 7 dan ProPresenter 6 satu per satu. Lirik, grup, dan urutannya ikut masuk, juga dalam aksara Mandarin, Jepang, dan Korea. Pustaka Anda tidak diganti.',
+          'Add songs from single files of ProPresenter 7 and ProPresenter 6. The words, the groups and the arrangement come in, also in Chinese, Japanese and Korean. Your library is not replaced.')],
+      ['OpenLP · EasyWorship · FreeShow',
+        t(`Aplikasi mencari program ini di komputer Anda, juga OpenSong dan ProPresenter 6, lalu mengambil semua lagunya. Berkas OpenLyrics dan ChordPro juga dibaca. <a href="${guideHome.id}impor-lagu-dan-alkitab/">Lihat caranya</a>.`,
+          `The app looks for these programs on your computer, and for OpenSong and ProPresenter 6, and takes over all songs. It also reads OpenLyrics and ChordPro files. <a href="${guideHome.en}import-songs-and-bibles/">See how</a>.`)],
+      [t('Alkitab dari berkas', 'A Bible from a file'),
+        t('Tambahkan terjemahan yang boleh dipakai gereja Anda dari berkas OSIS, Zefania, OpenSong, USFM, atau JSON.',
+          'Add a translation that your church may use, from an OSIS, Zefania, OpenSong, USFM or JSON file.')]
     ]],
     ['segmen', 'music', t('Pemutaran, musik, dan hitung mundur', 'Playback, music and countdowns'), [
       [t('Urutan dan durasi', 'Order and timing'),
@@ -273,8 +292,11 @@ export function questions(t, { trial, download, version, compare, guide, reposit
       t(`Ya. Aplikasinya gratis untuk Windows dan Mac, tanpa langganan dan tanpa batas jumlah komputer. <a href="${repository}">Kode sumbernya ada di GitHub</a> dengan lisensi GPL-3.0. GKBJ Taman Kencana, gereja di Jakarta, membuatnya untuk ibadahnya sendiri.`,
         `Yes. The app is free for Windows and Mac, without a subscription and on as many computers as you need. <a href="${repository}">Its source code is on GitHub</a> under the GPL-3.0 licence. GKBJ Taman Kencana, a church in Jakarta, makes it for its own services.`)],
     [t('Bisakah myPresenter menggantikan ProPresenter atau EasyWorship?', 'Is myPresenter an alternative to ProPresenter or EasyWorship?'),
-      t(`Bisa, untuk lirik, ayat, slide khotbah, dan video di layar jemaat, panggung, dan siaran. myPresenter juga <a href="${guide}pindah-dari-propresenter/">mengimpor pustaka ProPresenter 7</a>${since('Songs from other programs', version, ', dan', '. Versi berikutnya juga membaca')} <a href="${guide}impor-lagu-dan-alkitab/">lagu dari EasyWorship, OpenLP, dan FreeShow</a>. Semuanya gratis. <a href="${compare}">Lihat apa yang kami kerjakan lebih baik</a>, juga dibandingkan dengan FreeShow dan OpenLP.`,
-        `Yes, for lyrics, Scripture, sermon slides and video on the room, stage and stream screens. myPresenter also <a href="${guide}from-propresenter/">imports a ProPresenter 7 library</a>${since('Songs from other programs', version, ', and', '. The next version also reads')} <a href="${guide}import-songs-and-bibles/">the songs of EasyWorship, OpenLP and FreeShow</a>. All of it is free. <a href="${compare}">See what we do better</a>, also compared with FreeShow and OpenLP.`)],
+      t(`Bisa, untuk lirik, ayat, slide khotbah, dan video di layar jemaat, panggung, dan siaran. myPresenter juga <a href="${guide}pindah-dari-propresenter/">mengimpor pustaka ProPresenter 7</a>, berkas .pro dan .pro6 satu per satu, dan <a href="${guide}impor-lagu-dan-alkitab/">lagu dari EasyWorship, OpenLP, dan FreeShow</a>. Semuanya gratis. <a href="${compare}">Lihat apa yang kami kerjakan lebih baik</a>, juga dibandingkan dengan FreeShow dan OpenLP.`,
+        `Yes, for lyrics, Scripture, sermon slides and video on the room, stage and stream screens. myPresenter also <a href="${guide}from-propresenter/">imports a ProPresenter 7 library</a>, single .pro and .pro6 files, and <a href="${guide}import-songs-and-bibles/">the songs of EasyWorship, OpenLP and FreeShow</a>. All of it is free. <a href="${compare}">See what we do better</a>, also compared with FreeShow and OpenLP.`)],
+    [t('Bisakah dipakai untuk ibadah berbahasa Mandarin atau bahasa lain?', 'Can we use it for a service in Chinese or another language?'),
+      t('Bisa. Lagu dapat ditulis dalam 37 bahasa, dengan terjemahan di bawah setiap baris. Union Version (和合本) tersedia dalam aksara tradisional dan sederhana, dan terjemahan Alkitab lain bisa ditambahkan dari berkas. Tombol dan panduannya tersedia dalam bahasa Indonesia dan Inggris.',
+        'Yes. Songs can be in 37 languages, with a translation under each line. The Chinese Union Version (和合本) comes in traditional and simplified characters, and you can add other Bible translations from a file. The buttons and the guide are in English and Indonesian.')],
     [t('Bisakah pembicara memindahkan slide dari ponselnya?', 'Can speakers move the slides from their own phone?'),
       t(`Bisa, dengan myPresenter Remote. Pembicara membuka kode 4 karakter di aplikasi Android atau iPhone, atau langsung di browser, tanpa akun. Remote bekerja lewat internet dan hanya memindahkan slide pembicara itu, saat gilirannya. ${remoteLinks('id')}.`,
         `Yes, with myPresenter Remote. The speaker opens a 4-character code in the app for Android or iPhone, or straight in the browser, without an account. Remote works over the internet and moves only the slides of that speaker, on their turn. ${remoteLinks('en')}.`)],

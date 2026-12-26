@@ -343,8 +343,8 @@ const spelling = [
 ]
 
 const bible = [
-  ['11 translations', '11 terjemahan di komputer', 'Terjemahan Indonesia, Inggris, dan Mandarin tersimpan di komputer booth dan terbuka tanpa internet.',
-    '11 translations on the computer', 'Indonesian, English and Chinese translations are on the booth computer and open without internet.'],
+  ['12 translations', '12 terjemahan di komputer', 'Terjemahan Indonesia, Inggris, dan Mandarin tersimpan di komputer booth dan terbuka tanpa internet. Pemasang di GitHub membawa King James dan Union Version.',
+    '12 translations on the computer', 'Indonesian, English and Chinese translations are on the booth computer and open without internet. The installer on GitHub has the King James and Chinese Union Versions.'],
   ['References as you say them', 'Tulis ayat seperti Anda menyebutnya', 'Ketik “1 Kor 13” atau “Mzm 23; 24:1”, dan ayatnya muncul.',
     'References as you say them', 'Type “1 Kor 13” or “Mzm 23; 24:1”, the Indonesian short names, and get the verses.'],
   ['Chinese Bible in both scripts', 'Alkitab Mandarin dalam dua aksara', 'Union Version 1919 (和合本) tersedia dalam aksara tradisional dan sederhana.',
@@ -569,8 +569,8 @@ const plan = [
     'One app on Web, iPhone, iPad and Android', 'Plan a service on any device with the same screens and data.'],
   ['Plan while the booth is off', 'Susun saat booth mati', 'Kerjakan rundown di rumah. Booth menerimanya saat terhubung, di luar ibadah yang sedang berjalan.',
     'Plan while the booth is off', 'Build the rundown at home. The booth receives it when it connects, outside a live service.'],
-  ['Songs, lyrics and verses', 'Lagu, lirik, dan ayat', 'Cari dan ubah lagu gereja, atur urutannya, dan tambahkan bacaan dari 11 terjemahan.',
-    'Songs, lyrics and verses', 'Search and edit the church’s songs, set their order and add readings from 11 translations.'],
+  ['Songs, lyrics and verses', 'Lagu, lirik, dan ayat', 'Cari dan ubah lagu gereja, atur urutannya, dan tambahkan bacaan dari terjemahan yang ada di booth.',
+    'Songs, lyrics and verses', 'Search and edit the church’s songs, set their order and add readings from the translations on the booth.'],
   ['Attach files to a card', 'Lampirkan berkas ke kartu', 'Kirim PDF, PPTX, gambar, dan video dari perangkat, tautan Drive, atau tautan Canva.',
     'Attach files to a card', 'Send PDF, PPTX, pictures and video from the device, a Drive link or a Canva link.'],
   ['Uploads that resume', 'Unggahan yang bisa dilanjutkan', 'Unggahan yang terputus berlanjut dari bagian terakhir dan diperiksa dengan SHA-256.',
