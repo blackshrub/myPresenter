@@ -15,12 +15,32 @@ Open an issue before a large change or a new feature. We prefer small, finished 
 ## How changes get in
 
 1. Fork the repository and open a pull request against `main`.
-2. A maintainer reviews it and runs every check on the project's own server. GitHub Actions is off here, so a pull request shows no automatic checks.
+2. A maintainer reads it and then runs the checks on the project's own server. The result of each check appears at the bottom of the pull request. The checks do not start by themselves, because GitHub Actions is off here.
 3. When it is ready, we merge it, and your commits keep your name.
 
 The church keeps a few things outside this repository: Bible translations under copyright, its own song library, server addresses and release keys. The code runs without them. The [release notes](https://github.com/blackshrub/myPresenter/releases) name each contributor.
 
 ## Set up
+
+### Try it with one command
+
+You need [Docker](https://docs.docker.com/get-docker/) and nothing else. This works on Linux, macOS and Windows:
+
+```sh
+docker compose -f tools/demo/compose.yaml up --build
+```
+
+It builds the engine and the operator app, fills an empty library with a sample service, and prints the address to open in Chrome or Edge. After a change in the code, run it again: it compiles only what changed.
+
+### Work on the code
+
+**On Windows**, this script gets FFmpeg, libclang and Flutter by itself. When Git, Rust, Python or the C++ tools of Visual Studio are missing, it prints the command that installs them:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\demo\run.ps1
+```
+
+**On Linux or macOS with your own tools**, install these and run `tools/demo/run`:
 
 | Tool | Version | Needed for |
 | --- | --- | --- |
@@ -31,15 +51,9 @@ The church keeps a few things outside this repository: Bible translations under 
 | Python | 3.11 or later | Gateway and demo |
 | Node.js and pnpm | 26 and 12.23.0 | myPlan, Remote and the site |
 
-If your system has another FFmpeg version, unpack a shared build of FFmpeg 8 and set `FFMPEG_DIR` to its folder. On Linux you also need a Vulkan driver; the software driver of Mesa is enough for a first look.
+If your system has another FFmpeg version, unpack a shared build of FFmpeg 8 and set `FFMPEG_DIR` to its folder. On Linux you also need a Vulkan driver; the software driver of Mesa is enough for a first look. Lyrics in Chinese, Thai or Hindi need fonts for those scripts, such as `fonts-noto-cjk` and `fonts-noto-core` on Debian and Ubuntu.
 
-Start the sample service:
-
-```sh
-tools/demo/run
-```
-
-After a change in Rust or Flutter, run `REBUILD=1 tools/demo/run`. To work on the operator app with hot reload, keep the demo running and start the app as a desktop window that talks to the same engine:
+After a change in Rust or Flutter, run `REBUILD=1 tools/demo/run`, or add `-Rebuild` to the script for Windows. To work on the operator app with hot reload, keep the demo running and start the app as a desktop window that talks to the same engine:
 
 ```sh
 cd ui
@@ -59,7 +73,7 @@ flutter run -d linux -a --core -a ws://127.0.0.1:4790/api   # or -d windows, -d 
 | The gateway | `tools/check.sh gateway` |
 | myPlan or Remote | `tools/check.sh myplan` or `tools/check.sh remote` |
 
-GitHub Actions is off in this repository, so say in the pull request which parts you ran. The timing tests need a quiet computer. If one fails alone, mention it and go on.
+Say in the pull request which parts you ran. The timing tests need a quiet computer. If one fails alone, mention it and go on.
 
 ## Rules for the code
 
@@ -67,7 +81,7 @@ GitHub Actions is off in this repository, so say in the pull request which parts
 - The screens come first. A change must not make the engine miss a frame, and nothing may change an output unless the operator asked for it.
 - Settings that a church saved must open in the next version. Some stored names are Indonesian, such as the prefix `latar:` of a background. Keep them.
 - A change to `api/proto` has to stay compatible: add fields, and never reuse or renumber one.
-- A new dependency needs a licence that fits GPL-3.0 and a reason in the pull request.
+- A new dependency needs a licence that fits GPL-3.0 and a reason in the pull request. `node tools/vulnerabilities.mjs` says when a library has a known vulnerability.
 - Do not add song lyrics, Bible translations, pictures or music that you do not have the right to share.
 
 ## Sign off your work

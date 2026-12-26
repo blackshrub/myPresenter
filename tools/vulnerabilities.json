@@ -1,0 +1,12 @@
+[
+  {"package": "css-what", "version": "6.2.2", "until": "2027-03-31", "why": "Only react-native-svg uses it, to read style sheets inside SVG files. Our apps open no SVG file.", "ids": ["GHSA-2xp8-p559-r942", "GHSA-4x64-245j-54h4", "GHSA-9j36-46c5-8qff"]},
+  {"package": "domutils", "version": "3.2.2", "until": "2027-03-31", "why": "Only react-native-svg uses it, to read style sheets inside SVG files. Our apps open no SVG file.", "ids": ["GHSA-42h4-gpjh-8xhf", "GHSA-5pwf-qwq7-cwxj", "GHSA-67qx-9g9r-35qr", "GHSA-f3vc-4w2g-4762", "GHSA-pvqx-4ghw-x6gp", "GHSA-qx47-vpjg-465w"]},
+  {"package": "glob", "version": "10.5.0", "until": "2027-03-31", "why": "A tool of Jest. It runs in our tests and is not in an app.", "ids": ["GHSA-3g3m-2fjr-6pw4"]},
+  {"package": "glob", "version": "13.0.7", "until": "2027-03-31", "why": "A tool of Jest. It runs in our tests and is not in an app.", "ids": ["GHSA-qxr8-q827-836c"]},
+  {"package": "minimatch", "version": "10.2.6", "until": "2027-03-31", "why": "A tool of Expo, ESLint and Jest. It runs in builds and tests on our own files and is not in an app.", "ids": ["GHSA-c859-jr93-m5j4", "GHSA-g3hv-75wg-m249"]},
+  {"package": "minimatch", "version": "9.0.9", "until": "2027-03-31", "why": "A tool of Expo, ESLint and Jest. It runs in builds and tests on our own files and is not in an app.", "ids": ["GHSA-c859-jr93-m5j4", "GHSA-g3hv-75wg-m249"]},
+  {"package": "parse5", "version": "7.3.0", "until": "2027-03-31", "why": "jsdom in the tests of myPlan. It is not in an app.", "ids": ["GHSA-wp8c-jm64-5g84"]},
+  {"package": "Pillow", "version": "13.0.0", "until": "2027-03-31", "why": "Compares pictures that the tests of myPlan make. 13.0.0 is the newest version.", "ids": ["GHSA-rr9w-vmjp-9cg9"]},
+  {"package": "derivative", "version": "2.2.0", "until": "2027-03-31", "why": "It has no maintainer any more. Velopack 1.2.161, the newest, uses it while it is compiled.", "ids": ["RUSTSEC-2024-0388"]},
+  {"package": "zip", "version": "8.6.0", "until": "2027-03-31", "why": "Only Velopack 1.2.161, the newest, uses this version, for update packages that carry our signature. Files that a person opens go through zip 9.", "ids": ["GHSA-8hxf-qr8p-62x4", "GHSA-9hj8-73fh-9963", "GHSA-hjqx-j4rw-g7xv", "GHSA-m665-v7pm-7grj", "GHSA-q7v9-x93c-xqv3", "RUSTSEC-2026-0367", "RUSTSEC-2026-0368", "RUSTSEC-2026-0369", "RUSTSEC-2026-0429", "RUSTSEC-2026-0545", "RUSTSEC-2026-0546", "RUSTSEC-2026-0547", "RUSTSEC-2026-0548"]}
+]

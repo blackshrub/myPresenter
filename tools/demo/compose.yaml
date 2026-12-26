@@ -1,0 +1,12 @@
+# docker compose -f tools/demo/compose.yaml up --build
+# DEMO_LANG=id shows the Indonesian sample. PORT=8080 uses another port. After a change in the code, run it again.
+services:
+  demo:
+    build:
+      context: ../..
+      dockerfile: tools/demo/Dockerfile
+    command: ["${DEMO_LANG:-en}"]
+    environment:
+      PORT: ${PORT:-17950}
+    ports: ["127.0.0.1:${PORT:-17950}:${PORT:-17950}"]
+    init: true
