@@ -35,7 +35,7 @@ ${pages.map(({ path, sources }) => `  <url><loc>${origin}${path}</loc>${day(sour
 - Engine: our own, written in Rust, draws every screen on the GPU through Vulkan, DirectX 12 or Metal. Tests: ${origin}/#performa
 - Outputs: displays, NDI with transparency for OBS and vMix, and OMT. ${since('SDI with key and fill', version, 'SDI with key and fill through a Blackmagic card', 'The next version adds SDI with key and fill, MIDI and OSC')}. It has no CCLI report, and it does not stream or record.
 - Equipment: a USB camera, an HDMI capture device or an NDI source behind the lyrics. MIDI, OSC and Stream Deck (through Bitfocus Companion) change the slides.
-- Imports: ProPresenter 7 libraries, songs of OpenLP, EasyWorship, FreeShow, OpenSong, OpenLyrics and ChordPro, PowerPoint, PDF and Canva.
+- Imports: ProPresenter 7 libraries, songs of OpenLP, EasyWorship, FreeShow, OpenSong, OpenLyrics and ChordPro, PowerPoint, PDF and Canva.${since('Single ProPresenter files', version, ' Single ProPresenter files (.pro and .pro6) add their songs to the library.', ' The next version adds single ProPresenter files (.pro and .pro6).')}
 - With it: myPlan to prepare the service on a phone or in a browser, and myPresenter Remote for each speaker, on Android, iPhone and in a browser. Speakers move only their own slides, on their turn, over any network.
 - Languages of the app: English and Indonesian. Made by GKBJ Taman Kencana, a church in Jakarta.
 

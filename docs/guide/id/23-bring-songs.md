@@ -4,7 +4,7 @@ Anda bisa memindahkan lagu dari program lain ke myPresenter. Biasanya ini cukup 
 
 ## Mengimpor lagu
 
-myPresenter membaca lagu dari OpenLP, EasyWorship, FreeShow dan OpenSong. Berkas OpenLyrics dan ChordPro juga bisa.
+myPresenter membaca lagu dari OpenLP, EasyWorship, FreeShow, OpenSong dan ProPresenter 6. Berkas OpenLyrics dan ChordPro juga bisa, begitu pula berkas .pro dari ProPresenter 7.
 
 1. Buka **Pengaturan**.
 2. Pilih **Impor dan cadangan**.
@@ -49,6 +49,13 @@ Ayat di rundown Anda tetap ada.
 
 ## Lagu dari ProPresenter
 
-**Impor dari ProPresenter** mengganti isi pustaka. **Impor lagu** menambah isinya. Jika Anda memakai keduanya, mulai dengan ProPresenter.
+Ada dua cara:
+
+- **Impor dari ProPresenter** membaca seluruh pustaka ProPresenter 7, lengkap dengan desain, gambar dan playlist-nya. Cara ini mengganti isi pustaka Anda.
+- **Impor lagu** menambahkan berkas .pro dan .pro6 ke pustaka Anda. Kata-kata, grup dan urutannya tetap sama. Gaya lagunya mengikuti pustaka Anda.
+
+Jika Anda memakai keduanya, mulai dengan **Impor dari ProPresenter**.
+
+**Impor lagu** tidak menambahkan berkas yang hanya berisi gambar atau ayat Alkitab.
 
 Lihat [Pindah dari ProPresenter](18-from-propresenter.md) untuk perbedaannya.

@@ -180,6 +180,13 @@ void main() {
     expect(show.air.value.presentationId, onAir);
     expect(show.lib.value.presentations.values.every((p) => p.library == 'Song' && p.slides > 0), isTrue);
     expect((await songs()).presentations, 0, reason: 'a second import adds nothing');
+    // Single files of ProPresenter 6 and 7 add their songs too
+    final samples = Directory('../engine/tests/data/songs').absolute.uri;
+    final pro = (await client.request(Request(importSongs: ImportSongs(paths: [
+      for (final name in ['Amazing Grace.pro6', 'Come Thou Fount.pro']) samples.resolve(Uri.encodeComponent(name)).toFilePath()])))).importReport;
+    expect((pro.presentations, pro.skipped), (2, 0));
+    await until('the songs of ProPresenter', () => show.lib.value.presentations.values.map((p) => p.name).toSet()
+        .containsAll({'Amazing Grace', 'Come Thou Fount'}));
     await until('the backup', () => Directory('${core.dir.path}/backups').existsSync() &&
         Directory('${core.dir.path}/backups').listSync().any((f) => f.path.endsWith('.db')));
 

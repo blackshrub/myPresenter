@@ -26882,7 +26882,7 @@ abstract class S {
   /// No description provided for @findSongImport.
   ///
   /// In en, this message translates to:
-  /// **'import songs openlp easyworship freeshow opensong openlyrics chordpro migrate other program'**
+  /// **'import songs openlp easyworship freeshow opensong openlyrics chordpro propresenter pro6 migrate other program'**
   String get findSongImport;
 
   /// No description provided for @findBibleImport.
@@ -26932,6 +26932,18 @@ abstract class S {
   /// In en, this message translates to:
   /// **'The folder Documents\\OpenSong\\Songs'**
   String get songImportWhatOpenSong;
+
+  /// No description provided for @songImportWhatProPresenter6.
+  ///
+  /// In en, this message translates to:
+  /// **'The folder Documents\\ProPresenter6'**
+  String get songImportWhatProPresenter6;
+
+  /// No description provided for @songImportWhatProPresenter7.
+  ///
+  /// In en, this message translates to:
+  /// **'The .pro files in Documents\\ProPresenter\\Libraries'**
+  String get songImportWhatProPresenter7;
 
   /// No description provided for @songImportWhatFiles.
   ///

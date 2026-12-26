@@ -85,7 +85,7 @@ The red frame is on air and the green frame comes next. F1 clears everything, fr
 
 ![Search with a Bible reference and its verse](docs/readme/scripture.webp)
 
-**Bring what you have.** PowerPoint, PDF and Canva files become slides. A ProPresenter 7 library comes in with its songs, presentations, looks and playlists. The app also reads the songs of OpenLP, EasyWorship, FreeShow, OpenSong, OpenLyrics and ChordPro, and finds those programs on the computer by itself.
+**Bring what you have.** PowerPoint, PDF and Canva files become slides. A ProPresenter 7 library comes in with its songs, presentations, looks and playlists. The app also reads the songs of OpenLP, EasyWorship, FreeShow, OpenSong, OpenLyrics and ChordPro, and finds those programs on the computer by itself. The next version also adds single ProPresenter files, `.pro` and `.pro6`.
 
 **A large library stays fast.** A search through the lyrics of 10,720 songs takes 0.2 ms in our test, so the results keep up with your typing.
 

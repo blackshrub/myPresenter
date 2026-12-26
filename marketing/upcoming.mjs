@@ -21,6 +21,7 @@ const after = {
   'Panels beside the slides': '0.4.27',
   'Verses of the sermon': '0.4.27',
   'Line art backgrounds': '0.4.28',
+  'Single ProPresenter files': '0.4.29',
   '23-bring-songs': '0.4.26',
   '24-camera': '0.4.26',
   '25-midi-osc': '0.4.26'

@@ -4,7 +4,7 @@ You can move the songs of another program to myPresenter. You usually do this on
 
 ## Import songs
 
-myPresenter reads the songs of OpenLP, EasyWorship, FreeShow and OpenSong. It also reads OpenLyrics and ChordPro files.
+myPresenter reads the songs of OpenLP, EasyWorship, FreeShow, OpenSong and ProPresenter 6. It also reads OpenLyrics and ChordPro files, and single .pro files of ProPresenter 7.
 
 1. Open **Settings**.
 2. Select **Import and backups**.
@@ -49,6 +49,13 @@ The verses in your rundowns stay.
 
 ## Songs from ProPresenter
 
-**Import from ProPresenter** replaces the library. **Import songs** adds to it. If you use both, start with ProPresenter.
+There are two ways:
+
+- **Import from ProPresenter** reads the full ProPresenter 7 library, with its design, pictures and playlists. It replaces your library.
+- **Import songs** adds single .pro and .pro6 files to your library. It keeps the words, the groups and the arrangement. The songs get the style of your library.
+
+If you use both, start with **Import from ProPresenter**.
+
+**Import songs** does not add files that contain only pictures or Bible verses.
 
 See [Coming from ProPresenter](18-from-propresenter.md) for the differences.

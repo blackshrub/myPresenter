@@ -118,9 +118,17 @@ pub fn import(root: &Path) -> (Library, Report) {
     (lib, report)
 }
 
+/// One .pro file, for the import of songs.
+pub(super) fn single(bytes: &[u8]) -> Result<Presentation, String> {
+    decode::<pp7::Presentation>(bytes).map(|p| presentation(&p, ""))
+}
+
 fn read<T: Message + Default>(path: &Path) -> Result<T, String> {
-    let bytes = std::fs::read(path).map_err(|e| e.to_string())?;
-    T::decode(bytes.as_slice()).map_err(|e| format!("not a ProPresenter 7 file: {e}"))
+    decode(&std::fs::read(path).map_err(|e| e.to_string())?)
+}
+
+fn decode<T: Message + Default>(bytes: &[u8]) -> Result<T, String> {
+    T::decode(bytes).map_err(|e| format!("not a ProPresenter 7 file: {e}"))
 }
 
 fn uuid(u: &Option<pp7::Uuid>) -> String {

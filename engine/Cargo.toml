@@ -16,6 +16,9 @@ rusqlite = { version = "0.44", features = ["bundled", "backup"] }
 zip = { version = "9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 roxmltree = "0.21"
 eotrs = "0.1"
+# ProPresenter: the text of a .pro6 file, and letters in the old code pages of a Mac or Windows computer.
+base64 = "0.23"
+encoding_rs = "0.8"
 # Hunspell dictionaries for engine::spelling (pure Rust, MPL-2.0).
 spellbook = "0.4"
 

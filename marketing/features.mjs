@@ -485,6 +485,8 @@ const files = [
     'Browse by cover', 'Pick a presentation from its cover, filter by slide text, and check each slide large.'],
   ['ProPresenter library', 'Pustaka ProPresenter', 'Impor lagu, presentasi, tampilan, dan playlist dari ProPresenter 7.',
     'ProPresenter library', 'Import songs, presentations, looks and playlists from ProPresenter 7.'],
+  ['Single ProPresenter files', 'Berkas ProPresenter satu per satu', 'Tambahkan lagu dari berkas .pro (ProPresenter 7) atau .pro6 (ProPresenter 6) tanpa mengganti pustaka. Teks Mandarin, Jepang, dan Korea ikut terbaca.',
+    'Single ProPresenter files', 'Add songs from .pro files (ProPresenter 7) or .pro6 files (ProPresenter 6) without replacing the library. Chinese, Japanese and Korean words come in too.'],
   ['Songs from other programs', 'Lagu dari aplikasi lain', 'Pindahkan lagu dari OpenLP, EasyWorship, FreeShow, OpenSong, OpenLyrics, dan ChordPro. Aplikasi menemukan program yang terpasang di komputer dan melewati lagu yang sudah ada.',
     'Songs from other programs', 'Move your songs from OpenLP, EasyWorship, FreeShow, OpenSong, OpenLyrics and ChordPro. The app finds the programs on the computer and skips songs that you already have.']
 ]

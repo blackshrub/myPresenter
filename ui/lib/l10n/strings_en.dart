@@ -15644,7 +15644,7 @@ class SEn extends S {
 
   @override
   String get findSongImport =>
-      'import songs openlp easyworship freeshow opensong openlyrics chordpro migrate other program';
+      'import songs openlp easyworship freeshow opensong openlyrics chordpro propresenter pro6 migrate other program';
 
   @override
   String get findBibleImport => 'import bible translation version osis zefania usfm verse';
@@ -15674,6 +15674,12 @@ class SEn extends S {
 
   @override
   String get songImportWhatOpenSong => 'The folder Documents\\OpenSong\\Songs';
+
+  @override
+  String get songImportWhatProPresenter6 => 'The folder Documents\\ProPresenter6';
+
+  @override
+  String get songImportWhatProPresenter7 => 'The .pro files in Documents\\ProPresenter\\Libraries';
 
   @override
   String get songImportWhatFiles => 'The song files, or the folder with all of them';

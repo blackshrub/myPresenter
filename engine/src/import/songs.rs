@@ -1,7 +1,9 @@
-//! Songs from other programs: OpenLyrics files, an OpenLP or EasyWorship 6/7 song database, OpenSong, ChordPro
-//! and FreeShow. Only the words, the sections and their order are read: a song then gets this church's own style.
+//! Songs from other programs: OpenLyrics files, an OpenLP or EasyWorship 6/7 song database, OpenSong, ChordPro,
+//! FreeShow, and single files of ProPresenter 6 and 7. Only the words, the sections and their order are read: a song
+//! then gets this church's own style.
 
-use super::rtf;
+use super::{propresenter, rtf};
+use crate::model::Element;
 use serde_json::Value;
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -25,7 +27,7 @@ pub struct Section {
 
 /// Larger than any song file; a video with the wrong extension is not read into memory.
 const MOST_BYTES: u64 = 16 << 20;
-const TEXT: [&str; 7] = ["xml", "openlyrics", "show", "cho", "crd", "chopro", "chordpro"];
+const TEXT: [&str; 8] = ["xml", "openlyrics", "show", "cho", "crd", "chopro", "chordpro", "pro6"];
 const DATABASE: [&str; 2] = ["sqlite", "db"];
 
 /// The files under `paths` that can hold songs. A folder is searched with its subfolders.
@@ -67,6 +69,7 @@ fn installed_in(home: Option<PathBuf>, app_data: Option<PathBuf>, public: Option
         for documents in ["Documents", "OneDrive/Documents"].map(|d| home.join(d)) {
             places.push(("FreeShow", documents.join("FreeShow/Shows")));
             places.push(("OpenSong", documents.join("OpenSong/Songs")));
+            places.push(("ProPresenter 6", documents.join("ProPresenter6")));
         }
     }
     places.into_iter().filter(|(_, path)| !find(std::slice::from_ref(path)).is_empty() && path.exists()).collect()
@@ -81,7 +84,7 @@ fn likely(path: &Path) -> bool {
     let ext = extension(path);
     let name = path.file_name().unwrap_or_default().to_string_lossy().to_lowercase();
     if DATABASE.contains(&ext.as_str()) { return matches!(name.as_str(), "songs.sqlite" | "songs.db"); }
-    if matches!(ext.as_str(), "show" | "cho" | "crd" | "chopro" | "chordpro" | "openlyrics") { return true; }
+    if matches!(ext.as_str(), "show" | "cho" | "crd" | "chopro" | "chordpro" | "openlyrics" | "pro" | "pro6") { return true; }
     if ext != "xml" && !ext.is_empty() { return false; }
     let mut head = [0; 2048];
     let n = std::fs::File::open(path).and_then(|mut f| std::io::Read::read(&mut f, &mut head)).unwrap_or(0);
@@ -93,12 +96,15 @@ fn likely(path: &Path) -> bool {
 pub fn read(path: &Path) -> Result<Vec<Song>, String> {
     let ext = extension(path);
     if DATABASE.contains(&ext.as_str()) { return database(path); }
-    if !TEXT.contains(&ext.as_str()) && !ext.is_empty() { return Err("this kind of file holds no songs that we can read".into()); }
+    if ext != "pro" && !TEXT.contains(&ext.as_str()) && !ext.is_empty() { return Err("this kind of file holds no songs that we can read".into()); }
     let size = std::fs::metadata(path).map_err(|e| e.to_string())?.len();
     if size > MOST_BYTES { return Err("the file is too large for a song".into()); }
-    let words = text(&std::fs::read(path).map_err(|e| e.to_string())?);
+    let bytes = std::fs::read(path).map_err(|e| e.to_string())?;
+    let words = if ext == "pro" { String::new() } else { text(&bytes) };
     let stem = path.file_stem().unwrap_or_default().to_string_lossy().into_owned();
     let mut song = match ext.as_str() {
+        "pro" => propresenter7(&bytes)?,
+        "pro6" => propresenter6(&words)?,
         "show" => freeshow(&words)?,
         "cho" | "crd" | "chopro" | "chordpro" => chordpro(&words),
         _ => xml(&words)?,
@@ -120,7 +126,7 @@ pub(super) fn text(bytes: &[u8]) -> String {
     let body = bytes.strip_prefix(b"\xef\xbb\xbf").unwrap_or(bytes);
     match std::str::from_utf8(body) {
         Ok(s) => s.to_owned(),
-        Err(_) => body.iter().map(|&b| rtf::cp1252(b)).collect(),
+        Err(_) => encoding_rs::WINDOWS_1252.decode_without_bom_handling(body).0.into_owned(),
     }
 }
 
@@ -384,6 +390,68 @@ fn freeshow(words: &str) -> Result<Song, String> {
     Ok(song)
 }
 
+fn propresenter7(bytes: &[u8]) -> Result<Song, String> {
+    let file = propresenter::single(bytes)?;
+    if file.bible_reference.is_some() { return Err("it holds Bible verses, not a song".into()); }
+    let groups = file.groups.iter().map(|g| (g.id.as_str(), g.name.as_str(), g.slides.iter().filter(|s| s.enabled).map(|s| {
+        slide_lines(s.elements.iter().filter_map(|e| match e { Element::Text(t) => Some((t.rect[1], t.text.clone())), _ => None }).collect())
+    }).collect())).collect();
+    let order = file.arrangements.iter().find(|a| Some(&a.id) == file.selected_arrangement.as_ref());
+    let order = order.into_iter().flat_map(|a| &a.groups).map(String::as_str).collect::<Vec<_>>();
+    Ok(Song { ccli: file.ccli_song_number, ..propresenter_song(groups, &order) })
+}
+
+fn propresenter6(words: &str) -> Result<Song, String> {
+    use base64::Engine;
+    let doc = roxmltree::Document::parse(words).map_err(|_| "it is not a ProPresenter 6 file".to_owned())?;
+    let root = doc.root_element();
+    if root.tag_name().name() != "RVPresentationDocument" { return Err("it is not a ProPresenter 6 file".into()); }
+    fn all<'a, 'i>(node: roxmltree::Node<'a, 'i>, name: &'static str) -> impl Iterator<Item = roxmltree::Node<'a, 'i>> {
+        node.descendants().filter(move |n| n.tag_name().name() == name)
+    }
+    let value = |node: roxmltree::Node, name: &str| node.children().find(|n| n.attribute("rvXMLIvarName") == Some(name))
+        .and_then(|n| n.text()).unwrap_or_default().to_owned();
+    let decoded = |node, name| base64::engine::general_purpose::STANDARD
+        .decode(value(node, name).split_whitespace().collect::<String>()).ok().filter(|b| !b.is_empty());
+    let text_box = |node| {
+        // "{20 20 0 1880 1040}": left, top, depth, width, height
+        let top = value(node, "position").split_whitespace().nth(1).and_then(|y| y.parse().ok()).unwrap_or(0.0);
+        // A Mac writes only the RTF. Windows adds the same words as plain text.
+        let words = decoded(node, "PlainText").map(|b| text(&b)).or_else(|| decoded(node, "RTFData").map(|b| rtf::plain_text(&b)));
+        Some((top, words?))
+    };
+    let groups = all(root, "RVSlideGrouping").map(|g| {
+        let slides = all(g, "RVDisplaySlide").filter(|s| s.attribute("enabled") != Some("false"))
+            .map(|s| slide_lines(all(s, "RVTextElement").filter_map(text_box).collect())).collect();
+        (g.attribute("uuid").unwrap_or_default(), g.attribute("name").unwrap_or_default(), slides)
+    }).collect();
+    let selected = root.attribute("selectedArrangementID").unwrap_or_default();
+    let order: Vec<&str> = all(root, "RVSongArrangement").find(|a| a.attribute("uuid") == Some(selected))
+        .into_iter().flat_map(|a| all(a, "NSString")).filter_map(|n| n.text()).map(str::trim).collect();
+    Ok(Song { ccli: number(root.attribute("CCLISongNumber").unwrap_or_default()), ..propresenter_song(groups, &order) })
+}
+
+/// The lines of one slide, from the top text box to the bottom one.
+fn slide_lines(mut boxes: Vec<(f32, String)>) -> Vec<String> {
+    boxes.sort_by(|a, b| a.0.total_cmp(&b.0));
+    boxes.iter().flat_map(|(_, words)| words.split(['\n', '\r', '\u{b}', '\u{2028}', '\u{2029}'])).map(str::to_owned).collect()
+}
+
+/// Groups as (ID, name, slides). ProPresenter allows two groups with one name: they stay apart. The song has no title
+/// here, so it gets the name of the file, as in ProPresenter: a copied song keeps the CCLI title of the first one.
+fn propresenter_song(groups: Vec<(&str, &str, Vec<Vec<String>>)>, order: &[&str]) -> Song {
+    let (mut parts, mut ids) = (Parts::default(), HashMap::new());
+    for (id, name, slides) in groups {
+        let name = if name.trim().is_empty() { "Verse" } else { name.trim() };
+        let kind = part(name).map_or(name, |(kind, _)| kind);
+        let free = std::iter::once(name.to_owned()).chain((2..).map(|n| format!("{kind} {n}"))).find(|n| parts.known(n).is_none());
+        let i = parts.at(&free.expect("the numbers never end"));
+        parts.sections[i].1.slides = slides;
+        ids.insert(id, i);
+    }
+    Song { order: order.iter().filter_map(|id| ids.get(id).copied()).collect(), sections: parts.named(), authored: true, ..Default::default() }
+}
+
 /// "v1 c1" in the OpenLP database; the words can hold {tags}, [chords] and [---] between slides.
 fn openlp(title: String, lyrics: &str, order: &str, ccli: &str) -> Result<Song, String> {
     let doc = roxmltree::Document::parse(lyrics).map_err(|_| "its lyrics cannot be read".to_owned())?;
@@ -499,6 +567,42 @@ mod tests {
         assert_eq!(show.sections[0].slides[0], ["Amazing grace, how sweet the sound", "That saved a wretch like me"]);
     }
 
+    /// Amazing Grace.pro6 and Come Thou Fount.pro are samples of ProPresenter-Parser (NOTICE), written by ProPresenter 6
+    /// on Windows and 7 on a Mac.
+    #[test]
+    fn single_files_of_propresenter_are_read() {
+        let song = read(&data("Amazing Grace.pro6")).unwrap().remove(0);
+        assert_eq!((song.title.as_str(), sung(&song).as_str(), song.authored), ("Amazing Grace", "Verse 1, Verse 2, Verse 3, Verse 4", true));
+        assert_eq!(song.sections[0].slides, [["Amazing grace how sweet the sound", "That saved a wretch like me"], ["I once was lost but now I'm found", "Was blind but now I see"]]);
+        // With its arrangement selected, a Mac file (RTF only), and a slide that is switched off
+        let file = text(&std::fs::read(data("Amazing Grace.pro6")).unwrap());
+        let id = |name: &str| file.split(&format!("name=\"{name}\"")).nth(1).unwrap().split("uuid=\"").nth(1).unwrap().split('"').next().unwrap();
+        let (groups, order) = file.split_once("<RVSongArrangement").unwrap();
+        let mac = format!("{groups}<RVSongArrangement{}", order.replace(id("Verse 1"), id("Verse 4"))).replace("\"PlainText\"", "\"None\"")
+            .replace("selectedArrangementID=\"\"", &format!("selectedArrangementID=\"{}\"", id("Worship")));
+        let arranged = finish(propresenter6(&mac).unwrap()).unwrap();
+        assert_eq!(arranged.sections, song.sections);
+        assert_eq!(sung(&arranged), "Verse 4, Verse 2, Verse 3, Verse 4");
+        let off = finish(propresenter6(&file.replace("enabled=\"true\"", "enabled=\"false\"")).unwrap());
+        assert!(off.is_err() && propresenter6("<song/>").is_err());
+
+        let song = read(&data("Come Thou Fount.pro")).unwrap().remove(0);
+        assert_eq!((song.title.as_str(), song.ccli), ("Come Thou Fount", Some(108389)));
+        let words = &song.sections.iter().find(|s| s.name == "Song").unwrap().slides;
+        assert_eq!((words.len(), words[0][1].as_str()), (3, "Streams of mercy, never ceasing, Call for songs of loudest praise."));
+        // Any file can end in .pro
+        assert!(propresenter7(b"-keep class org.example.** { *; }").is_err() && propresenter7(b"").and_then(finish).is_err());
+    }
+
+    #[test]
+    fn propresenter_groups_with_one_name_stay_apart() {
+        let slide = |words: &str| vec![slide_lines(vec![(540.0, "below".into()), (20.0, words.into())])];
+        let song = finish(propresenter_song(vec![("a", "Verse", slide("One\u{2028}Two")), ("b", "Chorus", slide("Three")), ("c", "Verse", slide("Four")), ("d", "", slide("Five"))], &["a", "b", "c", "b", "gone"])).unwrap();
+        assert_eq!(names(&song), ["Verse", "Chorus", "Verse 2", "Verse 3"]);
+        assert_eq!(sung(&song), "Verse, Chorus, Verse 2, Chorus");
+        assert_eq!(song.sections[0].slides, [["One", "Two", "below"]]);
+    }
+
     #[test]
     fn opensong_keeps_numbered_lines_the_order_and_slide_breaks() {
         let song = finish(xml(r#"<?xml version="1.0"?><song><title>Test</title><ccli>5</ccli><presentation>V1 C V2 C</presentation><lyrics>[V]
@@ -583,8 +687,9 @@ mod tests {
         put("songs.sqlite", "AppData/openlp/data/songs/songs.sqlite");
         put("Amazing Grace.show", "OneDrive/Documents/FreeShow/Shows/Amazing Grace.show");
         put("songs.sqlite", "Public/Documents/Softouch/EasyWorship/Default/v6.1/Databases/Data/Songs.db");
+        put("Amazing Grace.pro6", "Documents/ProPresenter6/Amazing Grace.pro6");
         let found = look();
-        assert_eq!(found.iter().map(|(name, _)| *name).collect::<Vec<_>>(), ["OpenLP", "EasyWorship", "FreeShow"]);
+        assert_eq!(found.iter().map(|(name, _)| *name).collect::<Vec<_>>(), ["OpenLP", "EasyWorship", "ProPresenter 6", "FreeShow"]);
         assert!(found.iter().all(|(_, path)| path.exists()));
         std::fs::remove_dir_all(&home).unwrap();
     }

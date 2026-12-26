@@ -15526,7 +15526,7 @@ class SId extends S {
 
   @override
   String get findSongImport =>
-      'impor lagu openlp easyworship freeshow opensong openlyrics chordpro pindah program lain';
+      'impor lagu openlp easyworship freeshow opensong openlyrics chordpro propresenter pro6 pindah program lain';
 
   @override
   String get findBibleImport => 'impor alkitab terjemahan versi osis zefania usfm ayat';
@@ -15555,6 +15555,12 @@ class SId extends S {
 
   @override
   String get songImportWhatOpenSong => 'Folder Documents\\OpenSong\\Songs';
+
+  @override
+  String get songImportWhatProPresenter6 => 'Folder Documents\\ProPresenter6';
+
+  @override
+  String get songImportWhatProPresenter7 => 'Berkas .pro di Documents\\ProPresenter\\Libraries';
 
   @override
   String get songImportWhatFiles => 'Berkas lagunya, atau folder yang berisi semuanya';

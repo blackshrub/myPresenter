@@ -120,6 +120,7 @@ class _SongImportState extends State<_SongImport> {
         if (_help ?? sources.isEmpty) for (final (program, what) in [
           ('OpenLP', s.songImportWhatOpenLP), ('EasyWorship', s.songImportWhatEasyWorship),
           ('FreeShow', s.songImportWhatFreeShow), ('OpenSong', s.songImportWhatOpenSong),
+          ('ProPresenter 6', s.songImportWhatProPresenter6), ('ProPresenter 7', s.songImportWhatProPresenter7),
           ('OpenLyrics, ChordPro', s.songImportWhatFiles),
         ]) Padding(padding: const EdgeInsets.only(bottom: MpSpace.s0), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           SizedBox(width: 140, child: Text(program, style: t.caption.copyWith(color: t.c.text1))),

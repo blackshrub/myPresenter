@@ -1,6 +1,6 @@
 # Everything myPresenter does
 
-311 features in 14 chapters, in the order of the work: prepare, run, stay safe, then the content, the people and the engine. This page is written by `node marketing/readme.mjs` from `marketing/features.mjs`.
+312 features in 14 chapters, in the order of the work: prepare, run, stay safe, then the content, the people and the engine. This page is written by `node marketing/readme.mjs` from `marketing/features.mjs`.
 
 [Prepare the service](#prepare-the-service) · [Run it live](#run-it-live) · [Safety and recovery](#safety-and-recovery) · [Three screens](#three-screens) · [Songs and lyrics](#songs-and-lyrics) · [Moving backgrounds](#moving-backgrounds) · [Bible and liturgy](#bible-and-liturgy) · [Design and type](#design-and-type) · [Slides and video](#slides-and-video) · [Music and sound](#music-and-sound) · [Remote and guest speakers](#remote-and-guest-speakers) · [Planning and remote](#planning-and-remote) · [Install, update, back up](#install-update-back-up) · [Engine](#engine)
 
@@ -280,6 +280,7 @@
 - **Replace a file in place.** Swap the PDF or PPTX of a card, or only a page range, and keep the title, note and preset.
 - **Browse by cover.** Pick a presentation from its cover, filter by slide text, and check each slide large.
 - **ProPresenter library.** Import songs, presentations, looks and playlists from ProPresenter 7.
+- **Single ProPresenter files.** Add songs from .pro files (ProPresenter 7) or .pro6 files (ProPresenter 6) without replacing the library. Chinese, Japanese and Korean words come in too. *(In the next version.)*
 - **Songs from other programs.** Move your songs from OpenLP, EasyWorship, FreeShow, OpenSong, OpenLyrics and ChordPro. The app finds the programs on the computer and skips songs that you already have.
 
 ### Pictures and video

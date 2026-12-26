@@ -2590,7 +2590,7 @@ You can move the songs of another program to myPresenter. You usually do this on
 
 ## Import songs
 
-myPresenter reads the songs of OpenLP, EasyWorship, FreeShow and OpenSong. It also reads OpenLyrics and ChordPro files.
+myPresenter reads the songs of OpenLP, EasyWorship, FreeShow, OpenSong and ProPresenter 6. It also reads OpenLyrics and ChordPro files, and single .pro files of ProPresenter 7.
 
 1. Open **Settings**.
 2. Select **Import and backups**.
@@ -2635,7 +2635,14 @@ The verses in your rundowns stay.
 
 ## Songs from ProPresenter
 
-**Import from ProPresenter** replaces the library. **Import songs** adds to it. If you use both, start with ProPresenter.
+There are two ways:
+
+- **Import from ProPresenter** reads the full ProPresenter 7 library, with its design, pictures and playlists. It replaces your library.
+- **Import songs** adds single .pro and .pro6 files to your library. It keeps the words, the groups and the arrangement. The songs get the style of your library.
+
+If you use both, start with **Import from ProPresenter**.
+
+**Import songs** does not add files that contain only pictures or Bible verses.
 
 See [Coming from ProPresenter](18-from-propresenter.md) for the differences.
 '''),
@@ -5331,7 +5338,7 @@ Anda bisa memindahkan lagu dari program lain ke myPresenter. Biasanya ini cukup 
 
 ## Mengimpor lagu
 
-myPresenter membaca lagu dari OpenLP, EasyWorship, FreeShow dan OpenSong. Berkas OpenLyrics dan ChordPro juga bisa.
+myPresenter membaca lagu dari OpenLP, EasyWorship, FreeShow, OpenSong dan ProPresenter 6. Berkas OpenLyrics dan ChordPro juga bisa, begitu pula berkas .pro dari ProPresenter 7.
 
 1. Buka **Pengaturan**.
 2. Pilih **Impor dan cadangan**.
@@ -5376,7 +5383,14 @@ Ayat di rundown Anda tetap ada.
 
 ## Lagu dari ProPresenter
 
-**Impor dari ProPresenter** mengganti isi pustaka. **Impor lagu** menambah isinya. Jika Anda memakai keduanya, mulai dengan ProPresenter.
+Ada dua cara:
+
+- **Impor dari ProPresenter** membaca seluruh pustaka ProPresenter 7, lengkap dengan desain, gambar dan playlist-nya. Cara ini mengganti isi pustaka Anda.
+- **Impor lagu** menambahkan berkas .pro dan .pro6 ke pustaka Anda. Kata-kata, grup dan urutannya tetap sama. Gaya lagunya mengikuti pustaka Anda.
+
+Jika Anda memakai keduanya, mulai dengan **Impor dari ProPresenter**.
+
+**Impor lagu** tidak menambahkan berkas yang hanya berisi gambar atau ayat Alkitab.
 
 Lihat [Pindah dari ProPresenter](18-from-propresenter.md) untuk perbedaannya.
 '''),
