@@ -395,23 +395,28 @@ impl LiveSegment {
         self.clock_since = None;
     }
 
-    pub fn restore_layers(&mut self, old: &Self, slide: bool) {
-        if old.media.music_tracks == self.media.music_tracks {
-            self.music = old.music;
-            self.track = old.track;
-            self.order.clone_from(&old.order);
-            self.coming.clone_from(&old.coming);
-            self.track_run = old.track_run;
-            self.failed_tracks = old.failed_tracks;
+    /// Clear only silences the playlist. A different track or an explicit
+    /// stop since then has its own run and must not start the old song.
+    pub fn restore_music(&mut self, old: &Self) -> bool {
+        if self.track_run != old.track_run || self.media.music_tracks != old.media.music_tracks {
+            return false;
         }
-        self.background = old.background;
-        if slide {
+        self.music = old.music;
+        self.failed_tracks = old.failed_tracks;
+        true
+    }
+
+    pub fn restore_overlays(&mut self, old: &Self) {
+        if self.timer_layer == TimerLayer::Cleared {
             self.timer_layer = old.timer_layer;
             self.clock = old.clock;
             self.clock_since = old.clock_since;
-            self.logo = old.logo;
-            self.cleared = old.cleared;
         }
+        if let Some(was) = self.cleared {
+            self.logo |= was.logo && old.logo && self.media.logo.is_some();
+            self.background |= was.background && old.background && !self.media.background_path.is_empty();
+        }
+        self.cleared = old.cleared;
     }
 
     /// Clear all. A second press finds nothing on and keeps what the first one switched off.
@@ -554,6 +559,15 @@ impl LiveSegment {
                 self.background = command.action() == Action::ShowBackground;
             }
             _ => return Err("This control is unavailable for the live segment.".into()),
+        }
+        // A deliberate stop after Clear all also cancels the automatic return.
+        if let Some(was) = &mut self.cleared {
+            match command.action() {
+                Action::StopMusic => was.music = false,
+                Action::HideLogo => was.logo = false,
+                Action::HideBackground => was.background = false,
+                _ => {}
+            }
         }
         Ok(())
     }

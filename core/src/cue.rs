@@ -1,7 +1,7 @@
 //! The cue engine: everything the operator does to what is live, as commands applied to the one live
 //! show (the core is the only writer), and the events and per-frame telemetry the API sends out.
 
-use crate::show::{Kind, Layer, Show, StageTimerOp, StageTimerUndo, TimerOp};
+use crate::show::{Kind, Layer, LayerChange, Show, StageTimerOp, StageTimerUndo, TimerOp};
 use engine::model::{
     Action, CompletionTarget, Element, Group, Item, Library, Look, MediaEnd, MediaPlayback, PlaylistItem, PlaylistNode,
     Presentation, Progress, Slide, SlideRange, Transition,
@@ -1634,28 +1634,22 @@ impl Cue {
 
     /// Applies one command at clock time `now`. An error leaves the live show unchanged.
     pub fn apply(&mut self, command: Command, now: f64) -> Result<Vec<Event>, String> {
-        let undoable = matches!(
-            command,
-            Command::Clear(_)
-                | Command::ShowBackground
-                | Command::SetLook { .. }
-                | Command::AutoLook
-                | Command::SetDisplayPreset { .. }
-                | Command::AutoDisplayPreset
-                | Command::Timer {
-                    op: TimerOp::Reset | TimerOp::Set(_) | TimerOp::Restart,
-                    ..
-                }
-        );
-        if matches!(command, Command::Undo) {
-            return self.undo(now);
-        }
-        let layers = undoable.then(|| match &command {
-            Command::SetDisplayPreset { name } if self.show.find_stage_layout(name).is_some() =>
-                self.show.preset_layers(),
-            Command::AutoDisplayPreset => self.show.preset_layers(),
-            _ => self.show.layers(),
-        });
+        let change = match &command {
+            Command::Undo => return self.undo(now),
+            Command::Clear(layer) => Some(LayerChange::Clear(*layer)),
+            Command::ShowBackground => Some(LayerChange::ShowBackground),
+            Command::SetLook { .. } | Command::AutoLook => Some(LayerChange::Look),
+            Command::SetDisplayPreset { name } => Some(if self.show.find_stage_layout(name).is_some() {
+                LayerChange::Preset
+            } else {
+                LayerChange::Look
+            }),
+            Command::AutoDisplayPreset => Some(LayerChange::Preset),
+            Command::Timer { name, op: TimerOp::Reset | TimerOp::Set(_) | TimerOp::Restart } =>
+                Some(LayerChange::Timer(name.clone())),
+            _ => None,
+        };
+        let mut layers = change.map(|change| self.show.layers_for(change));
         let stage_timer = match command {
             Command::Clear(Layer::All) | Command::StartOver | Command::StageTimer { op: StageTimerOp::End, .. } =>
                 self.show.stage_timer_undo(now),
@@ -1683,6 +1677,7 @@ impl Cue {
             }
         }
         if result.is_ok() && (layers.is_some() || stage_timer.is_some()) {
+            if let Some(layers) = &mut layers { layers.applied(&self.show); }
             self.undo.push(UndoStep { layers, stage_timer });
             if self.undo.len() > UNDO_STEPS {
                 self.undo.remove(0);
@@ -1932,6 +1927,8 @@ impl Cue {
                 self.done.clear();
                 self.skipped.clear();
                 self.show.start_pending = true;
+                // Only the explicit Stage timer undo can cross into the next service.
+                self.undo.clear();
                 self.show.reset_stage_timers();
                 self.run += 1;
                 let mut events = vec![Event::StartedOver { run: self.run }];
@@ -3057,6 +3054,54 @@ mod tests {
         cue.apply(timer(TimerOp::Stop), 65.).unwrap();
         cue.apply(timer(TimerOp::Set(20.)), 70.).unwrap();
         assert_eq!(cue.telemetry(87.).timers, [("Talk".into(), 20., false)]);
+    }
+
+    #[test]
+    fn undo_restores_only_the_affected_timer_and_leaves_new_live_content_alone() {
+        let mut lib = church();
+        lib.props.push(presentation("Logo", 1));
+        let mut cue = on_item(&lib, 1);
+        let graphic = |name: &str| Command::Graphic(api::pb::LiveGraphic {
+            screen_id: lib.screens.iter().find(|s| s.name == "Broadcast").unwrap().id.clone(),
+            headline: name.into(), ..Default::default()
+        });
+        let timer = |name: &str, op| Command::Timer { name: name.into(), op };
+        let message = |text: &str| Command::StageMessage { text: Some(text.into()) };
+        cue.apply(graphic("First"), 2.).unwrap();
+        cue.apply(timer("P&W", TimerOp::Start), 3.).unwrap();
+        cue.apply(timer("P&W", TimerOp::Reset), 4.).unwrap();
+        assert!(cue.undo_top().unwrap().look_name().is_none());
+        cue.apply(timer("Khotbah", TimerOp::Start), 5.).unwrap();
+        cue.apply(message("Next"), 5.).unwrap();
+        cue.apply(graphic("Second"), 6.).unwrap();
+        cue.apply(Command::Prop { name: "Logo".into(), on: true }, 6.).unwrap();
+        cue.show.set_background(Some("next.mp4".into()));
+        cue.show.audio = Some("next.mp3".into());
+        let events = cue.apply(Command::Undo, 7.).unwrap();
+        assert_eq!(events, [Event::TimerChanged { name: "P&W".into() }]);
+        assert_eq!(cue.show.timer_left("P&W", 7.), Some(2996.));
+        assert_eq!(cue.show.timers(7.).last(), Some(&("Khotbah".into(), 2398., true)));
+        assert_eq!(cue.show.graphic(7.).unwrap().headline, "Second");
+        assert_eq!(cue.show.stage_message.as_deref(), Some("Next"));
+        assert_eq!(cue.show.props_on_air(), ["Logo"]);
+        assert_eq!(cue.show.audio.as_deref(), Some("next.mp3"));
+        assert_eq!(cue.show.background(), Some("next.mp4"));
+
+        cue.apply(Command::Clear(Layer::All), 8.).unwrap();
+        cue.apply(message("New"), 9.).unwrap();
+        cue.apply(graphic("Third"), 9.).unwrap();
+        cue.show.audio = Some("new.mp3".into());
+        cue.show.set_background(Some("new.mp4".into()));
+        cue.apply(Command::Undo, 10.).unwrap();
+        assert_eq!(cue.show.graphic(10.).unwrap().headline, "Third");
+        assert_eq!(cue.show.stage_message.as_deref(), Some("New"));
+        assert_eq!(cue.show.props_on_air(), ["Logo"]);
+        assert_eq!(cue.show.audio.as_deref(), Some("new.mp3"));
+        assert_eq!(cue.show.background(), Some("new.mp4"));
+        cue.apply(Command::Clear(Layer::Props), 11.).unwrap();
+        cue.apply(Command::StartOver, 12.).unwrap();
+        assert!(cue.apply(Command::Undo, 13.).is_err());
+        assert!(cue.show.graphic(13.).is_none());
     }
 
     #[test]

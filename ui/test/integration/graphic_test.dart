@@ -85,9 +85,18 @@ void main() {
       await until('graphic above the lyrics', () =>
           frameDiff(before[0].sublist(0, half), displays.first.latest()!.sublist(0, half)) > 0.4);
       expect(frameDiff(before[0].sublist(half), displays.first.latest()!.sublist(half)), 0);
+      await show.clear(Layer.LAYER_PROPS);
+      await until('clear titles', () => show.air.value.graphic == null);
+      await show.undo(fromLive: true);
+      await until('restore title', () => show.air.value.graphic != null);
+      expect(show.air.value.graphic!.takeId, isNot(first.takeId));
+      expect(show.air.value.graphic!.headline, held.headline);
+      await show.clear(Layer.LAYER_PROPS);
+      await until('clear restored title', () => show.air.value.graphic == null);
       expect(await show.takeGraphic(held), isTrue);
       await until('repeat visit', () => show.air.value.graphic != null && show.air.value.graphic!.takeId != first.takeId);
       final second = show.air.value.graphic!;
+      await show.undo(fromLive: true);
       await expectLater(
         client.live(LiveCommand(prop: Prop(on: false, graphic: first))),
         throwsA(isA<CoreError>().having((e) => e.code, 'code', ErrorCode.ERROR_CODE_STALE_REVISION)),

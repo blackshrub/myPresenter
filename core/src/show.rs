@@ -469,9 +469,23 @@ struct ClearedBackground {
     segment: bool,
 }
 
+/// A Live undo step owns only the layers its command can change. Other
+/// commands (such as taking a speaker's name live) don't enter this history.
+#[derive(Clone)]
+pub(crate) enum LayerChange {
+    Snapshot,
+    Clear(Layer),
+    ShowBackground,
+    Look,
+    Preset,
+    Timer(String),
+}
+
 /// The layers an operator clears or changes in one step, as they were before (for Undo).
 #[derive(Clone)]
 pub struct Layers {
+    change: LayerChange,
+    applied_background: Option<MediaLayer>,
     stage: Vec<StageSelection>,
     /// presentation id and slide index while the slide layer was not cleared
     on_air: Option<(String, usize)>,
@@ -494,6 +508,19 @@ pub struct Layers {
 }
 
 impl Layers {
+    pub(crate) fn applied(&mut self, show: &Show) {
+        self.applied_background = show.background.clone();
+    }
+
+    fn clears(&self, layer: Layer) -> bool {
+        matches!(self.change, LayerChange::Snapshot | LayerChange::Clear(Layer::All))
+            || matches!(self.change, LayerChange::Clear(c) if c == layer)
+    }
+
+    fn display(&self) -> bool {
+        matches!(self.change, LayerChange::Snapshot | LayerChange::Look | LayerChange::Preset)
+    }
+
     pub(crate) fn rename_stage_layout(&mut self, from: &str, to: &str) {
         for choice in &mut self.stage {
             if choice.layout.as_deref() == Some(from) {
@@ -504,12 +531,12 @@ impl Layers {
 
     /// The audio track this undo step would bring back (the emergency checks).
     pub fn audio(&self) -> Option<&str> {
-        self.audio.as_deref()
+        self.audio.as_deref().filter(|_| self.clears(Layer::Audio))
     }
 
     /// The look this undo step would bring back.
     pub fn look_name(&self) -> Option<&str> {
-        self.look.as_deref().map(|l| l.name.as_str())
+        self.look.as_deref().filter(|_| self.display()).map(|l| l.name.as_str())
     }
 }
 
@@ -2383,8 +2410,23 @@ impl Show {
 
     /// The layers as they are now, to restore with [`Show::restore`].
     pub fn layers(&self) -> Layers {
+        self.layers_for(LayerChange::Snapshot)
+    }
+
+    pub(crate) fn layers_for(&self, change: LayerChange) -> Layers {
+        let stage = if matches!(change, LayerChange::Preset) {
+            self.lib.screens.iter().filter(|s| s.stage).map(|s| StageSelection {
+                screen: s.id.clone(),
+                layout: self.stage.get(&s.id).cloned(),
+                automatic: self.stage_auto.contains(&s.id),
+                manual: self.stage_manual.contains(&s.id),
+                pending: self.replace_stage_on_take.contains(&s.id),
+            }).collect()
+        } else { Vec::new() };
         Layers {
-            stage: Vec::new(),
+            change,
+            applied_background: None,
+            stage,
             stage_cleared: self.stage_cleared,
             on_air: (!self.cleared && self.current().is_some())
                 .then(|| (self.presentation.id.clone(), self.index)),
@@ -2403,20 +2445,6 @@ impl Show {
             props: self.props.clone(),
             graphic: self.graphic.clone(),
         }
-    }
-
-    /// A preset changes Stage together with the look. Other undo steps must
-    /// leave any later Stage choice alone.
-    pub(crate) fn preset_layers(&self) -> Layers {
-        let mut layers = self.layers();
-        layers.stage = self.lib.screens.iter().filter(|s| s.stage).map(|s| StageSelection {
-            screen: s.id.clone(),
-            layout: self.stage.get(&s.id).cloned(),
-            automatic: self.stage_auto.contains(&s.id),
-            manual: self.stage_manual.contains(&s.id),
-            pending: self.replace_stage_on_take.contains(&s.id),
-        }).collect();
-        layers
     }
 
     fn restore_display(&mut self, l: &Layers, r: &mut Restored) {
@@ -2463,81 +2491,116 @@ impl Show {
         (self.look_auto, self.look_manual) = l.look_choice;
     }
 
+    fn restore_timer(&mut self, timers: &[TimerState], name: &str) {
+        let current = self.timers.iter().position(|t| t.name == name);
+        if let Some(i) = current { self.timers.remove(i); }
+        if let Some((i, timer)) = timers.iter().enumerate().find(|(_, t)| t.name == name) {
+            // A timer touched more recently stays last, on the Stage display.
+            let position = i.min(current.unwrap_or(self.timers.len()));
+            self.timers.insert(position, timer.clone());
+        }
+    }
+
+    fn restore_props(&mut self, l: &Layers, now: f64, r: &mut Restored) {
+        if matches!(l.change, LayerChange::Snapshot) {
+            for prop in &self.props {
+                if !l.props.iter().any(|p| p.name == prop.name) {
+                    r.props.push((prop.name.clone(), false));
+                }
+            }
+            self.graphic = l.graphic.clone();
+        } else if self.graphic.is_none() && let Some((graphic, start)) = &l.graphic
+            && (graphic.seconds == 0 || now - start < graphic.seconds as f64)
+        {
+            // Keep the original expiry, but stale hide requests must not clear this take.
+            let _ = self.take_graphic(graphic.clone(), *start);
+        }
+        let mut props = l.props.clone();
+        for prop in &props {
+            if !self.props.iter().any(|p| p.name == prop.name) {
+                r.props.push((prop.name.clone(), true));
+            }
+        }
+        if !matches!(l.change, LayerChange::Snapshot) {
+            for prop in &self.props {
+                if !props.iter().any(|p| p.name == prop.name) { props.push(prop.clone()); }
+            }
+        }
+        self.props = props;
+    }
+
     /// Puts back layers saved by [`Show::layers`] at `now`. The slide comes back (transitioning in)
     /// only when the same slide is still the current one and cleared: once the operator has moved
     /// on, undoing an earlier clear must not jump back.
     pub fn restore(&mut self, l: &Layers, now: f64) -> Restored {
         let mut r = Restored::default();
-        if let Some((id, index)) = &l.on_air {
-            if self.cleared && &self.presentation.id == id && self.index == *index {
-                self.cleared = false;
-                self.previous = None;
-                self.changed_at = now;
-                r.slide = true;
-            }
+        if let LayerChange::Timer(name) = &l.change {
+            self.restore_timer(&l.timers, name);
+            r.timers.push(name.clone());
+            return r;
+        }
+        let snapshot = matches!(l.change, LayerChange::Snapshot);
+        if l.clears(Layer::Slide) && let Some((id, index)) = &l.on_air
+            && self.cleared && &self.presentation.id == id && self.index == *index
+        {
+            self.cleared = false;
+            self.previous = None;
+            self.changed_at = now;
+            r.slide = true;
         }
         // Undo F1 also restores a stage that was still visible after F2.
-        let restore_stage = self.stage_cleared && !l.stage_cleared && (r.slide || l.on_air.is_none());
+        let restore_stage = l.clears(Layer::All) && self.stage_cleared && !l.stage_cleared
+            && (r.slide || l.on_air.is_none());
         if restore_stage { self.stage_cleared = false; }
-        self.restore_display(l, &mut r);
-        let before = self.background().map(str::to_owned);
-        if self.item_background_epoch == l.item_background.0 {
-            self.item_background_hidden = l.item_background.1;
-            self.cleared_background = l.cleared_background.clone();
-            self.hidden_background = l.hidden_background.clone();
-        }
-        if l.background != self.background {
-            self.background = l.background.clone();
-        }
-        let after = self.background().map(str::to_owned);
-        if before != after {
-            r.background = Some(after);
-        }
-        if l.stage_message != self.stage_message {
+        if l.display() { self.restore_display(l, &mut r); }
+        if l.clears(Layer::Messages) && (snapshot || self.stage_message.is_none()) && l.stage_message != self.stage_message {
             self.stage_message = l.stage_message.clone();
             r.stage_message = Some(l.stage_message.clone());
         }
+        if l.clears(Layer::Props) { self.restore_props(l, now, &mut r); }
         // Never bring the previous segment's music or logo into a later one.
         let same_segment = match (&l.segment, &self.segment) {
             (Some(old), Some(current)) => old.started == current.started && old.id == current.id && old.rundown == current.rundown,
             (None, None) => true,
             _ => false,
         };
-        if same_segment && (r.slide || restore_stage || l.audio != self.audio ||
-            self.segment.as_ref().map(|s| s.background) != l.segment.as_ref().map(|s| s.background))
-            && let (Some(old), Some(current)) = (&l.segment, &mut self.segment)
-        {
-            current.restore_layers(old, r.slide || restore_stage);
+        let background = snapshot || (l.clears(Layer::Background) || matches!(l.change, LayerChange::ShowBackground))
+            && same_segment && self.item_background_epoch == l.item_background.0 && self.background == l.applied_background;
+        let mut audio = l.clears(Layer::Audio) && (snapshot || self.audio.is_none())
+            && (same_segment || !l.segment.as_ref().is_some_and(|s| s.music) && !self.segment.as_ref().is_some_and(|s| s.music));
+        let before = self.background().map(str::to_owned);
+        if background && self.item_background_epoch == l.item_background.0 {
+            self.item_background_hidden = l.item_background.1;
+            self.cleared_background = l.cleared_background.clone();
+            self.hidden_background = l.hidden_background.clone();
         }
-        if l.audio != self.audio && (same_segment || !l.segment.as_ref().is_some_and(|s| s.music) && !self.segment.as_ref().is_some_and(|s| s.music)) {
-            self.audio = l.audio.clone(); // shortcut: the track starts again from the beginning; keep its position if operators ask
+        // A look can supply its own background when none was on air.
+        if background || l.display() && self.card_style_epoch == l.card_style_epoch
+            && self.item_background_epoch == l.item_background.0 && self.background == l.applied_background
+        {
+            self.background = l.background.clone();
+        }
+        if same_segment && let (Some(old), Some(current)) = (&l.segment, &mut self.segment) {
+            if background && !matches!(l.change, LayerChange::Clear(Layer::All)) {
+                current.background = old.background;
+            }
+            if audio { audio = current.restore_music(old); }
+            if l.clears(Layer::All) && (r.slide || restore_stage) { current.restore_overlays(old); }
+        }
+        let after = self.background().map(str::to_owned);
+        if before != after { r.background = Some(after); }
+        if audio && l.audio != self.audio {
+            self.audio = l.audio.clone();
             r.audio = Some(l.audio.clone());
         }
-        let names = |v: &[Arc<Presentation>]| v.iter().map(|p| p.name.clone()).collect::<Vec<_>>();
-        let (was, now_on) = (names(&l.props), names(&self.props));
-        r.props.extend(
-            was.iter()
-                .filter(|n| !now_on.contains(n))
-                .map(|n| (n.clone(), true)),
-        );
-        r.props.extend(
-            now_on
-                .iter()
-                .filter(|n| !was.contains(n))
-                .map(|n| (n.clone(), false)),
-        );
-        self.props = l.props.clone();
-        self.graphic = l.graphic.clone();
-        for t in &l.timers {
-            if !self
-                .timers
-                .iter()
-                .any(|x| x.name == t.name && x.left == t.left && x.since == t.since)
-            {
-                r.timers.push(t.name.clone());
+        if snapshot {
+            for t in &l.timers {
+                if !self.timers.iter().any(|x| x.name == t.name && x.left == t.left && x.since == t.since) {
+                    r.timers.push(t.name.clone());
+                }
             }
+            self.timers.clone_from(&l.timers);
         }
-        self.timers = l.timers.clone();
         r
     }
 
@@ -5323,7 +5386,7 @@ fn stage_layout(
                 };
                 text(body, &mut live);
             }
-            StageLink::Timer { name } => text(timer_text(show, name, now), &mut live),
+            StageLink::Timer { name } => text(timer_text(show.timer_left(name, now).unwrap_or_default()), &mut live),
             StageLink::Countdown => {
                 if let Some(segment) = show.segment.as_ref().filter(|g| g.show_timer(now))
                     && let Some(timer) = &segment.media.countdown {
@@ -5472,10 +5535,11 @@ fn duration_text(left: u32) -> String {
     }
 }
 
-fn timer_text(show: &Show, name: &str, now: f64) -> String {
-    let left = show.timer_left(name, now).unwrap_or(0.0);
-    let (sign, s) = if left < 0.0 { ("-", -left) } else { ("", left) };
-    format!("{sign}{:02}:{:02}", (s / 60.0) as u64, (s % 60.0) as u64)
+/// Round named timers as the booth does, including the last partial second.
+fn timer_text(left: f64) -> String {
+    let sign = if left < 0. { "-" } else { "" };
+    let seconds = left.abs().ceil() as u64;
+    format!("{sign}{:02}:{:02}", seconds / 60, seconds % 60)
 }
 
 fn stage_slide(show: &Show, screen: &Screen, now: f64) -> renderer::Slide {
@@ -5508,13 +5572,8 @@ fn stage_slide(show: &Show, screen: &Screen, now: f64) -> renderer::Slide {
     let (ch, cm, cs) = crate::wall::now();
     let clock = format!("{ch:02}:{cm:02}:{cs:02}");
     let timer = show.timers.last().filter(|_| show.stage_timer.is_none()).map(|t| {
-        let (name, left) = (&t.name, t.left(now));
-        let (sign, s) = if left < 0.0 { ("-", -left) } else { ("", left) };
-        format!(
-            "{name} {sign}{:02}:{:02}",
-            (s / 60.0) as u64,
-            (s % 60.0) as u64
-        )
+        let left = t.left(now);
+        (format!("{} {}", t.name, timer_text(left)), left < 0.)
     });
     let current = slide_text(show.current());
     let next = slide_text(show.stage_upcoming().map(|(slide, _)| slide));
@@ -5559,8 +5618,7 @@ fn stage_slide(show: &Show, screen: &Screen, now: f64) -> renderer::Slide {
     if let Element::Text { style, .. } = &mut elements[1] {
         style.stage_entry = show.stage_entry(screen, now);
     }
-    if let Some(t) = timer {
-        let overrun = t.contains('-');
+    if let Some((t, overrun)) = timer {
         elements.push(text(
             t,
             [w * 0.02, 0.0, w * 0.55, bar],
@@ -7085,6 +7143,36 @@ mod tests {
         show.restore(&before, 4.);
         let (_, views) = stage(&show, &stage_screen, 4., &mut cache);
         assert!(has_message(views[0].overlay.as_ref().unwrap(), "Ulangi reff"));
+    }
+
+    #[test]
+    fn named_timer_matches_the_booth_until_zero_on_both_stage_layouts() {
+        let name = "Walk-in";
+        let screen = Screen { stage: true, width: 1280, height: 720, ..Default::default() };
+        let layout = StageLayout {
+            size: [1280., 720.],
+            elements: vec![model::StageElement {
+                rect: [0., 0., 1280., 720.], element: None, link: StageLink::Timer { name: name.into() },
+            }], ..Default::default()
+        };
+        let lib = Library {
+            timers: vec![model::Timer {
+                id: "timer".into(), name: name.into(), countdown_seconds: Some(60.), allows_overrun: true,
+            }], ..Default::default()
+        };
+        let mut show = Show::new(&lib, Arc::new(Presentation::default()), 1);
+        show.timer(name, TimerOp::Start, 0.);
+        for (now, expected) in [(0.1, "01:00"), (59.2, "00:01"), (60., "00:00"), (60.1, "-00:01")] {
+            let built_in = stage_slide(&show, &screen, now);
+            let label = format!("{name} {expected}");
+            let color = built_in.elements.iter().find_map(|e| match e {
+                Element::Text { text, style, .. } if text == &label => Some(style.fill),
+                _ => None,
+            }).unwrap_or_else(|| panic!("missing {label}"));
+            assert_eq!(color[1] < 0.5, now > 60., "a hyphen in the name is not an overrun");
+            let (custom, _) = stage_layout(&show, &layout, &screen, now, &mut Cache::default());
+            assert!(custom.elements.iter().any(|e| matches!(e, Element::Text { text, .. } if text == expected)));
+        }
     }
 
     #[test]

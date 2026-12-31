@@ -1509,6 +1509,18 @@ fn a_take_after_clear_all_starts_the_layers_of_the_segment_again() {
     cue.apply(control(Control::NextTrack), 2.).unwrap();
     assert_eq!(cue.show.audio.as_deref(), Some("two.mp3"));
     let run = cue.show.segment.as_ref().unwrap().track_run;
+    // Restoring the slide must not rewind a playlist or bring back a hidden clock.
+    let mut held = cue.clone();
+    held.apply(Command::Clear(Layer::Slide), 3.).unwrap();
+    assert!(held.undo_top().unwrap().audio().is_none());
+    held.apply(control(Control::HideTimer), 4.).unwrap();
+    held.apply(control(Control::NextTrack), 4.).unwrap();
+    let audio = held.show.audio.clone();
+    assert_ne!(audio, cue.show.audio);
+    held.apply(Command::Undo, 5.).unwrap();
+    assert_eq!(held.show.audio, audio);
+    assert!(!held.telemetry(5.).segment.unwrap().countdown_visible);
+    assert_ne!(held.show.segment.as_ref().unwrap().track_run, run);
     // Space shows the same card again, a click takes a card of the segment.
     for take in [Command::Next, go("poster"), go("song")] {
         let mut cue = cue.clone();
@@ -1545,6 +1557,24 @@ fn a_take_after_clear_all_starts_the_layers_of_the_segment_again() {
     let run = early.show.segment.as_ref().unwrap().track_run;
     early.apply(Command::Next, 5.).unwrap();
     assert_eq!((early.show.segment.as_ref().unwrap().track_run, early.show.audio.as_deref()), (run, Some("two.mp3")));
+    // Explicit controls issued under Clear all take priority over the saved state.
+    let mut changed = cue.clone();
+    changed.apply(Command::Clear(Layer::All), 3.).unwrap();
+    changed.apply(control(Control::RestartTimer), 30.).unwrap();
+    changed.apply(control(Control::PlayMusic), 31.).unwrap();
+    changed.apply(control(Control::StopMusic), 32.).unwrap();
+    changed.apply(control(Control::ShowBackground), 33.).unwrap();
+    changed.apply(control(Control::HideBackground), 34.).unwrap();
+    changed.apply(control(Control::ShowLogo), 35.).unwrap();
+    changed.apply(control(Control::HideLogo), 36.).unwrap();
+    for take in [Command::Undo, Command::Next] {
+        let mut changed = changed.clone();
+        changed.apply(take, 50.).unwrap();
+        assert_eq!(changed.telemetry(50.).segment.unwrap().countdown.unwrap().remaining, 580.);
+        assert_eq!(changed.show.audio, None);
+        assert_eq!(layers(&changed, 50.), (false, false, false, true));
+    }
+
     // Undo puts back the track and the clock that were on, and leaves nothing for the next take.
     cue.apply(Command::Clear(Layer::All), 3.).unwrap();
     cue.apply(Command::Undo, 4.).unwrap();
