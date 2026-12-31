@@ -2128,6 +2128,9 @@ impl Cue {
                 if !self.lib.timers.iter().any(|t| t.name == name) {
                     return Err(format!("no timer {name}"));
                 }
+                if let TimerOp::Set(seconds) = op && !seconds.is_finite() {
+                    return Err("Enter a finite number of seconds.".into());
+                }
                 show.timer(&name, op, now);
                 Ok(vec![Event::TimerChanged { name }])
             }
@@ -3034,6 +3037,28 @@ mod tests {
     // F1 Clear all is undoable (owner, 2026-12-11): Ctrl+Z after it brings back the slide, the
     // background, the props, the audio track, the stage message and the look; a timer reset comes
     // back running; with nothing left, undo says so and changes nothing.
+    #[test]
+    fn setting_time_left_counts_from_the_edit_and_keeps_the_running_state() {
+        let lib = Library {
+            presentations: vec![presentation("a", 1)],
+            timers: vec![engine::model::Timer {
+                id: "timer".into(), name: "Talk".into(), countdown_seconds: Some(600.), allows_overrun: true,
+            }],
+            ..Default::default()
+        };
+        let mut cue = Cue::new(&lib, api::Library::from_model(&lib), Some("a")).unwrap();
+        let timer = |op| Command::Timer { name: "Talk".into(), op };
+        cue.apply(timer(TimerOp::Start), 1.).unwrap();
+        cue.apply(timer(TimerOp::Set(90.)), 61.).unwrap();
+        assert_eq!(cue.telemetry(62.).timers, [("Talk".into(), 89., true)]);
+        assert!(cue.apply(timer(TimerOp::Set(f64::NAN)), 63.).is_err());
+        cue.apply(Command::Undo, 64.).unwrap();
+        assert_eq!(cue.telemetry(64.).timers, [("Talk".into(), 537., true)]);
+        cue.apply(timer(TimerOp::Stop), 65.).unwrap();
+        cue.apply(timer(TimerOp::Set(20.)), 70.).unwrap();
+        assert_eq!(cue.telemetry(87.).timers, [("Talk".into(), 20., false)]);
+    }
+
     #[test]
     fn undo_puts_back_what_a_clear_or_reset_took() {
         use engine::model::{Look, PlaylistItem, Timer};

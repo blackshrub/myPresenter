@@ -1873,7 +1873,10 @@ impl Show {
                 t.left = full;
                 t.since = None;
             }
-            TimerOp::Set(seconds) => t.left = seconds,
+            TimerOp::Set(seconds) => {
+                t.left = seconds;
+                t.since = t.since.map(|_| now);
+            }
         }
         // the timer touched last is the one the built-in stage display shows
         let touched = self.timers.remove(i);
