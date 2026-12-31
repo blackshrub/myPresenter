@@ -6,8 +6,10 @@
 set -euo pipefail
 pin="$(cd "$(dirname "$0")" && pwd)/yt-dlp.txt"
 releases=https://github.com/yt-dlp/yt-dlp/releases
-latest=$(curl -fsSL --retry 5 --retry-all-errors --connect-timeout 20 https://api.github.com/repos/yt-dlp/yt-dlp/releases/latest |
-  grep -o '"tag_name": *"[^"]*"' | head -n 1 | cut -d'"' -f4)
+# The page of the latest release leads to its tag. api.github.com answers only 60 questions an hour for all programs behind one
+# address, and then stops a release with 403.
+latest=$(curl -fsS --retry 5 --retry-all-errors --connect-timeout 20 -o /dev/null -w '%{redirect_url}' "$releases/latest")
+latest=${latest##*/tag/}
 [[ $latest =~ ^[0-9]{4}\.[0-9]{2}\.[0-9]{2}(\.[0-9]+)?$ ]] || { echo "Could not read yt-dlp's latest release" >&2; exit 1; }
 current=$(awk '$1 == "version" {print $2}' "$pin")
 case ${1:-check} in
