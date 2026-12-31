@@ -7,7 +7,7 @@
 #   tools/check.sh --fetch [parts]       only the downloads, so that the parts can run without a network after it
 #   tools/check.sh --missing [parts]     without the parts that passed before for this same commit, as a release does
 # Logs: target/check/*.log. For a commit without open changes it also keeps the results: tools/status.sh shows them on GitHub.
-# What measures time runs last, alone: the tests of the core, then myplan, booth, companion and qa. What these need
+# What measures time runs last, alone: the tests of audio and the core, then myplan, booth, companion and qa. What these need
 # is built and tested before, beside the first parts.
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
@@ -118,10 +118,13 @@ rust() {
   for c in background engine api audio display renderer core; do cargo fetch --locked --manifest-path $c/Cargo.toml || return 1; done
   cargo run --release --locked -j 16 --manifest-path tools/scene/Cargo.toml -- "$logs/scene" >"$logs/rust-scene.log" 2>&1 & pids[scene]=$! # the engine for the browser
   # Cargo builds one crate at a time. The tests of each run beside the next build.
-  for c in background engine api audio display renderer; do cargo_test $c >"$logs/rust-$c.log" 2>&1 & pids[$c]=$!; done
+  for c in background engine api display renderer; do cargo_test $c >"$logs/rust-$c.log" 2>&1 & pids[$c]=$!; done
+  # The sync test consumes audio faster than real time. Run it with the other clock tests after the builds.
+  cargo_test audio --no-run >"$logs/rust-audio-build.log" 2>&1 & pids[audio-build]=$!
   { cargo_test core --no-run && on_card cargo_test core --lib -- web_scene::; } >"$logs/rust-draws.log" 2>&1 & pids[draws]=$! # minutes without a card
   for c in "${!pids[@]}"; do wait "${pids[$c]}" || { bad=1; echo "$c failed"; grep -E '^error|FAILED|panicked' -A4 "$logs/rust-$c.log"; }; done
   wait_for_others
+  cargo_test audio || bad=1
   cargo_test core -- --skip web_scene:: || bad=1
   cargo_test core --lib -- --ignored import:: --skip canva || bad=1
   return $bad
