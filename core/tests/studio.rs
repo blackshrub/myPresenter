@@ -322,6 +322,65 @@ fn apply(studio: &mut Studio, ids: &[&str]) -> pb::HealthReport {
 }
 
 #[test]
+fn a_vmix_approval_and_undo_belong_to_the_reviewed_mixer_and_input() {
+    let previous = "BOOTH-PC (booth-pc - VMix)";
+    let mixer = |active| {
+        let state = Arc::new(Mutex::new(VmixState {
+            inputs: vec![("k-screen".into(), 3, previous.into())],
+            active,
+            ..Default::default()
+        }));
+        let config = Config {
+            vmix: Some(fake_vmix(state.clone())),
+            ..Default::default()
+        };
+        (state, config)
+    };
+    let (first, a) = mixer(3);
+    let (second, b) = mixer(1);
+    let id = format!("ndi_source.vmix.{SCREEN}");
+    let mut studio = Studio::new(a.clone(), church(), Default::default(), None);
+    studio.poll(true);
+    assert_eq!(state_of(&apply(&mut studio, &[&id]), &id), Some(FixState::Waiting));
+
+    // Same input ID and title, different mixer. The operator has to approve again.
+    studio.set_config(b);
+    studio.poll(true);
+    assert!(second.lock().unwrap().calls.is_empty());
+    assert_eq!(state_of(&studio.report(), &id), Some(FixState::Open));
+    second.lock().unwrap().active = 3;
+    studio.poll(true);
+    assert_eq!(state_of(&apply(&mut studio, &[&id]), &id), Some(FixState::Waiting));
+    {
+        let mut s = second.lock().unwrap();
+        s.active = 1;
+        s.inputs[0].0 = "other-input".into();
+    }
+    studio.poll(false);
+    assert!(second.lock().unwrap().calls.is_empty());
+    assert_eq!(state_of(&studio.report(), &id), Some(FixState::Open));
+
+    apply(&mut studio, &[&id, &id]);
+    assert_eq!(second.lock().unwrap().calls.len(), 1);
+    studio.undo(&id).unwrap();
+    assert_eq!(second.lock().unwrap().inputs[0].2, previous);
+
+    // An independent change after the poll is already correct. No undo is owed.
+    let target = "BOOTH-PC (myPresenter Screen)";
+    second.lock().unwrap().inputs[0].2 = target.into();
+    apply(&mut studio, &[&id]);
+    assert!(studio.undo(&id).is_err());
+    second.lock().unwrap().inputs[0].2 = previous.into();
+    studio.poll(true);
+    apply(&mut studio, &[&id]);
+    assert_eq!(state_of(&studio.report(), &id), Some(FixState::Fixed));
+    studio.set_config(a);
+    studio.poll(true);
+    assert!(studio.undo(&id).is_err());
+    assert!(first.lock().unwrap().calls.is_empty());
+}
+
+#[test]
 fn health_finds_fixes_and_checks_again() {
     let obs = Arc::new(Mutex::new(ObsState {
         password: "pa55word".into(),
@@ -642,6 +701,37 @@ fn health_finds_fixes_and_checks_again() {
         Some(FixState::Open)
     );
 
+    // An operator may repurpose a source between the check and the click.
+    let source = format!("ndi_source.obs.{BROADCAST}");
+    let original = obs.lock().unwrap().inputs[0].1["ndi_source_name"].clone();
+    obs.lock().unwrap().inputs[0].1["ndi_source_name"] = json!("Camera");
+    apply(&mut studio, &[&source]);
+    assert_eq!(obs.lock().unwrap().inputs[0].1["ndi_source_name"], "Camera");
+    obs.lock().unwrap().inputs[0].1["ndi_source_name"] = original.clone();
+    studio.poll(true);
+
+    // Recording starts after the scan. OBS accepts both writes during recording.
+    obs.lock().unwrap().recording = true;
+    let r = apply(&mut studio, &[&source, "bitrate.obs"]);
+    assert_eq!(state_of(&r, &source), Some(FixState::Waiting));
+    assert_eq!(state_of(&r, "bitrate.obs"), Some(FixState::Waiting));
+    assert_eq!(obs.lock().unwrap().inputs[0].1["ndi_source_name"], original);
+    assert_eq!(obs.lock().unwrap().params["SimpleOutput.VBitrate"], "2500");
+
+    // A change to the reviewed value during recording needs another approval.
+    {
+        let mut s = obs.lock().unwrap();
+        s.params.insert("SimpleOutput.VBitrate".into(), "3000".into());
+        s.recording = false;
+        s.inputs[0].1["ndi_source_name"] = json!("Camera");
+    }
+    studio.poll(false);
+    assert_eq!(state_of(&studio.report(), "bitrate.obs"), Some(FixState::Open));
+    assert_eq!(obs.lock().unwrap().inputs[0].1["ndi_source_name"], "Camera");
+    assert_eq!(obs.lock().unwrap().params["SimpleOutput.VBitrate"], "3000");
+    obs.lock().unwrap().inputs[0].1["ndi_source_name"] = original;
+    studio.poll(true);
+
     // while OBS streams, an approved fix waits and says why; it runs once the stream ends
     obs.lock().unwrap().streaming = true;
     obs.lock().unwrap().recording = true;
@@ -695,6 +785,34 @@ fn health_finds_fixes_and_checks_again() {
         obs.lock().unwrap().inputs[0].1["ndi_source_name"],
         "BOOTH-PC (myPresenter Broadcast)"
     );
+
+    obs.lock().unwrap().recording = true;
+    assert!(studio.undo("bitrate.obs").is_err());
+    assert_eq!(obs.lock().unwrap().params["SimpleOutput.VBitrate"], "14000");
+    obs.lock().unwrap().recording = false;
+
+    // A later scan must not make Undo overwrite the operator's new input or bitrate.
+    {
+        let mut s = obs.lock().unwrap();
+        s.inputs[0].1["ndi_source_name"] = json!("Camera");
+        s.params.insert("SimpleOutput.VBitrate".into(), "16000".into());
+    }
+    studio.poll(true);
+    assert!(studio.undo(&source).is_err());
+    assert_eq!(obs.lock().unwrap().inputs[0].1["ndi_source_name"], "Camera");
+    assert!(studio.undo("bitrate.obs").is_err());
+    assert_eq!(obs.lock().unwrap().params["SimpleOutput.VBitrate"], "16000");
+
+    // Only the values written by the fix may be reverted.
+    {
+        let mut s = obs.lock().unwrap();
+        s.inputs[0].1["ndi_source_name"] = json!("BOOTH-PC (myPresenter Broadcast)");
+        s.params.insert("SimpleOutput.VBitrate".into(), "14000".into());
+    }
+    studio.undo(&source).unwrap();
+    studio.undo("bitrate.obs").unwrap();
+    assert_eq!(obs.lock().unwrap().inputs[0].1["ndi_source_name"], "BOOTH-PC (booth-pc - NDI 1)");
+    assert_eq!(obs.lock().unwrap().params["SimpleOutput.VBitrate"], "3000");
 
     // vMix: the lyrics input is on program, so switching it waits; off air, it runs
     let id = format!("ndi_source.vmix.{SCREEN}");

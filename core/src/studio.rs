@@ -1,5 +1,5 @@
 //! System health: myPresenter, vMix and OBS must agree (frame rate, size, NDI sources, encoder,
-//! bitrate, sound, colour, receivers, alpha, the network link). A thread of its own at low priority,
+//! bitrate, sound, colour, receivers, alpha, the network link). A thread of its own at normal priority,
 //! never the frame thread: every POLL it reads what the core shares, vMix's web API, OBS through
 //! obs-websocket 5 and this computer's link, runs the checks and publishes a HealthReport when it
 //! changed. The score is 100 minus the weights of the open findings; any critical one makes it red.
@@ -263,6 +263,15 @@ impl NdiSource {
             .unwrap_or_else(|| default_of(key))
     }
 
+    fn change(&self, to: Value) -> ObsInputChange {
+        ObsInputChange {
+            input: self.name.clone(),
+            source: self.source().to_owned(),
+            from: input_values(&self.settings, &to),
+            to,
+        }
+    }
+
     // DistroAV's Lowest mode intentionally skips the OBS video buffer.
     // A picture-only LED input has no audio track to synchronise with it.
     fn unbuffered_video_only(&self) -> bool {
@@ -272,6 +281,23 @@ impl NdiSource {
 
 fn default_of(key: &str) -> i64 {
     NDI_DEFAULTS.iter().find(|d| d.0 == key).map_or(0, |d| d.1)
+}
+
+/// Compare just the options this change touches. OBS omits defaults.
+fn input_values(settings: &Value, keys: &Value) -> Value {
+    let mut values = json!({});
+    for key in keys.as_object().expect("input settings").keys() {
+        values[key] = settings.get(key).cloned().unwrap_or_else(|| json!(default_of(key)));
+    }
+    values
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct ObsInputChange {
+    input: String,
+    source: String,
+    from: Value,
+    to: Value,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -356,15 +382,15 @@ impl RenderHistory {
 #[derive(Clone, Debug, PartialEq)]
 pub enum Fix {
     /// SetVideoSettings; OBS takes it only while it sends nothing.
-    ObsVideo(Value),
-    /// SetProfileParameter (category, name, value); `reset` resets OBS's video after them, so
+    ObsVideo { from: (u32, u32), to: (u32, u32) },
+    /// SetProfileParameter (category, name, reviewed value, new value); `reset` resets OBS's video after them, so
     /// colour settings apply now.
     ObsParams {
-        params: Vec<(String, String, String)>,
+        params: Vec<(String, String, String, String)>,
         reset: bool,
     },
     /// SetInputSettings per source (only the given keys change).
-    ObsInputs(Vec<(String, Value)>),
+    ObsInputs(Vec<ObsInputChange>),
     /// NDISelectSourceByName per vMix input: (key, approved original, target).
     VmixSource(Vec<(String, String, String)>),
     /// Our screens' alpha in settings.json; the core sets the screens up again at once.
@@ -739,8 +765,7 @@ pub fn check(scan: &Scan) -> (Vec<Found>, Vec<pb::NotChecked>) {
                 && o.fps.0 > 0
                 && !same(o.fps, f.rate)
             {
-                let fix =
-                    Fix::ObsVideo(json!({"fpsNumerator": f.rate.0, "fpsDenominator": f.rate.1}));
+                let fix = Fix::ObsVideo { from: o.fps, to: f.rate };
                 out.push(found(
                     "frame_rate.obs".into(),
                     Check::FrameRate,
@@ -775,7 +800,7 @@ pub fn check(scan: &Scan) -> (Vec<Found>, Vec<pb::NotChecked>) {
                 let setting = |key: &str, check: Check, critical: bool, weight: u32| {
                     let (now, want) = (src.int(key), default_of(key));
                     (now != want).then(|| {
-                        let fix = Fix::ObsInputs(vec![(src.name.clone(), json!({ key: want }))]);
+                        let fix = Fix::ObsInputs(vec![src.change(json!({ key: want }))]);
                         found(
                             format!("{key}.obs.{}", src.name),
                             check,
@@ -797,8 +822,7 @@ pub fn check(scan: &Scan) -> (Vec<Found>, Vec<pb::NotChecked>) {
                 out.extend(setting("ndi_sync", Check::NdiSync, false, 5));
                 let (range, space) = (src.int("yuv_range"), src.int("yuv_colorspace"));
                 if (range, space) != (default_of("yuv_range"), default_of("yuv_colorspace")) {
-                    let fix = Fix::ObsInputs(vec![(
-                        src.name.clone(),
+                    let fix = Fix::ObsInputs(vec![src.change(
                         json!({"yuv_range": default_of("yuv_range"), "yuv_colorspace": default_of("yuv_colorspace")}),
                     )]);
                     out.push(found(
@@ -842,7 +866,7 @@ pub fn check(scan: &Scan) -> (Vec<Found>, Vec<pb::NotChecked>) {
                 let fix = Fix::ObsInputs(
                     sources
                         .iter()
-                        .map(|src| (src.name.clone(), json!({"ndi_source_name": to})))
+                        .map(|src| src.change(json!({"ndi_source_name": to})))
                         .collect(),
                 );
                 let names: Vec<&str> = sources.iter().map(|src| src.name.as_str()).collect();
@@ -933,7 +957,12 @@ pub fn check(scan: &Scan) -> (Vec<Found>, Vec<pb::NotChecked>) {
             match kbps {
                 Some(k) if k < rec => {
                     let fix = (!advanced).then(|| Fix::ObsParams {
-                        params: vec![("SimpleOutput".into(), "VBitrate".into(), rec.to_string())],
+                        params: vec![(
+                            "SimpleOutput".into(),
+                            "VBitrate".into(),
+                            param("SimpleOutput.VBitrate").into(),
+                            rec.to_string(),
+                        )],
                         reset: false,
                     });
                     out.push(found(
@@ -972,7 +1001,7 @@ pub fn check(scan: &Scan) -> (Vec<Found>, Vec<pb::NotChecked>) {
             let rate = param("Audio.SampleRate");
             if !rate.is_empty() && rate != "48000" {
                 let fix = Fix::ObsParams {
-                    params: vec![("Audio".into(), "SampleRate".into(), "48000".into())],
+                    params: vec![("Audio".into(), "SampleRate".into(), rate.into(), "48000".into())],
                     reset: false,
                 };
                 out.push(found(
@@ -1000,9 +1029,9 @@ pub fn check(scan: &Scan) -> (Vec<Found>, Vec<pb::NotChecked>) {
             {
                 let fix = Fix::ObsParams {
                     params: vec![
-                        ("Video".into(), "ColorFormat".into(), "NV12".into()),
-                        ("Video".into(), "ColorSpace".into(), "709".into()),
-                        ("Video".into(), "ColorRange".into(), "Partial".into()),
+                        ("Video".into(), "ColorFormat".into(), colour.0.into(), "NV12".into()),
+                        ("Video".into(), "ColorSpace".into(), colour.1.into(), "709".into()),
+                        ("Video".into(), "ColorRange".into(), colour.2.into(), "Partial".into()),
                     ],
                     reset: true,
                 };
@@ -1418,11 +1447,34 @@ impl ObsClient {
     }
 
     /// A change, only for an approved fix.
-    fn write(&mut self, kind: &str, data: Value) -> Result<Value, ObsError> {
+    fn write(
+        &mut self,
+        kind: &str,
+        data: Value,
+        probe: &crate::diagnostics::Probe,
+    ) -> Result<Value, ObsError> {
         assert!(
             WRITES.contains(&kind),
             "{kind} is not a change the health check may send"
         );
+        // OBS lets profile and input changes through even if an output started
+        // after the last poll. Check immediately before every write, including undo.
+        let stream = self.read("GetStreamStatus", Value::Null)?;
+        if stream["outputActive"] != false
+            || stream["outputReconnecting"] == true
+            || self.read("GetRecordStatus", Value::Null)?["outputActive"] != false
+        {
+            return Err(ObsError {
+                code: OUTPUT_RUNNING,
+                comment: "OBS is streaming or recording".into(),
+            });
+        }
+        if probe.is_live() {
+            return Err(ObsError {
+                code: OUTPUT_RUNNING,
+                comment: "myPresenter is live".into(),
+            });
+        }
         self.call(kind, data)
     }
 
@@ -1916,6 +1968,11 @@ impl Studio {
     }
 
     pub fn set_config(&mut self, config: Config) {
+        // Finding IDs are reused on different computers. Approvals and undo
+        // belong to the original destination.
+        if config.obs != self.config.obs {
+            self.applied.retain(|_, a| a.finding.app() != App::Obs);
+        }
         if config.obs != self.config.obs || config.obs_password != self.config.obs_password {
             self.obs = None;
             self.last_obs = None;
@@ -1924,6 +1981,11 @@ impl Studio {
         }
         if config.vmix != self.config.vmix {
             self.vmix_base = None;
+            self.applied.retain(|_, a| {
+                a.finding.app() != App::Vmix
+                    && !(a.state == FixState::Waiting
+                        && matches!(a.fix, Some(Fix::Rate(_) | Fix::ObsVideo { .. })))
+            });
         }
         self.config = config;
     }
@@ -2071,13 +2133,23 @@ impl Studio {
                 !open.contains(id)
             }
             FixState::Restart | FixState::Open => true, // Open: ran just now, resolved after this read
-            FixState::Waiting | FixState::Failed => open.contains(id), // gone by itself: forget it
+            FixState::Waiting => self.found.iter().any(|f| f.finding == a.finding && f.fix == a.fix),
+            FixState::Failed => open.contains(id),
         });
     }
 
     /// One poll: read, then run the approved fixes that waited and may run now.
     pub fn poll(&mut self, full: bool) {
         self.read(full);
+        // A quick poll reuses the last profile and NDI list. Refresh them when
+        // OBS stops sending, before taking an approval off the waiting list.
+        if !full && self.applied.values().any(|a| {
+            a.state == FixState::Waiting
+                && a.finding.app() == App::Obs
+                && a.fix.as_ref().is_some_and(|f| self.blocked(f).is_none())
+        }) {
+            self.read(true);
+        }
         let ready: Vec<String> = self
             .applied
             .iter()
@@ -2100,8 +2172,8 @@ impl Studio {
     fn blocked(&self, fix: &Fix) -> Option<String> {
         if self.probe.is_live() { return Some("myPresenter is live".into()); }
         match fix {
-            Fix::ObsVideo(_) | Fix::ObsParams { .. } | Fix::ObsInputs(_) => match &self.scan.obs {
-                Some(Ok(o)) if o.streaming || o.recording => {
+            Fix::ObsVideo { .. } | Fix::ObsParams { .. } | Fix::ObsInputs(_) => match &self.scan.obs {
+                Some(Ok(o)) if o.streaming || o.reconnecting || o.recording => {
                     Some("OBS is streaming or recording".into())
                 }
                 Some(Ok(_)) => None,
@@ -2133,7 +2205,11 @@ impl Studio {
             ids.extend(safe);
         }
         let mut ran = Vec::new();
+        let mut seen = std::collections::HashSet::new();
         for id in ids {
+            if !seen.insert(id.clone()) {
+                continue;
+            }
             let Some(f) = self.found.iter().find(|f| f.finding.id == id) else {
                 continue; // already gone
             };
@@ -2247,24 +2323,25 @@ impl Studio {
     /// while it sends: wait and try again, why).
     fn execute(&mut self, fix: &Fix) -> Result<Option<Fix>, (bool, String)> {
         let obs_err = |e: ObsError| (e.code == OUTPUT_RUNNING, e.comment);
-        fn obs(s: &mut Studio) -> Result<&mut ObsClient, (bool, String)> {
-            s.obs
-                .as_mut()
-                .ok_or((true, "OBS cannot be reached".to_owned()))
-        }
+        let obs = self.obs.as_mut().ok_or_else(|| (true, "OBS cannot be reached".to_owned()));
         match fix {
-            Fix::ObsVideo(v) => {
-                let c = obs(self)?;
+            Fix::ObsVideo { from, to } => {
+                let c = obs?;
                 let old = c.read("GetVideoSettings", Value::Null).map_err(obs_err)?;
-                c.write("SetVideoSettings", v.clone()).map_err(obs_err)?;
-                Ok(Some(Fix::ObsVideo(
-                    json!({"fpsNumerator": old["fpsNumerator"], "fpsDenominator": old["fpsDenominator"]}),
-                )))
+                if old["fpsNumerator"] != from.0 || old["fpsDenominator"] != from.1 {
+                    return Err((false, "OBS frame rate changed. Check again.".into()));
+                }
+                c.write(
+                    "SetVideoSettings",
+                    json!({"fpsNumerator": to.0, "fpsDenominator": to.1}),
+                    &self.probe,
+                ).map_err(obs_err)?;
+                Ok(Some(Fix::ObsVideo { from: *to, to: *from }))
             }
             Fix::ObsParams { params, reset } => {
-                let c = obs(self)?;
+                let c = obs?;
                 let mut old = Vec::new();
-                for (cat, name, value) in params {
+                for (cat, name, expected, value) in params {
                     let r = c
                         .read(
                             "GetProfileParameter",
@@ -2275,14 +2352,19 @@ impl Studio {
                         .as_str()
                         .or(r["defaultParameterValue"].as_str())
                         .unwrap_or("");
-                    old.push((cat.clone(), name.clone(), was.to_owned()));
-                    c.write("SetProfileParameter", json!({"parameterCategory": cat, "parameterName": name, "parameterValue": value}))
+                    if was != expected {
+                        return Err((false, "OBS profile changed. Check again.".into()));
+                    }
+                    old.push((cat.clone(), name.clone(), value.clone(), was.to_owned()));
+                }
+                for (cat, name, _, value) in params {
+                    c.write("SetProfileParameter", json!({"parameterCategory": cat, "parameterName": name, "parameterValue": value}), &self.probe)
                         .map_err(obs_err)?;
                 }
                 if *reset {
                     // OBS reads colour settings when it resets its video: the same frame rate, reset
                     let v = c.read("GetVideoSettings", Value::Null).map_err(obs_err)?;
-                    c.write("SetVideoSettings", json!({"fpsNumerator": v["fpsNumerator"], "fpsDenominator": v["fpsDenominator"]}))
+                    c.write("SetVideoSettings", json!({"fpsNumerator": v["fpsNumerator"], "fpsDenominator": v["fpsDenominator"]}), &self.probe)
                         .map_err(obs_err)?;
                 }
                 Ok(Some(Fix::ObsParams {
@@ -2291,30 +2373,33 @@ impl Studio {
                 }))
             }
             Fix::ObsInputs(list) => {
-                let c = obs(self)?;
+                let c = obs?;
                 let mut old = Vec::new();
-                for (input, settings) in list {
-                    let now = c
-                        .read("GetInputSettings", json!({"inputName": input}))
-                        .map_err(obs_err)?["inputSettings"]
-                        .clone();
-                    let was: serde_json::Map<String, Value> = settings
-                        .as_object()
-                        .into_iter()
-                        .flatten()
-                        .map(|(k, _)| {
-                            (
-                                k.clone(),
-                                now.get(k).cloned().unwrap_or_else(|| json!(default_of(k))),
-                            )
-                        })
-                        .collect();
+                for change in list {
+                    let response = c
+                        .read("GetInputSettings", json!({"inputName": change.input}))
+                        .map_err(obs_err)?;
+                    let now = &response["inputSettings"];
+                    if response["inputKind"] != "ndi_source"
+                        || now["ndi_source_name"] != change.source
+                        || input_values(now, &change.to) != change.from
+                    {
+                        return Err((false, "OBS input changed. Check again.".into()));
+                    }
+                    old.push(ObsInputChange {
+                        input: change.input.clone(),
+                        source: change.to["ndi_source_name"].as_str().unwrap_or(&change.source).to_owned(),
+                        from: change.to.clone(),
+                        to: change.from.clone(),
+                    });
+                }
+                for change in list {
                     c.write(
                         "SetInputSettings",
-                        json!({"inputName": input, "inputSettings": settings, "overlay": true}),
+                        json!({"inputName": change.input, "inputSettings": change.to, "overlay": true}),
+                        &self.probe,
                     )
                     .map_err(obs_err)?;
-                    old.push((input.clone(), Value::Object(was)));
                 }
                 Ok(Some(Fix::ObsInputs(old)))
             }
@@ -2339,9 +2424,11 @@ impl Studio {
                     else {
                         return Err((false, "vMix input changed. Check again.".into()));
                     };
-                    old.push((key.clone(), source.clone(), previous.clone()));
                     if input.title == *source {
                         continue;
+                    }
+                    if self.probe.is_live() {
+                        return Err((true, "myPresenter is live".into()));
                     }
                     if now.on_air(key) {
                         return Err((true, "the vMix input is on air".into()));
@@ -2352,8 +2439,9 @@ impl Studio {
                         query(source)
                     ))
                     .map_err(|e| (false, format!("vMix: {e}")))?;
+                    old.push((key.clone(), source.clone(), previous.clone()));
                 }
-                Ok(Some(Fix::VmixSource(old)))
+                Ok((!old.is_empty()).then_some(Fix::VmixSource(old)))
             }
             Fix::Screens(changes) => {
                 let mut settings = self.our_settings()?;
@@ -2434,6 +2522,7 @@ impl Studio {
     /// This computer's settings as the core has them.
     fn our_settings(&self) -> Result<pb::Settings, (bool, String)> {
         match self.ask_core(api::Command::GetSetup { local: true })? {
+            _ if self.probe.is_live() => Err((true, "myPresenter is live".into())),
             api::Answer::Setup(info) => Ok(info.settings.unwrap_or_default()),
             _ => Err((false, "the core sent no settings".into())),
         }
