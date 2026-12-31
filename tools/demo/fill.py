@@ -116,13 +116,17 @@ Menjadi berkat bagi bumi ini
 
 
 class Core:
-    def __init__(self, ws): self.ws, self.n = ws, 0
+    def __init__(self, ws): self.ws, self.n, self.empty = ws, 0, False
 
     async def ask(self, **body):
         self.n += 1
         await self.ws.send_str(json.dumps({'request': {'id': str(self.n), **body}}))
         async for m in self.ws:
-            r = json.loads(m.data).get('response') if m.type == aiohttp.WSMsgType.TEXT else None
+            if m.type != aiohttp.WSMsgType.TEXT: continue
+            msg = json.loads(m.data)
+            if 'snapshot' in msg:
+                self.empty = not any(msg['snapshot'].get(k) for k in ('presentations', 'playlists', 'audioPlaylists', 'rundowns'))
+            r = msg.get('response')
             if r and str(r.get('id')) == str(self.n):
                 if 'error' in r: raise RuntimeError(f'{next(iter(body))}: {r["error"]}')
                 return r
@@ -151,6 +155,8 @@ async def main():
         await ws.send_str(json.dumps({'hello': {'protocolMajor': 1, 'protocolMinor': 84, 'client': 'demo'}}))
         core = Core(ws)
         settings = (await core.ask(getSetup={}))['setup']['settings']
+        if not core.empty or not settings.get('firstRun'):
+            raise SystemExit('The demo needs a new, empty library. No settings or files changed.')
         settings['firstRun'] = False
         settings.setdefault('operator', {})['language'] = 'id' if t is ID else 'en'
         if sys.platform == 'linux': settings.setdefault('audio', {})['output'] = 'null'  # the core plays sound on Windows and macOS
