@@ -30,10 +30,15 @@ async def handover(r): return web.json_response({})
 async def agent_control(r):
     ws = web.WebSocketResponse(heartbeat=20, max_msg_size=64 * 2**20); await ws.prepare(r)
     control['ws'] = ws; log('booth control connected')
-    await ws.send_str(json.dumps({'event': 'state', 'entries': []}))
-    async for m in ws:
-        if m.type == WSMsgType.TEXT and '"phone"' not in m.data[:40]: log('booth:', m.data[:160])
-    control['ws'] = None; log('booth control closed')
+    try:
+        await ws.send_str(json.dumps({'event': 'state', 'entries': []}))
+        async for m in ws:
+            if m.type == WSMsgType.TEXT and '"phone"' not in m.data[:40]: log('booth:', m.data[:160])
+    finally:
+        # The booth can reconnect before its previous socket finishes closing.
+        if control['ws'] is ws:
+            control['ws'] = None
+            log('booth control closed')
     return ws
 
 async def agent_core(r):
@@ -46,11 +51,13 @@ async def agent_core(r):
 
 async def browser_core(r):
     ws = web.WebSocketResponse(heartbeat=15, max_msg_size=64 * 2**20); await ws.prepare(r)
-    if not control['ws']: log('no booth'); await ws.close(code=1013); return ws
+    booth = control['ws']
+    if booth is None or booth.closed: log('no booth'); await ws.close(code=1013); return ws
     session = secrets.token_urlsafe(24); fut = asyncio.get_running_loop().create_future(); waiting[session] = fut
-    await control['ws'].send_str(json.dumps({'event': 'open', 'session': session, 'operate': True, 'control_epoch': 0}))
-    try: target = await asyncio.wait_for(fut, 8)
-    except TimeoutError: log('booth did not open the tunnel'); await ws.close(code=1013); return ws
+    try:
+        await booth.send_str(json.dumps({'event': 'open', 'session': session, 'operate': True, 'control_epoch': 0}))
+        target = await asyncio.wait_for(fut, 8)
+    except (TimeoutError, ConnectionError): log('booth did not open the tunnel'); await ws.close(code=1013); return ws
     finally: waiting.pop(session, None)
     log('browser tunnel open')
     async def pump(src, dst):
@@ -58,12 +65,17 @@ async def browser_core(r):
             if m.type != WSMsgType.BINARY: break
             await dst.send_bytes(m.data)
     tasks = [asyncio.create_task(pump(ws, target)), asyncio.create_task(pump(target, ws))]
-    await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
-    for t in tasks: t.cancel()
-    await target.close(); await ws.close(); log('browser tunnel closed')
+    try:
+        await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
+    finally:
+        for t in tasks: t.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+        await target.close(); await ws.close(); log('browser tunnel closed')
     return ws
 
-async def ready(r): return web.Response(status=200 if control['ws'] else 503)
+async def ready(r):
+    booth = control['ws']
+    return web.Response(status=200 if booth is not None and not booth.closed else 503)
 async def index(r): return web.FileResponse(webdir / 'index.html')
 
 app.router.add_post('/access/resume', resume)
@@ -103,4 +115,5 @@ async def main():
         except TimeoutError: core.terminate(); await core.wait()
     log('core exit', core.returncode); await runner.cleanup()
 
-asyncio.run(main())
+if __name__ == '__main__':
+    asyncio.run(main())
