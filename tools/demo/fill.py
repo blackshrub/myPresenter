@@ -168,7 +168,8 @@ async def main():
         notices, sermon = await core.deck(lang, t['notices']), await core.deck(lang, t['sermon'])
         cards = [[notices], [opening], rest, [reading], [sermon], [closing]]
         segments = [{'id': str(uuid.uuid4()), 'name': n, 'items': c} for n, c in zip(t['segments'], cards)]
-        place = {'x': 2500, 'y': 3300, 'width': 5000, 'height': 3400}
+        # Both announcement decks leave the upper right clear on every slide.
+        place = {'x': 6900, 'y': 350, 'width': 2600, 'height': 1650}
         segments[0]['media'] = {
             'countdown': {'seconds': 600, 'label': t['countdown'], 'finishText': t['welcome'], 'colorRgb': 0xFFFFFF,
                 'frame': place, 'positions': [{'screenId': i, 'frame': place} for i in ('default-screen', 'demo-broadcast')]},
