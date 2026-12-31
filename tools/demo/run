@@ -7,7 +7,7 @@
 set -euo pipefail
 lang=${1:-en}; [[ $lang == en || $lang == id ]] || { sed -n 2,6p "$0"; exit 2; }
 repo=$(cd "$(dirname "$0")/../.." && pwd); cd "$repo"
-port=${PORT:-17950}; run=$repo/target/demo/$lang venv=$repo/target/demo/venv web=$repo/ui/build/web
+port=${PORT:-17950}; venv=$repo/target/demo/venv web=$repo/ui/build/web
 export CORE=$repo/target/release/mypresenter BIBLES=$repo/data/bibles CORE_API=${CORE_API:-127.0.0.1:4790}
 export CORE_ARGS="--system-fonts ${CORE_ARGS:-}"  # as the installed app: Thai and Hindi need the fonts of the computer
 [[ $(uname) == Linux ]] && export CORE_AUDIO=null  # the engine plays sound on Windows and macOS
@@ -28,12 +28,14 @@ if [[ ! -f $web/index.html || -n ${REBUILD:-} ]]; then
 fi
 if [[ ! -x $venv/bin/python ]]; then
   need python3; python3 -m venv "$venv"
-  "$venv/bin/pip" install -q --disable-pip-version-check "$(grep '^aiohttp==' gateway/requirements.txt)"
 fi
+# A previous download may have stopped after creating the virtual environment.
+"$venv/bin/python" -m pip install -q --disable-pip-version-check "$(grep '^aiohttp==' gateway/requirements.txt)"
 
-rm -rf "$run"; mkdir -p "$run"
+# A second launch must not remove the library of a running demo.
+run=$(mktemp -d "$repo/target/demo/$lang.XXXXXXXX")
 "$venv/bin/python" tools/qa/gateway.py "$run" "$web" "$port" >"$run/gateway.log" 2>&1 & gateway=$!
-trap 'kill $gateway 2>/dev/null || true; wait $gateway 2>/dev/null || true' EXIT
+trap 'kill $gateway 2>/dev/null || true; wait $gateway 2>/dev/null || true; rm -rf -- "$run"' EXIT
 for _ in $(seq 120); do
   grep -q 'booth control connected' "$run/gateway.log" && break
   kill -0 $gateway 2>/dev/null || break

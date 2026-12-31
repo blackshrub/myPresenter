@@ -88,18 +88,19 @@ if ($Rebuild -or -not (Test-Path "$web\index.html")) {
 $venv = "$repo\target\demo\venv\Scripts\python.exe"
 if (-not (Test-Path $venv)) {
   Invoke-Checked 'Python' { & $python -m venv target\demo\venv }
-  $aiohttp = Get-Content gateway\requirements.txt | Where-Object { $_ -match '^aiohttp==' }
-  Invoke-Checked 'pip' { & $venv -m pip install -q --disable-pip-version-check $aiohttp }
 }
+# A previous download may have stopped after creating the virtual environment.
+$aiohttp = Get-Content gateway\requirements.txt | Where-Object { $_ -match '^aiohttp==' }
+Invoke-Checked 'pip' { & $venv -m pip install -q --disable-pip-version-check $aiohttp }
 
 $port = if ($env:PORT) { $env:PORT } else { '17950' }
 if (-not $env:CORE_API) { $env:CORE_API = '127.0.0.1:4790' }
 # As the installed app: Chinese, Thai and Hindi need the fonts of the computer.
 $env:CORE_ARGS = "--system-fonts $env:CORE_ARGS"
 $env:CORE = $core; $env:BIBLES = "$repo\data\bibles"; $env:PYTHONUTF8 = '1'
-$run = "$repo\target\demo\$Lang"
-if (Test-Path $run) { Remove-Item -Recurse -Force $run }
-New-Item -ItemType Directory -Force $run | Out-Null
+# A second launch must not remove the library of a running demo.
+$run = "$repo\target\demo\$Lang-$([IO.Path]::GetRandomFileName())"
+New-Item -ItemType Directory -Path $run | Out-Null
 $gateway = Start-Process $venv -ArgumentList 'tools\qa\gateway.py', "`"$run`"", "`"$web`"", $port -NoNewWindow -PassThru `
   -RedirectStandardOutput "$run\gateway.log" -RedirectStandardError "$run\gateway-errors.log"
 try {
@@ -121,4 +122,9 @@ try {
 } finally {
   # The engine ends by itself when the gateway is gone: its input closes.
   if (-not $gateway.HasExited) { Stop-Process -Id $gateway.Id -Force }
+  # A supervised core can still have the database open while it shuts down.
+  for ($i = 0; $i -lt 20 -and (Test-Path -LiteralPath $run); $i++) {
+    Remove-Item -LiteralPath $run -Recurse -Force -ErrorAction SilentlyContinue
+    if (Test-Path -LiteralPath $run) { Start-Sleep -Milliseconds 250 }
+  }
 }
