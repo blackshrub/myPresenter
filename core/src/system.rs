@@ -62,7 +62,7 @@ pub fn live_thread() {
 
 /// An operator waits for the calling thread. A new thread is an ordinary one, except in a raised process on Windows:
 /// there the lowest level inside it equals that of ordinary programs.
-pub(crate) fn awaited_thread() {
+pub fn awaited_thread() {
     #[cfg(windows)]
     if raised() {
         use windows_sys::Win32::System::Threading::{GetCurrentThread, SetThreadPriority, THREAD_PRIORITY_LOWEST};

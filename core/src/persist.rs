@@ -209,6 +209,7 @@ pub fn spawn_booth(
     let handle = std::thread::Builder::new()
         .name("store".into())
         .spawn(move || {
+            crate::system::awaited_thread();
             let (mut backups, mut keep) = (backups, keep);
             let mut hour = crate::wall::now().0;
             let mut snapshot = folder.map(crate::backup::Publisher::new);

@@ -1213,12 +1213,12 @@ fn capture_steps(url: &Url, id: &str, out: &Path, previous: Option<u64>, rate: F
         let (files, media) = (&files, Arc::new(Mutex::new(media.into_iter())));
         let fetchers: Vec<_> = (0..3).map(|_| {
             let (media, folder) = (media.clone(), folder.clone());
-            scope.spawn(move || loop {
+            scope.spawn(move || crate::system::awaited_work(|| loop {
                 let Some((page, i, one)) = media.lock().ok().and_then(|mut m| m.next()) else { return };
                 if let Ok(file) = google::fetch(one, &folder, &format!("{page}-{}", i + 1)) && let Ok(mut files) = files.lock() {
                     files.insert((page, i), file);
                 }
-            })
+            }))
         }).collect();
         for (i, (start, address)) in cuts.iter().enumerate().skip(1) {
             let (start, stop) = (*start, stop(i));

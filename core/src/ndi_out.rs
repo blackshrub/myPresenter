@@ -391,6 +391,7 @@ impl Worker {
         let i = self.shared.0.lock().expect("NDI state").open();
         let shared = Arc::clone(&self.shared);
         std::thread::spawn(move || {
+            crate::system::live_thread();
             if name.contains('\0') {
                 eprintln!("NDI output {i}: invalid source name");
                 return;
@@ -465,7 +466,7 @@ pub fn runtime() -> Option<&'static Ndi> {
 
 /// Destroys a sender on a helper thread: NDIlib_send_destroy waits for the network (about 6 ms).
 fn retire(sender: Sender<'static>) {
-    std::thread::spawn(move || drop(sender));
+    std::thread::spawn(move || crate::system::awaited_work(|| drop(sender)));
 }
 
 impl Drop for Worker {

@@ -182,6 +182,7 @@ impl Assistant {
         self.asked.push_back(now);
         let (url, key) = (self.url.clone(), self.key.clone());
         Some(std::thread::spawn(move || {
+            crate::system::awaited_thread();
             run(&url, key(), ask, answers, &world)
         }))
     }

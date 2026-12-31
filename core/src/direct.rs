@@ -161,6 +161,7 @@ pub fn answer(sdp: &str, near: bool, turn: Option<&Turn>) -> Result<(String, Dir
     std::thread::Builder::new()
         .name("direct".into())
         .spawn(move || {
+            crate::system::awaited_thread();
             carry(rtc, &sockets, &stopped, &opened, &wakes, &to);
             opened.store(false, Relaxed);
             stopped.store(true, Relaxed);

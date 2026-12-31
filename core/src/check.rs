@@ -126,6 +126,7 @@ pub fn spawn(
     let worker = std::thread::Builder::new()
         .name("check".into())
         .spawn(move || {
+            crate::system::awaited_thread();
             let answer = {
                 let cancelled = || stop.load(Ordering::Relaxed) || reply.is_closed();
                 let result = (!cancelled()).then(|| {
@@ -197,6 +198,7 @@ pub fn queue_file_check(docs: api::Library, playlist_id: String, checked: Checke
         let spawned = std::thread::Builder::new()
             .name("check-files".into())
             .spawn(move || {
+                crate::system::awaited_thread();
                 while let Ok((docs, id, checked, reply)) = rx.recv() {
                     if reply.is_closed() {
                         continue;
@@ -407,13 +409,13 @@ impl Findings {
             }
             if probe == Probe::File { return None; }
             if probe == Probe::Audio || engine::model::is_soundtrack(path) {
-                return audio::Source::open(file, 30., false).is_err().then_some(CheckKind::MediaDecode);
+                return crate::sound::probe(file).is_err().then_some(CheckKind::MediaDecode);
             }
             if crate::videos::is_video(path) {
                 let clip = renderer::video::Clip { start_ms: p.start_ms, end_ms: p.end_ms, looping: false };
                 return match renderer::video::poster(file, false, clip) {
                     Ok(poster) if poster.has_audio_track && probe == Probe::Full
-                        && audio::Source::open(file, 30., false).is_err() => Some(CheckKind::MediaDecode),
+                        && crate::sound::probe(file).is_err() => Some(CheckKind::MediaDecode),
                     Ok(_) => None,
                     Err(message) if message == renderer::video::RANGE_ERROR => Some(CheckKind::MediaRange),
                     Err(_) => Some(CheckKind::MediaDecode),

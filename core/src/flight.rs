@@ -118,6 +118,7 @@ impl Recorder {
         std::thread::Builder::new()
             .name("flight".into())
             .spawn(move || {
+                crate::system::awaited_thread();
                 if std::fs::create_dir_all(&folder).is_err() {
                     return;
                 }

@@ -156,6 +156,7 @@ impl MediaSync {
         let _ = std::thread::Builder::new()
             .name("Canva announcements".into())
             .spawn(move || {
+                crate::system::awaited_thread();
                 if !dir.join(".canva-media").is_dir()
                     || access.agent_endpoint("canva-preview").is_none()
                 {

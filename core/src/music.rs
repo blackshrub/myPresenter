@@ -274,6 +274,7 @@ fn scan(dir: &Path) -> Vec<(String, PathBuf)> {
 
 /// One song at a time: parallel lookups make YouTube refuse some of them.
 fn worker() {
+    crate::system::awaited_thread();
     let dir = folder();
     let found = scan(&dir);
     {
@@ -349,7 +350,7 @@ pub(crate) fn video(dir: &Path, id: &str, sound: bool) -> Result<(PathBuf, Optio
         if file.is_file() { Ok(file) } else { Err("yt-dlp saved no file".into()) }
     };
     std::thread::scope(|scope| {
-        let voice = sound.then(|| scope.spawn(|| get("sound", "ba[ext=m4a]/ba/b")));
+        let voice = sound.then(|| scope.spawn(|| crate::system::awaited_work(|| get("sound", "ba[ext=m4a]/ba/b"))));
         let picture = get("picture", "bv[vcodec^=avc1][height<=1080]/bv[height<=1080]/b[height<=1080]/b")?;
         // A video without a sound track still plays.
         Ok((picture, voice.and_then(|v| v.join().ok()?.ok())))
@@ -357,7 +358,7 @@ pub(crate) fn video(dir: &Path, id: &str, sound: bool) -> Result<(PathBuf, Optio
 }
 
 fn check(file: &Path, seconds: Option<f64>) -> Result<(), String> {
-    let source = audio::Source::open(file, 30., false).map_err(|e| format!("the downloaded song does not play: {e}"))?;
+    let source = crate::sound::probe(file).map_err(|e| format!("the downloaded song does not play: {e}"))?;
     match (source.duration, seconds) {
         (Some(got), Some(want)) if (got - want).abs() > 2. => Err(format!("the file lasts {got:.0} s, YouTube says {want:.0} s")),
         _ => Ok(()),

@@ -239,6 +239,7 @@ pub(super) fn start(access: &Arc<Access>, imports: PathBuf) {
     let _ = std::thread::Builder::new()
         .name("myPlan originals".into())
         .spawn(move || {
+            crate::system::awaited_thread();
             lyricref::sources::tls();
             let agent: ureq::Agent = ureq::Agent::config_builder()
                 .proxy(None)

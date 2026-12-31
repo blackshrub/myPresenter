@@ -103,6 +103,7 @@ impl Updates {
         std::thread::Builder::new()
             .name("updates".into())
             .spawn(move || {
+                crate::system::awaited_thread();
                 let mut wait = Duration::ZERO;
                 let mut retry = false;
                 loop {
@@ -315,6 +316,7 @@ fn fetch_with(
         let (progress, transfer) = std::sync::mpsc::channel::<i16>();
         let told = say.clone();
         let teller = std::thread::spawn(move || {
+            crate::system::awaited_thread();
             let mut last = -1;
             for percent in transfer {
                 if percent != last {

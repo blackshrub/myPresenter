@@ -52,6 +52,7 @@ impl Desktop {
         std::thread::Builder::new()
             .name("desktop".into())
             .spawn(move || {
+                crate::system::awaited_thread();
                 for conn in listener.incoming() {
                     let Ok(socket) = conn else { break };
                     let _ = handle(socket, &endpoint, &quit);

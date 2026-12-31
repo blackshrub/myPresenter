@@ -16,6 +16,11 @@ const VIDEO_EDGE: f64 = 0.15;
 const MUSIC_OUT: f64 = 1.0;
 const MUSIC_IN: f64 = 1.5;
 
+/// Read the start of an audio file for import or readiness, below Live priority.
+pub fn probe(path: &std::path::Path) -> Result<Source, String> {
+    Source::open_clip_with_setup(path, 30., false, 0, None, crate::system::awaited_thread)
+}
+
 /// Only a change of song within the same run of a segment uses the playlist setting.
 #[derive(Clone, Copy)]
 pub struct Playlist {
@@ -78,12 +83,16 @@ impl Sound {
                 for Want { key, path, looping, video, playback, .. } in queue {
                     let fps =
                         f64::from_bits(opener_rate.load(std::sync::atomic::Ordering::Relaxed));
-                    let open = move |path: &str| Source::open_clip(std::path::Path::new(path), fps, looping, playback.start_ms, playback.end_ms);
+                    let open = move |path: &str| Source::open_clip_with_setup(
+                        std::path::Path::new(path), fps, looping, playback.start_ms, playback.end_ms,
+                        crate::system::live_thread,
+                    );
                     if engine::model::is_music_link(&path) {
                         // a YouTube song plays from its downloaded file; one not downloaded yet is
                         // downloaded first, on its own thread, never holding a video's sound behind it
                         let out = out.clone();
                         std::thread::spawn(move || {
+                            crate::system::live_thread();
                             let opened = crate::music::wait(&path).and_then(|file| {
                                 open(&file.to_string_lossy()).inspect_err(|_| crate::music::forget(&path))
                             });

@@ -342,6 +342,7 @@ impl Access {
         let browser_operating = self.browser_operating.clone();
         let access = self.clone();
         let _ = std::thread::Builder::new().name("booth access".into()).spawn(move || {
+            crate::system::awaited_thread();
             for id in &access.profile.borrow().shared_decks {
                 if docs.presentation(id).is_some_and(|p| crate::cue::Cue::speaker_deck(&p.doc)) {
                     access.register_file(id);

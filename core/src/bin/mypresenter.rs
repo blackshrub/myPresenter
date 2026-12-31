@@ -479,7 +479,7 @@ fn setup_info(
 /// monitors, the Help key in Windows Credential Manager, the backups on disk, the NDI runtime):
 /// tens of milliseconds the frame thread does not wait for.
 fn answer_setup(reply: api::Reply, info: api::pb::SetupInfo, backups: Option<std::path::PathBuf>) {
-    std::thread::spawn(move || fill_setup(reply, info, backups));
+    std::thread::spawn(move || core::system::awaited_work(|| fill_setup(reply, info, backups)));
 }
 
 fn fill_setup(
@@ -563,6 +563,7 @@ impl Swap {
             spelling_base(bibles).map(|b| engine::spelling::House::load(&b)),
         ) {
             std::thread::spawn(move || {
+                core::system::awaited_thread();
                 api.set_spelling(engine::spelling::net::Net::new(house, &new))
             });
         }
@@ -584,6 +585,7 @@ fn settings_writer(path: std::path::PathBuf) -> std::sync::mpsc::Sender<ToSave> 
     std::thread::Builder::new()
         .name("settings".into())
         .spawn(move || {
+            core::system::awaited_thread();
             for (s, answer) in rx {
                 match (s.save(&path), answer) {
                     (Ok(()), Some((reply, info, backups))) => fill_setup(reply, info, backups),
@@ -1057,6 +1059,7 @@ fn run() {
         move |allow: bool| {
             let ndi_firewall = ndi_firewall.clone();
             std::thread::spawn(move || {
+                core::system::awaited_thread();
                 if allow {
                     match core::system::allow_ndi() {
                         Ok(()) => println!("firewall: NDI allowed on private and domain networks"),
@@ -1378,6 +1381,7 @@ fn run() {
         let lib_words = lib.clone();
         let spelling_at = spelling_base(opt("--bibles"));
         std::thread::spawn(move || {
+            core::system::awaited_thread();
             let bibles = core::prep::bible_files(&dirs);
             println!(
                 "bibles: {}",
@@ -1408,7 +1412,7 @@ fn run() {
             let _ = p.send(job);
         }
     }
-    // System health (core::studio): its own low-priority thread reads vMix, OBS and the network
+    // System health (core::studio): its own thread reads vMix, OBS and the network
     // link; it sees our screens' receivers through `health_outputs`, refreshed below.
     let health_outputs = core::studio::Outputs::default();
     let mut health_looks = cue.looks_in_use();
@@ -1540,6 +1544,7 @@ fn run() {
     let open_device = move |generation: u64, cfg: Option<audio::device::Config>| {
         let tx = opened_tx.clone();
         std::thread::spawn(move || {
+            core::system::live_thread();
             let out = cfg.and_then(
                 |c| match audio::device::DeviceOut::open(&c, 2, clock_start) {
                     Ok(d) => Some(d),
@@ -1689,7 +1694,7 @@ fn run() {
         if music_asked.is_none_or(|at| at.elapsed() >= std::time::Duration::from_secs(60)) {
             music_asked = Some(Instant::now());
             let docs = docs.clone();
-            let _ = std::thread::Builder::new().name("music prepare".into()).spawn(move || core::music::prepare(&docs));
+            let _ = std::thread::Builder::new().name("music prepare".into()).spawn(move || core::system::awaited_work(|| core::music::prepare(&docs)));
         }
         let commands_from = Instant::now();
         loop {
@@ -1900,6 +1905,7 @@ fn run() {
                     continue;
                 };
                 std::thread::spawn(move || {
+                    core::system::awaited_thread();
                     let _ = reply.send(access.list_plan_attachments(&card, items).map(api::Answer::PlanAttachments)
                         .map_err(|_| error(ErrorCode::Rejected, "The attachment list is unavailable")));
                 });
@@ -1985,7 +1991,7 @@ fn run() {
                         if m.background || !engine::model::is_soundtrack(&m.path) {
                             return Err(error(ErrorCode::NotFound, "Select an audio file."));
                         }
-                        audio::Source::open(path, 30., false).map_err(|e| error(ErrorCode::NotFound, e))?;
+                        core::sound::probe(path).map_err(|e| error(ErrorCode::NotFound, e))?;
                     } else if !engine::model::is_picture(&m.path) && !engine::model::is_video(&m.path) {
                         return Err(error(ErrorCode::Rejected, "Select a picture or video. Import PDF and PowerPoint files in Presentations."));
                     }
@@ -2058,11 +2064,15 @@ fn run() {
                 continue;
             }
             if let api::Command::FindCameras = command {
-                std::thread::spawn(move || { let _ = reply.send(Ok(api::Answer::Cameras(core::cameras::find()))); });
+                std::thread::spawn(move || {
+                    core::system::awaited_thread();
+                    let _ = reply.send(Ok(api::Answer::Cameras(core::cameras::find())));
+                });
                 continue;
             }
             if let api::Command::InspectMusicLink(url) = command {
                 std::thread::spawn(move || {
+                    core::system::awaited_thread();
                     let t = std::time::Instant::now();
                     let found = core::music::inspect(&url);
                     match &found {
@@ -2576,6 +2586,7 @@ fn run() {
                                 docs.clone(),
                             );
                             std::thread::spawn(move || {
+                                core::system::awaited_thread();
                                 let (lib, report) = match import_propresenter(&f, bibles.clone()) {
                                     Ok(import) => import,
                                     Err(e) => {
@@ -2649,6 +2660,7 @@ fn run() {
                                 docs.clone(),
                             );
                             std::thread::spawn(move || {
+                                core::system::awaited_thread();
                                 let (done, heard) = std::sync::mpsc::channel();
                                 let path = match feed.filter(|_| test_library) {
                                     Some(f) => core::update::fetch_test_library(
@@ -2789,7 +2801,7 @@ fn run() {
                 out
             };
             if let Some(old) = out {
-                std::thread::spawn(move || drop(old));
+                std::thread::spawn(move || core::system::awaited_work(|| drop(old)));
             }
         }
         if let Some(dev) = device_out.as_mut() {

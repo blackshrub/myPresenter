@@ -172,6 +172,7 @@ impl Queue {
         let _ = std::thread::Builder::new()
             .name("myPlan PPTX sync".into())
             .spawn(move || {
+                crate::system::awaited_thread();
                 lyricref::sources::tls();
                 let mut retry = 1;
                 loop {

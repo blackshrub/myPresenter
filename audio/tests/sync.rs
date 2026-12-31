@@ -148,9 +148,16 @@ fn looping_keeps_the_period() {
 #[test]
 fn a_trimmed_clip_keeps_its_sound_on_the_picture() {
     let path = clip("click-trim.mp4", (30, 1), 48000, 7.0);
+    // Replacing a file with a shorter one must not arm sound for a clip the picture rejects.
+    assert!(Source::open_clip(&path, 30., true, 0, Some(7500)).is_err());
+    assert!(Source::open_clip(&path, 30., false, 7000, Some(7100)).is_err());
     let rate = (30000, 1001);
     for looping in [false, true] {
-        let source = Source::open_clip(&path, 30000.0 / 1001.0, looping, 3250, Some(4750)).unwrap();
+        let (tx, rx) = std::sync::mpsc::channel();
+        let source = Source::open_clip_with_setup(&path, 30000.0 / 1001.0, looping, 3250, Some(4750), move || {
+            tx.send(std::thread::current()).unwrap();
+        }).unwrap();
+        assert_eq!(rx.try_recv().unwrap().name(), Some("audio-decode"));
         let (left, stretch, late) = render_source(source, rate, 4.4);
         assert_eq!(late, 0);
         let found = clicks(&left);

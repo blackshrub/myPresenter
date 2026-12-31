@@ -246,6 +246,7 @@ fn listen(port: u16, send: Send, error: &mut String) -> std::io::Result<Running>
     let on = Arc::new(AtomicBool::new(true));
     let running = Running(on.clone());
     std::thread::Builder::new().name("osc".into()).spawn(move || {
+        crate::system::awaited_thread();
         // Only this worker waits for the old port. The caller is drawing Live frames.
         if socket.is_err() {
             for _ in 0..4 {
@@ -374,6 +375,7 @@ mod ports {
         let on = Arc::new(AtomicBool::new(true));
         let running = Running(on.clone());
         let _ = std::thread::Builder::new().name("midi".into()).spawn(move || {
+            crate::system::awaited_thread();
             let mut open = None;
             while on.load(Ordering::Relaxed) {
                 let there = names().is_some_and(|names| names.contains(&device));
@@ -402,6 +404,7 @@ mod ports {
         let Some(socket) = port().and_then(|p| UdpSocket::bind(("127.0.0.1", p)).ok()) else { return running };
         let _ = socket.set_read_timeout(Some(Duration::from_millis(100)));
         std::thread::spawn(move || {
+            crate::system::awaited_thread();
             let (mut presses, mut message) = (Presses::default(), [0; 16]);
             while on.load(Ordering::Relaxed) {
                 if let Ok(size) = socket.recv(&mut message) { received(&message[..size], &mut presses, &send, &on); }

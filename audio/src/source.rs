@@ -50,6 +50,14 @@ impl Source {
 
     /// The same source-time interval as the video, before resampling and retiming.
     pub fn open_clip(path: &Path, output_fps: f64, looping: bool, start_ms: u32, end_ms: Option<u32>) -> Result<Self, String> {
+        Self::open_clip_with_setup(path, output_fps, looping, start_ms, end_ms, || {})
+    }
+
+    /// Set the decoder thread's priority for playback or file inspection before it starts work.
+    pub fn open_clip_with_setup(
+        path: &Path, output_fps: f64, looping: bool, start_ms: u32, end_ms: Option<u32>,
+        setup: impl FnOnce() + Send + 'static,
+    ) -> Result<Self, String> {
         ff::init().map_err(|e| format!("ffmpeg init: {e}"))?;
         let path = path.to_owned();
         // the ring holds AHEAD seconds of the largest layout we produce (stereo)
@@ -61,6 +69,7 @@ impl Source {
         let thread = std::thread::Builder::new()
             .name("audio-decode".into())
             .spawn(move || {
+                setup();
                 let r = decode(&path, output_fps, looping, start_ms, end_ms, tx, &ready_tx);
                 if let Err(e) = r {
                     *failed.lock().expect("error") = Some(e.clone());
@@ -505,10 +514,12 @@ fn decode(
     let start = f64::from(start_ms) / 1000.0;
     let length = video.and_then(|v| v.2)
         .or_else(|| (input.duration() > 0).then(|| input.duration() as f64 / 1e6));
-    let duration = end_ms.map(|v| f64::from(v) / 1000.0).or(length).map(|end| end - start);
-    if duration.is_some_and(|d| d <= 0.0) {
+    // Match the picture's clip check, including the rounding of a duration to milliseconds.
+    let end = end_ms.map(|v| f64::from(v) / 1000.0);
+    if end.is_some_and(|t| t <= start) || length.is_some_and(|d| start >= d || end.is_some_and(|t| t > d + 0.001)) {
         return Err("The selected range is outside the audio.".into());
     }
+    let duration = end.or(length).map(|t| t - start);
     let seek = ((zero + start) * 1e6).floor() as i64;
     if start_ms > 0 { input.seek(seek, ..seek).map_err(err("seek"))?; }
     let _ = ready.send(Ok(Opened {
@@ -603,6 +614,10 @@ fn decode(
             resample.convert(std::ptr::null(), 0, &mut out);
             push(&mut tx, &mut out, &mut interleaved);
             return Ok(());
+        }
+        // A loop with no samples and no duration would keep seeking without ever reaching the mixer.
+        if fed == 0 && period.is_none() {
+            return Err("No audio in the selected range.".into());
         }
         if let Some(p) = period
             && fed < p

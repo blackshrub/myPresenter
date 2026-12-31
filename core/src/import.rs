@@ -758,7 +758,7 @@ pub fn check_pptx_clips(pages: &mut [engine::import::pptx::DeckSlide], dir: &Pat
                     }
                 }
                 // Silence is valid. Test for decoded samples, never amplitude.
-                audio::Source::open(&path, 30., false)
+                crate::sound::probe(&path)
                     .is_ok_and(|mut audio| audio.read(&mut [0.; 64]) > 0 && audio.error().is_none())
             });
             clip.failed = !*ok;
