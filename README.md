@@ -14,8 +14,8 @@
 
 <!-- download -->
 <p align="center">
-  <a href="https://github.com/blackshrub/myPresenter/releases/download/v0.4.42/myPresenter-0.4.42-Windows-x64.exe"><img src="docs/readme/download-windows.svg" alt="Download for Windows, Windows 10 or 11" width="265" height="68"></a>
-  <a href="https://mypresenter.app/download/myPresenter-0.4.42-macOS-Universal.pkg"><img src="docs/readme/download-mac.svg" alt="Download for Mac, macOS 13 or later" width="265" height="68"></a>
+  <a href="https://github.com/blackshrub/myPresenter/releases/download/v0.4.43/myPresenter-0.4.43-Windows-x64.exe"><img src="docs/readme/download-windows.svg" alt="Download for Windows, Windows 10 or 11" width="265" height="68"></a>
+  <a href="https://mypresenter.app/download/myPresenter-0.4.43-macOS-Universal.pkg"><img src="docs/readme/download-mac.svg" alt="Download for Mac, macOS 13 or later" width="265" height="68"></a>
   <a href="https://mypresenter.app/try/"><img src="docs/readme/try-browser.svg" alt="Try it in the browser, with a sample service" width="265" height="68"></a>
 </p>
 <!-- /download -->
@@ -278,8 +278,8 @@ We wrote the engine ourselves, for live screens. It draws every screen on the gr
 
 <!-- desktop -->
 <p>
-  <a href="https://github.com/blackshrub/myPresenter/releases/download/v0.4.42/myPresenter-0.4.42-Windows-x64.exe"><img src="docs/readme/download-windows.svg" alt="Download for Windows, Windows 10 or 11" width="296" height="76"></a>
-  <a href="https://mypresenter.app/download/myPresenter-0.4.42-macOS-Universal.pkg"><img src="docs/readme/download-mac.svg" alt="Download for Mac, macOS 13 or later" width="296" height="76"></a>
+  <a href="https://github.com/blackshrub/myPresenter/releases/download/v0.4.43/myPresenter-0.4.43-Windows-x64.exe"><img src="docs/readme/download-windows.svg" alt="Download for Windows, Windows 10 or 11" width="296" height="76"></a>
+  <a href="https://mypresenter.app/download/myPresenter-0.4.43-macOS-Universal.pkg"><img src="docs/readme/download-mac.svg" alt="Download for Mac, macOS 13 or later" width="296" height="76"></a>
 </p>
 <!-- /desktop -->
 
