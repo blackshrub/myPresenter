@@ -133,7 +133,9 @@ class _Booth {
       expect(find.text('First segment'), findsNothing);
     }
     await tap('Create rundown');
-    await until('saved rundown', () => show.lib.value.rundowns.isNotEmpty);
+    // The library event can arrive before the save reply closes the form and opens Edit.
+    await until('saved rundown', () => show.lib.value.rundowns.isNotEmpty &&
+        find.text('Create rundown').evaluate().isEmpty && find.byType(Storyboard).evaluate().isNotEmpty);
     expect(segment.name, name);
   }
 
