@@ -34,6 +34,7 @@ class _Booth {
   final WidgetTester tester;
   late final CoreRun run;
   late final CoreClient client;
+  late final Future<CoreClient> reader = previewReader(client.uri);
   late final ShowController show;
 
   Segment get segment => show.lib.value.rundowns.single.segments.first;
@@ -170,7 +171,7 @@ Future<void> _expectLiveFrames(_Booth b, RenderOutput preview) async {
   // A song entrance can take 1.8 s. Compare the settled texture after
   // that deadline, including when the same lyric was just taken again.
   await b.pump(preview.hasPlan() ? 1900 : 1100);
-  final feeds = await b.client.request(Request(setPreviews: SetPreviews(previews: [
+  final feeds = await (await b.reader).request(Request(setPreviews: SetPreviews(previews: [
     for (final id in screens) PreviewRequest(screenId: id, width: 960, height: 540, maxFps: 10),
   ])));
   expect(feeds.previews.previews, hasLength(screens.length));
@@ -569,6 +570,40 @@ void main() {
     return b;
   }
 
+  testWidgets('A missing Next target clears the previous picture and recovers without changing Live', (tester) async {
+    final b = await songCard(tester);
+    await b.goLive();
+    await b.until('the first line and its next slide', () => b.show.air.value.slide == 0 && b.show.next?.index == 1);
+    final live = b.show.air.value, next = b.show.next!.commands;
+    Future<PreviewInfo> request(List<LiveCommand> commands) async {
+      final reply = await (await b.reader).request(Request(setPreviews: SetPreviews(previews: [
+        PreviewRequest(screenId: 'LED', width: 320, height: 180, next: commands, maxFps: 15),
+      ])));
+      return reply.previews.previews.single;
+    }
+
+    final info = await request(next);
+    final monitor = ShmPreview.open(info);
+    addTearDown(monitor.close);
+    Future<Uint8List> picture() async {
+      final start = monitor.sequence;
+      await b.until('two new frames of Next', () => monitor.sequence >= start + 2);
+      return monitor.latest()!;
+    }
+
+    final before = await picture();
+    expect((await request([LiveCommand(goItem: 900)])).name, info.name);
+    final cleared = await picture();
+    expect(frameDiff(before, cleared), greaterThan(1));
+    for (var i = 0; i < cleared.length; i += 4) {
+      if (cleared[i] + cleared[i + 1] + cleared[i + 2] != 0) fail('Next still shows the old card');
+    }
+    expect((await request(next)).name, info.name);
+    expect(frameDiff(before, await picture()), 0);
+    expect(b.show.air.value.presentationId, live.presentationId);
+    expect(b.show.air.value.slide, live.slide);
+  }, skip: noCore != null);
+
   testWidgets('An approved lyric stays off air until the same slide is selected again', (tester) async {
     final b = await songCard(tester, first: 'Mari bernyanyi bersama');
     final song = b.segment.items.first.presentation.presentationId;
@@ -596,7 +631,14 @@ void main() {
     expect(saved.id, old.slide.id);
     expect(b.show.onAirSlide?.slide, old.slide, reason: 'monitor text must still describe the original frame');
     await b.key(LogicalKeyboardKey.f12);
+    // Renaming an output reloads the library snapshot. The saved text is
+    // still for the next take, even when another client changes the screens.
+    final settings = (await b.client.request(Request(getSetup: GetSetup()))).setup.settings.deepCopy();
+    settings.screens.firstWhere((s) => s.id == 'LED').name = 'Main LED';
+    await b.client.request(Request(setSettings: SetSettings(settings: settings)));
+    await b.until('the renamed output', () => b.show.lib.value.screens.any((s) => s.name == 'Main LED'));
     await _expectLiveFrames(b, old);
+    expect(b.show.air.value.revisedSlide, 0);
     await b.click(find.byWidgetPredicate((w) => w is SlideTile && w.tally == Tally.revised), 'show the approved lyric');
     await b.until('new text on the same slide', () => b.show.air.value.revisedSlide == null);
     expect(b.show.air.value.slide, 0);

@@ -110,7 +110,8 @@ void main() {
         PreviewRequest(screenId: program.id, next: next, width: 640, height: 360, maxFps: 30);
     // A screen the core does not draw (the church's Multiview has output "none") gets an empty name.
     final nowhere = PreviewRequest(screenId: 'no-such-screen', width: 64, height: 36);
-    Future<List<PreviewInfo>> askFor(Target next) async => (await client.request(
+    final reader = await previewReader(client.uri);
+    Future<List<PreviewInfo>> askFor(Target next) async => (await reader.request(
       Request(setPreviews: SetPreviews(previews: [ask([]), ask(next.commands), nowhere])),
     )).previews.previews;
     final infos = await askFor(show.nextShown!);

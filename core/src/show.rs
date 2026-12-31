@@ -4850,7 +4850,7 @@ pub(crate) fn backdrop_for(look: Option<&Look>, screen: &Screen, media_drawn: bo
 /// over black. It starts no video: a slide video, or a background video not on air yet, still starts
 /// from its beginning when it goes live. The speaker's laptop has no beginning, so its picture shows.
 pub fn frame_ahead(
-    ahead: &Show,
+    ahead: Option<&Show>,
     live: &Show,
     screen: &Screen,
     now: f64,
@@ -4858,6 +4858,11 @@ pub fn frame_ahead(
     cache: &mut Cache,
     r: &mut Renderer,
 ) -> Frame {
+    // A card can disappear between a preview request and its next frame. The
+    // client keeps the same monitor, so replace the old cue on every output path.
+    let Some(ahead) = ahead else {
+        return Frame { background: Some(Fill::Color([0., 0., 0., 1.])), ..Frame::blank() };
+    };
     let opaque = Screen {
         alpha: false,
         ..screen.clone()

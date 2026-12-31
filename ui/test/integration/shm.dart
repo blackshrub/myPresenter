@@ -1,12 +1,28 @@
 // Reads the core's preview frames straight from shared memory, as the Windows runner's
 // PreviewTextures does (layout: SetPreviews in api/proto/mypresenter/api/v1/api.proto). Tests only:
 // in the app no pixel passes through Dart.
+import 'dart:async';
 import 'dart:ffi';
 import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:ffi/ffi.dart';
+import 'package:flutter_test/flutter_test.dart' show addTearDown;
+import 'package:mypresenter_ui/api/client.dart';
 import 'package:mypresenter_ui/api/pb/api.pb.dart';
+
+/// SetPreviews replaces every monitor on its connection. A retry by the
+/// operator window must never replace the test's independent frame readers.
+Future<CoreClient> previewReader(Uri uri) async {
+  final ready = Completer<void>();
+  final reader = CoreClient(uri, onSnapshot: (_) {
+    if (!ready.isCompleted) ready.complete();
+  });
+  addTearDown(reader.close);
+  await reader.start();
+  await ready.future.timeout(const Duration(seconds: 10));
+  return reader;
+}
 
 class ShmPreview {
   ShmPreview._(this.info, this._read, this._close);

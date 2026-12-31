@@ -105,7 +105,8 @@ void main() {
 
     // On air: the picture moves on the congregation screen, behind words that stay.
     final screen = show.lib.value.screens.firstWhere((s) => !s.stage && s.name != 'Broadcast').id;
-    final previews = (await client.request(Request(setPreviews: SetPreviews(previews: [
+    final reader = await previewReader(client.uri);
+    final previews = (await reader.request(Request(setPreviews: SetPreviews(previews: [
       PreviewRequest(screenId: screen, width: 640, height: 360, maxFps: 15)])))).previews.previews;
     final monitor = ShmPreview.open(previews.single);
     addTearDown(monitor.close);

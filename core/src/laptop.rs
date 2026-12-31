@@ -875,7 +875,7 @@ mod tests {
             for _ in 0..500 {
                 cache.poll_videos(&mut r);
                 if !frame(&next, &screen, 1., 30., &mut cache, &mut r).media.is_empty() {
-                    return frame_ahead(&next, &live, &screen, 1., 30., &mut cache, &mut r).media.len();
+                    return frame_ahead(Some(&next), &live, &screen, 1., 30., &mut cache, &mut r).media.len();
                 }
                 std::thread::sleep(super::Duration::from_millis(10));
             }

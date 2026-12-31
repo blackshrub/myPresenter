@@ -1768,7 +1768,7 @@ fn run() {
                             docs.looks = std::sync::Arc::new(next.looks.iter().map(|l| l.name.clone()).collect());
                             docs.stage_layouts = std::sync::Arc::new(next.stage_layouts.iter().map(|l| l.name.clone()).collect());
                             lib = std::sync::Arc::new(next);
-                            cue.rebase(lib.clone(), docs.clone());
+                            cue.update_display(lib.clone(), docs.clone());
                             if let Some(api) = &live_api { api.reload(&docs); }
                         }
                         Change::Display(look, stage) => {
@@ -1790,7 +1790,7 @@ fn run() {
                             let mut next = stage_now(&cue, &lib);
                             next.backgrounds = list;
                             lib = std::sync::Arc::new(next);
-                            cue.rebase(lib.clone(), docs.clone());
+                            cue.update_display(lib.clone(), docs.clone());
                         }
                     }
                     if display && let Some(api) = &live_api {
@@ -2828,9 +2828,9 @@ fn run() {
             let Some(stream) = &mut p.scene else { continue };
             let screen = &targets[p.screen].screen;
             let (ahead, size) = (!p.next.is_empty(), (screen.width, screen.height));
-            if ahead && (changed || p.show.is_none() || t - p.scene_at < 0.1) { continue; }
+            if ahead && (changed || t - p.scene_at < 0.1) { continue; }
             p.scene_at = t;
-            let next = p.show.as_ref().filter(|_| ahead).map(|show| show::frame_ahead(show, &cue.show, screen, t, rate.fps(), &mut cache, &mut r));
+            let next = ahead.then(|| show::frame_ahead(p.show.as_ref(), &cue.show, screen, t, rate.fps(), &mut cache, &mut r));
             let source = |id: &str| targets.iter().find(|s| s.screen.id == id).and_then(|s| Some((s.frame.as_ref()?, (s.screen.width, s.screen.height), s.opacity)));
             let opacity = if ahead { 1.0 } else { targets[p.screen].opacity };
             let moment = next.as_ref().or(targets[p.screen].frame.as_ref()).and_then(|f| scenes.state(f, size, t, opacity, &source, &|id| cache.known(id), &mut r));
@@ -2879,9 +2879,9 @@ fn run() {
                     }
                     continue;
                 }
-            } else if let Some(ahead) = &p.show {
+            } else {
                 let f = show::frame_ahead(
-                    ahead,
+                    p.show.as_ref(),
                     &cue.show,
                     &p.small,
                     t,
@@ -3309,7 +3309,7 @@ fn run() {
                     })
                     .collect(),
             );
-            cue.rebase(next.clone(), docs.clone());
+            cue.update_display(next.clone(), docs.clone());
             if core::presets::default_stage(&next) {
                 cue.show.auto = std::sync::Arc::new(learned.borrow().clone().with(
                     &settings.auto,

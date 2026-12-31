@@ -349,10 +349,16 @@ impl Cue {
     /// keeps the presentation it came from until it leaves, even when the new library has another
     /// version of it or none; Undo still puts back what it took.
     pub fn rebase(&mut self, lib: Arc<Library>, docs: api::Library) {
-        self.lib = lib.clone();
-        self.show.rebase(lib);
         self.pending_lyrics = None;
         self.show.saved_pages = None;
+        self.update_display(lib, docs);
+    }
+
+    /// Screens, presets and backgrounds can change while a correction waits
+    /// for its next take. Only replacing the library retires that revision.
+    pub fn update_display(&mut self, lib: Arc<Library>, docs: api::Library) {
+        self.lib = lib.clone();
+        self.show.rebase(lib);
         self.docs = docs;
         self.check_deck(false);
     }
@@ -1144,7 +1150,8 @@ impl Cue {
         let show = &self.show;
         // No copy or document traversal for a normal step inside an unchanged card.
         if !show.start_pending && show.saved_pages.is_none() && self.deck_copy_id.is_empty()
-            && self.pending_lyrics.is_none()
+            && !self.pending_lyrics.as_ref().is_some_and(|(id, revision)|
+                id == &show.presentation.id && *revision != show.revision)
             && let Some(index) = if show.cleared || show.covered() { Some(show.index) }
                 else { show.enabled_from(show.index as isize + 1, 1) }
         {
@@ -2585,6 +2592,9 @@ mod tests {
         assert!(!cue.show.accepts_lyric_save(&song, false));
         docs.apply_presentation_if(&approved, None, |p| cue.show.accepts_lyric_save(p, true)).unwrap();
         cue.commit_docs(docs.clone(), &api::Command::EditPresentation(approved));
+        cue.update_display(cue.lib.clone(), docs.clone());
+        // A later unrelated edit must not put the saved text on air either.
+        cue.set_docs(docs.clone());
         assert_eq!(cue.telemetry(1.).revised_slide, Some(1));
         assert_eq!(cue.telemetry(1.).on_air_revision, Some(1));
         assert_eq!(cue.show.on_air().unwrap().label, "");
@@ -3926,6 +3936,7 @@ mod tests {
         };
         update(&mut cue, &[5, 10]);
         update(&mut cue, &[10]);
+        cue.update_display(cue.lib.clone(), cue.docs.clone());
         assert_eq!(words(&cue), "First half second half");
         assert_eq!(cue.telemetry(2.).revised_slide, Some(0));
         assert_eq!(cue.show.len(), 2);

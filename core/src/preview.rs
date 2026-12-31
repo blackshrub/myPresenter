@@ -491,14 +491,13 @@ impl Preview {
 
     /// Reserve a turn at clock time `t` and master `rate`. Only a successful copy advances `written`.
     pub fn due(&mut self, t: f64, rate: f64) -> bool {
-        let ready = self.next.is_empty() || self.show.is_some(); // a Next needs its look ahead
         // Web bridges subscribe per client and screen. Native textures keep their requested cadence.
         let web = self.shm.web.as_ref().is_some_and(|slot| Arc::strong_count(slot) > 1);
         let gap = preview_gap(self.min_gap, web, t - self.cue_at);
         // One retry on the next rendered frame if the cue opened on the old
         // picture. Then resume the normal cap, even for a second duplicate.
         let retry = web && self.stale && self.last == self.cue_at && !self.shm.web_changed;
-        if ready && (retry || t - self.last >= gap - 0.5 / rate) {
+        if retry || t - self.last >= gap - 0.5 / rate {
             // A repeated still keeps native readers alive. It does not consume a Web frame
             // slot or postpone the first changed picture after a quiet interval.
             if !web || self.stale || !self.next.is_empty() {
