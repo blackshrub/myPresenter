@@ -135,10 +135,22 @@ struct Playing {
     paused: bool,
     /// Program samples to fade out before the source ends.
     edge: u64,
-    ending: bool,
 }
 
 impl Playing {
+    /// Recompute the tail from the media start because a pause moves it.
+    /// Keep it separate from a pause, resume or stop on the program clock.
+    fn tail(&self, end: u64) -> Option<u64> {
+        if self.edge == 0 { return None; }
+        let last = self.start? + (self.source.duration? * self.source.stretch() * RATE as f64) as u64;
+        (last.saturating_sub(self.edge) < end).then_some(last)
+    }
+
+    fn level_at(&self, at: u64, tail: Option<u64>) -> f32 {
+        let level = self.fade_at(at);
+        tail.map_or(level, |last| level.min(last.saturating_sub(at) as f32 / self.edge as f32))
+    }
+
     /// The fade's level at program sample `at` (1 without a fade).
     fn fade_at(&self, at: u64) -> f32 {
         self.fade.as_ref().map_or(1.0, |f| {
@@ -300,7 +312,6 @@ impl Engine {
             routes,
             paused: false,
             edge: 0,
-            ending: false,
         });
         id
     }
@@ -372,7 +383,7 @@ impl Engine {
     fn fade_then(&mut self, id: u64, to: f32, seconds: f64, then: Then) {
         let pos = self.pos;
         if let Some(p) = self.playing.iter_mut().find(|p| p.id == id) {
-            let from = if p.paused { 0.0 } else { p.fade_at(pos) };
+            let from = if p.paused { 0.0 } else { p.level_at(pos, p.tail(pos)) };
             let mut samples = (seconds * RATE as f64) as u64;
             if then == Then::Stop && let (Some(start), Some(d)) = (p.start, p.source.duration) {
                 // A late stop must still reach silence before the file runs out.
@@ -450,16 +461,7 @@ impl Engine {
             let Some(start) = p.start.filter(|&s| s < end && len > 0) else {
                 continue;
             };
-            // the sound's own end fades out over its edge (its length is known for media files)
-            if let Some(d) = p.source.duration.filter(|_| p.edge > 0 && !p.ending) {
-                let last = start + (d * p.source.stretch() * RATE as f64) as u64;
-                let from = last.saturating_sub(p.edge).max(start);
-                if from < end && p.fade.as_ref().is_none_or(|f| f.then != Then::Stop) {
-                    let level = p.fade_at(from.max(pos));
-                    p.fade = Some(Fade { from: level, to: 0.0, start: from, samples: last - from, then: Then::Keep });
-                    p.ending = true;
-                }
-            }
+            let tail = p.tail(end);
             let first = start.max(pos);
             let offset = (first - pos) as usize;
             let frames = (pause_at.map_or(end, |s| s.min(end)).max(first) - first) as usize;
@@ -480,7 +482,7 @@ impl Engine {
                 for &(s, c) in &route.map {
                     let dst = &mut o.block[c * len + offset..c * len + offset + frames];
                     for (i, d) in dst.iter_mut().enumerate() {
-                        let fade = p.fade_at(first + i as u64);
+                        let fade = p.level_at(first + i as u64, tail);
                         let g = p.ramp.at(offset + i, len) * fade * route.gain;
                         *d += self.scratch[i * ch + s] * g;
                     }
@@ -583,6 +585,35 @@ mod tests {
         }
         assert!(g[0] == 0.0 && (g[3_600] - 0.5).abs() < 1e-3 && g[7_200] == 1.0, "{} {} {}", g[0], g[3_600], g[7_200]);
         assert!((g[r - 3_600] - 0.5).abs() < 1e-3 && g[r - 1] < 2e-4 && g[r] == 0.0, "{} {}", g[r - 3_600], g[r - 1]);
+    }
+
+    #[test]
+    fn the_end_fade_survives_a_pause_and_never_cancels_it() {
+        use super::{Engine, RATE, Route, Source};
+        for pause in [24, 36] {
+            let mut e = Engine::new((30, 1));
+            let out = e.add_output(2);
+            let id = e.arm(Source::from_samples(&vec![1.; 2 * RATE as usize], 1), vec![Route::to(out)]);
+            e.start_with_fades(id, 0., 0., 1.);
+            // A half-second pause ramp starts either side of the one-second tail.
+            let held = pause + 15;
+            for frame in 0..held + 30 {
+                if frame == pause {
+                    e.pause(id, 0.5);
+                }
+                e.render(frame);
+                if frame >= held {
+                    assert!(e.block(out).0.iter().all(|&x| x == 0.), "audible at {frame}");
+                }
+            }
+            assert!((e.status()[0].media_time - held as f64 / 30.).abs() < 1e-6);
+            e.resume(id, 0.1);
+            for frame in held + 30..90 {
+                e.render(frame);
+            }
+            let (last, len) = e.block(out);
+            assert!(last[0] > 0. && last[len - 1] < 0.0001, "last sample {}", last[len - 1]);
+        }
     }
 
     #[test]

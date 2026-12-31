@@ -2064,8 +2064,7 @@ impl Show {
         };
         let key = |s: &crate::segment::LiveSegment, path: &str| format!("track:{}:{}:{path}", s.started.to_bits(), s.track_run);
         let mut name = key(s, path);
-        let early = s.crossfade();
-        let fading = early > 0. && sound.left(&name).is_some_and(|left| left <= early);
+        let fading = sound.crossfade_due(&name, s.crossfade());
         if let Some(failed) = sound.track_ended(&name).or(fading.then_some(false)) {
             s.advance_track(failed);
             self.audio = s.track_path().map(str::to_owned);

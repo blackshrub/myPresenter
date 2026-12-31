@@ -145,11 +145,12 @@ impl Sound {
             .collect()
     }
 
-    /// Seconds left of a playing sound whose length is known.
-    pub fn left(&self, key: &str) -> Option<f64> {
-        let (State::Playing(id), _) = self.sounds.get(key)? else { return None };
-        let s = self.mixer.status().into_iter().find(|s| s.id == *id)?;
-        Some(s.duration? - s.media_time)
+    /// Even a very short clip gets to play before the next one starts.
+    pub fn crossfade_due(&self, key: &str, seconds: f64) -> bool {
+        if self.ducked || seconds <= 0. { return false; }
+        let Some((State::Playing(id), _)) = self.sounds.get(key) else { return false };
+        self.mixer.status().into_iter().any(|s| s.id == *id &&
+            s.duration.is_some_and(|d| d - s.media_time <= seconds.min(d / 2.)))
     }
 
     /// Whether the sound was asked for already (opening, playing or ended).
@@ -269,10 +270,17 @@ impl Sound {
                     self.mixer.set_gain(id, w.playback.volume_percent.unwrap_or(100) as f32 / 100.0, false);
                     if w.key.starts_with("track:") {
                         self.music_segment = playlist.map(|p| p.started);
-                        // Show::soundtrack starts the next song early and triggers the
-                        // outgoing fade. Only the final song needs its own ending.
-                        let tail = if playlist.is_some_and(|p| p.has_next) { 0.0 } else { MUSIC_FADE };
-                        self.mixer.start_with_fades(id, at, crossfade, tail);
+                        // Reserve the second half of a short track for the outgoing
+                        // crossfade. Only the last track needs its own final fade.
+                        let (intro, tail) = match playlist {
+                            Some(p) if p.has_next => {
+                                let duration = self.mixer.status().into_iter()
+                                    .find(|s| s.id == id).and_then(|s| s.duration);
+                                (duration.map_or(crossfade, |d| crossfade.min(d / 2.)), 0.)
+                            }
+                            _ => (crossfade, MUSIC_FADE),
+                        };
+                        self.mixer.start_with_fades(id, at, intro, tail);
                     } else {
                         let edge = w.playback.audio_fade_ms
                             .map_or(if w.video.is_some() { VIDEO_EDGE } else { 0.0 }, |ms| f64::from(ms) / 1000.0);
@@ -325,6 +333,33 @@ pub fn peaks(planar: &[f32], len: usize, gain: f32) -> (f32, f32, bool) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_long_crossfade_never_skips_a_short_or_paused_track() {
+        use engine::model::{RundownSegment, SegmentMedia};
+        let mut sound = Sound::new(Engine::new((30, 1)), vec![], 30.);
+        let mut show = crate::show::Show::new(&Default::default(), Default::default(), 0);
+        show.segment = Some(crate::segment::LiveSegment::new("run", &RundownSegment {
+            media: Some(SegmentMedia {
+                music_tracks: vec!["one.wav".into(), "two.wav".into()],
+                music_crossfade_ms: Some(3000),
+                ..Default::default()
+            }),
+            ..Default::default()
+        }, 0.));
+        show.audio = Some("one.wav".into());
+        let first = show.soundtrack(&sound).unwrap();
+        let id = sound.mixer.play(Source::tone(440., -18., 2.), 0., vec![]);
+        sound.sounds.insert(first.key, (State::Playing(id), None));
+        for n in 0..30 {
+            assert_eq!(show.soundtrack(&sound).unwrap().path, "one.wav", "frame {n}");
+            sound.mixer.render(n);
+        }
+        sound.ducked = true;
+        assert_eq!(show.soundtrack(&sound).unwrap().path, "one.wav");
+        sound.ducked = false;
+        assert_eq!(show.soundtrack(&sound).unwrap().path, "two.wav");
+    }
 
     #[test]
     fn music_ramps_for_three_seconds_across_segments_and_stops() {
