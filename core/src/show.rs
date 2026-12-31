@@ -497,6 +497,8 @@ pub struct Layers {
     pending_look: bool,
     background: Option<MediaLayer>,
     item_background: (u64, bool),
+    /// Take number and F3 state of the picture still on screen while that take loads.
+    held_background: Option<(u64, bool)>,
     cleared_background: Option<ClearedBackground>,
     hidden_background: Option<ClearedBackground>,
     timers: Vec<TimerState>,
@@ -2436,6 +2438,7 @@ impl Show {
             pending_look: self.replace_pick_on_take,
             background: self.background.clone(),
             item_background: (self.item_background_epoch, self.item_background_hidden),
+            held_background: self.before.as_ref().map(|held| (self.take, held.background_hidden())),
             cleared_background: self.cleared_background.clone(),
             hidden_background: self.hidden_background.clone(),
             timers: self.timers.clone(),
@@ -2573,6 +2576,13 @@ impl Show {
             self.item_background_hidden = l.item_background.1;
             self.cleared_background = l.cleared_background.clone();
             self.hidden_background = l.hidden_background.clone();
+            if let Some((take, hidden)) = l.held_background
+                && take == self.take && let Some(held) = &mut self.before
+                && hidden != held.background_hidden()
+            {
+                let held = Arc::make_mut(held);
+                if hidden { held.clear(Layer::Background, now); } else { held.show_background(); }
+            }
         }
         // A look can supply its own background when none was on air.
         if background || l.display() && self.card_style_epoch == l.card_style_epoch
@@ -6826,6 +6836,38 @@ mod tests {
         booth.cue.show.segment = card("Second");
         let held = booth.cue.show.kept().unwrap().segment.unwrap();
         assert_eq!((held.speaker.as_str(), held.topic.as_str()), ("First", "First's topic"));
+    }
+
+    #[test]
+    fn undo_of_a_background_clear_updates_the_picture_held_for_a_slow_take() {
+        use crate::cue::Command;
+        let mut booth = Booth::new("held-background");
+        let wall = booth.files.join("wall.png").to_string_lossy().into_owned();
+        booth.take("song", 0, 1.);
+        booth.cue.show.set_item_background(Some(wall.clone()));
+        booth.frame(1.);
+        booth.cache.finish_media(&mut booth.r);
+        let original = booth.frame(2.).background;
+        assert!(matches!(original, Some(Fill::Media(_))));
+        booth.take("deck", 0, 3.);
+        booth.cue.show.set_item_background(Some(wall));
+        assert_eq!(booth.frame(3.).background, original);
+        assert!(booth.cue.show.waiting_for_picture());
+        booth.apply(Command::Clear(Layer::Background), 3.05);
+        let cleared = booth.frame(3.1).background;
+        assert_ne!(cleared, original);
+        booth.apply(Command::Undo, 3.15);
+        assert_eq!(booth.frame(3.2).background, original, "Undo must restore the visible background");
+        booth.apply(Command::Clear(Layer::Background), 3.25);
+        booth.apply(Command::ShowBackground, 3.3);
+        assert_eq!(booth.frame(3.35).background, original);
+        booth.apply(Command::Undo, 3.4);
+        assert_eq!(booth.frame(3.45).background, cleared, "Undo must hide the visible background");
+        booth.apply(Command::Undo, 3.46);
+        assert_eq!(booth.frame(3.47).background, original);
+        booth.apply(Command::Clear(Layer::All), 3.48);
+        booth.apply(Command::Undo, 3.49);
+        assert_eq!(booth.frame(3.5).background, original, "Undo F1 restores the held frame too");
     }
 
     #[test]
