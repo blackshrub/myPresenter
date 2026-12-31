@@ -8,7 +8,7 @@ use parley::{
     FontWeight, Layout, LayoutContext, LineHeight, PositionedLayoutItem, StyleProperty,
 };
 use std::borrow::Cow;
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, OnceLock};
 use swash::scale::ScaleContext;
@@ -26,7 +26,20 @@ pub struct FontSpec<'a> {
     pub align: Alignment,
 }
 
+// A slide is often laid out for preloading, the backdrop and the glyphs
+// themselves. Reuse the exact shaped text even when a library reload
+// replaces the slide IDs. Keep both the entry count and input sizes bounded.
+struct Fitted {
+    text: String,
+    family: String,
+    face: (bool, bool, Alignment),
+    bounds: (f32, f32, f32, bool, Option<f32>),
+    layout: Layout<()>,
+    source: Option<String>,
+}
+
 pub struct Text {
+    fitted: VecDeque<Fitted>,
     font_cx: FontContext,
     layout_cx: LayoutContext<()>,
     scale_cx: ScaleContext,
@@ -98,7 +111,7 @@ impl Text {
     #[cfg(target_arch = "wasm32")]
     pub fn empty() -> Self {
         let font_cx = FontContext { collection: Collection::new(CollectionOptions { shared: false, system_fonts: false }), source_cache: SourceCache::default() };
-        Text { font_cx, layout_cx: LayoutContext::new(), scale_cx: ScaleContext::new(), fallback: String::new(), slug: slug::Store::default(), slug_cache: HashMap::new() }
+        Text { fitted: VecDeque::new(), font_cx, layout_cx: LayoutContext::new(), scale_cx: ScaleContext::new(), fallback: String::new(), slug: slug::Store::default(), slug_cache: HashMap::new() }
     }
 
     pub fn new(font: Vec<u8>, system_fonts: bool) -> Self {
@@ -134,6 +147,7 @@ impl Text {
             .to_owned();
         #[allow(unused_mut)]
         let mut text = Self {
+            fitted: VecDeque::new(),
             font_cx,
             layout_cx: LayoutContext::new(),
             scale_cx: ScaleContext::new(),
@@ -163,6 +177,7 @@ impl Text {
     /// Makes a font file usable by family name, for this renderer only (a deck's embedded fonts:
     /// nothing is installed on the machine).
     pub fn add_font(&mut self, data: Vec<u8>) {
+        self.fitted.clear(); // A requested family may no longer need a fallback.
         self.font_cx
             .collection
             .register_fonts(Blob::new(Arc::new(data)), None);
@@ -265,6 +280,45 @@ impl Text {
     // Parley reports byte ranges in the shaped source, including word joiners
     // and balanced line breaks. Keep that exact string for lyric matching.
     pub fn fit_source<'a>(
+        &mut self,
+        text: &'a str,
+        max_size: f32,
+        w: f32,
+        h: f32,
+        wrap: bool,
+        min_scale: Option<f32>,
+        font: &FontSpec,
+    ) -> (Layout<()>, Cow<'a, str>) {
+        let face = (font.bold, font.italic, font.align);
+        let bounds = (max_size, w, h, wrap, min_scale);
+        if let Some(hit) = self.fitted.iter().rev().find(|f| {
+            f.bounds == bounds && f.face == face && f.family == font.family && f.text == text
+        }) {
+            let source = hit.source.clone().map_or(Cow::Borrowed(text), Cow::Owned);
+            return (hit.layout.clone(), source);
+        }
+
+        let (layout, source) = self.fit_uncached(text, max_size, w, h, wrap, min_scale, font);
+        if text.len() + font.family.len() <= 1024 {
+            if self.fitted.len() == 64 {
+                self.fitted.pop_front();
+            }
+            self.fitted.push_back(Fitted {
+                text: text.to_owned(),
+                family: font.family.to_owned(),
+                face,
+                bounds,
+                layout: layout.clone(),
+                source: match &source {
+                    Cow::Owned(s) => Some(s.clone()),
+                    Cow::Borrowed(_) => None,
+                },
+            });
+        }
+        (layout, source)
+    }
+
+    fn fit_uncached<'a>(
         &mut self,
         text: &'a str,
         max_size: f32,
@@ -493,6 +547,33 @@ mod tests {
             assert!(!missing(&t.layout(text, 60., Some(900.), &any)), "{text}");
         }
         assert!(missing(&t.layout("ᚠ", 60., None, &any)), "a character that no font has is still found");
+    }
+
+    #[test]
+    fn repeated_fits_keep_source_ranges_and_respect_style_changes() {
+        let font = include_bytes!("../../assets/fonts/NotoSans-Black.ttf").to_vec();
+        let mut t = Text::new(font.clone(), false);
+        let mut spec = FontSpec { family: "", bold: false, italic: false, align: Alignment::Center };
+        let text = "A well-lit room";
+        let (wide, source) = t.fit_source(text, 48., 900., 240., true, None, &spec);
+        let (again, repeated) = t.fit_source(text, 48., 900., 240., true, None, &spec);
+        assert!(source.contains('\u{2060}'));
+        assert_eq!(source, repeated);
+        assert_eq!(wide.width(), again.width());
+        assert_eq!(t.fitted.len(), 1);
+
+        let narrow = t.fit(text, 48., 160., 240., true, None, &spec);
+        assert!(narrow.len() > wide.len());
+        let smaller = t.fit(text, 48., 160., 240., false, Some(0.), &spec);
+        assert!(smaller.width() < wide.width());
+        spec.align = Alignment::Start;
+        t.fit(text, 48., 160., 240., false, Some(0.), &spec);
+        spec.family = "Noto Sans";
+        t.fit(text, 48., 160., 240., false, Some(0.), &spec);
+        t.fit("Another line", 48., 160., 240., false, Some(0.), &spec);
+        assert_eq!(t.fitted.len(), 6);
+        t.add_font(font);
+        assert!(t.fitted.is_empty());
     }
 
     // The width that used to give "BESAR SETIA KASIH-" / "MU" must now keep KASIH-MU whole.

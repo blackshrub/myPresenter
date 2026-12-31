@@ -1988,28 +1988,9 @@ impl Renderer {
     /// Call for a whole presentation when it loads, so no slide builds glyph data inside a frame.
     pub fn warm_glyphs(&mut self, slide: &Slide) {
         for element in &slide.elements {
-            if let Element::Text {
-                text,
-                font,
-                bold,
-                italic,
-                wrap,
-                shrink,
-                rect,
-                max_size,
-                style,
-                ..
-            } = element
+            if let Element::Text { style, .. } = element
+                && let Some((layout, _)) = self.lay_out(element)
             {
-                let spec = text::FontSpec {
-                    family: font,
-                    bold: *bold,
-                    italic: *italic,
-                    align: parley::Alignment::Center,
-                };
-                let layout = self
-                    .text
-                    .fit(text, *max_size, rect[2], rect[3], *wrap, shrink.then_some(style.min_scale), &spec);
                 let placed = self.text.placed(&layout, [0.0, 0.0]);
                 let mut sink = Vec::new();
                 slug_instances(&mut self.text, &placed, 0.0, [0.0; 4], [0.0; 2], &mut sink);
