@@ -23,7 +23,8 @@ fn compose(worker: &PreviewWorker, slide: &pb::Slide, background: &str) -> Optio
         background_path: background.to_owned(), ..Default::default()
     };
     let (reply, result) = api::reply_channel();
-    worker.upgrade()?.try_send(Job { ask: Ask::Output(Box::new(request)), screens: vec![screen], backgrounds: vec![], reply }).ok()?;
+    let ask = Ask::Output { request: Box::new(request), stage_fallback: None };
+    worker.upgrade()?.try_send(Job { ask, screens: vec![screen], backgrounds: vec![], reply }).ok()?;
     let api::Answer::OutputPicture(frame) = result.blocking_recv().ok()?.ok()? else { return None };
     let image = image::load_from_memory(&frame.png).ok()?;
     if let Some(rgba) = image.as_rgba8()

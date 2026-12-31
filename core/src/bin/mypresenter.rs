@@ -2005,7 +2005,10 @@ fn run() {
                 continue;
             }
             let ask = match command {
-                api::Command::RenderOutput(request) => Ok(core::draft_output::Ask::Output(Box::new(request))),
+                api::Command::RenderOutput(request) => Ok(core::draft_output::Ask::Output {
+                    request: Box::new(request),
+                    stage_fallback: cue.show.stage_fallback_screen().map(|s| s.id.clone()),
+                }),
                 api::Command::RenderBackground(request) => Ok(core::draft_output::Ask::Background {
                     on_air: cue.show.shows_background(&request.path), ask: request }),
                 command => Err(command),

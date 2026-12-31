@@ -15,7 +15,10 @@ use std::{
 };
 
 /// A picture an editor asks for, drawn off air on a thread of its own.
-pub enum Ask { Output(Box<pb::RenderOutput>), Background { ask: pb::RenderBackground, on_air: bool } }
+pub enum Ask {
+    Output { request: Box<pb::RenderOutput>, stage_fallback: Option<String> },
+    Background { ask: pb::RenderBackground, on_air: bool },
+}
 pub struct Job {
     pub ask: Ask,
     pub screens: Vec<Screen>,
@@ -100,8 +103,8 @@ pub fn spawn(system_fonts: bool) -> (mpsc::SyncSender<Job>, mpsc::Receiver<()>, 
                 if reply.is_closed() {
                     continue;
                 }
-                let request = match ask {
-                    Ask::Output(request) => *request,
+                let (request, stage_fallback) = match ask {
+                    Ask::Output { request, stage_fallback } => (*request, stage_fallback),
                     Ask::Background { mut ask, on_air } => {
                         let card = ask.card.take();
                         if card.is_none() { state.lyric = None; }
@@ -122,7 +125,9 @@ pub fn spawn(system_fonts: bool) -> (mpsc::SyncSender<Job>, mpsc::Receiver<()>, 
                     let _ = reply.send(song_plan(&request.title, plan).map(pb::response::Result::OutputPicture));
                     continue;
                 }
-                let result = prepare_with(&request, screens, backgrounds).and_then(|(show, screen)| {
+                let result = prepare_with(&request, screens, backgrounds).and_then(|(mut show, screen)| {
+                    // This draft can have different looks and a different default screen from Live.
+                    show.stage_fallback = stage_fallback;
                     state.render(&show, &screen, &request, &reply)
                 });
                 let _ = reply.send(result.map(pb::response::Result::OutputPicture));
@@ -504,7 +509,7 @@ impl Still {
         // from this draft, never a live texture (even while Live is blank).
         for preview in &frame.previews {
             if reply.is_closed() { return Err(invalid("Preview cancelled.")); }
-            let Some(screen) = show.preview_source(&preview.screen_id) else {
+            let Some(screen) = show.stage_source(&screen.id, &preview.screen_id) else {
                 r.draw_previews(out, &[preview.view(None)]);
                 continue;
             };

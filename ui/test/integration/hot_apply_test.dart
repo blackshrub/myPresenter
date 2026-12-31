@@ -17,7 +17,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/widgets.dart' hide Element;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mypresenter_ui/api/client.dart';
 import 'package:mypresenter_ui/api/pb/api.pb.dart' hide Align;
@@ -128,6 +128,56 @@ void main() {
     'premultiplied_alpha': false,
     'alpha': false,
   };
+
+  testWidgets('Stage drafts mirror the configured replacement and another active monitor', (tester) async {
+    final core = await runCore(library: fixture, settings: {
+      'api': {'listen': '127.0.0.1:0'},
+      'audio': {'output': ''},
+      'stage': {'fallback_screen': 'stream'},
+      'screens': [
+        ndiScreen('room', 'Screen'),
+        ndiScreen('stream', 'Broadcast'),
+        for (final id in ['stage', 'aux']) {...ndiScreen(id, id), 'stage': true},
+      ],
+    });
+    final (show, client) = await open(tester, core.port, withApp: false);
+    await until(tester, 'the snapshot', () => show.ready.value, ms: 20000);
+    final info = (await client.request(Request(getSetup: GetSetup()))).setup;
+    expect(info.stageFallbackScreen, 'stream');
+
+    // A red room screen, a blank stream and a green second monitor.
+    Future<List<int>> picture(String source, {String screen = 'stage'}) async {
+      final draft = RenderOutput(screenId: screen, width: 320,
+        slide: Slide(id: 'draft', size: [640, 360], enabled: true, elements: [
+          Element(shape: Shape(rect: [0, 0, 640, 360], color: [1, 0, 0, 1])),
+        ]),
+        preset: DisplayPreset(
+          look: LookInfo(name: 'Draft', screens: [
+            ScreenLookInfo(screenId: 'room', foreground: true, background: true),
+            ScreenLookInfo(screenId: 'stream', foreground: false),
+          ]),
+          stage: StageLayoutInfo(id: 'draft', name: 'Stage', size: [640, 360], elements: [
+            StageElementInfo(rect: [0, 0, 640, 360], link: StageLink(outputScreen: source)),
+          ], screens: [
+            StageVariant(screenId: 'aux', background: [0, 1, 0, 1]),
+          ]),
+        ),
+      );
+      final reply = await client.request(Request(renderOutput: draft));
+      expect(reply.hasError(), isFalse, reason: reply.error.message);
+      expect(reply.outputPicture.png, isNotEmpty);
+      return reply.outputPicture.png;
+    }
+
+    final room = await picture('room');
+    final stream = await picture('stream');
+    final aux = await picture('room', screen: 'aux');
+    expect(room, isNot(stream));
+    expect(aux, isNot(stream));
+    expect(await picture('aux'), aux);
+    expect(await picture('missing'), stream);
+    expect(await picture('stage'), stream);
+  }, skip: noCore);
 
   testWidgets('a renamed NDI output leaves under its old name and comes under the new one; the other keeps sending', (tester) async {
     final watch = env['MYPRESENTER_NDI_WATCH']!;
