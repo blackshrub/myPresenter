@@ -49,12 +49,29 @@ pub fn prepare(lib: &mut Library, local: &[Screen]) {
     for look in &mut lib.looks {
         combine(look, None);
     }
+    // Explicit overlay positions are independent of the slide preset. An
+    // empty list already follows the foreground on every participating screen.
+    let templates = lib.templates.iter_mut().flat_map(|t| &mut t.segments).filter_map(|s| s.media.as_mut());
+    let services = lib.rundowns.iter_mut().flat_map(|r| &mut r.segments).filter_map(|s| s.media.as_mut());
+    for media in templates.chain(services) {
+        if let Some(timer) = &mut media.countdown { combine_positions(&mut timer.positions); }
+        if let Some(logo) = &mut media.logo { combine_positions(&mut logo.positions); }
+    }
     lib.visit_items_mut(|item| {
         if let PlaylistItem::Presentation { display_override: Some(display), .. }
             | PlaylistItem::Media { display_override: Some(display), .. } = item {
             combine(&mut display.look, display.own_backgrounds.as_mut());
         }
     });
+}
+
+fn combine_positions(positions: &mut Vec<OverlayPlacement>) {
+    let Some(index) = positions.iter().position(|p| p.screen_id == BACKGROUND) else { return };
+    if positions.iter().any(|p| p.screen_id == ROOM) {
+        positions.remove(index);
+    } else {
+        positions[index].screen_id = ROOM.into();
+    }
 }
 
 fn combine(look: &mut Look, own: Option<&mut Vec<String>>) {
@@ -177,6 +194,44 @@ mod tests {
         room.background = false;
         prepare(&mut lib, &saved);
         assert!(!lib.looks[0].screens.iter().find(|r| r.screen_id == ROOM).unwrap().background);
+    }
+
+    #[test]
+    fn explicit_segment_overlays_follow_the_merged_screen_once() {
+        let mut lib = imported();
+        let frame = OverlayFrame { x: 200, y: 500, width: 3200, height: 2700 };
+        let old = OverlayPlacement { screen_id: BACKGROUND.into(), frame };
+        let room = OverlayPlacement { screen_id: ROOM.into(), frame: OverlayFrame { x: 800, ..frame } };
+        let stream = OverlayPlacement { screen_id: BROADCAST.into(), frame };
+        let timer = SegmentCountdown {
+            positions: vec![old.clone(), stream.clone()], frame, seconds: 300,
+            label: String::new(), font: String::new(), bold: false, color_rgb: 0xffffff,
+            backing: false, target_minute: None, follow_service_start: false, finish_text: String::new(),
+        };
+        let logo = SegmentLogo {
+            path: "mark.png".into(), opacity_percent: 100, frame,
+            positions: vec![old, room.clone()],
+        };
+        let mut media = SegmentMedia { countdown: Some(timer), logo: Some(logo), ..Default::default() };
+        lib.templates.push(Template {
+            segments: vec![Segment { media: Some(media.clone()), ..Default::default() }],
+            ..Default::default()
+        });
+        media.countdown.as_mut().unwrap().positions.clear();
+        lib.rundowns.push(Rundown {
+            segments: vec![RundownSegment { media: Some(media), ..Default::default() }],
+            ..Default::default()
+        });
+        prepare(&mut lib, &[]);
+        prepare(&mut lib, &[]);
+        let template = lib.templates.last().unwrap().segments[0].media.as_ref().unwrap();
+        assert_eq!(template.countdown.as_ref().unwrap().positions, [
+            OverlayPlacement { screen_id: ROOM.into(), frame }, stream,
+        ]);
+        assert_eq!(template.logo.as_ref().unwrap().positions, [room.clone()]);
+        let run = lib.rundowns.last().unwrap().segments[0].media.as_ref().unwrap();
+        assert!(run.countdown.as_ref().unwrap().positions.is_empty());
+        assert_eq!(run.logo.as_ref().unwrap().positions, [room]);
     }
 
     #[test]
