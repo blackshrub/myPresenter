@@ -1,9 +1,11 @@
 import 'dart:io';
 
 import 'package:fixnum/fixnum.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mypresenter_ui/api/client.dart';
 import 'package:mypresenter_ui/api/pb/api.pb.dart' as pb;
+import 'package:mypresenter_ui/editors/stage_draw.dart' show StageSamples, stageElementView;
 import 'package:mypresenter_ui/state/show.dart';
 
 import '../support.dart' show songA;
@@ -64,6 +66,16 @@ void main() {
       await until(t, 'first timer report', () => first != null);
       expect(show.lib.value.timers, containsAll(['Khotbah', 'Persembahan']));
       expect(first!.timers.where((x) => x.running), isEmpty);
+      final field = pb.StageElementInfo(rect: [0, 0, 240, 80], link: pb.StageLink(timer: 'Khotbah'));
+      Future<void> drawStageTimer() async {
+        final samples = StageSamples(timers: {for (final x in show.timers.value) x.name: x.seconds});
+        await t.pumpWidget(Directionality(
+          textDirection: TextDirection.ltr,
+          child: Center(child: stageElementView(field, 1, samples)),
+        ));
+      }
+      await drawStageTimer();
+      expect(find.text('40:00'), findsOneWidget, reason: 'Stage and its editor show the full countdown before the first start.');
       // The two countdowns in the test library have opposite overrun settings.
       for (final name in ['Persembahan', 'Khotbah']) {
         expect(await show.setTimeLeft(name, 1), isTrue);
@@ -73,6 +85,8 @@ void main() {
       await until(t, 'the second countdown to run over', () =>
           show.timers.value.any((x) => x.name == 'Khotbah' && x.seconds < 0));
       expect(timer('Khotbah').running, isTrue);
+      await drawStageTimer();
+      expect(find.textContaining('-00:'), findsOneWidget);
       expect(timer('Persembahan').seconds, 0);
       expect(timer('Persembahan').running, isFalse);
       expect(await show.setTimeLeft('Persembahan', 30), isTrue);

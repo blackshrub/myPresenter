@@ -7214,6 +7214,8 @@ mod tests {
             }], ..Default::default()
         };
         let mut show = Show::new(&lib, Arc::new(Presentation::default()), 1);
+        let (idle, _) = stage_layout(&show, &layout, &screen, 0., &mut Cache::default());
+        assert!(idle.elements.iter().any(|e| matches!(e, Element::Text { text, .. } if text == "01:00")));
         show.timer(name, TimerOp::Start, 0.);
         for (now, expected) in [(0.1, "01:00"), (59.2, "00:01"), (60., "00:00"), (60.1, "-00:01")] {
             let built_in = stage_slide(&show, &screen, now);

@@ -2287,6 +2287,16 @@ impl Cue {
             })
             .collect();
         stage_layouts.sort();
+        // Linked Stage fields show the full duration even before the first Start. Keep idle
+        // readings out of the live timer list, whose last entry controls the built-in layout.
+        let mut timers = show.timers(now);
+        for timer in &self.lib.timers {
+            if let Some(left) = timer.countdown_seconds
+                && !timers.iter().any(|(name, ..)| name == &timer.name)
+            {
+                timers.push((timer.name.clone(), left, false));
+            }
+        }
         let progress = self.progress();
         Telemetry {
             presentation_id: show.presentation.id.clone(),
@@ -2302,7 +2312,7 @@ impl Cue {
             look_auto: show.look_auto,
             look_picked: show.look_picked(),
             kind: show.kind,
-            timers: show.timers(now),
+            timers,
             stage_timer: show.stage_timer(now),
             stage_message: show.stage_message.clone(),
             props: show.props_on_air(),
@@ -3044,6 +3054,8 @@ mod tests {
             ..Default::default()
         };
         let mut cue = Cue::new(&lib, api::Library::from_model(&lib), Some("a")).unwrap();
+        assert_eq!(cue.telemetry(0.).timers, [("Talk".into(), 600., false)]);
+        assert!(cue.show.timers(0.).is_empty(), "reading the editor must not select a timer on Stage");
         let timer = |op| Command::Timer { name: "Talk".into(), op };
         cue.apply(timer(TimerOp::Start), 1.).unwrap();
         cue.apply(timer(TimerOp::Set(90.)), 61.).unwrap();
