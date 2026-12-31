@@ -11,9 +11,12 @@ mkdir -p /data/web; cp -r /library/. /data/; ln -s "$app/data" /data/data; cd /d
 # The sample service starts in a few minutes, on the clock of the visitor
 python3 - <<'P'
 import datetime, json, sqlite3
-db = sqlite3.connect('/data/library.db'); now = datetime.datetime.now(); start = min((now.hour * 60 + now.minute) // 5 * 5 + 10, 1360)
+db = sqlite3.connect('/data/library.db')
+now = datetime.datetime.now()
+service = now + datetime.timedelta(minutes=10 - now.minute % 5)
+start = service.hour * 60 + service.minute
 for seq, doc in db.execute("select seq, doc from plan where kind = 'rundown'").fetchall():
-    doc = json.loads(doc) | {'date': now.date().isoformat(), 'start_minute': start, 'target_end_minute': start + 75}
+    doc = json.loads(doc) | {'date': service.date().isoformat(), 'start_minute': start, 'target_end_minute': (start + 75) % 1440}
     db.execute('update plan set doc = ? where seq = ?', (json.dumps(doc, ensure_ascii=False), seq))
 db.commit()
 P
