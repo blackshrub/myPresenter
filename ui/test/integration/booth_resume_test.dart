@@ -56,6 +56,34 @@ void main() {
   }
 
   testWidgets(
+    'Opening a library leaves its timers idle and a countdown respects its overrun setting',
+    (t) async {
+      final booth = await runCore(supervised: true);
+      pb.Telemetry? first;
+      final (_, show) = await connect(t, booth.port, observe: (v) => first ??= v);
+      await until(t, 'first timer report', () => first != null);
+      expect(show.lib.value.timers, containsAll(['Khotbah', 'Persembahan']));
+      expect(first!.timers.where((x) => x.running), isEmpty);
+      // The two countdowns in the test library have opposite overrun settings.
+      for (final name in ['Persembahan', 'Khotbah']) {
+        expect(await show.setTimeLeft(name, 1), isTrue);
+        expect(await show.timer(name, pb.TimerOp.TIMER_OP_START), isTrue);
+      }
+      TimerView timer(String name) => show.timers.value.firstWhere((x) => x.name == name);
+      await until(t, 'the second countdown to run over', () =>
+          show.timers.value.any((x) => x.name == 'Khotbah' && x.seconds < 0));
+      expect(timer('Khotbah').running, isTrue);
+      expect(timer('Persembahan').seconds, 0);
+      expect(timer('Persembahan').running, isFalse);
+      expect(await show.setTimeLeft('Persembahan', 30), isTrue);
+      await until(t, 'the stopped countdown to update', () => timer('Persembahan').seconds == 30);
+      expect(timer('Persembahan').running, isFalse);
+    },
+    skip: noCore != null,
+    timeout: const Timeout(Duration(minutes: 1)),
+  );
+
+  testWidgets(
     'Saved card settings apply on a repeat and on Next without leaving the live song',
     (t) async {
       final booth = await runCore(store: '');

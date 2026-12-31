@@ -72,12 +72,18 @@ struct TimerState {
     name: String,
     left: f64,
     since: Option<f64>,
+    stop_at_zero: bool,
 }
 
 impl TimerState {
-    fn left(&self, now: f64) -> f64 {
-        self.since
-            .map_or(self.left, |since| self.left - (now - since))
+    fn stage(left: f64, since: Option<f64>) -> Self {
+        Self { name: String::new(), left, since, stop_at_zero: false }
+    }
+
+    /// Seconds left and whether the timer is still running, including between commands.
+    fn reading(&self, now: f64) -> (f64, bool) {
+        let left = self.since.map_or(self.left, |since| self.left - (now - since));
+        if self.stop_at_zero && left <= 0. { (0., false) } else { (left, self.since.is_some()) }
     }
 }
 
@@ -1879,12 +1885,13 @@ impl Show {
                     name: name.to_owned(),
                     left: full,
                     since: None,
+                    stop_at_zero: def.countdown_seconds.is_some() && !def.allows_overrun,
                 });
                 self.timers.len() - 1
             }
         };
         let t = &mut self.timers[i];
-        let left = t.left(now);
+        let (left, running) = t.reading(now);
         match op {
             TimerOp::Start => {
                 t.left = left;
@@ -1904,7 +1911,7 @@ impl Show {
             }
             TimerOp::Set(seconds) => {
                 t.left = seconds;
-                t.since = t.since.map(|_| now);
+                t.since = running.then_some(now);
             }
         }
         // the timer touched last is the one the built-in stage display shows
@@ -1915,7 +1922,7 @@ impl Show {
     /// Seconds left on a timer now: running, stopped, or its full length if never started.
     pub fn timer_left(&self, name: &str, now: f64) -> Option<f64> {
         match self.timers.iter().find(|t| t.name == name) {
-            Some(t) => Some(t.left(now)),
+            Some(t) => Some(t.reading(now).0),
             None => self
                 .lib
                 .timers
@@ -1929,7 +1936,10 @@ impl Show {
     pub fn timers(&self, now: f64) -> Vec<(String, f64, bool)> {
         self.timers
             .iter()
-            .map(|t| (t.name.clone(), t.left(now), t.since.is_some()))
+            .map(|t| {
+                let (left, running) = t.reading(now);
+                (t.name.clone(), left, running)
+            })
             .collect()
     }
 
@@ -1946,14 +1956,14 @@ impl Show {
             if self.stage_timer.is_some() { return Err("End the current Stage timer before starting another.".into()); }
             self.stage_timer_budget = None;
             self.stage_timer_run = new_stage_timer_run();
-            self.stage_timer = Some(TimerState { name: String::new(), left: f64::from(seconds), since: Some(now) });
+            self.stage_timer = Some(TimerState::stage(f64::from(seconds), Some(now)));
             return Ok(());
         }
         let timer = self.stage_timer.as_mut().ok_or("There is no active Stage timer.")?;
         if run_id == 0 || run_id != self.stage_timer_run { return Err("The Stage timer state has changed.".into()); }
         match op {
             StageTimerOp::Pause if timer.since.is_some() => {
-                timer.left = timer.left(now);
+                timer.left = timer.reading(now).0;
                 timer.since = None;
             }
             StageTimerOp::Resume if timer.since.is_none() => timer.since = Some(now),
@@ -1992,11 +2002,12 @@ impl Show {
             .map_or((f64::from(seconds), true), |(_, timer)| (timer.left, timer.running));
         self.stage_timer_budget = Some(seconds);
         self.stage_timer_run = new_stage_timer_run();
-        self.stage_timer = Some(TimerState { name: String::new(), left, since: running.then_some(now) });
+        self.stage_timer = Some(TimerState::stage(left, running.then_some(now)));
     }
 
     pub(crate) fn stage_timer(&self, now: f64) -> Option<(f64, bool, u64)> {
-        self.stage_timer.as_ref().map(|t| (t.left(now), t.since.is_some(), self.stage_timer_run))
+        let (left, running) = self.stage_timer.as_ref()?.reading(now);
+        Some((left, running, self.stage_timer_run))
     }
 
     pub(crate) fn stage_timer_undo(&self, now: f64) -> Option<StageTimerUndo> {
@@ -2009,7 +2020,7 @@ impl Show {
         }
         // A restored timer is a new live run. Delayed commands from before Clear cannot affect it.
         self.stage_timer_run = new_stage_timer_run();
-        self.stage_timer = Some(TimerState { name: String::new(), left: state.left, since: state.running.then_some(now) });
+        self.stage_timer = Some(TimerState::stage(state.left, state.running.then_some(now)));
         true
     }
 
@@ -5582,7 +5593,7 @@ fn stage_slide(show: &Show, screen: &Screen, now: f64) -> renderer::Slide {
     let (ch, cm, cs) = crate::wall::now();
     let clock = format!("{ch:02}:{cm:02}:{cs:02}");
     let timer = show.timers.last().filter(|_| show.stage_timer.is_none()).map(|t| {
-        let left = t.left(now);
+        let (left, _) = t.reading(now);
         (format!("{} {}", t.name, timer_text(left)), left < 0.)
     });
     let current = slide_text(show.current());
@@ -7215,6 +7226,29 @@ mod tests {
             let (custom, _) = stage_layout(&show, &layout, &screen, now, &mut Cache::default());
             assert!(custom.elements.iter().any(|e| matches!(e, Element::Text { text, .. } if text == expected)));
         }
+    }
+
+    #[test]
+    fn a_countdown_without_overrun_stops_at_zero_on_stage_and_at_the_booth() {
+        let name = "Intro";
+        let lib = Library {
+            timers: vec![model::Timer {
+                id: "timer".into(), name: name.into(), countdown_seconds: Some(30.), allows_overrun: false,
+            }], ..Default::default()
+        };
+        let mut show = Show::new(&lib, Arc::new(Presentation::default()), 1);
+        show.start_timer(name, 1.);
+        assert_eq!(show.timers(30.5), [(name.into(), 0.5, true)]);
+        assert_eq!(show.timers(31.), [(name.into(), 0., false)]);
+        assert_eq!(show.timer_left(name, 32.), Some(0.));
+        let screen = Screen { stage: true, width: 1280, height: 720, ..Default::default() };
+        assert!(stage_slide(&show, &screen, 32.).elements.iter().any(|e| {
+            matches!(e, Element::Text { text, .. } if text == "Intro 00:00")
+        }));
+        show.timer(name, TimerOp::Set(10.), 33.);
+        assert_eq!(show.timers(34.), [(name.into(), 10., false)]);
+        show.timer(name, TimerOp::Start, 35.);
+        assert_eq!(show.timers(36.), [(name.into(), 9., true)]);
     }
 
     #[test]

@@ -1306,8 +1306,8 @@ fn run() {
     if let Some(name) = opt("--stage-layout") {
         cue.show.set_stage_layout(&name);
     }
-    if let Some(t) = lib.timers.first() {
-        cue.show.start_timer(&t.name.clone(), 0.0);
+    if advance > 0.0 && let Some(t) = lib.timers.first() {
+        cue.show.start_timer(&t.name, 0.0);
     }
     // The API: commands queue here and are applied at the next frame, by this thread only.
     let (queue, commands) = std::sync::mpsc::channel();
