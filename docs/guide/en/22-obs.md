@@ -10,12 +10,13 @@ myPresenter sends the Broadcast screen over NDI with a transparent background. O
 ## Send the Broadcast screen
 
 1. In **Edit**, open **Outputs**.
-2. Select **Add output**.
-3. In **Name**, type “Broadcast”.
-4. In **Destination**, select “NDI”.
-5. Open **Advanced settings**.
-6. In **Alpha**, select **Straight**.
-7. Select **Apply**.
+2. If **Broadcast** is in the list, select it.
+3. If **Broadcast** is missing, select **Add output**.
+4. For a new output, type “Broadcast” in **Name**.
+5. In **Destination**, select “NDI”.
+6. Open **Advanced settings**.
+7. In **Alpha**, select **Straight**.
+8. Select **Apply**.
 
 The NDI source name shows below **Destination**. myPresenter uses the name “Broadcast” to find the screen for the stream.
 
