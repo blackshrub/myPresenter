@@ -901,6 +901,7 @@ message SetupInfo {
   bool ndi_firewall = 21;                    // Windows Firewall lets NDI receivers on the network in (AllowNdi adds the rule)
   repeated SdiCard sdi_cards = 23;           // 1.89. Blackmagic cards with an SDI connector. Empty without a card or its driver.
   bool test_library_available = 22;          // a local tester may import the church's test library from the internal feed
+  optional string stage_fallback_screen = 24; // 1.98. Output ID used for a missing Stage source. Empty when no audience output is active.
 }
 
 message BackupFile {

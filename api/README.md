@@ -494,6 +494,13 @@ galleries. Include it in backgrounds when `background` is true. Include
 it in posters and videos when `foreground` is true or `background` is
 false. This also works with older cores that omit `foreground`.
 
+### Stage mirrors in protocol 1.98
+
+When a Stage layout refers to a missing or preview-only screen, the booth
+uses the active output in `SetupInfo.stage_fallback_screen`. An empty ID
+means that the area stays blank. Older booths omit this field. The saved
+layout keeps its original link so the screen can reconnect.
+
 ### Display defaults in protocol 1.36
 
 `GetLooks` includes the resolved choices for each content type in

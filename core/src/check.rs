@@ -115,7 +115,7 @@ pub fn spawn(
     lib: Library,
     docs: api::Library,
     request: pb::CheckPlaylist,
-    auto: show::AutoRules,
+    show: &Show,
     system_fonts: bool,
     checked: CheckedFiles,
     reply: api::Reply,
@@ -123,6 +123,8 @@ pub fn spawn(
     let cancel = Arc::new(AtomicBool::new(false));
     let stop = cancel.clone();
     let background = request.background;
+    let auto = (*show.auto).clone();
+    let fallback = show.stage_fallback.clone();
     let worker = std::thread::Builder::new()
         .name("check".into())
         .spawn(move || {
@@ -132,7 +134,7 @@ pub fn spawn(
                 let result = (!cancelled()).then(|| {
                     let font = include_bytes!("../../assets/fonts/NotoSans-Black.ttf").to_vec();
                     let mut r = Renderer::for_slide_check(font, system_fonts);
-                    run_with(&lib, &docs, &request.playlist_id, &mut r, auto, &cancelled)
+                    run_with(&lib, &docs, &request.playlist_id, &mut r, auto, fallback, &cancelled)
                 });
                 match result {
                     Some(result) if !cancelled() => result.map(|(report, files)| {
@@ -160,7 +162,7 @@ pub fn run(
     playlist_id: &str,
     r: &mut Renderer,
 ) -> Result<pb::PlaylistCheck, String> {
-    run_with(lib, docs, playlist_id, r, show::AutoRules::learn(lib), &|| false).map(|(report, _)| report)
+    run_with(lib, docs, playlist_id, r, show::AutoRules::learn(lib), Some(String::new()), &|| false).map(|(report, _)| report)
 }
 
 fn run_with(
@@ -169,6 +171,7 @@ fn run_with(
     playlist_id: &str,
     r: &mut Renderer,
     auto: show::AutoRules,
+    fallback: Option<String>,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<(pb::PlaylistCheck, Files), String> {
     inspect(docs, playlist_id, true, cancelled, |node, findings| {
@@ -183,7 +186,7 @@ fn run_with(
             next_id: 1,
             cancelled,
         };
-        let slides = c.play(lib, docs, node, auto)?;
+        let slides = c.play(lib, docs, node, auto, fallback)?;
         Ok((slides, c.findings))
     })
 }
@@ -584,9 +587,11 @@ impl Checker<'_> {
         docs: &api::Library,
         node: &PlaylistNode,
         auto: show::AutoRules,
+        fallback: Option<String>,
     ) -> Result<u32, String> {
         let mut cue = Cue::new_with_auto(Arc::new(show::stage_part(lib)), docs.clone(), None, auto)
             .ok_or("no show")?;
+        cue.show.stage_fallback = fallback;
         cue.apply(
             Command::SelectPlaylist {
                 id: node.id.clone(),
@@ -625,16 +630,20 @@ impl Checker<'_> {
     /// layout names a deleted one): it shows the main audience screen instead, or nothing. Once per
     /// layout, at the first slide that puts it on a stage screen.
     fn stage_links(&mut self, lib: &Library, show: &Show, item: u32, index: u32) {
-        let known = |id: &str| lib.screens.iter().any(|s| s.id == id);
         for (id, name) in show.stage_layouts() {
             let Some(layout) = show.find_stage_layout(name) else {
                 continue;
             };
             let (parts, _, flags) = layout.for_screen(id);
-            let mut missing = false;
+            let mut missing = None;
             for (i, e) in parts.iter().enumerate() {
                 if flags.hidden.contains(&(i as u32)) { continue; }
-                missing |= matches!(&e.link, engine::model::StageLink::OutputScreen { screen_id } if !known(screen_id));
+                if let engine::model::StageLink::OutputScreen { screen_id } = &e.link {
+                    let source = show.stage_source(id, screen_id);
+                    if source.is_none_or(|s| s.id != *screen_id) {
+                        missing = Some(source.map_or(String::new(), |s| s.name.clone()));
+                    }
+                }
                 if (self.cancelled)() { return; }
                 if let Some(ModelElement::Image { path, .. }) = &e.element
                     && let Some(kind) = self.findings.media_problem(path, None, Probe::Full)
@@ -646,14 +655,7 @@ impl Checker<'_> {
                     });
                 }
             }
-            if !missing {
-                continue;
-            }
-            let instead = show
-                .stage_fallback
-                .as_ref()
-                .and_then(|id| lib.screens.iter().find(|s| &s.id == id))
-                .map_or(String::new(), |s| s.name.clone());
+            let Some(instead) = missing else { continue };
             let finding = pb::CheckFinding {
                 kind: CheckKind::StageScreenMissing as i32,
                 item,
@@ -1962,6 +1964,19 @@ mod tests {
             .map(|f| (f.item, f.slide, f.text.as_str(), f.screen.as_str()))
             .collect();
         assert_eq!(got, [(1, 0, "Full", "Screen")]);
+        let full = lib.stage_layouts.iter().find(|l| l.name == "Full").unwrap();
+        let engine::model::StageLink::OutputScreen { screen_id } = &full.elements[0].link else { panic!() };
+        lib.screens.push(Screen {
+            id: screen_id.clone(), name: "Spare".into(), output: "none".into(),
+            width: 1920, height: 1080, ..Default::default()
+        });
+        let stream = lib.screens.iter().find(|s| s.name == "Broadcast").unwrap();
+        let (check, _) = run_with(
+            &lib, &api::Library::from_model(&lib), "test-ibadah", &mut r,
+            show::AutoRules::learn(&lib), Some(stream.id.clone()), &|| false,
+        ).unwrap();
+        assert!(check.findings.iter().any(|f| f.kind == CheckKind::StageScreenMissing as i32
+            && f.text == "Full" && f.screen == "Broadcast"));
     }
 
     #[test]

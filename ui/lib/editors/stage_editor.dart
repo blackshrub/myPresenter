@@ -107,8 +107,8 @@ class _StageEditorState extends State<StageEditor> {
     final ts = sx < sy ? sx : sy;
     final size = Size(lw * sx, lh * sy);
     final sel = draft.elements.isEmpty ? -1 : _sel.clamp(0, draft.elements.length - 1);
-    final sources = setup.show.lib.value.contentScreens.where((o) => !o.stage);
-    final names = {for (final o in outs) o.id: screenLabel(s, o.name), for (final o in sources) o.id: screenLabel(s, o.name)};
+    final sources = stageSources(setup);
+    final names = {for (final o in outs) o.id: o.name, for (final o in setup.show.lib.value.screens) o.id: o.name};
 
     // samples: the slides of a presentation of the kind this layout is automatic for
     final auto = setup.info.value?.autoLearned ?? const <KindChoice>[];
@@ -137,7 +137,7 @@ class _StageEditorState extends State<StageEditor> {
     final changes = d.stageChanges(base.id, (k, [a = '', b = '']) {
       if (k == 'element') {
         final i = int.tryParse(a) ?? 0;
-        return i < draft.elements.length ? stageElementName(s, draft.elements[i], screen: (id) => names[id] ?? id) : a;
+        return i < draft.elements.length ? stageElementName(s, draft.elements[i], screen: (id) => names[id]) : a;
       }
       return draftWord(s, k, a, b);
     });
@@ -169,7 +169,7 @@ class _StageEditorState extends State<StageEditor> {
 
     void delete() {
       if (sel < 0) return;
-      final name = stageElementName(s, draft.elements[sel], screen: (id) => names[id] ?? id);
+      final name = stageElementName(s, draft.elements[sel], screen: (id) => names[id]);
       edit((x) => x.elements.removeAt(sel));
       _select((sel - 1).clamp(0, 1 << 20));
       setup.show.say(StatusNote(Note.editor, arg: s.edDeleted(name), undo: true, onUndo: () async => d.undo()));
@@ -222,7 +222,7 @@ class _StageEditorState extends State<StageEditor> {
           CanvasItem(
             rect: Rect.fromLTWH(e.rect[0] * sx, e.rect[1] * sy, e.rect[2] * sx, e.rect[3] * sy),
             layoutRect: rectOf(e.rect),
-            label: stageElementName(s, e, screen: (id) => names[id] ?? id),
+            label: stageElementName(s, e, screen: (id) => names[id]),
             child: stageElementView(e, ts, samples, rect: Rect.fromLTWH(0, 0, e.rect[2] * sx, e.rect[3] * sy)),
           ),
       ],
@@ -334,7 +334,7 @@ class _StageEditorState extends State<StageEditor> {
     final elements = SingleChildScrollView(
       key: ValueKey(widget.layoutId), controller: _elements, reverse: true,
       child: _ElementList(
-        names: [for (final e in draft.elements) (stageElementIcon(e), stageElementName(s, e, screen: (id) => names[id] ?? id))],
+        names: [for (final e in draft.elements) (stageElementIcon(e), stageElementName(s, e, screen: (id) => names[id]))],
         selected: sel,
         onSelect: (i) {
           _select(i);
@@ -409,10 +409,10 @@ class _StageEditorState extends State<StageEditor> {
           label: s.edShows,
           child: ChoiceMenu<String>(
             label: s.edShows,
-            values: [for (final (k, l) in links) (k, stageElementName(s, StageElementInfo(link: l, element: e.element), screen: (id) => names[id] ?? id))],
+            values: [for (final (k, l) in links) (k, stageElementName(s, StageElementInfo(link: l, element: e.element), screen: (id) => names[id]))],
             selected: cur,
             // Keep an imported source visible without offering it as a new choice.
-            selectedLabel: cur == null ? stageElementName(s, e, screen: (id) => names[id] ?? id) : null,
+            selectedLabel: cur == null ? stageElementName(s, e, screen: (id) => names[id]) : null,
             onSelect: locked
                 ? null
                 : (k) => el((x) {
@@ -423,8 +423,7 @@ class _StageEditorState extends State<StageEditor> {
                   }),
           ),
         ),
-        if (e.link.hasOutputScreen() && !names.containsKey(e.link.outputScreen) && sources.isNotEmpty)
-          WarnLine(s.edFallback(sources.first.name)),
+        if (stageSourceWarning(s, setup, screen?.id, e.link) case final warning?) WarnLine(warning),
         if (text != null) ...[
           if (e.link.hasNone())
             PanelRow(

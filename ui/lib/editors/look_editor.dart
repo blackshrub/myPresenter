@@ -25,7 +25,7 @@ import '../platform/windows.dart' show pickPicture, pickMedia;
 import '../settings/setup.dart';
 import '../show/air_pane.dart' show programScreen, liveOutputName;
 import '../show/keys.dart' show EditorWindow;
-import '../show/output_status.dart' show screenLabel;
+import '../show/output_status.dart' show isBroadcastOutput, screenLabel;
 import '../show/playlist_pane.dart' show Watch, MpActionMenu;
 import '../show/media_preview.dart' show clipTime, defaultSegmentCountdown, loadPoster, matchesMedia, mediaDisambiguation, MediaPreview;
 import '../plan/plan.dart' as media_path show isVideo;
@@ -158,7 +158,7 @@ enum LyricPosition {
   }
 }
 
-String? broadcastOutputId(List<OutputScreen> screens) => screens.where((o) => !o.stage && o.name == 'Broadcast').firstOrNull?.id;
+String? broadcastOutputId(List<OutputScreen> screens) => screens.where((o) => !o.stage && isBroadcastOutput(o.id, o.name)).firstOrNull?.id;
 
 // A Stage draft carries two visual slides. Send the real deck position
 // separately so the second preview never changes the total to two.

@@ -654,7 +654,7 @@ pub struct Show {
     stage_manual: std::collections::BTreeSet<String>,
     replace_stage_on_take: std::collections::BTreeSet<String>,
     /// The screen a stage element shows when the output it names is not on this computer (the
-    /// church's Full layout names a deleted one): Library::main_screen, or this computer's setting.
+    /// church's Full layout names a deleted one). Empty selects the main audience screen. None disables fallback.
     pub stage_fallback: Option<String>,
 }
 
@@ -777,7 +777,7 @@ impl Show {
             stage_auto: Default::default(),
             stage_manual: Default::default(),
             replace_stage_on_take: Default::default(),
-            stage_fallback: lib.main_screen().map(|s| s.id.clone()),
+            stage_fallback: Some(String::new()),
         };
         show.go(0, 0.0);
         show
@@ -1028,6 +1028,24 @@ impl Show {
 
     fn output_enabled(lib: &Library, id: &str) -> bool {
         lib.screens.iter().any(|s| s.id == id && s.output != "none")
+    }
+
+    fn mirror_source(screen: &Screen) -> bool {
+        screen.output != "none" && screen.width >= 4 && screen.height > 0
+    }
+
+    /// Resolve against the current screens. A saved fallback itself can be unplugged.
+    pub fn stage_fallback_screen(&self) -> Option<&Screen> {
+        let id = self.stage_fallback.as_deref()?;
+        let active = |s: &&Screen| !s.stage && Self::mirror_source(s);
+        self.lib.screens.iter().find(|s| s.id == id && active(s))
+            .or_else(|| self.lib.main_screen().filter(active))
+            .or_else(|| self.lib.screens.iter().find(active))
+    }
+
+    pub(crate) fn stage_source(&self, stage: &str, target: &str) -> Option<&Screen> {
+        self.lib.screens.iter().find(|s| s.id == target && s.id != stage && Self::mirror_source(s))
+            .or_else(|| self.stage_fallback_screen())
     }
 
     pub fn set_output_visible(&mut self, id: &str, on: bool, now: f64) -> bool {
@@ -5401,22 +5419,9 @@ fn stage_layout(
                 }
             }
             StageLink::OutputScreen { screen_id } => {
-                // an output this computer does not have: the main audience screen instead of nothing
-                let known = show.lib.screens.iter().any(|s| &s.id == screen_id);
-                let Some(screen_id) = (if known {
-                    Some(screen_id)
-                } else {
-                    show.stage_fallback.as_ref()
-                }) else {
-                    continue;
-                };
-                let aspect = show
-                    .lib
-                    .screens
-                    .iter()
-                    .find(|s| &s.id == screen_id)
-                    .map_or(16.0 / 9.0, |s| s.width as f32 / s.height.max(1) as f32);
-                previews.push((screen_id.clone(), fit(scaled(e.rect), aspect), elements.len()));
+                let Some(source) = show.stage_source(&screen.id, screen_id) else { continue };
+                let aspect = source.width as f32 / source.height as f32;
+                previews.push((source.id.clone(), fit(scaled(e.rect), aspect), elements.len()));
             }
             StageLink::Message => {
                 if let Some(message) = &show.stage_message {
@@ -7412,11 +7417,24 @@ mod tests {
             previews.iter().map(|p| p.screen_id.as_str()).collect::<Vec<_>>(),
             [main.id.as_str()]
         );
-        show.stage_fallback = Some(screen("BG Only").id.clone()); // this computer's setting
+        let stream = screen("Broadcast");
+        show.stage_fallback = Some(stream.id.clone());
         assert_eq!(
             stage_layout(&show, full, stage, 0.0, &mut cache).1[0].screen_id,
-            screen("BG Only").id
+            stream.id
         );
+        let mut revised = stage_part(&lib);
+        revised.screens.iter_mut().find(|s| s.id == stream.id).unwrap().output = "none".into();
+        show.rebase(Arc::new(revised));
+        let mut linked = full.clone();
+        for id in [&stream.id, &stage.id] {
+            linked.elements[0].link = StageLink::OutputScreen { screen_id: id.clone() };
+            assert_eq!(stage_layout(&show, &linked, stage, 0., &mut cache).1[0].screen_id, main.id);
+        }
+        let mut revised = stage_part(&lib);
+        revised.screens.retain(|s| s.id != stream.id);
+        show.rebase(Arc::new(revised));
+        assert_eq!(stage_layout(&show, full, stage, 0., &mut cache).1[0].screen_id, main.id);
         show.stage_fallback = None;
         assert!(
             stage_layout(&show, full, stage, 0.0, &mut cache)

@@ -275,6 +275,118 @@ void main() {
     await done(tester);
   });
 
+  testWidgets('A preview-only Stage source stays saved but the editor offers only active outputs', (tester) async {
+    window(tester, const Size(1920, 1032));
+    final (show, core) = await editorsLoaded(tester);
+    final screens = show.lib.value.screens;
+    screens.insert(0, screens.removeAt(1)); // The stream is listed before the room.
+    screens.add(ScreenInfo(id: 'spare', name: 'Spare'));
+    screens.add(ScreenInfo(id: 'aux', name: 'Aux', stage: true));
+    core.info.screensInUse.add(OutputScreen(id: 'spare', name: 'Spare', output: 'none'));
+    final layout = core.looks.stageLayouts.firstWhere((l) => l.name == 'Khotbah');
+    layout.elements.insert(0, StageElementInfo(
+      rect: [420, 100, 200, 120], link: StageLink(outputScreen: 'aux'),
+    ));
+    layout.elements.insert(0, StageElementInfo(
+      rect: [100, 100, 200, 120], link: StageLink(outputScreen: 'spare'),
+    ));
+    await tester.pumpWidget(app(show));
+    await settle(tester);
+    await toScreens(tester);
+    await tester.tap(pressable('Khotbah').last);
+    await settle(tester);
+    final s = S.of(tester.element(find.byType(EditCanvas).first));
+    final otherStage = pressable(s.edAOut('Aux')).last;
+    await tester.ensureVisible(otherStage);
+    await tester.tap(otherStage);
+    await settle(tester);
+    expect(find.text(s.edFallback(s.screenAudience)), findsNothing);
+    final spare = pressable(s.edAOut('Spare')).last;
+    await tester.ensureVisible(spare);
+    await tester.tap(spare);
+    await settle(tester);
+    expect(find.text(s.edFallback(s.screenAudience)), findsOneWidget);
+    final shows = find.byWidgetPredicate((w) => w is ChoiceMenu<String> && w.label == s.edShows);
+    final source = tester.widget<ChoiceMenu<String>>(shows);
+    expect(source.selectedLabel, s.edAOut('Spare'));
+    expect(source.values.where((v) => v.$1.startsWith('out:')).map((v) => v.$1), ['out:bc', 'out:scr']);
+    expect(layout.elements.first.link.outputScreen, 'spare');
+    expect(core.asked((r) => r.hasEditStageLayout() ? r : null), isEmpty);
+    await tester.tap(shows);
+    await settle(tester);
+    final input = find.byWidgetPredicate((w) => w is EditableText && w.focusNode.hasFocus);
+    await tester.enterText(input, s.screenBroadcast);
+    await settle(tester);
+    await tester.tap(find.text(s.edAOut(s.screenBroadcast)).last);
+    await settle(tester);
+    expect(find.text(s.edFallback(s.screenAudience)), findsNothing);
+    await tester.tap(find.text(s.setApply));
+    await settle(tester);
+    final saved = core.asked((r) => r.hasEditStageLayout() ? r.editStageLayout.layout : null).single;
+    expect(saved.elements.first.link.outputScreen, 'bc');
+    expect(saved.elements[1].link.outputScreen, 'aux');
+    expect(core.looks.stageLayouts.singleWhere((l) => l.id == layout.id).elements.first.link.outputScreen, 'bc');
+    await done(tester);
+  });
+
+  testWidgets('The Stage mirror in a display preset follows the booth fallback for a deleted output', (tester) async {
+    window(tester, const Size(1920, 1032));
+    final (show, core) = await editorsLoaded(tester);
+    core.protocolMinor = 98;
+    core.info.stageFallbackScreen = 'bc';
+    final layout = core.looks.stageLayouts.firstWhere((l) => l.name == 'Lirik');
+    layout.elements
+      ..clear()
+      ..add(StageElementInfo(rect: [50, 50, 1700, 900], link: StageLink(outputScreen: 'deleted-screen-id')));
+    await tester.pumpWidget(app(show));
+    await settle(tester);
+    final s = S.of(tester.element(find.byType(MpButton).first));
+    await press(tester, LogicalKeyboardKey.f12);
+    await settle(tester);
+    await tester.tap(find.text(s.displayPresets));
+    await settle(tester);
+    await settle(tester);
+    await tester.tap(find.text(s.screenStage).first);
+    await settle(tester);
+    await tester.tap(pressable(s.healthDisplayFailed).hitTestable().first);
+    await settle(tester);
+    expect(find.text(s.edFallback(s.screenBroadcast)), findsOneWidget);
+    expect(find.textContaining('deleted-screen-id'), findsNothing);
+    final menu = find.byWidgetPredicate((w) => w is ChoiceMenu<int> && w.label == s.outputDynamic);
+    final source = tester.widget<ChoiceMenu<int>>(menu);
+    expect(source.selectedLabel, s.healthDisplayFailed);
+    expect(source.values.map((v) => v.$2), containsAll([s.edAOut(s.screenBroadcast), s.edAOut(s.screenAudience)]));
+    expect(layout.elements.single.link.outputScreen, 'deleted-screen-id');
+    expect(core.asked((r) => r.hasEditDisplayPreset() ? r : null), isEmpty);
+    core.answer = (r) {
+      if (!r.hasEditDisplayPreset()) return null;
+      final edit = r.editDisplayPreset;
+      expect(edit.expected.stage, layout);
+      core.looks = core.looks.deepCopy();
+      core.looks.stageLayouts[core.looks.stageLayouts.indexWhere((l) => l.id == layout.id)] = edit.preset.stage;
+      return Response(done: Done());
+    };
+    await tester.tap(menu);
+    await settle(tester);
+    final input = find.byWidgetPredicate((w) => w is EditableText && w.focusNode.hasFocus);
+    await tester.enterText(input, s.screenAudience);
+    await settle(tester);
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await settle(tester);
+    expect(find.text(s.edFallback(s.screenBroadcast)), findsNothing);
+    await tester.tap(find.text(s.layoutPresetApply));
+    await settle(tester);
+    expect(core.looks.stageLayouts.singleWhere((l) => l.id == layout.id).elements.single.link.outputScreen, 'scr');
+    await tester.tap(find.text(s.layoutBack));
+    await settle(tester);
+    await tester.tap(find.text(s.displayPresets));
+    await settle(tester);
+    await tester.tap(find.text(s.screenStage).first);
+    await settle(tester);
+    expect(pressable(s.edAOut(s.screenAudience)).hitTestable(), findsWidgets);
+    await done(tester);
+  });
+
   testWidgets('Stage layout editor: arrows nudge the selected element, Apply sends the layout', (tester) async {
     window(tester, const Size(1920, 1032));
     final (show, core) = await editorsLoaded(tester);

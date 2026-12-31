@@ -1098,7 +1098,7 @@ class LiturgyPaneState extends State<LiturgyPane> {
     ) {
       final targets = _targets;
       final online = widget.setup.show.liveControlsAvailable;
-      final suggested = targets.where((sc) => sc.name == 'Broadcast').firstOrNull ?? targets.firstOrNull;
+      final suggested = targets.where((sc) => isBroadcastOutput(sc.id, sc.name)).firstOrNull ?? targets.firstOrNull;
       final note =
           !online ? s.rdOffline : _problem ??
           (_locked

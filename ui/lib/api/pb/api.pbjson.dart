@@ -4262,6 +4262,18 @@ const SetupInfo$json = {
       '5': 8,
       '10': 'testLibraryAvailable'
     },
+    {
+      '1': 'stage_fallback_screen',
+      '3': 24,
+      '4': 1,
+      '5': 9,
+      '9': 0,
+      '10': 'stageFallbackScreen',
+      '17': true
+    },
+  ],
+  '8': [
+    {'1': '_stage_fallback_screen'},
   ],
 };
 
@@ -4282,7 +4294,8 @@ final $typed_data.Uint8List setupInfoDescriptor = $convert.base64Decode(
     'aS52MS5VcGRhdGVTdGF0ZVIGdXBkYXRlEiEKDG5kaV9maXJld2FsbBgVIAEoCFILbmRpRmlyZX'
     'dhbGwSOAoJc2RpX2NhcmRzGBcgAygLMhsubXlwcmVzZW50ZXIuYXBpLnYxLlNkaUNhcmRSCHNk'
     'aUNhcmRzEjQKFnRlc3RfbGlicmFyeV9hdmFpbGFibGUYFiABKAhSFHRlc3RMaWJyYXJ5QXZhaW'
-    'xhYmxl');
+    'xhYmxlEjcKFXN0YWdlX2ZhbGxiYWNrX3NjcmVlbhgYIAEoCUgAUhNzdGFnZUZhbGxiYWNrU2Ny'
+    'ZWVuiAEBQhgKFl9zdGFnZV9mYWxsYmFja19zY3JlZW4=');
 
 @$core.Deprecated('Use backupFileDescriptor instead')
 const BackupFile$json = {

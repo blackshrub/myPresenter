@@ -70,6 +70,16 @@ List<ScreenInfo> liveOutputs(Lib lib, SetupInfo? setup) {
   return [for (final screen in lib.contentScreens) if (!local.contains(screen.id)) screen];
 }
 
+/// Match the booth's built-in preset for a stream, keeping the operator's spelling on screen.
+bool isBroadcastOutput(String id, String name) => name.toLowerCase() == 'broadcast' || id.toLowerCase() == 'broadcast';
+
+/// Use the same audience preference in the program monitor and the Stage editors.
+ScreenInfo? preferredAudience(Iterable<ScreenInfo> screens) {
+  final audience = screens.where((x) => !x.stage);
+  return audience.where((x) => x.name == 'Screen').firstOrNull ??
+      audience.where((x) => !x.alpha && !isBroadcastOutput(x.id, x.name)).firstOrNull ?? audience.firstOrNull;
+}
+
 String liveOutputName(S s, ScreenInfo screen) => screenLabel(s, screen.name);
 
 /// The name that an operator reads. Setup names the first screens "Screen", "Stage Screen" and "Broadcast".

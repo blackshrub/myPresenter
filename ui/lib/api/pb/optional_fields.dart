@@ -9,6 +9,7 @@ const optionalFields = <Type, Set<int>>{
   pb.DeckPageEdit: {2},
   pb.DeckStyle: {3, 4, 5, 6},
   pb.DeckInsert: {6},
+  pb.SetupInfo: {24},
   pb.ApplyUpdate: {2},
   pb.Settings: {31},
   pb.OperatorSettings: {4, 5, 6, 7},

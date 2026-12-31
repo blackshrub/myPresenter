@@ -465,6 +465,7 @@ fn setup_info(
 ) -> api::pb::SetupInfo {
     api::pb::SetupInfo {
         auto_learned: display_choices(cue, learned),
+        stage_fallback_screen: Some(cue.show.stage_fallback_screen().map(|s| s.id.clone()).unwrap_or_default()),
         propresenter: propresenter
             .as_ref()
             .map_or_else(String::new, |p| p.0.display().to_string()),
@@ -2207,7 +2208,7 @@ fn run() {
                         stage_now(&cue, &lib),
                         docs.clone(),
                         c,
-                        (*cue.show.auto).clone(),
+                        &cue.show,
                         flag("--system-fonts"),
                         cache.checked.clone(),
                         reply,

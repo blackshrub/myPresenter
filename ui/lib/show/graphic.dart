@@ -73,7 +73,7 @@ class _GraphicFormState extends State<_GraphicForm> {
     final c = widget.show;
     final outputs = graphicScreens(c, widget.setup);
     final destination =
-        outputs.where((s) => s.name == 'Broadcast').firstOrNull ??
+        outputs.where((s) => isBroadcastOutput(s.id, s.name)).firstOrNull ??
         outputs.where((s) => s.alpha).firstOrNull ??
         outputs.firstOrNull;
     final draft = widget.point != null && c.graphicDraft.value?.headline != widget.point

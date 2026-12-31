@@ -18,7 +18,7 @@ import '../l10n/strings.dart';
 import '../show/keys.dart';
 import '../platform/lyrics_paste.dart';
 import '../platform/recovery.dart';
-import '../show/output_status.dart' show screenLabel;
+import '../show/output_status.dart' show isBroadcastOutput, screenLabel;
 import '../show/playlist_pane.dart' show Watch;
 import '../settings/setup.dart';
 import '../editors/look_editor.dart' show OutputCue, songMotionSuggestion;

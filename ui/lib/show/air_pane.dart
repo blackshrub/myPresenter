@@ -27,11 +27,7 @@ export 'output_status.dart' show TallyLabel, liveOutputName;
 /// The output the program monitor shows. shortcut: the core does not report output roles yet, so this
 /// takes the screen named "Screen", else the first audience screen; switch to the role from settings
 /// when the core sends it (docs/ui/ia.md, "Output list with roles").
-ScreenInfo? programScreen(Lib lib) {
-  final audience = lib.contentScreens.where((x) => !x.stage);
-  return audience.where((x) => x.name == 'Screen').firstOrNull ??
-      audience.where((x) => !x.alpha && x.name != 'Broadcast').firstOrNull ?? audience.firstOrNull;
-}
+ScreenInfo? programScreen(Lib lib) => preferredAudience(lib.contentScreens);
 
 /// The three screens of the multiview: Layar jemaat (the program screen), Broadcast (the screen named
 /// so, else the next audience screen) and Layar stage (the first stage screen). shortcut: by name and
@@ -39,7 +35,7 @@ ScreenInfo? programScreen(Lib lib) {
 (ScreenInfo?, ScreenInfo?, ScreenInfo?) multiviewScreens(Lib lib) {
   final program = programScreen(lib);
   final audience = lib.contentScreens.where((x) => !x.stage && x.id != program?.id);
-  final broadcast = audience.where((x) => x.name == 'Broadcast').firstOrNull ?? audience.firstOrNull;
+  final broadcast = audience.where((x) => isBroadcastOutput(x.id, x.name)).firstOrNull ?? audience.firstOrNull;
   return (program, broadcast, lib.screens.where((x) => x.stage).firstOrNull);
 }
 

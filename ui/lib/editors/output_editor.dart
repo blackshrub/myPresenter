@@ -1250,7 +1250,7 @@ class _OutputEditorState extends State<_OutputEditor> {
         for (final n in lib.timers) StageLink(timer: n),
       ],
       s.outputStageScreens: [
-        for (final o in lib.contentScreens.where((o) => !o.stage)) StageLink(outputScreen: o.id),
+        for (final o in stageSources(setup)) StageLink(outputScreen: o.id),
       ],
     };
   }
@@ -2417,7 +2417,7 @@ class _OutputEditorState extends State<_OutputEditor> {
   }
 
   String _stageName(S s, StageElementInfo e) => stageElementName(s, e,
-      screen: (id) => setup.show.lib.value.screens.where((x) => x.id == id).firstOrNull?.name ?? id);
+      screen: (id) => setup.show.lib.value.screens.where((x) => x.id == id).firstOrNull?.name);
 
   void _stageRect(StageElementInfo e, Rect r) {
     e.rect..clear()..addAll(listOf(r));
@@ -2539,6 +2539,7 @@ class _OutputEditorState extends State<_OutputEditor> {
           values: [for (final (i, l) in choices.indexed) (i, label(l))],
           onSelect: locked ? null : (i) => el((x) => _stageLink(x, choices[i], s)),
         ), wide: true),
+      if (stageSourceWarning(s, setup, screen.id, e.link) case final warning?) WarnLine(warning),
       if (overlap != null)
         Padding(padding: const EdgeInsets.only(top: MpSpace.s1), child: Semantics(liveRegion: true,
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [

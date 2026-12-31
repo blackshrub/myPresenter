@@ -10833,6 +10833,7 @@ class SetupInfo extends $pb.GeneratedMessage {
     $core.bool? ndiFirewall,
     $core.bool? testLibraryAvailable,
     $core.Iterable<SdiCard>? sdiCards,
+    $core.String? stageFallbackScreen,
   }) {
     final result = SetupInfo._();
     if (settings != null) result.settings = settings;
@@ -10853,6 +10854,8 @@ class SetupInfo extends $pb.GeneratedMessage {
     if (testLibraryAvailable != null)
       result.testLibraryAvailable = testLibraryAvailable;
     if (sdiCards != null) result.sdiCards.addAll(sdiCards);
+    if (stageFallbackScreen != null)
+      result.stageFallbackScreen = stageFallbackScreen;
     return result;
   }
 
@@ -10895,6 +10898,7 @@ class SetupInfo extends $pb.GeneratedMessage {
     ..aOB(22, _omitFieldNames ? '' : 'testLibraryAvailable')
     ..pPM<SdiCard>(23, _omitFieldNames ? '' : 'sdiCards',
         subBuilder: SdiCard.$_createMessage)
+    ..aOS(24, _omitFieldNames ? '' : 'stageFallbackScreen')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -11023,6 +11027,15 @@ class SetupInfo extends $pb.GeneratedMessage {
 
   @$pb.TagNumber(23)
   $pb.PbList<SdiCard> get sdiCards => $_getList(15);
+
+  @$pb.TagNumber(24)
+  $core.String get stageFallbackScreen => $_getSZ(16);
+  @$pb.TagNumber(24)
+  set stageFallbackScreen($core.String value) => $_setString(16, value);
+  @$pb.TagNumber(24)
+  $core.bool hasStageFallbackScreen() => $_has(16);
+  @$pb.TagNumber(24)
+  void clearStageFallbackScreen() => $_clearField(24);
 }
 
 class BackupFile extends $pb.GeneratedMessage {

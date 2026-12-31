@@ -4,15 +4,34 @@ import 'package:intl/intl.dart';
 import '../api/pb/api.pb.dart' hide Align;
 import '../design/icons.dart';
 import '../l10n/strings.dart';
+import '../settings/setup.dart' show SetupController;
 import '../show/chrome.dart' show clockReading;
+import '../show/output_status.dart' show liveOutputs, preferredAudience, screenLabel;
 import 'canvas.dart';
 import 'draw.dart';
 
 /// The sample stage message (an Indonesian preset, as the stage team reads them: docs/ui/copy.md).
 const sampleMessage = 'Ulangi chorus';
 
+/// A preview-only screen has no output for Stage to mirror.
+Iterable<ScreenInfo> stageSources(SetupController setup) =>
+    liveOutputs(setup.show.lib.value, setup.info.value).where((o) => !o.stage);
+
+String? stageSourceWarning(S s, SetupController setup, String? stage, StageLink link) {
+  if (!link.hasOutputScreen()) return null;
+  final info = setup.info.value;
+  final active = liveOutputs(setup.show.lib.value, info);
+  // An imported layout can also refer to another active Stage monitor.
+  if (link.outputScreen != stage && active.any((o) => o.id == link.outputScreen)) return null;
+  final sources = active.where((o) => !o.stage);
+  final fallback = info != null && info.hasStageFallbackScreen()
+      ? sources.where((o) => o.id == info.stageFallbackScreen).firstOrNull
+      : preferredAudience(sources);
+  return fallback == null ? s.segOutputMissing : s.edFallback(screenLabel(s, fallback.name));
+}
+
 /// A stage element's name in lists: "Next slide text", "Timer: Khotbah", "Label: Next Slide".
-String stageElementName(S s, StageElementInfo e, {String Function(String id)? screen}) {
+String stageElementName(S s, StageElementInfo e, {required String? Function(String id) screen}) {
   final l = e.link;
   return switch (l.whichKind()) {
     StageLink_Kind.slideText when l.slideText.notes => l.slideText.next ? s.layoutNotesNext : s.layoutNotesNow,
@@ -21,7 +40,10 @@ String stageElementName(S s, StageElementInfo e, {String Function(String id)? sc
     StageLink_Kind.timer => s.edATimer(l.timer),
     StageLink_Kind.clock => s.edAClock,
     StageLink_Kind.message => s.edAMsg,
-    StageLink_Kind.outputScreen => s.edAOut(screen?.call(l.outputScreen) ?? l.outputScreen),
+    StageLink_Kind.outputScreen => switch (screen(l.outputScreen)) {
+      final name? => s.edAOut(screenLabel(s, name)),
+      null => s.healthDisplayFailed,
+    },
     StageLink_Kind.title => s.outputStageTitle,
     StageLink_Kind.nextTitle => s.confidenceNext,
     StageLink_Kind.section => l.section ? s.outputStageNextSection : s.outputStageSection,

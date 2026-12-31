@@ -540,6 +540,7 @@ void main() {
   testWidgets('The name banner starts from the next speaker card and stays off air', (t) async {
     final (show, core, edits) = await live(t, rundownTelemetry(slide: 0), fake: FakeCore()..protocolMinor = 75);
     final r = show.lib.value.rundown('r1')!.deepCopy()..revision += 1;
+    show.lib.value.screens.firstWhere((s) => s.id == 'bc').name = 'broadcast';
     r.segments[3].items.add(pb.Item(id: 'talk', placeholder: 'Khotbah', speaker: 'Pdt. Yohanes', topic: 'Hidup dalam kasih'));
     show.onEvent(pb.Event(rundownChanged: pb.RundownChanged(id: r.id, revision: r.revision, rundown: r)));
     window(t, booth);
@@ -549,6 +550,8 @@ void main() {
     expect(t.widget<EditableText>(find.descendant(of: k('graphicHeadline'), matching: find.byType(EditableText))).controller.text, 'Pdt. Yohanes');
     expect(t.widget<EditableText>(find.descendant(of: k('graphicDetail'), matching: find.byType(EditableText))).controller.text, 'Hidup dalam kasih');
     expect(show.air.value.has(pb.Layer.LAYER_PROPS), isFalse);
+    await tap(t, k('saveGraphic'));
+    expect(show.graphicDraft.value?.screenId, 'bc');
     expect(core.sent, isEmpty);
     expect(edits, isEmpty);
     await done(t);

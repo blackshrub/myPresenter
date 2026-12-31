@@ -1736,6 +1736,9 @@ pub struct SetupInfo {
     /// a local tester may import the church's test library from the internal feed
     #[prost(bool, tag = "22")]
     pub test_library_available: bool,
+    /// 1.98. Output ID used for a missing Stage source. Empty when no audience output is active.
+    #[prost(string, optional, tag = "24")]
+    pub stage_fallback_screen: ::core::option::Option<::prost::alloc::string::String>,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct BackupFile {
@@ -51532,6 +51535,9 @@ impl serde::Serialize for SetupInfo {
         if self.test_library_available {
             len += 1;
         }
+        if self.stage_fallback_screen.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("mypresenter.api.v1.SetupInfo", len)?;
         if let Some(v) = self.settings.as_ref() {
             struct_ser.serialize_field("settings", v)?;
@@ -51581,6 +51587,9 @@ impl serde::Serialize for SetupInfo {
         if self.test_library_available {
             struct_ser.serialize_field("testLibraryAvailable", &self.test_library_available)?;
         }
+        if let Some(v) = self.stage_fallback_screen.as_ref() {
+            struct_ser.serialize_field("stageFallbackScreen", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -51617,6 +51626,8 @@ impl<'de> serde::Deserialize<'de> for SetupInfo {
             "sdiCards",
             "test_library_available",
             "testLibraryAvailable",
+            "stage_fallback_screen",
+            "stageFallbackScreen",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -51637,6 +51648,7 @@ impl<'de> serde::Deserialize<'de> for SetupInfo {
             NdiFirewall,
             SdiCards,
             TestLibraryAvailable,
+            StageFallbackScreen,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -51674,6 +51686,7 @@ impl<'de> serde::Deserialize<'de> for SetupInfo {
                             "ndiFirewall" | "ndi_firewall" => Ok(GeneratedField::NdiFirewall),
                             "sdiCards" | "sdi_cards" => Ok(GeneratedField::SdiCards),
                             "testLibraryAvailable" | "test_library_available" => Ok(GeneratedField::TestLibraryAvailable),
+                            "stageFallbackScreen" | "stage_fallback_screen" => Ok(GeneratedField::StageFallbackScreen),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -51709,6 +51722,7 @@ impl<'de> serde::Deserialize<'de> for SetupInfo {
                 let mut ndi_firewall__ = None;
                 let mut sdi_cards__ = None;
                 let mut test_library_available__ = None;
+                let mut stage_fallback_screen__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Settings => {
@@ -51809,6 +51823,12 @@ impl<'de> serde::Deserialize<'de> for SetupInfo {
                             }
                             test_library_available__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::StageFallbackScreen => {
+                            if stage_fallback_screen__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("stageFallbackScreen"));
+                            }
+                            stage_fallback_screen__ = map_.next_value()?;
+                        }
                     }
                 }
                 Ok(SetupInfo {
@@ -51828,6 +51848,7 @@ impl<'de> serde::Deserialize<'de> for SetupInfo {
                     ndi_firewall: ndi_firewall__.unwrap_or_default(),
                     sdi_cards: sdi_cards__.unwrap_or_default(),
                     test_library_available: test_library_available__.unwrap_or_default(),
+                    stage_fallback_screen: stage_fallback_screen__,
                 })
             }
         }
