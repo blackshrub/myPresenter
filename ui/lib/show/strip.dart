@@ -9,7 +9,6 @@ import '../api/pb/api.pb.dart';
 import '../design/icons.dart';
 import '../design/theme.dart';
 import '../design/widgets.dart';
-import '../edit/media_playback.dart' show parseClipTime;
 import '../editors/draw.dart' show Checker;
 import '../editors/look_editor.dart' show mediaSlide, outputCue, presetLabel, slideBefore, songPreviewPlan;
 import '../editors/output_picture.dart';
@@ -987,7 +986,6 @@ class _TimerTool extends StatelessWidget {
         final over = x.seconds < 0;
         final readout = over ? '+${_mmss(x.seconds)}' : _mmss(x.seconds);
         return Semantics(
-          key: ValueKey(x.name),
           label: '${x.name} $readout',
           child: Container(
             padding: const EdgeInsets.all(MpSpace.s2),
@@ -1034,7 +1032,9 @@ class _TimerTool extends StatelessWidget {
           final w = ((box.maxWidth - (cols - 1) * MpSpace.s3) / cols).clamp(0.0, 320 * t.textScale);
           return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             if (!enabled) ...[_liveToolsUnavailable(show, s, t), const SizedBox(height: MpSpace.s1)],
-            Wrap(spacing: MpSpace.s3, runSpacing: MpSpace.s3, children: [for (final x in all) SizedBox(width: w, child: card(x))]),
+            Wrap(spacing: MpSpace.s3, runSpacing: MpSpace.s3, children: [
+              for (final x in all) SizedBox(key: ValueKey(x.name), width: w, child: card(x)),
+            ]),
           ]);
         },
       );
@@ -1080,15 +1080,13 @@ class _TimerReadoutState extends State<_TimerReadout> {
 
   Future<void> _apply() async {
     if (_saving || !widget.show.liveControlsAvailable) return;
-    final input = _text.text.trim();
-    final ms = parseClipTime(input.contains(':') ? input : '$input:00');
-    if (ms == null || ms < 1000 || ms > 86400000 || ms % 1000 != 0) {
+    final seconds = parseStageDuration(_text.text);
+    if (seconds == null) {
       setState(() => _invalid = true);
       _field.requestFocus();
       return;
     }
     final name = widget.timer.name;
-    final seconds = ms ~/ 1000;
     setState(() { _saving = true; _invalid = false; });
     final show = widget.show;
     final ok = await show.setTimeLeft(name, seconds);

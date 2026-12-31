@@ -1151,6 +1151,15 @@ void main() {
     await tester.tap(find.text('25:00'));
     await tester.pumpAndSettle();
     await tester.enterText(input, '2:05');
+    // A different operator can start the timer while this value is still a draft.
+    show.onTelemetry(telemetry(slide: 2, item: 1, timers: [
+      TimerState(name: 'Khotbah', remaining: 2100),
+      TimerState(name: 'P&W', remaining: 1499, running: true),
+    ]));
+    await tester.pumpAndSettle();
+    final editing = tester.widget<EditableText>(input);
+    expect(editing.focusNode.hasFocus, isTrue);
+    expect(editing.controller.text, '2:05');
     core.hold = true;
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pump();
