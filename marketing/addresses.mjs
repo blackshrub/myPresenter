@@ -16,6 +16,7 @@ export const featurePages = two('/id/fitur/', '/features/')
 export const guideHome = two('/id/panduan/', '/guide/')
 export const comparePages = each('/id/perbandingan/', '/compare/')
 export const remotePages = each('/id/remote/', '/remote/')
+export const privacyPages = two('/id/privasi/', '/privacy/')
 export const repository = 'https://github.com/blackshrub/myPresenter'
 export const app = 'https://access.mypresenter.app/'
 export const plan = 'https://plan.mypresenter.app/'

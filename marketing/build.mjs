@@ -3,7 +3,7 @@
 import { cpSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { downloadPages, featurePages, homes, missionPages, remotePages } from './addresses.mjs'
+import { downloadPages, featurePages, homes, missionPages, privacyPages, remotePages } from './addresses.mjs'
 import { comparePage } from './compare-page.mjs'
 import { announce } from './discovery.mjs'
 import { readDownloads, renderDownload } from './download.mjs'
@@ -14,6 +14,7 @@ import { homePage } from './home.mjs'
 import { complete, languages, written } from './languages.mjs'
 import { missionPage } from './mission.mjs'
 import { origin } from './preview.mjs'
+import { privacyPage } from './privacy.mjs'
 import { remotePage } from './remote.mjs'
 
 const source = fileURLToPath(new URL('.', import.meta.url))
@@ -34,7 +35,7 @@ const list = []
 const reading = []
 for (const { code: lang } of languages) {
   const site = { lang, download: downloads && downloadPages[lang], version: downloads?.version, downloads }
-  // These languages have the pages that a visitor meets first. The features, the guide and the mission are in the two written ones.
+  // These languages have the pages that a visitor meets first. The features, the guide, the mission and the privacy policy are in the two written ones.
   const whole = written.includes(lang), texts = whole ? [] : [`texts/${lang}.json`]
   const add = (path, html, sources, title, summary) => { write(path, html); list.push({ path, sources: sources.map(name => 'marketing/' + name), title, summary }) }
   add(homes[lang], homePage(site), ['home.mjs', 'content.mjs', ...texts], 'myPresenter', 'What the app does, from planning the service to the stream, with test results and answers to common questions')
@@ -44,6 +45,7 @@ for (const { code: lang } of languages) {
     list.at(-1).sources.push('ui/pubspec.yaml')
   }
   add(remotePages[lang], remotePage(site), ['remote.mjs', ...texts], 'myPresenter Remote', 'Help and privacy of the speaker remote for Android, iPhone and the browser')
+  if (whole) add(privacyPages[lang], privacyPage(site), ['privacy.mjs'], 'Privacy policy', 'What myPresenter keeps on the computer, what its server receives and how to delete it')
   if (whole) add(featurePages[lang], renderFeatures(site), ['features.mjs', 'features-page.mjs', 'content.mjs'], 'All features', `${featureCount} features in the order of a service, with the technical details`)
   for (const page of [comparePage(site), ...(whole ? guidePages(site) : [])]) {
     write(page.path, page.html)

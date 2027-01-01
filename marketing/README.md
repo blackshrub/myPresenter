@@ -18,6 +18,7 @@ There are no npm dependencies. Every page is complete HTML with its styles insid
 | Guide, `/guide/` and `/id/panduan/` | [docs/guide](../docs/guide/), the same text that the app shows, through `guide-page.mjs` | `reading.css` |
 | Comparison, `/compare/` and `/id/perbandingan/` | `compare-page.mjs` | `reading.css` |
 | Remote help and privacy, `/remote/` and `/id/remote/` | `remote.mjs` | `reading.css` |
+| Privacy policy of the app, `/privacy/` and `/id/privasi/` | `privacy.mjs` | `reading.css` |
 | Download, `/download/` and `/id/download/` | `download.mjs` | `download.css` |
 | The church's apps, `/mission/` and `/id/misi/` | `mission.mjs` | `mission.css` |
 

@@ -1,6 +1,6 @@
 // The frame of every page: head, header, footer and the shared styles.
 import { readFileSync } from 'node:fs'
-import { app, apps, comparePages, demo, downloadPages, featurePages, guideHome, homes, missionPages, own, plan, remote, remotePages, repository } from './addresses.mjs'
+import { app, apps, comparePages, demo, downloadPages, featurePages, guideHome, homes, missionPages, own, plan, privacyPages, remote, remotePages, repository } from './addresses.mjs'
 import { icon } from './icons.mjs'
 import { language, languages, translate } from './languages.mjs'
 import { origin, preview } from './preview.mjs'
@@ -63,7 +63,7 @@ ${main}
 </main>
 <footer><div class="wrap">
   ${list('myPresenter', [download && [download, t('Unduh', 'Download')], [featurePages[lang], t('Semua fitur', 'All features') + note(featurePages), english(featurePages)], [comparePages[lang], t('Bandingkan dengan aplikasi lain', 'Compare with other apps')], [demo, t('Coba di browser', 'Try it in the browser')]])}
-  ${list(t('Bantuan', 'Help'), [[guideHome[lang], t('Panduan', 'Guide') + note(guideHome), english(guideHome)], [remotePages[lang], t('Bantuan dan privasi Remote', 'Remote help and privacy')], [repository + '/issues/new/choose', t('Laporkan masalah', 'Report a problem')], ['mailto:gkbj@rlvnt.id', 'gkbj@rlvnt.id']])}
+  ${list(t('Bantuan', 'Help'), [[guideHome[lang], t('Panduan', 'Guide') + note(guideHome), english(guideHome)], [remotePages[lang], t('Bantuan dan privasi Remote', 'Remote help and privacy')], [privacyPages[lang], t('Kebijakan privasi', 'Privacy policy') + note(privacyPages), english(privacyPages)], [repository + '/issues/new/choose', t('Laporkan masalah', 'Report a problem')], ['mailto:gkbj@rlvnt.id', 'gkbj@rlvnt.id']])}
   ${list(t('Proyek', 'The project'), [[repository, t('Kode sumber di GitHub', 'Source code on GitHub')], [plan, 'myPlan'], [remote, 'myPresenter Remote'], [missionPages[lang], t('Misi digital GKBJ', 'GKBJ digital mission') + note(missionPages), english(missionPages)]])}
   <nav class="tongues" aria-label="${t('Bahasa', 'Language')}">${others.join('')}</nav>
   <p>© 2026 GKBJ Taman Kencana, Jakarta. <a href="https://ndi.video/">NDI®</a> ${t('adalah merek dagang terdaftar milik Vizrt NDI AB.', 'is a registered trademark of Vizrt NDI AB.')}</p>

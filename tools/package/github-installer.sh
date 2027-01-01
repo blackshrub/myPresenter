@@ -45,6 +45,7 @@ PackageLocale: en-US
 Publisher: myPresenter
 PublisherUrl: https://mypresenter.app/
 PublisherSupportUrl: $repo/issues
+PrivacyUrl: https://mypresenter.app/privacy/
 PackageName: myPresenter
 PackageUrl: https://mypresenter.app/
 License: GPL-3.0-only
